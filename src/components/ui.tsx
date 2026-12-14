@@ -1,0 +1,59 @@
+import Link from "next/link";
+import ReactMarkdown from "react-markdown";
+import type { SubmissionStatus } from "@/lib/types";
+
+export function Markdown({ children }: { children: string }) {
+  return (
+    <div className="prose-sm space-y-3 leading-relaxed [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-amber-300 [&_blockquote]:bg-amber-50 [&_blockquote]:px-3 [&_blockquote]:py-2 [&_li]:ml-5 [&_ol]:list-decimal [&_ul]:list-disc [&_strong]:font-semibold">
+      <ReactMarkdown>{children}</ReactMarkdown>
+    </div>
+  );
+}
+
+export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return <section className={`rounded-xl border border-stone-200 bg-white p-5 shadow-sm ${className}`}>{children}</section>;
+}
+
+export function PageTitle({ eyebrow, title, back }: { eyebrow?: string; title: string; back?: { href: string; label: string } }) {
+  return (
+    <div className="mb-6">
+      {back && (
+        <Link href={back.href} className="text-sm text-stone-500 hover:text-stone-800">
+          ← {back.label}
+        </Link>
+      )}
+      {eyebrow && <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-indigo-700">{eyebrow}</p>}
+      <h1 className="mt-1 text-2xl font-semibold text-stone-900">{title}</h1>
+    </div>
+  );
+}
+
+const STATUS: Record<SubmissionStatus, { label: string; cls: string }> = {
+  submitted: { label: "Waiting for AI marking", cls: "bg-stone-100 text-stone-700" },
+  ai_marked: { label: "Ready for tutor review", cls: "bg-amber-100 text-amber-800" },
+  feedback_drafted: { label: "Feedback drafted", cls: "bg-sky-100 text-sky-800" },
+  released: { label: "Feedback released", cls: "bg-emerald-100 text-emerald-800" },
+};
+
+export function StatusBadge({ status, studentView = false }: { status: SubmissionStatus; studentView?: boolean }) {
+  const s = studentView && status !== "released" ? { label: "With your tutor", cls: "bg-stone-100 text-stone-700" } : STATUS[status];
+  return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${s.cls}`}>{s.label}</span>;
+}
+
+const LEVEL: Record<string, string> = { recall: "Recall", scenario: "Scenario", exam: "Exam-style" };
+export function LevelBadge({ level }: { level: string }) {
+  const cls = level === "exam" ? "bg-indigo-100 text-indigo-800" : level === "scenario" ? "bg-violet-100 text-violet-800" : "bg-stone-100 text-stone-700";
+  return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${cls}`}>{LEVEL[level] ?? level}</span>;
+}
+
+export function Button({ children, variant = "primary", ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" }) {
+  const cls =
+    variant === "primary"
+      ? "bg-indigo-700 text-white hover:bg-indigo-800"
+      : "border border-stone-300 bg-white text-stone-800 hover:bg-stone-50";
+  return (
+    <button {...props} className={`rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50 ${cls} ${props.className ?? ""}`}>
+      {children}
+    </button>
+  );
+}

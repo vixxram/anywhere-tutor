@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // node:sqlite is a Node built-in; keep it out of the bundle.
+  serverExternalPackages: [],
   turbopack: {
     rules: {
       "*.css": {
