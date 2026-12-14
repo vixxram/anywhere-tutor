@@ -3,13 +3,18 @@ import { Card, LevelBadge, PageTitle } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { setMockStatus, updateMockPaper } from "@/app/actions";
 import { getMockPaper, listAllQuestions } from "@/lib/data";
+import { requireUser } from "@/lib/auth";
+import { canAccess } from "@/lib/scope";
 
 const field = "mt-1 w-full rounded-lg border border-stone-300 p-2 text-sm font-normal";
 
 export default async function TutorMockPaper({ params }: PageProps<"/tutor/mocks/[id]">) {
   const { id } = await params;
-  const [data, all] = await Promise.all([getMockPaper(Number(id), { forTutor: true }), listAllQuestions()]);
+  const user = await requireUser("tutor");
+  if (!canAccess(user, { paperId: Number(id) })) notFound();
+  const data = await getMockPaper(Number(id), { forTutor: true });
   if (!data) notFound();
+  const all = await listAllQuestions(data.paper.course_id);
   const { paper, questions } = data;
   const selected = new Set(questions.map((q) => q.id));
   // Selected questions first, in paper order, then the rest.
@@ -18,7 +23,7 @@ export default async function TutorMockPaper({ params }: PageProps<"/tutor/mocks
 
   return (
     <div className="space-y-8">
-      <PageTitle eyebrow="Mock exam" title={paper.title} back={{ href: "/tutor/mocks", label: "Mock exams" }} />
+      <PageTitle eyebrow="Mock exam" title={paper.title} back={{ href: `/tutor/mocks?course=${paper.course_id}`, label: "Mock exams" }} />
 
       <Card className="flex flex-wrap items-center gap-4">
         <div className="flex-1 text-sm">
@@ -46,7 +51,7 @@ export default async function TutorMockPaper({ params }: PageProps<"/tutor/mocks
         <section className="space-y-3">
           <h2 className="text-lg font-semibold">Questions on this paper</h2>
           <p className="text-sm text-stone-600">
-            Tick the questions to include (the exam sets 6). Exam-style scenario questions work best. Questions stay hidden from practice until you approve them, so you can write mock-only questions as drafts in a topic.
+            Tick the questions to include. Exam-level questions work best. Questions stay hidden from practice until you approve them, so you can keep mock-only questions as drafts.
           </p>
           {ordered.length === 0 ? (
             <p className="text-sm text-stone-500">No questions yet. Add some in Content first.</p>

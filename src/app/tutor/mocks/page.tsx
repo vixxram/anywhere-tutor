@@ -2,17 +2,27 @@ import Link from "next/link";
 import { Card, PageTitle } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { createMockPaper } from "@/app/actions";
-import { listMockPapers } from "@/lib/data";
+import { listCourses, listMockPapers } from "@/lib/data";
+import { requireUser } from "@/lib/auth";
+import { courseIdsFor } from "@/lib/scope";
+import { CoursePicker, pickCourse } from "@/components/course-picker";
+import { courseType } from "@/content/course-types";
 
 const field = "mt-1 w-full rounded-lg border border-stone-300 p-2 text-sm font-normal";
 
-export default async function TutorMocks() {
-  const papers = await listMockPapers({ forTutor: true });
+export default async function TutorMocks({ searchParams }: PageProps<"/tutor/mocks">) {
+  const user = await requireUser("tutor");
+  const courses = await listCourses(courseIdsFor(user));
+  const course = pickCourse(courses, (await searchParams).course);
+  if (!course) return <PageTitle eyebrow="Tutor" title="No course yet: ask the owner to create one" />;
+  const ct = courseType(course.course_type);
+  const papers = await listMockPapers({ forTutor: true, courseIds: [course.id] });
   return (
     <div className="space-y-8">
-      <PageTitle eyebrow="Tutor" title="Mock exams" />
+      <PageTitle eyebrow={`${ct.name} · ${course.title}`} title="Mock exams" />
+      <CoursePicker courses={courses} current={course} path="/tutor/mocks" />
       <p className="-mt-4 max-w-3xl text-sm text-stone-600">
-        Timed papers in the exam format. Students choose which questions to answer; each answer goes to your marking queue with an AI first marking, like any other answer.
+        Timed papers in the exam format. {ct.terms.learners[0].toUpperCase() + ct.terms.learners.slice(1)} choose which questions to answer; each answer goes to your marking queue with an AI first marking, like any other answer.
       </p>
 
       {papers.length > 0 && (
@@ -34,10 +44,11 @@ export default async function TutorMocks() {
       <Card>
         <h2 className="mb-3 font-semibold">New mock paper</h2>
         <form action={createMockPaper} className="grid gap-3 sm:grid-cols-2">
-          <label className="block text-sm font-medium sm:col-span-2">Title<input name="title" required placeholder="Mock 1: Criminal Law and Procedure" className={field} /></label>
-          <label className="block text-sm font-medium">Time allowed (minutes)<input name="duration_minutes" type="number" min={5} max={600} defaultValue={180} required className={field} /></label>
-          <label className="block text-sm font-medium">Questions to answer<input name="answers_required" type="number" min={1} max={20} defaultValue={4} required className={field} /></label>
-          <label className="block text-sm font-medium sm:col-span-2">Instructions to candidates<textarea name="instructions" rows={3} defaultValue="Answer FOUR questions. All questions carry equal marks. Cite relevant authorities." className={field} /></label>
+          <input type="hidden" name="course_id" value={course.id} />
+          <label className="block text-sm font-medium sm:col-span-2">Title<input name="title" required placeholder="Mock 1" className={field} /></label>
+          <label className="block text-sm font-medium">Time allowed (minutes)<input name="duration_minutes" type="number" min={5} max={600} defaultValue={ct.mockDefaults.durationMinutes} required className={field} /></label>
+          <label className="block text-sm font-medium">Questions to answer<input name="answers_required" type="number" min={1} max={20} defaultValue={ct.mockDefaults.answersRequired} required className={field} /></label>
+          <label className="block text-sm font-medium sm:col-span-2">Instructions to candidates<textarea name="instructions" rows={3} defaultValue={ct.mockDefaults.instructions} className={field} /></label>
           <div><SubmitButton pending="Creating...">Create paper</SubmitButton></div>
         </form>
       </Card>

@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import { getDb } from "./db";
+import { courseType, type CourseType } from "@/content/course-types";
 import type { Authority, Marking, Question, Recording, Subtopic, Topic } from "./types";
 
 // All AI features answer only from the topic's closed library (the tutor's
@@ -55,7 +56,7 @@ type Usage = {
   cache_creation_input_tokens?: number | null;
 };
 
-function logUsage(task: AiTask, model: string, u: Usage) {
+function logUsage(task: AiTask, model: string, u: Usage, courseId: number | null = null) {
   try {
     const p = PRICES[model];
     const cacheRead = u.cache_read_input_tokens ?? 0;
@@ -65,16 +66,23 @@ function logUsage(task: AiTask, model: string, u: Usage) {
       : null;
     getDb()
       .prepare(
-        `INSERT INTO ai_usage (task, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, est_cost_usd)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO ai_usage (task, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, est_cost_usd, course_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
       )
-      .run(task, model, u.input_tokens, u.output_tokens, cacheRead, cacheWrite, cost);
+      .run(task, model, u.input_tokens, u.output_tokens, cacheRead, cacheWrite, cost, courseId);
   } catch (e) {
     console.error("Could not log AI usage", e);
   }
 }
 
-export type Library = { topic: Topic; subtopics: Subtopic[]; authorities: Authority[]; transcripts?: Recording[] };
+export type Library = {
+  topic: Topic & { course_type?: string; course_title?: string };
+  subtopics: Subtopic[];
+  authorities: Authority[];
+  transcripts?: Recording[];
+};
+
+const typeOf = (lib: Library) => courseType(lib.topic.course_type);
 
 // Keeps each request small and cheap (about 50k tokens of transcripts, the
 // most recent classes first); a 3.5-hour class is roughly 200k characters.
@@ -104,17 +112,17 @@ function libraryText(lib: Library): string {
     })
     .filter(Boolean)
     .join("\n");
-  return `<course_library topic="${lib.topic.title}" course="${lib.topic.course}">
+  return `<course_library course="${lib.topic.course_title ?? ""}" subject="${lib.topic.course}" ${typeOf(lib).terms.topic}="${lib.topic.title}">
 <tutor_notes>
 ${notes}
 </tutor_notes>
-<authorities>
+<sources label="${typeOf(lib).sourcesLabel}">
 ${auth}
-</authorities>${
+</sources>${
     classes
       ? `
 <live_classes>
-Transcripts of the tutor's live classes. They are part of the course library: they add explanation, examples and recent cases that are not in the notes. Speech-to-text may misspell names; prefer the spelling in the notes and authorities when they match.
+Transcripts of the tutor's live classes. They are part of the course library: they add explanation and examples that are not in the notes. Speech-to-text may misspell names and terms; prefer the spelling in the notes and sources when they match.
 ${classes}
 </live_classes>`
       : ""
@@ -122,17 +130,16 @@ ${classes}
 </course_library>`;
 }
 
-const BASE_RULES = `You support a tutor who prepares law graduates for the Mauritian Bar examinations. Examiners set open-ended problem scenarios and expect answers written as a practising lawyer would: identify the issues, state the law with authority, apply it to the facts, and conclude.
+function baseRules(ct: CourseType): string {
+  return `${ct.aiContext}
 
 Accuracy rules, which matter more than anything else:
-- Use only the law and authorities in the course library below. Do not rely on outside knowledge of the law.
-- Never invent a case, statute or section number. If a point is not covered by the library, say "not covered in the course material" instead of guessing.
-- When you name an authority, use its name and citation exactly as the library gives it.
-- If the student cites an authority that is not in the library, do not treat it as good law; flag it for the tutor to check.`;
+${ct.accuracyRules.map((r) => `- ${r}`).join("\n")}`;
+}
 
 function system(lib: Library): Anthropic.Beta.Messages.BetaTextBlockParam[] {
   // Stable per topic, so it is cached across requests for the same topic.
-  return [{ type: "text", text: `${BASE_RULES}\n\n${libraryText(lib)}`, cache_control: { type: "ephemeral" } }];
+  return [{ type: "text", text: `${baseRules(typeOf(lib))}\n\n${libraryText(lib)}`, cache_control: { type: "ephemeral" } }];
 }
 
 async function run<T extends z.ZodType>(
@@ -151,7 +158,7 @@ async function run<T extends z.ZodType>(
     output_config: { effort, format: betaZodOutputFormat(schema) },
     messages: [{ role: "user", content: userText }],
   });
-  logUsage(task, model, response.usage);
+  logUsage(task, model, response.usage, lib.topic.course_id ?? null);
   if (response.stop_reason === "refusal") {
     throw new Error("The AI declined this request. Please mark it manually.");
   }
@@ -167,7 +174,7 @@ const MarkingSchema = z.object({
   issues: z
     .array(
       z.object({
-        issue: z.string().describe("A legal issue the model answer expects"),
+        issue: z.string().describe("A point the model answer expects"),
         status: z.enum(["found", "partial", "missed"]),
         comment: z.string().describe("One or two sentences for the tutor"),
       }),
@@ -176,15 +183,15 @@ const MarkingSchema = z.object({
   authorities: z
     .array(
       z.object({
-        name: z.string().describe("Authority as the student cited it"),
+        name: z.string().describe("Source (case, statute, standard, rule or formula) as the answer cited it"),
         used_well: z.boolean(),
         comment: z.string(),
       }),
     )
-    .describe("Every authority the student cited"),
+    .describe("Every source the answer cites; empty if none"),
   strengths: z.array(z.string()),
   weaknesses: z.array(z.string()),
-  provisional_grade: z.string().describe("e.g. 'Pass (55-59)', 'Fail (40-44)'; provisional, for the tutor"),
+  provisional_grade: z.string().describe("Provisional grade for the tutor, in the format the prompt gives"),
   summary: z.string().describe("Two or three sentences for the tutor"),
 });
 
@@ -194,7 +201,7 @@ export async function markAnswer(lib: Library, q: Question, answer: string): Pro
     "marking",
     lib,
     MarkingSchema,
-    `Mark this student answer for the tutor. This is a first marking that the tutor will review; be specific and fair.
+    `Mark this ${typeOf(lib).terms.learner}'s answer for the ${typeOf(lib).terms.tutor}. This is a first marking that the ${typeOf(lib).terms.tutor} will review; be specific and fair.
 
 <question level="${q.level}">
 ${q.prompt}
@@ -208,7 +215,8 @@ ${q.outline}
 ${answer}
 </student_answer>
 
-Compare the answer against the outline issue by issue. Judge application of law to the facts, not only recall. Note structure and whether there is a clear conclusion. Flag any authority the student cites that is not in the course library.`,
+Compare the answer against the outline point by point. ${typeOf(lib).markingFocus}
+Give the provisional grade in this style: ${typeOf(lib).gradeFormat}.`,
     "medium",
   );
 }
@@ -238,7 +246,7 @@ export async function draftFeedback(
     FeedbackSchema,
     `The tutor has reviewed a student's answer and written brief notes. Turn the tutor's notes into formal written feedback for the student, and write a corrected answer.
 
-The tutor's notes are the authority: where they disagree with the first marking, follow the tutor. Do not add criticism the tutor did not make unless it is a clear legal error. Write as the tutor, addressing the student directly, in a professional and encouraging tone.
+The tutor's notes are the authority: where they disagree with the first marking, follow the tutor. Do not add criticism the tutor did not make unless it is a clear error of substance. Write as the tutor, addressing the student directly, in a professional and encouraging tone.
 
 <question level="${q.level}">
 ${q.prompt}
@@ -266,9 +274,9 @@ ${tutorNotes}
 // ---------- 3. Study helper ----------
 
 const HelperSchema = z.object({
-  answer: z.string().describe("Answer in Markdown, short paragraphs, citing authorities from the library"),
+  answer: z.string().describe("Answer in Markdown, short paragraphs, naming the sources from the library it relies on"),
   covered: z.boolean().describe("false if the course material does not cover the question"),
-  authorities_used: z.array(z.string()).describe("Names of library authorities relied on"),
+  authorities_used: z.array(z.string()).describe("Names of library sources relied on"),
 });
 
 export async function askHelper(lib: Library, question: string) {
@@ -284,7 +292,7 @@ export async function askHelper(lib: Library, question: string) {
     "helper",
     lib,
     HelperSchema,
-    `A student studying this topic asks the question below. Explain clearly as a tutor would, using only the course library, and cite the authorities you rely on. If the question goes beyond the course material, say so and suggest they raise it in the live class.
+    `A ${typeOf(lib).terms.learner} studying this ${typeOf(lib).terms.topic} asks the question below. Explain clearly as a ${typeOf(lib).terms.tutor} would, using only the course library, and name the sources you rely on. If the question goes beyond the course material, say so and suggest they raise it in the live class.
 
 <student_question>
 ${question}
@@ -331,30 +339,31 @@ const ImportSchema = z.object({
   authorities: z
     .array(
       z.object({
-        kind: z.enum(["case", "statute"]),
+        kind: z.enum(["case", "statute", "source"]).describe("'case' and 'statute' for law; 'source' for anything else (a standard, rule, formula, key term)"),
         name: z.string(),
         citation: z.string().describe("Exactly as written in the notes; empty string if none"),
         note: z.string().describe("What the notes say it stands for, in one sentence"),
       }),
     )
-    .describe("Every case and statute the notes cite, once each"),
+    .describe("Every case and statute the notes cite (law), or the key standards, rules, formulas or terms (other subjects), once each"),
   questions: z
     .array(
       z.object({
         level: z.enum(["recall", "scenario", "exam"]),
         prompt: z.string(),
-        outline: z.string().describe("Model answer outline: issues, law with authority, application, conclusion"),
+        outline: z.string().describe("Model answer outline: the points a full-mark answer makes, with sources, in order"),
       }),
     )
     .describe("Practice questions: about 4 recall, 2 scenario, 1 exam-style"),
   inconsistencies: z
     .array(z.string())
-    .describe("Places where the notes contradict themselves, e.g. one case cited with two different references"),
+    .describe("Places where the notes contradict themselves, e.g. one source cited with two different references"),
 });
 
 export type ImportedTopic = z.infer<typeof ImportSchema>;
 
-export async function importNotesPdf(pdfBase64: string, filename: string): Promise<ImportedTopic> {
+export async function importNotesPdf(pdfBase64: string, filename: string, typeId: string, courseId: number): Promise<ImportedTopic> {
+  const ct = courseType(typeId);
   if (!aiConfigured()) throw new Error("Demo mode: add an Anthropic API key to import PDFs.");
   // Long output, so stream to avoid request timeouts.
   const model = modelFor("import");
@@ -362,7 +371,7 @@ export async function importNotesPdf(pdfBase64: string, filename: string): Promi
     model,
     max_tokens: MAX_TOKENS.import,
     ...fallbackParams(model),
-    system: `You convert a law tutor's study notes for the Mauritian Bar examinations into structured course content. Preserve the tutor's wording, emphasis and order as closely as possible: this is a faithful transcription into sections, not a rewrite or summary. Keep every statutory reference, case name and citation exactly as written; never correct, add or invent an authority. The notes may be a scanned document; read every page.`,
+    system: `You convert ${ct.importContext} into structured course content (${ct.name}). Preserve the tutor's wording, emphasis and order as closely as possible: this is a faithful transcription into sections, not a rewrite or summary. The notes may be a scanned document; read every page.`,
     output_config: { effort: "high", format: betaZodOutputFormat(ImportSchema) },
     messages: [
       {
@@ -371,14 +380,14 @@ export async function importNotesPdf(pdfBase64: string, filename: string): Promi
           { type: "document", source: { type: "base64", media_type: "application/pdf", data: pdfBase64 }, title: filename },
           {
             type: "text",
-            text: "Turn these notes into a draft topic. Then write practice questions in the style of the Bar examination (open-ended problem scenarios needing application of law), each with a model answer outline that uses only authorities from these notes. The tutor will review everything before students see it.",
+            text: `Turn these notes into a draft ${ct.terms.topic}. Then write practice questions at three levels (${ct.levels.recall}; ${ct.levels.scenario}; ${ct.levels.exam}) in the style of the final examination for this kind of course, each with a model answer outline that uses only material from these notes. ${ct.examGuidance} The tutor will review everything before ${ct.terms.learners} see it.`,
           },
         ],
       },
     ],
   });
   const response = await stream.finalMessage();
-  logUsage("import", model, response.usage);
+  logUsage("import", model, response.usage, courseId);
   if (response.stop_reason === "refusal") throw new Error("The AI declined to process this document.");
   if (response.stop_reason === "max_tokens" || !response.parsed_output) {
     throw new Error("The document was too long to process in one go. Try splitting the PDF.");
@@ -389,7 +398,7 @@ export async function importNotesPdf(pdfBase64: string, filename: string): Promi
 // ---------- 5. Import a past exam paper ----------
 
 const PastPaperSchema = z.object({
-  paper_label: z.string().describe("The paper as named on it, e.g. 'Bar Examination 2023: Criminal Law and Procedure'"),
+  paper_label: z.string().describe("The paper as named on it, e.g. 'Bar Examination 2023: Criminal Law' or 'ACCA FR June 2024'"),
   year: z.string().describe("Exam year as written, or empty string"),
   instructions: z.string().describe("Instructions to candidates, verbatim (e.g. 'Answer FOUR questions'); empty if none"),
   duration_minutes: z.number().int().describe("Time allowed in minutes if stated, else 0"),
@@ -411,7 +420,10 @@ export async function importPastPaperPdf(
   pdfBase64: string,
   filename: string,
   topics: { id: number; title: string; course: string }[],
+  typeId: string,
+  courseId: number,
 ): Promise<ImportedPastPaper> {
+  const ct = courseType(typeId);
   if (!aiConfigured()) throw new Error("Demo mode: add an Anthropic API key to import past papers.");
   const model = modelFor("import");
   const topicList = topics.map((t) => `- id ${t.id}: ${t.title} (${t.course})`).join("\n");
@@ -420,7 +432,7 @@ export async function importPastPaperPdf(
     max_tokens: 32000,
     ...fallbackParams(model),
     system:
-      "You transcribe past Mauritian Bar examination papers for a tutor. Copy every question exactly as printed, with all sub-parts and facts; never shorten, correct or add to the text. The paper may be scanned; read every page.",
+      `You transcribe past examination papers (${ct.name}) for a tutor. Copy every question exactly as printed, with all sub-parts and facts; never shorten, correct or add to the text. The paper may be scanned; read every page.`,
     output_config: { effort: "medium", format: betaZodOutputFormat(PastPaperSchema) },
     messages: [
       {
@@ -436,7 +448,7 @@ export async function importPastPaperPdf(
     ],
   });
   const response = await stream.finalMessage();
-  logUsage("import", model, response.usage);
+  logUsage("import", model, response.usage, courseId);
   if (response.stop_reason === "refusal") throw new Error("The AI declined to process this document.");
   if (response.stop_reason === "max_tokens" || !response.parsed_output) {
     throw new Error("The paper was too long to process in one go. Try splitting the PDF.");
@@ -445,7 +457,7 @@ export async function importPastPaperPdf(
 }
 
 const OutlineSchema = z.object({
-  outline: z.string().describe("Model answer outline: the issues, the law with authority from the library, application to the facts, conclusion"),
+  outline: z.string().describe("Model answer outline: the points a full-mark answer makes, with the sources from the library, in order"),
   gaps: z.string().describe("Issues the question raises that the course library does not cover, or empty string"),
 });
 
@@ -456,7 +468,7 @@ export async function draftOutline(lib: Library, prompt: string) {
     "import",
     lib,
     OutlineSchema,
-    `Write a model answer outline for this past Bar examination question, for the tutor to check. Use only the course library. Where the question raises an issue the library does not cover, list it under gaps instead of answering it.
+    `Write a model answer outline for this past examination question, for the tutor to check. Use only the course library. Where the question raises an issue the library does not cover, list it under gaps instead of answering it.
 
 <question>
 ${prompt}

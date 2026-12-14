@@ -7,16 +7,46 @@ import type { Authority, MockAttempt, MockPaper, Question, Recording, Submission
 // (otherwise Next.js would run these queries at build time).
 // `forTutor: false` means student visibility: published topics, approved questions only.
 
-export async function listTopics({ forTutor }: { forTutor: boolean }): Promise<Topic[]> {
+/** SQL list for course ids (integers from the database, so safe to inline). */
+export function idList(ids: number[]): string {
+  return `(${ids.filter(Number.isInteger).join(",") || "NULL"})`;
+}
+
+export async function listTopics({ forTutor, courseIds }: { forTutor: boolean; courseIds: number[] }): Promise<(Topic & { course_title: string; course_type: string })[]> {
   await connection();
-  const where = forTutor ? "" : "WHERE status = 'published'";
-  return getDb().prepare(`SELECT * FROM topics ${where} ORDER BY id`).all() as unknown as Topic[];
+  return getDb()
+    .prepare(
+      `SELECT t.*, c.title AS course_title, c.course_type FROM topics t JOIN courses c ON c.id = t.course_id
+       WHERE t.course_id IN ${idList(courseIds)} ${forTutor ? "" : "AND t.status = 'published'"} ORDER BY t.course_id, t.id`,
+    )
+    .all() as unknown as (Topic & { course_title: string; course_type: string })[];
+}
+
+export type CourseRow = {
+  id: number;
+  slug: string;
+  title: string;
+  course_type: string;
+  signup_code: string | null;
+  tutor_id: number | null;
+  status: "active" | "archived";
+  fee_total_cents: number | null;
+  currency: string;
+  instalment_count: number | null;
+  starts_on: string | null;
+};
+
+export async function listCourses(courseIds: number[]): Promise<CourseRow[]> {
+  await connection();
+  return getDb().prepare(`SELECT * FROM courses WHERE id IN ${idList(courseIds)} ORDER BY id`).all() as unknown as CourseRow[];
 }
 
 export async function getTopic(id: number, { forTutor }: { forTutor: boolean }) {
   await connection();
   const d = getDb();
-  const topic = d.prepare("SELECT * FROM topics WHERE id = ?").get(id) as unknown as Topic | undefined;
+  const topic = d
+    .prepare("SELECT t.*, c.course_type, c.title AS course_title FROM topics t JOIN courses c ON c.id = t.course_id WHERE t.id = ?")
+    .get(id) as unknown as (Topic & { course_type: string; course_title: string }) | undefined;
   if (!topic || (!forTutor && topic.status !== "published")) return null;
   const subtopics = d
     .prepare("SELECT * FROM subtopics WHERE topic_id = ? ORDER BY position")
@@ -57,24 +87,31 @@ export type SubmissionRow = Submission & {
   topic_title: string;
   student_name: string;
   mock_title: string | null;
+  course_id: number;
+  course_type: string;
+  course_title: string;
 };
 
 const SUBMISSION_SELECT = `
-  SELECT s.*, q.prompt, q.level, q.topic_id, t.title AS topic_title, u.name AS student_name, mp.title AS mock_title
+  SELECT s.*, q.prompt, q.level, q.topic_id, t.title AS topic_title, t.course_id, c.course_type, c.title AS course_title,
+         u.name AS student_name, mp.title AS mock_title
   FROM submissions s
   JOIN questions q ON q.id = s.question_id
   JOIN topics t ON t.id = q.topic_id
+  JOIN courses c ON c.id = t.course_id
   JOIN users u ON u.id = s.user_id
   LEFT JOIN mock_attempts ma ON ma.id = s.mock_attempt_id
   LEFT JOIN mock_papers mp ON mp.id = ma.paper_id`;
 
-export async function listSubmissions(opts: { userId?: number } = {}): Promise<SubmissionRow[]> {
+export async function listSubmissions(opts: { userId?: number; courseIds?: number[] } = {}): Promise<SubmissionRow[]> {
   await connection();
   const d = getDb();
   if (opts.userId) {
     return d.prepare(`${SUBMISSION_SELECT} WHERE s.user_id = ? ORDER BY s.id DESC`).all(opts.userId) as unknown as SubmissionRow[];
   }
-  return d.prepare(`${SUBMISSION_SELECT} ORDER BY s.id DESC`).all() as unknown as SubmissionRow[];
+  return d
+    .prepare(`${SUBMISSION_SELECT} WHERE t.course_id IN ${idList(opts.courseIds ?? [])} ORDER BY s.id DESC`)
+    .all() as unknown as SubmissionRow[];
 }
 
 /** Pass userId to restrict to that student's own submission. */
@@ -96,13 +133,14 @@ export async function getLibrary(topicId: number) {
   return { ...t, transcripts: t.recordings.filter((r) => r.include_in_ai && r.transcript.trim()) };
 }
 
-export async function tutorStats() {
+export async function tutorStats(courseIds: number[]) {
   await connection();
   return getDb()
     .prepare(
-      `SELECT COUNT(*) AS released, AVG(tutor_seconds) AS avg_seconds,
-              SUM(CASE WHEN edited_by_tutor = 0 THEN 1 ELSE 0 END) AS unedited
-       FROM submissions WHERE status = 'released'`,
+      `SELECT COUNT(*) AS released, AVG(s.tutor_seconds) AS avg_seconds,
+              SUM(CASE WHEN s.edited_by_tutor = 0 THEN 1 ELSE 0 END) AS unedited
+       FROM submissions s JOIN questions q ON q.id = s.question_id JOIN topics t ON t.id = q.topic_id
+       WHERE s.status = 'released' AND t.course_id IN ${idList(courseIds)}`,
     )
     .get() as { released: number; avg_seconds: number | null; unedited: number | null };
 }
@@ -118,28 +156,38 @@ export type ImportRow = {
   created_at: string;
 };
 
-export async function listImports(): Promise<ImportRow[]> {
+export async function listImports(courseIds: number[]): Promise<ImportRow[]> {
   await connection();
-  return getDb().prepare("SELECT id, filename, kind, status, error, topic_id, summary, created_at FROM imports ORDER BY id DESC LIMIT 20").all() as unknown as ImportRow[];
+  return getDb()
+    .prepare(
+      `SELECT id, filename, kind, status, error, topic_id, summary, created_at FROM imports
+       WHERE course_id IN ${idList(courseIds)} OR course_id IS NULL ORDER BY id DESC LIMIT 20`,
+    )
+    .all() as unknown as ImportRow[];
 }
 
-export async function studentCount(): Promise<number> {
+export async function studentCount(courseIds: number[]): Promise<number> {
   await connection();
-  return (getDb().prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'student'").get() as { n: number }).n;
+  return (
+    getDb()
+      .prepare(`SELECT COUNT(DISTINCT user_id) AS n FROM enrolments WHERE status = 'active' AND course_id IN ${idList(courseIds)}`)
+      .get() as { n: number }
+  ).n;
 }
 
 // ---------- Mock papers ----------
 
 export type MockPaperRow = MockPaper & { question_count: number };
 
-export async function listMockPapers({ forTutor }: { forTutor: boolean }): Promise<MockPaperRow[]> {
+export async function listMockPapers({ forTutor, courseIds }: { forTutor: boolean; courseIds: number[] }): Promise<(MockPaperRow & { course_title: string })[]> {
   await connection();
   return getDb()
     .prepare(
-      `SELECT p.*, (SELECT COUNT(*) FROM mock_paper_questions m WHERE m.paper_id = p.id) AS question_count
-       FROM mock_papers p ${forTutor ? "" : "WHERE p.status = 'published'"} ORDER BY p.id DESC`,
+      `SELECT p.*, c.title AS course_title, (SELECT COUNT(*) FROM mock_paper_questions m WHERE m.paper_id = p.id) AS question_count
+       FROM mock_papers p JOIN courses c ON c.id = p.course_id
+       WHERE p.course_id IN ${idList(courseIds)} ${forTutor ? "" : "AND p.status = 'published'"} ORDER BY p.id DESC`,
     )
-    .all() as unknown as MockPaperRow[];
+    .all() as unknown as (MockPaperRow & { course_title: string })[];
 }
 
 export async function getMockPaper(id: number, { forTutor }: { forTutor: boolean }) {
@@ -157,15 +205,16 @@ export async function getMockPaper(id: number, { forTutor }: { forTutor: boolean
   return { paper, questions };
 }
 
-/** Every question in the course, for the tutor to pick from when building a paper. */
-export async function listAllQuestions() {
+/** Every question in a course, for the tutor to pick from when building a paper. */
+export async function listAllQuestions(courseId: number) {
   await connection();
   return getDb()
     .prepare(
       `SELECT q.*, t.title AS topic_title FROM questions q JOIN topics t ON t.id = q.topic_id
+       WHERE t.course_id = ?
        ORDER BY t.id, CASE q.level WHEN 'exam' THEN 1 WHEN 'scenario' THEN 2 ELSE 3 END, q.id`,
     )
-    .all() as unknown as (Question & { topic_title: string })[];
+    .all(courseId) as unknown as (Question & { topic_title: string })[];
 }
 
 export async function getAttempt(id: number, userId: number): Promise<MockAttempt | null> {
@@ -189,11 +238,11 @@ export async function listAttempts(userId: number) {
 // ---------- Progress ----------
 
 /** Only tutor-released results count: AI marking the tutor hasn't approved is never shown to students. */
-export async function studentProgress(userId: number) {
+export async function studentProgress(userId: number, courseIds: number[]) {
   await connection();
   return getDb()
     .prepare(
-      `SELECT t.id AS topic_id, t.title,
+      `SELECT t.id AS topic_id, t.title, t.course_id,
               COUNT(s.id) AS answered,
               SUM(CASE WHEN s.status = 'released' THEN 1 ELSE 0 END) AS released,
               AVG(CASE WHEN s.status = 'released' THEN s.final_mark END) AS avg_mark,
@@ -201,27 +250,34 @@ export async function studentProgress(userId: number) {
        FROM topics t
        LEFT JOIN questions q ON q.topic_id = t.id
        LEFT JOIN submissions s ON s.question_id = q.id AND s.user_id = ?
-       WHERE t.status = 'published'
-       GROUP BY t.id ORDER BY t.id`,
+       WHERE t.status = 'published' AND t.course_id IN ${idList(courseIds)}
+       GROUP BY t.id ORDER BY t.course_id, t.id`,
     )
-    .all(userId) as { topic_id: number; title: string; answered: number; released: number; avg_mark: number | null; last_answer: string | null }[];
+    .all(userId) as { topic_id: number; title: string; course_id: number; answered: number; released: number; avg_mark: number | null; last_answer: string | null }[];
 }
 
-export async function tutorStudentOverview() {
+export async function tutorStudentOverview(courseIds: number[]) {
   await connection();
+  const ids = idList(courseIds);
   return getDb()
     .prepare(
       `SELECT u.id, u.name, u.email, u.created_at,
+              (SELECT GROUP_CONCAT(c.title, '; ') FROM enrolments e JOIN courses c ON c.id = e.course_id
+                 WHERE e.user_id = u.id AND e.course_id IN ${ids}) AS courses,
               COUNT(s.id) AS answered,
               SUM(CASE WHEN s.status = 'released' THEN 1 ELSE 0 END) AS released,
               AVG(CASE WHEN s.status = 'released' THEN s.final_mark END) AS avg_mark,
               MAX(s.created_at) AS last_answer,
-              (SELECT COUNT(*) FROM mock_attempts a WHERE a.user_id = u.id AND a.submitted_at IS NOT NULL) AS mocks_done,
+              (SELECT COUNT(*) FROM mock_attempts a JOIN mock_papers p ON p.id = a.paper_id
+                 WHERE a.user_id = u.id AND a.submitted_at IS NOT NULL AND p.course_id IN ${ids}) AS mocks_done,
               EXISTS (SELECT 1 FROM password_resets r WHERE r.user_id = u.id AND r.token_hash IS NULL AND r.used_at IS NULL) AS reset_requested
-       FROM users u LEFT JOIN submissions s ON s.user_id = u.id
-       WHERE u.role = 'student' GROUP BY u.id ORDER BY u.name`,
+       FROM users u
+       LEFT JOIN submissions s ON s.user_id = u.id
+         AND s.question_id IN (SELECT q.id FROM questions q JOIN topics t ON t.id = q.topic_id WHERE t.course_id IN ${ids})
+       WHERE u.role = 'student' AND u.id IN (SELECT user_id FROM enrolments WHERE course_id IN ${ids})
+       GROUP BY u.id ORDER BY u.name`,
     )
-    .all() as { id: number; name: string; email: string; created_at: string; answered: number; released: number; avg_mark: number | null; last_answer: string | null; mocks_done: number; reset_requested: number }[];
+    .all() as { courses: string | null; id: number; name: string; email: string; created_at: string; answered: number; released: number; avg_mark: number | null; last_answer: string | null; mocks_done: number; reset_requested: number }[];
 }
 
 export async function listAttemptSubmissions(attemptId: number, userId: number): Promise<SubmissionRow[]> {
@@ -258,38 +314,106 @@ export type InstalmentRow = {
 
 const INSTALMENT_SELECT = `SELECT i.*, (i.status = 'due' AND i.due_on < date('now')) AS overdue FROM instalments i`;
 
-export async function getCourse() {
+export async function getCourse(id: number): Promise<CourseRow | null> {
   await connection();
-  return getDb().prepare("SELECT * FROM courses ORDER BY id LIMIT 1").get() as {
-    id: number;
-    title: string;
-    fee_total_cents: number | null;
-    currency: string;
-    instalment_count: number | null;
-    starts_on: string | null;
-  };
+  return (getDb().prepare("SELECT * FROM courses WHERE id = ?").get(id) as unknown as CourseRow | undefined) ?? null;
 }
 
-export async function feesOverview() {
+export async function feesOverview(courseId: number) {
   await connection();
   const d = getDb();
   const students = d
     .prepare(
       `SELECT e.id AS enrolment_id, e.status, e.fee_total_cents, e.instalment_count, u.id AS user_id, u.name, u.email
-       FROM enrolments e JOIN users u ON u.id = e.user_id ORDER BY u.name`,
+       FROM enrolments e JOIN users u ON u.id = e.user_id WHERE e.course_id = ? ORDER BY u.name`,
     )
-    .all() as { enrolment_id: number; status: string; fee_total_cents: number | null; instalment_count: number | null; user_id: number; name: string; email: string }[];
-  const instalments = d.prepare(`${INSTALMENT_SELECT} ORDER BY i.enrolment_id, i.number`).all() as unknown as InstalmentRow[];
+    .all(courseId) as { enrolment_id: number; status: string; fee_total_cents: number | null; instalment_count: number | null; user_id: number; name: string; email: string }[];
+  const instalments = d
+    .prepare(`${INSTALMENT_SELECT} WHERE i.enrolment_id IN (SELECT id FROM enrolments WHERE course_id = ?) ORDER BY i.enrolment_id, i.number`)
+    .all(courseId) as unknown as InstalmentRow[];
   return students.map((s) => ({ ...s, instalments: instalments.filter((i) => i.enrolment_id === s.enrolment_id) }));
 }
 
+/** A student's fee schedule for each course they are enrolled in. */
 export async function studentFees(userId: number) {
   await connection();
   const d = getDb();
-  const e = d.prepare("SELECT id, fee_total_cents, instalment_count FROM enrolments WHERE user_id = ? ORDER BY id LIMIT 1").get(userId) as
-    | { id: number; fee_total_cents: number | null; instalment_count: number | null }
-    | undefined;
-  if (!e) return null;
-  const instalments = d.prepare(`${INSTALMENT_SELECT} WHERE i.enrolment_id = ? ORDER BY i.number`).all(e.id) as unknown as InstalmentRow[];
-  return { ...e, instalments };
+  const enrolments = d
+    .prepare(
+      `SELECT e.id, e.fee_total_cents, e.instalment_count, c.title AS course_title, c.currency
+       FROM enrolments e JOIN courses c ON c.id = e.course_id WHERE e.user_id = ? ORDER BY e.id`,
+    )
+    .all(userId) as { id: number; fee_total_cents: number | null; instalment_count: number | null; course_title: string; currency: string }[];
+  return enrolments.map((e) => ({
+    ...e,
+    instalments: d.prepare(`${INSTALMENT_SELECT} WHERE i.enrolment_id = ? ORDER BY i.number`).all(e.id) as unknown as InstalmentRow[],
+  }));
+}
+
+// ---------- Owner ----------
+
+/** One row per course: who teaches it, how many candidates, activity and money. */
+export async function ownerCourseOverview() {
+  await connection();
+  return getDb()
+    .prepare(
+      `SELECT c.*, u.name AS tutor_name,
+         (SELECT COUNT(*) FROM enrolments e WHERE e.course_id = c.id AND e.status = 'active') AS learners,
+         (SELECT COUNT(*) FROM topics t WHERE t.course_id = c.id AND t.status = 'published') AS topics_published,
+         (SELECT COUNT(*) FROM submissions s JOIN questions q ON q.id = s.question_id JOIN topics t ON t.id = q.topic_id
+            WHERE t.course_id = c.id AND s.created_at >= datetime('now', '-30 days')) AS answers_30d,
+         (SELECT COUNT(*) FROM submissions s JOIN questions q ON q.id = s.question_id JOIN topics t ON t.id = q.topic_id
+            WHERE t.course_id = c.id AND s.status != 'released') AS waiting,
+         (SELECT AVG(s.tutor_seconds) FROM submissions s JOIN questions q ON q.id = s.question_id JOIN topics t ON t.id = q.topic_id
+            WHERE t.course_id = c.id AND s.status = 'released') AS avg_review_seconds,
+         (SELECT COALESCE(SUM(i.amount_cents), 0) FROM instalments i JOIN enrolments e ON e.id = i.enrolment_id
+            WHERE e.course_id = c.id AND i.status = 'paid') AS received_cents,
+         (SELECT COALESCE(SUM(i.amount_cents), 0) FROM instalments i JOIN enrolments e ON e.id = i.enrolment_id
+            WHERE e.course_id = c.id AND i.status = 'due' AND i.due_on < date('now')) AS overdue_cents,
+         (SELECT COALESCE(SUM(i.amount_cents), 0) FROM instalments i JOIN enrolments e ON e.id = i.enrolment_id
+            WHERE e.course_id = c.id AND i.status = 'due') AS outstanding_cents,
+         (SELECT COALESCE(SUM(a.est_cost_usd), 0) FROM ai_usage a
+            WHERE a.course_id = c.id AND a.created_at >= strftime('%Y-%m-01 00:00:00', 'now')) AS ai_usd_month
+       FROM courses c LEFT JOIN users u ON u.id = c.tutor_id
+       ORDER BY c.status, c.id`,
+    )
+    .all() as unknown as (CourseRow & {
+    tutor_name: string | null;
+    learners: number;
+    topics_published: number;
+    answers_30d: number;
+    waiting: number;
+    avg_review_seconds: number | null;
+    received_cents: number;
+    overdue_cents: number;
+    outstanding_cents: number;
+    ai_usd_month: number;
+  })[];
+}
+
+export async function listPeople() {
+  await connection();
+  return getDb()
+    .prepare(
+      `SELECT u.id, u.name, u.email, u.role, u.created_at,
+         (SELECT GROUP_CONCAT(c.title, '; ') FROM enrolments e JOIN courses c ON c.id = e.course_id WHERE e.user_id = u.id) AS enrolled_in,
+         (SELECT GROUP_CONCAT(c.title, '; ') FROM courses c WHERE c.tutor_id = u.id) AS teaches
+       FROM users u ORDER BY CASE u.role WHEN 'owner' THEN 1 WHEN 'tutor' THEN 2 ELSE 3 END, u.name`,
+    )
+    .all() as { id: number; name: string; email: string; role: "student" | "tutor" | "owner"; created_at: string; enrolled_in: string | null; teaches: string | null }[];
+}
+
+export async function listTutors() {
+  await connection();
+  return getDb().prepare("SELECT id, name, email FROM users WHERE role IN ('tutor','owner') ORDER BY name").all() as { id: number; name: string; email: string }[];
+}
+
+export async function aiSpendByModel() {
+  await connection();
+  return getDb()
+    .prepare(
+      `SELECT task, model, COUNT(*) AS calls, COALESCE(SUM(est_cost_usd), 0) AS usd FROM ai_usage
+       WHERE created_at >= strftime('%Y-%m-01 00:00:00', 'now') GROUP BY task, model ORDER BY usd DESC`,
+    )
+    .all() as { task: string; model: string; calls: number; usd: number }[];
 }

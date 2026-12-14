@@ -42,9 +42,9 @@ export function StatusBadge({ status, studentView = false }: { status: Submissio
 }
 
 const LEVEL: Record<string, string> = { recall: "Recall", scenario: "Scenario", exam: "Exam-style" };
-export function LevelBadge({ level }: { level: string }) {
+export function LevelBadge({ level, label }: { level: string; label?: string }) {
   const cls = level === "exam" ? "bg-indigo-100 text-indigo-800" : level === "scenario" ? "bg-violet-100 text-violet-800" : "bg-stone-100 text-stone-700";
-  return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${cls}`}>{LEVEL[level] ?? level}</span>;
+  return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${cls}`}>{label ?? LEVEL[level] ?? level}</span>;
 }
 
 export function Button({ children, variant = "primary", ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" }) {

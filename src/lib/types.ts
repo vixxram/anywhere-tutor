@@ -12,7 +12,7 @@ export interface SeedTopic {
   title: string;
   summary: string;
   subtopics: { title: string; body: string }[];
-  authorities: { kind: "case" | "statute"; name: string; citation: string; note: string }[];
+  authorities: { kind: "case" | "statute" | "source"; name: string; citation: string; note: string }[];
   questions: { level: QuestionLevel; prompt: string; outline: string }[];
   sampleSubmission?: { studentName: string; questionIndex: number; answer: string };
 }
@@ -38,7 +38,7 @@ export interface Subtopic {
 export interface Authority {
   id: number;
   topic_id: number;
-  kind: "case" | "statute";
+  kind: "case" | "statute" | "source";
   name: string;
   citation: string;
   note: string;

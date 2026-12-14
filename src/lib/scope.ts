@@ -1,0 +1,64 @@
+import "server-only";
+import { getDb } from "./db";
+import type { User } from "./auth";
+
+// Who can see which course.
+// - Owner: every course.
+// - Tutor: courses assigned to them, plus courses with no tutor assigned yet.
+// - Student: courses they are actively enrolled in.
+
+export function courseIdsFor(user: Pick<User, "id" | "role">): number[] {
+  const d = getDb();
+  const rows =
+    user.role === "owner"
+      ? d.prepare("SELECT id FROM courses ORDER BY id").all()
+      : user.role === "tutor"
+        ? d.prepare("SELECT id FROM courses WHERE (tutor_id = ? OR tutor_id IS NULL) AND status = 'active' ORDER BY id").all(user.id)
+        : d.prepare("SELECT course_id AS id FROM enrolments WHERE user_id = ? AND status = 'active' ORDER BY course_id").all(user.id);
+  return (rows as { id: number }[]).map((r) => r.id);
+}
+
+export type CourseRef =
+  | { courseId: number }
+  | { topicId: number }
+  | { questionId: number }
+  | { submissionId: number }
+  | { paperId: number }
+  | { recordingId: number }
+  | { instalmentId: number }
+  | { importId: number }
+  | { userId: number };
+
+/** The course a record belongs to (for a student user: any of their courses). */
+function courseIdsOf(ref: CourseRef): number[] {
+  const d = getDb();
+  const one = (sql: string, id: number) => {
+    const r = d.prepare(sql).get(id) as { id: number | null } | undefined;
+    return r?.id != null ? [r.id] : [];
+  };
+  if ("courseId" in ref) return [ref.courseId];
+  if ("topicId" in ref) return one("SELECT course_id AS id FROM topics WHERE id = ?", ref.topicId);
+  if ("questionId" in ref) return one("SELECT t.course_id AS id FROM questions q JOIN topics t ON t.id = q.topic_id WHERE q.id = ?", ref.questionId);
+  if ("submissionId" in ref)
+    return one(
+      "SELECT t.course_id AS id FROM submissions s JOIN questions q ON q.id = s.question_id JOIN topics t ON t.id = q.topic_id WHERE s.id = ?",
+      ref.submissionId,
+    );
+  if ("paperId" in ref) return one("SELECT course_id AS id FROM mock_papers WHERE id = ?", ref.paperId);
+  if ("recordingId" in ref) return one("SELECT t.course_id AS id FROM recordings r JOIN topics t ON t.id = r.topic_id WHERE r.id = ?", ref.recordingId);
+  if ("instalmentId" in ref)
+    return one("SELECT e.course_id AS id FROM instalments i JOIN enrolments e ON e.id = i.enrolment_id WHERE i.id = ?", ref.instalmentId);
+  if ("importId" in ref) return one("SELECT course_id AS id FROM imports WHERE id = ?", ref.importId);
+  return (d.prepare("SELECT course_id AS id FROM enrolments WHERE user_id = ?").all(ref.userId) as { id: number }[]).map((r) => r.id);
+}
+
+export function canAccess(user: Pick<User, "id" | "role">, ref: CourseRef): boolean {
+  if (user.role === "owner") return true;
+  const mine = new Set(courseIdsFor(user));
+  return courseIdsOf(ref).some((id) => mine.has(id));
+}
+
+/** Throw unless this user may act on the record. Use in server actions after requireUser. */
+export function assertAccess(user: Pick<User, "id" | "role">, ref: CourseRef): void {
+  if (!canAccess(user, ref)) throw new Error("Not found");
+}

@@ -4,11 +4,23 @@ Bar exam preparation for Mauritian law graduates: the tutor's notes, exam-style 
 
 The pilot MVP described in the build strategy. It is seeded with one topic from the coach's Criminal Procedure notes (Criminal Investigation and Arrest).
 
+## Three views
+
+- **Owner** (`/owner`): the business. Every course with its type, tutor, join code, learners, activity, answers waiting, fees received and overdue, and AI cost; create and edit courses, assign tutors, make someone a tutor, issue password reset links. The owner can also open the tutor view for any course.
+- **Tutor** (`/tutor`): "Today" shows answers waiting, the tutor's courses and recent releases; content, mock exams, learners and fees are per course (switch with the course tabs).
+- **Learner** (`/student`): feedback ready, answers with the tutor, mocks available and the next instalment at a glance, then each course they are in with its topics and progress; join another course with its code.
+
+## Course types
+
+`src/content/course-types.ts` defines Bar exam preparation, school tuition, language coaching and professional exams (ACCA and similar). Each sets the wording learners see (candidate / student / learner, topic / chapter / unit), the three question levels, exam guidance, the mark hint, mock defaults, and the AI's context, accuracy rules and marking focus. The case-name citation checker runs only for law courses. A new kind of teaching is a new entry in that file.
+
+Tutors see the courses assigned to them plus unassigned ones; learners see only courses they are enrolled in. Every page and server action checks this (`src/lib/scope.ts`).
+
 ## What works
 
 **Accounts**
 - Sign-up and sign-in with email and password (scrypt-hashed, 30-day httpOnly session cookie).
-- Students sign up with the course code (`STUDENT_SIGNUP_CODE`); the tutor signs up with `TUTOR_INVITE_CODE`.
+- Learners sign up with their course's join code (set by the owner; `STUDENT_SIGNUP_CODE` still opens the first course). Tutors sign up with `TUTOR_INVITE_CODE`, the owner with `OWNER_INVITE_CODE`. On the server, `npm run set-role <email> owner` makes an existing account the owner.
 - Sign-up requires ticking the privacy policy and the terms; the accepted version and time are stored. When a document's version changes, users must accept it again before continuing.
 - Students only see published topics, approved questions and their own answers. Every server action checks the user's role.
 - Sign-in protection: after 5 wrong passwords for an email, sign-in for it pauses for 15 minutes.

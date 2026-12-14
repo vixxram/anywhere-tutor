@@ -7,8 +7,9 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { generateSchedule } from "@/lib/billing";
+import { canAccess } from "@/lib/scope";
 import { hashPassword, verifyPassword } from "@/lib/password";
-import { createSession, currentUser, destroySession, missingConsents, recordConsents, requireUser } from "@/lib/auth";
+import { createSession, currentUser, destroySession, homeFor, missingConsents, recordConsents, requireUser, type Role } from "@/lib/auth";
 
 export type FormState = { error?: string; values?: Record<string, string> };
 
@@ -28,14 +29,17 @@ export async function signup(_prev: FormState, fd: FormData): Promise<FormState>
   if (!parsed.success) return { error: parsed.error.issues[0].message, values };
   const { name, email, password, code } = parsed.data;
 
-  // Tutors sign up with the tutor invite code. Students need the course code if one is set.
-  const tutorCode = process.env.TUTOR_INVITE_CODE;
-  const studentCode = process.env.STUDENT_SIGNUP_CODE;
-  let role: "student" | "tutor" = "student";
-  if (tutorCode && code === tutorCode) role = "tutor";
-  else if (studentCode && code !== studentCode) return { error: "That course code is not right. Ask your tutor for it.", values };
-
   const d = getDb();
+  // Owner and tutors sign up with their invite codes; students with their course's join code.
+  let role: Role = "student";
+  let courseId: number | null = null;
+  if (process.env.OWNER_INVITE_CODE && code === process.env.OWNER_INVITE_CODE) role = "owner";
+  else if (process.env.TUTOR_INVITE_CODE && code === process.env.TUTOR_INVITE_CODE) role = "tutor";
+  else {
+    courseId = courseForCode(code ?? "");
+    if (!courseId) return { error: "That course code is not right. Ask your tutor for it.", values };
+  }
+
   if (d.prepare("SELECT 1 FROM users WHERE email = ?").get(email)) {
     return { error: "An account with this email already exists. Sign in instead.", values };
   }
@@ -47,28 +51,68 @@ export async function signup(_prev: FormState, fd: FormData): Promise<FormState>
         .lastInsertRowid,
     );
     recordConsents(userId, ["privacy", "terms"]);
-    if (role === "student") {
-      // Pilot: one course. Copy its fee plan so later price changes don't alter this student's plan.
-      const course = d.prepare("SELECT id, fee_total_cents, instalment_count FROM courses ORDER BY id LIMIT 1").get() as
-        | { id: number; fee_total_cents: number | null; instalment_count: number | null }
-        | undefined;
-      if (course) {
-        const enrolment = d.prepare("INSERT INTO enrolments (user_id, course_id, fee_total_cents, instalment_count) VALUES (?, ?, ?, ?)").run(
-          userId,
-          course.id,
-          course.fee_total_cents,
-          course.instalment_count,
-        );
-        generateSchedule(d, Number(enrolment.lastInsertRowid)); // no-op until the tutor sets the fee plan
-      }
-    }
+    if (role === "student" && courseId) enrol(userId, courseId);
     d.exec("COMMIT");
   } catch (e) {
     d.exec("ROLLBACK");
     throw e;
   }
   await createSession(userId);
-  redirect(role === "tutor" ? "/tutor" : "/student");
+  redirect(homeFor(role as Role));
+}
+
+/**
+ * The course a join code opens. A course's own code wins; STUDENT_SIGNUP_CODE (or no
+ * code at all, when no course has one and the variable is unset) opens the first course.
+ */
+function courseForCode(code: string): number | null {
+  const d = getDb();
+  const trimmed = code.trim();
+  if (trimmed) {
+    const c = d.prepare("SELECT id FROM courses WHERE signup_code = ? COLLATE NOCASE AND status = 'active'").get(trimmed) as { id: number } | undefined;
+    if (c) return c.id;
+  }
+  const envCode = process.env.STUDENT_SIGNUP_CODE;
+  const anyCourseCodes = d.prepare("SELECT 1 FROM courses WHERE signup_code IS NOT NULL").get();
+  const openByEnv = envCode ? trimmed === envCode : !trimmed && !anyCourseCodes;
+  if (!openByEnv) return null;
+  const first = d.prepare("SELECT id FROM courses WHERE status = 'active' ORDER BY id LIMIT 1").get() as { id: number } | undefined;
+  return first?.id ?? null;
+}
+
+/** Enrol a student, copying the course's fee plan so later price changes don't alter it. */
+function enrol(userId: number, courseId: number) {
+  const d = getDb();
+  const course = d.prepare("SELECT fee_total_cents, instalment_count FROM courses WHERE id = ?").get(courseId) as {
+    fee_total_cents: number | null;
+    instalment_count: number | null;
+  };
+  const r = d
+    .prepare("INSERT INTO enrolments (user_id, course_id, fee_total_cents, instalment_count) VALUES (?, ?, ?, ?)")
+    .run(userId, courseId, course.fee_total_cents, course.instalment_count);
+  generateSchedule(d, Number(r.lastInsertRowid)); // no-op until the fee plan is set
+}
+
+/** A signed-in student joins another course with its join code. */
+export async function joinCourse(_prev: FormState, fd: FormData): Promise<FormState> {
+  const user = await requireUser("student");
+  const code = String(fd.get("code") ?? "").trim().slice(0, 100);
+  const courseId = code ? courseForCode(code) : null;
+  if (!courseId) return { error: "That course code is not right. Ask your tutor for it." };
+  const d = getDb();
+  if (d.prepare("SELECT 1 FROM enrolments WHERE user_id = ? AND course_id = ?").get(user.id, courseId)) {
+    return { error: "You are already in that course." };
+  }
+  d.exec("BEGIN");
+  try {
+    enrol(user.id, courseId);
+    d.exec("COMMIT");
+  } catch (e) {
+    d.exec("ROLLBACK");
+    throw e;
+  }
+  revalidatePath("/student");
+  return { values: { done: "1" } };
 }
 
 const MAX_FAILURES = 5;
@@ -93,7 +137,7 @@ export async function login(_prev: FormState, fd: FormData): Promise<FormState> 
   }
   d.prepare("DELETE FROM login_failures WHERE email = ?").run(email);
   await createSession(user.id);
-  redirect(user.role === "tutor" ? "/tutor" : "/student");
+  redirect(homeFor(user.role as Role));
 }
 
 export async function logout() {
@@ -109,7 +153,7 @@ export async function acceptUpdatedConsents(_prev: FormState, fd: FormData): Pro
     if (fd.get(`accept_${doc}`) !== "on") return { error: "Please accept both documents to continue." };
   }
   recordConsents(user.id, missing);
-  redirect(user.role === "tutor" ? "/tutor" : "/student");
+  redirect(homeFor(user.role as Role));
 }
 
 // ---------- Password reset ----------
@@ -138,12 +182,15 @@ export type ResetLinkState = { link?: string; name?: string; error?: string };
 
 /** Tutor only: make a one-time reset link for a student, to send them directly. */
 export async function createResetLink(_prev: ResetLinkState, fd: FormData): Promise<ResetLinkState> {
-  await requireUser("tutor");
+  const me = await requireUser("tutor");
   const userId = Number(fd.get("user_id"));
-  if (!Number.isInteger(userId) || userId <= 0) return { error: "Invalid student" };
+  if (!Number.isInteger(userId) || userId <= 0) return { error: "Invalid account" };
   const d = getDb();
-  const student = d.prepare("SELECT id, name FROM users WHERE id = ? AND role = 'student'").get(userId) as { id: number; name: string } | undefined;
-  if (!student) return { error: "Student not found" };
+  // Tutors: students in their own courses. Owner: any account except another owner's.
+  const student = d
+    .prepare(`SELECT id, name FROM users WHERE id = ? AND ${me.role === "owner" ? "role != 'owner'" : "role = 'student'"}`)
+    .get(userId) as { id: number; name: string } | undefined;
+  if (!student || (me.role !== "owner" && !canAccess(me, { userId }))) return { error: "Account not found" };
   const token = randomBytes(32).toString("base64url");
   const expires = new Date(Date.now() + RESET_HOURS * 3600_000).toISOString();
   d.exec("BEGIN");
@@ -197,5 +244,5 @@ export async function resetPassword(_prev: FormState, fd: FormData): Promise<For
     throw e;
   }
   await createSession(row.user_id);
-  redirect(user.role === "tutor" ? "/tutor" : "/student");
+  redirect(homeFor(user.role as Role));
 }

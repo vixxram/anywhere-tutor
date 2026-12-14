@@ -37,15 +37,21 @@ async function Header() {
         <Link href="/" className="font-semibold text-indigo-800">Anywhere Tutor</Link>
         {user?.role === "student" && (
           <>
-            <Link href="/student" className="text-stone-600 hover:text-stone-900">My course</Link>
+            <Link href="/student" className="text-stone-600 hover:text-stone-900">Home</Link>
             <Link href="/student/mocks" className="text-stone-600 hover:text-stone-900">Mock exams</Link>
             <Link href="/student/progress" className="text-stone-600 hover:text-stone-900">Progress</Link>
             <Link href="/student/fees" className="text-stone-600 hover:text-stone-900">Fees</Link>
           </>
         )}
-        {user?.role === "tutor" && (
+        {user?.role === "owner" && (
           <>
-            <Link href="/tutor" className="text-stone-600 hover:text-stone-900">Marking</Link>
+            <Link href="/owner" className="text-stone-600 hover:text-stone-900">Overview</Link>
+            <Link href="/owner/people" className="text-stone-600 hover:text-stone-900">People</Link>
+          </>
+        )}
+        {(user?.role === "tutor" || user?.role === "owner") && (
+          <>
+            <Link href="/tutor" className="text-stone-600 hover:text-stone-900">{user.role === "owner" ? "Tutor view" : "Today"}</Link>
             <Link href="/tutor/topics" className="text-stone-600 hover:text-stone-900">Content</Link>
             <Link href="/tutor/mocks" className="text-stone-600 hover:text-stone-900">Mock exams</Link>
             <Link href="/tutor/students" className="text-stone-600 hover:text-stone-900">Students</Link>

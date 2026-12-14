@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getDb } from "./db";
 import { LEGAL_VERSIONS, type LegalDoc } from "@/content/legal";
 
-export type Role = "student" | "tutor";
+export type Role = "student" | "tutor" | "owner";
 export interface User {
   id: number;
   email: string;
@@ -53,12 +53,20 @@ export async function currentUser(): Promise<User | null> {
   return row ?? null;
 }
 
-/** Use at the top of every protected page and every server action. */
+export function homeFor(role: Role): string {
+  return role === "owner" ? "/owner" : role === "tutor" ? "/tutor" : "/student";
+}
+
+/**
+ * Use at the top of every protected page and every server action.
+ * The owner may also use the tutor area (for every course).
+ */
 export async function requireUser(role?: Role): Promise<User> {
   const user = await currentUser();
   if (!user) redirect("/login");
   if (missingConsents(user.id).length > 0) redirect("/consent");
-  if (role && user.role !== role) redirect(user.role === "tutor" ? "/tutor" : "/student");
+  const allowed = !role || user.role === role || (role === "tutor" && user.role === "owner");
+  if (!allowed) redirect(homeFor(user.role));
   return user;
 }
 
