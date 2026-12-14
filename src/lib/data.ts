@@ -107,11 +107,20 @@ export async function tutorStats() {
     .get() as { released: number; avg_seconds: number | null; unedited: number | null };
 }
 
-export type ImportRow = { id: number; filename: string; status: "processing" | "ready" | "failed"; error: string | null; topic_id: number | null; created_at: string };
+export type ImportRow = {
+  id: number;
+  filename: string;
+  kind: "notes" | "past_paper";
+  status: "processing" | "ready" | "failed";
+  error: string | null;
+  topic_id: number | null;
+  summary: string | null;
+  created_at: string;
+};
 
 export async function listImports(): Promise<ImportRow[]> {
   await connection();
-  return getDb().prepare("SELECT id, filename, status, error, topic_id, created_at FROM imports ORDER BY id DESC LIMIT 20").all() as unknown as ImportRow[];
+  return getDb().prepare("SELECT id, filename, kind, status, error, topic_id, summary, created_at FROM imports ORDER BY id DESC LIMIT 20").all() as unknown as ImportRow[];
 }
 
 export async function studentCount(): Promise<number> {
@@ -207,11 +216,12 @@ export async function tutorStudentOverview() {
               SUM(CASE WHEN s.status = 'released' THEN 1 ELSE 0 END) AS released,
               AVG(CASE WHEN s.status = 'released' THEN s.final_mark END) AS avg_mark,
               MAX(s.created_at) AS last_answer,
-              (SELECT COUNT(*) FROM mock_attempts a WHERE a.user_id = u.id AND a.submitted_at IS NOT NULL) AS mocks_done
+              (SELECT COUNT(*) FROM mock_attempts a WHERE a.user_id = u.id AND a.submitted_at IS NOT NULL) AS mocks_done,
+              EXISTS (SELECT 1 FROM password_resets r WHERE r.user_id = u.id AND r.token_hash IS NULL AND r.used_at IS NULL) AS reset_requested
        FROM users u LEFT JOIN submissions s ON s.user_id = u.id
        WHERE u.role = 'student' GROUP BY u.id ORDER BY u.name`,
     )
-    .all() as { id: number; name: string; email: string; created_at: string; answered: number; released: number; avg_mark: number | null; last_answer: string | null; mocks_done: number }[];
+    .all() as { id: number; name: string; email: string; created_at: string; answered: number; released: number; avg_mark: number | null; last_answer: string | null; mocks_done: number; reset_requested: number }[];
 }
 
 export async function listAttemptSubmissions(attemptId: number, userId: number): Promise<SubmissionRow[]> {
@@ -230,4 +240,56 @@ export async function aiSpendThisMonth() {
        WHERE created_at >= strftime('%Y-%m-01 00:00:00', 'now')`,
     )
     .get() as { calls: number; usd: number };
+}
+
+// ---------- Fees (recorded by hand until the payment portal exists) ----------
+
+export type InstalmentRow = {
+  id: number;
+  enrolment_id: number;
+  number: number;
+  due_on: string;
+  amount_cents: number;
+  status: "due" | "paid" | "overdue" | "waived";
+  paid_at: string | null;
+  provider_ref: string | null;
+  overdue: number; // computed: due and past its date
+};
+
+const INSTALMENT_SELECT = `SELECT i.*, (i.status = 'due' AND i.due_on < date('now')) AS overdue FROM instalments i`;
+
+export async function getCourse() {
+  await connection();
+  return getDb().prepare("SELECT * FROM courses ORDER BY id LIMIT 1").get() as {
+    id: number;
+    title: string;
+    fee_total_cents: number | null;
+    currency: string;
+    instalment_count: number | null;
+    starts_on: string | null;
+  };
+}
+
+export async function feesOverview() {
+  await connection();
+  const d = getDb();
+  const students = d
+    .prepare(
+      `SELECT e.id AS enrolment_id, e.status, e.fee_total_cents, e.instalment_count, u.id AS user_id, u.name, u.email
+       FROM enrolments e JOIN users u ON u.id = e.user_id ORDER BY u.name`,
+    )
+    .all() as { enrolment_id: number; status: string; fee_total_cents: number | null; instalment_count: number | null; user_id: number; name: string; email: string }[];
+  const instalments = d.prepare(`${INSTALMENT_SELECT} ORDER BY i.enrolment_id, i.number`).all() as unknown as InstalmentRow[];
+  return students.map((s) => ({ ...s, instalments: instalments.filter((i) => i.enrolment_id === s.enrolment_id) }));
+}
+
+export async function studentFees(userId: number) {
+  await connection();
+  const d = getDb();
+  const e = d.prepare("SELECT id, fee_total_cents, instalment_count FROM enrolments WHERE user_id = ? ORDER BY id LIMIT 1").get(userId) as
+    | { id: number; fee_total_cents: number | null; instalment_count: number | null }
+    | undefined;
+  if (!e) return null;
+  const instalments = d.prepare(`${INSTALMENT_SELECT} WHERE i.enrolment_id = ? ORDER BY i.number`).all(e.id) as unknown as InstalmentRow[];
+  return { ...e, instalments };
 }

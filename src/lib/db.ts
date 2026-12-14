@@ -179,6 +179,23 @@ CREATE TABLE IF NOT EXISTS helper_questions (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+-- One-time password reset links. Only the hash of the token is stored.
+-- requested_at without a token: a student asked for a reset and the tutor should issue a link.
+CREATE TABLE IF NOT EXISTS password_resets (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash TEXT UNIQUE,
+  expires_at TEXT,
+  used_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+-- Failed sign-ins, to slow down password guessing.
+CREATE TABLE IF NOT EXISTS login_failures (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS login_failures_email ON login_failures (email, created_at);
 -- Tutor PDF uploads, turned into draft topics by Claude.
 CREATE TABLE IF NOT EXISTS imports (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -216,6 +233,13 @@ function migrate(d: DatabaseSync) {
   addColumn("submissions", "mock_attempt_id", "mock_attempt_id INTEGER REFERENCES mock_attempts(id)");
   // The tutor's own mark out of 100, set when releasing feedback.
   addColumn("submissions", "final_mark", "final_mark INTEGER");
+  // 'notes' (a topic's notes) or 'past_paper' (a past exam paper).
+  addColumn("imports", "kind", "kind TEXT NOT NULL DEFAULT 'notes'");
+  // For questions from a past paper, e.g. "Bar Exam 2023, Criminal Law, Q3".
+  addColumn("questions", "paper_label", "paper_label TEXT");
+  addColumn("questions", "import_id", "import_id INTEGER REFERENCES imports(id) ON DELETE SET NULL");
+  // What an import produced, shown in the imports list.
+  addColumn("imports", "summary", "summary TEXT");
 }
 
 /** One course for the pilot. Fee and instalments are set when payments are built. */

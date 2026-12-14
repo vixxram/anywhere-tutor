@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "reset-link": "node scripts/reset-link.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

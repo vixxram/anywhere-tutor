@@ -40,6 +40,7 @@ async function Header() {
             <Link href="/student" className="text-stone-600 hover:text-stone-900">My course</Link>
             <Link href="/student/mocks" className="text-stone-600 hover:text-stone-900">Mock exams</Link>
             <Link href="/student/progress" className="text-stone-600 hover:text-stone-900">Progress</Link>
+            <Link href="/student/fees" className="text-stone-600 hover:text-stone-900">Fees</Link>
           </>
         )}
         {user?.role === "tutor" && (
@@ -48,6 +49,7 @@ async function Header() {
             <Link href="/tutor/topics" className="text-stone-600 hover:text-stone-900">Content</Link>
             <Link href="/tutor/mocks" className="text-stone-600 hover:text-stone-900">Mock exams</Link>
             <Link href="/tutor/students" className="text-stone-600 hover:text-stone-900">Students</Link>
+            <Link href="/tutor/fees" className="text-stone-600 hover:text-stone-900">Fees</Link>
           </>
         )}
         <span className="ml-auto flex items-center gap-4">

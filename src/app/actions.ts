@@ -9,7 +9,8 @@ import { revalidatePath } from "next/cache";
 import { DATA_DIR, getDb, insertTopic } from "@/lib/db";
 import { getAttempt, getLibrary, getMockPaper, getQuestion, getSubmission } from "@/lib/data";
 import { cleanTranscript } from "@/lib/transcript";
-import { askHelper, draftFeedback, importNotesPdf, markAnswer } from "@/lib/ai";
+import { generateSchedule } from "@/lib/billing";
+import { askHelper, draftFeedback, draftOutline, importNotesPdf, importPastPaperPdf, markAnswer } from "@/lib/ai";
 import { checkCitations } from "@/lib/citations";
 import { requireUser } from "@/lib/auth";
 import type { Marking, QuestionLevel } from "@/lib/types";
@@ -168,6 +169,19 @@ const MAX_PDF_BYTES = 25 * 1024 * 1024; // the API's request cap is 32 MB includ
 
 export async function uploadNotesPdf(fd: FormData) {
   const user = await requireUser("tutor");
+  const { importId, stored, filename } = await saveUploadedPdf(fd, user.id, "notes");
+  after(() => processImport(importId, stored, filename));
+  revalidatePath("/tutor/topics");
+}
+
+export async function uploadPastPaperPdf(fd: FormData) {
+  const user = await requireUser("tutor");
+  const { importId, stored, filename } = await saveUploadedPdf(fd, user.id, "past_paper");
+  after(() => processPastPaperImport(importId, stored, filename));
+  revalidatePath("/tutor/topics");
+}
+
+async function saveUploadedPdf(fd: FormData, userId: number, kind: "notes" | "past_paper") {
   const file = fd.get("pdf");
   if (!(file instanceof File) || file.size === 0) throw new Error("Choose a PDF file");
   if (file.size > MAX_PDF_BYTES) throw new Error("The PDF is larger than 25 MB. Split it into smaller files.");
@@ -179,12 +193,114 @@ export async function uploadNotesPdf(fd: FormData) {
   fs.writeFileSync(stored, bytes);
   const filename = file.name.slice(0, 200);
   const { lastInsertRowid } = getDb()
-    .prepare("INSERT INTO imports (filename, stored_path, created_by) VALUES (?, ?, ?)")
-    .run(filename, stored, user.id);
-  const importId = Number(lastInsertRowid);
+    .prepare("INSERT INTO imports (filename, stored_path, created_by, kind) VALUES (?, ?, ?, ?)")
+    .run(filename, stored, userId, kind);
+  return { importId: Number(lastInsertRowid), stored, filename };
+}
 
-  after(() => processImport(importId, stored, filename));
-  revalidatePath("/tutor/topics");
+const UNSORTED_SLUG = "past-papers-unsorted";
+const NO_OUTLINE = "Not written yet. Write the model answer outline before approving this question or using it in a mock: the AI marking needs it.";
+
+/** Past paper PDF -> draft exam-style questions, each filed under the topic it tests. */
+async function processPastPaperImport(importId: number, stored: string, filename: string) {
+  const d = getDb();
+  try {
+    const topics = d.prepare("SELECT id, title, course FROM topics WHERE slug != ?").all(UNSORTED_SLUG) as { id: number; title: string; course: string }[];
+    const paper = await importPastPaperPdf(fs.readFileSync(stored).toString("base64"), filename, topics);
+    const known = new Set(topics.map((t) => t.id));
+
+    // Draft model answer outlines from each matched topic's library (outside the transaction: slow).
+    const drafts = [];
+    for (const q of paper.questions) {
+      const topicId = known.has(q.topic_id) ? q.topic_id : 0;
+      let outline = NO_OUTLINE;
+      if (topicId) {
+        try {
+          const o = await draftOutline(await getLibrary(topicId), q.prompt);
+          outline = o.gaps.trim() ? `${o.outline}\n\nNot covered in the course notes: ${o.gaps}` : o.outline;
+        } catch (e) {
+          console.error("Outline draft failed", importId, q.number, e);
+        }
+      }
+      drafts.push({ ...q, topicId, outline });
+    }
+
+    d.exec("BEGIN");
+    try {
+      let unsortedId = 0;
+      if (drafts.some((q) => !q.topicId)) {
+        const existing = d.prepare("SELECT id FROM topics WHERE slug = ?").get(UNSORTED_SLUG) as { id: number } | undefined;
+        if (existing) unsortedId = existing.id;
+        else {
+          const course = d.prepare("SELECT id FROM courses ORDER BY id LIMIT 1").get() as { id: number };
+          unsortedId = Number(
+            d
+              .prepare("INSERT INTO topics (course_id, slug, course, title, summary, status) VALUES (?, ?, ?, ?, ?, 'draft')")
+              .run(course.id, UNSORTED_SLUG, "Past papers", "Past paper questions to sort", "Questions from imported past papers that don't fit an existing topic yet. Move each one to its topic.")
+              .lastInsertRowid,
+          );
+        }
+      }
+      const ins = d.prepare(
+        "INSERT INTO questions (topic_id, level, prompt, outline, status, source, paper_label, import_id) VALUES (?, 'exam', ?, ?, 'draft', 'past_paper', ?, ?)",
+      );
+      for (const q of drafts) {
+        ins.run(q.topicId || unsortedId, q.prompt, q.outline, `${paper.paper_label}, Q${q.number}`.slice(0, 300), importId);
+      }
+      const matched = drafts.filter((q) => q.topicId).length;
+      const summary = [
+        paper.paper_label,
+        `${drafts.length} questions added as drafts`,
+        matched < drafts.length ? `${drafts.length - matched} to sort` : "",
+        paper.answers_required ? `answer ${paper.answers_required}` : "",
+        paper.duration_minutes ? `${paper.duration_minutes} min` : "",
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      d.prepare("UPDATE imports SET status = 'ready', summary = ?, topic_id = ? WHERE id = ?").run(summary, unsortedId || null, importId);
+      d.exec("COMMIT");
+    } catch (e) {
+      d.exec("ROLLBACK");
+      throw e;
+    }
+  } catch (e) {
+    console.error("Past paper import failed", importId, e);
+    d.prepare("UPDATE imports SET status = 'failed', error = ? WHERE id = ?").run(
+      e instanceof Error ? e.message.slice(0, 500) : "Import failed",
+      importId,
+    );
+  }
+}
+
+/** Turn an imported past paper into a draft mock paper with the same questions. */
+export async function createMockFromImport(fd: FormData) {
+  await requireUser("tutor");
+  const importId = intField(fd, "import_id");
+  const d = getDb();
+  const imp = d.prepare("SELECT summary FROM imports WHERE id = ? AND kind = 'past_paper' AND status = 'ready'").get(importId) as
+    | { summary: string | null }
+    | undefined;
+  if (!imp) throw new Error("Import not found");
+  const qs = d.prepare("SELECT id, paper_label FROM questions WHERE import_id = ? ORDER BY id").all(importId) as { id: number; paper_label: string }[];
+  if (qs.length === 0) throw new Error("This paper has no questions left");
+  const title = `Mock: ${(imp.summary ?? "Past paper").split(" · ")[0]}`.slice(0, 200);
+  const course = d.prepare("SELECT id FROM courses ORDER BY id LIMIT 1").get() as { id: number };
+  let paperId = 0;
+  d.exec("BEGIN");
+  try {
+    paperId = Number(
+      d
+        .prepare("INSERT INTO mock_papers (course_id, title, instructions, duration_minutes, answers_required) VALUES (?, ?, ?, ?, ?)")
+        .run(course.id, title, "Answer FOUR questions. All questions carry equal marks.", 180, Math.min(4, qs.length)).lastInsertRowid,
+    );
+    const ins = d.prepare("INSERT INTO mock_paper_questions (paper_id, question_id, position) VALUES (?, ?, ?)");
+    qs.forEach((q, i) => ins.run(paperId, q.id, i + 1));
+    d.exec("COMMIT");
+  } catch (e) {
+    d.exec("ROLLBACK");
+    throw e;
+  }
+  redirect(`/tutor/mocks/${paperId}`);
 }
 
 async function processImport(importId: number, stored: string, filename: string) {
@@ -267,10 +383,13 @@ export async function saveQuestion(fd: FormData) {
   const status = fd.get("status") === "approved" ? "approved" : "draft";
   const id = Number(fd.get("question_id") || 0);
   const d = getDb();
+  const moveTo = Number(fd.get("move_to_topic_id") || 0);
+  if (moveTo > 0 && moveTo !== topicId && !d.prepare("SELECT 1 FROM topics WHERE id = ?").get(moveTo)) throw new Error("Topic not found");
   if (id > 0) {
-    d.prepare("UPDATE questions SET level = ?, prompt = ?, outline = ?, status = ? WHERE id = ? AND topic_id = ?").run(
-      level, prompt, outline, status, id, topicId,
+    d.prepare("UPDATE questions SET level = ?, prompt = ?, outline = ?, status = ?, topic_id = ? WHERE id = ? AND topic_id = ?").run(
+      level, prompt, outline, status, moveTo > 0 ? moveTo : topicId, id, topicId,
     );
+    if (moveTo > 0 && moveTo !== topicId) revalidatePath(`/tutor/topics/${moveTo}`);
   } else {
     d.prepare("INSERT INTO questions (topic_id, level, prompt, outline, status, source) VALUES (?, ?, ?, ?, ?, 'tutor')").run(
       topicId, level, prompt, outline, status,
@@ -496,4 +615,67 @@ export async function submitMockAttempt(fd: FormData) {
     for (const id of ids) await runMarking(id).catch((e) => console.error("AI marking failed", id, e));
   });
   redirect(`/student/mocks/attempts/${attemptId}`);
+}
+
+// ---------- Fees: plan, schedules, payments recorded by hand ----------
+
+export async function saveFeePlan(fd: FormData) {
+  await requireUser("tutor");
+  const rupees = Number(String(fd.get("fee_total") ?? "").replace(/[,\s]/g, ""));
+  if (!Number.isFinite(rupees) || rupees <= 0 || rupees > 10_000_000) throw new Error("Enter the whole-course fee in rupees");
+  const count = intField(fd, "instalment_count");
+  if (count > 24) throw new Error("At most 24 instalments");
+  const startsOn = optionalDate(fd, "starts_on");
+  if (!startsOn) throw new Error("Choose the date the first instalment is due");
+  getDb()
+    .prepare("UPDATE courses SET fee_total_cents = ?, instalment_count = ?, starts_on = ? WHERE id = (SELECT id FROM courses ORDER BY id LIMIT 1)")
+    .run(Math.round(rupees * 100), count, startsOn);
+  revalidatePath("/tutor/fees");
+}
+
+/** Give every active student without a schedule one, from the current course plan. */
+export async function generateSchedules() {
+  await requireUser("tutor");
+  const d = getDb();
+  const course = d.prepare("SELECT id, fee_total_cents, instalment_count, starts_on FROM courses ORDER BY id LIMIT 1").get() as {
+    id: number;
+    fee_total_cents: number | null;
+    instalment_count: number | null;
+    starts_on: string | null;
+  };
+  if (!course.fee_total_cents || !course.instalment_count || !course.starts_on) throw new Error("Save the fee plan first");
+  d.exec("BEGIN");
+  try {
+    // Students who enrolled before the plan was set get the current plan.
+    d.prepare(
+      "UPDATE enrolments SET fee_total_cents = ?, instalment_count = ? WHERE course_id = ? AND (fee_total_cents IS NULL OR instalment_count IS NULL)",
+    ).run(course.fee_total_cents, course.instalment_count, course.id);
+    const ids = d
+      .prepare("SELECT id FROM enrolments WHERE course_id = ? AND status = 'active' AND id NOT IN (SELECT enrolment_id FROM instalments)")
+      .all(course.id) as { id: number }[];
+    for (const { id } of ids) generateSchedule(d, id);
+    d.exec("COMMIT");
+  } catch (e) {
+    d.exec("ROLLBACK");
+    throw e;
+  }
+  revalidatePath("/tutor/fees");
+}
+
+export async function recordInstalment(fd: FormData) {
+  await requireUser("tutor");
+  const id = intField(fd, "instalment_id");
+  const action = String(fd.get("action"));
+  const ref = String(fd.get("ref") ?? "").trim().slice(0, 200) || null;
+  const d = getDb();
+  if (action === "paid") {
+    d.prepare("UPDATE instalments SET status = 'paid', paid_at = datetime('now'), provider = 'manual', provider_ref = ? WHERE id = ?").run(ref, id);
+  } else if (action === "waived") {
+    d.prepare("UPDATE instalments SET status = 'waived', paid_at = NULL, provider = 'manual', provider_ref = ? WHERE id = ?").run(ref, id);
+  } else if (action === "undo") {
+    d.prepare("UPDATE instalments SET status = 'due', paid_at = NULL, provider = NULL, provider_ref = NULL WHERE id = ?").run(id);
+  } else {
+    throw new Error("Invalid action");
+  }
+  revalidatePath("/tutor/fees");
 }
