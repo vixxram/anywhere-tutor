@@ -2,7 +2,7 @@
 
 Bar exam preparation for Mauritian law graduates: the tutor's notes, exam-style practice, and feedback that AI drafts and the tutor approves before students see it.
 
-This is the first slice of the pilot MVP described in the build strategy. It covers one topic from the coach's Criminal Procedure notes (Criminal Investigation and Arrest) end to end.
+The pilot MVP described in the build strategy. It is seeded with one topic from the coach's Criminal Procedure notes (Criminal Investigation and Arrest).
 
 ## What works
 
@@ -19,7 +19,10 @@ This is the first slice of the pilot MVP described in the build strategy. It cov
 - Course hub: the topic's notes in ten subtopics, its 29 authorities, and practice questions at three levels (recall, scenario, exam-style).
 - Answer a question and submit it to the tutor.
 - Study helper: asks Claude about the topic; answers come only from the course library, with any case not in the library flagged.
-- See feedback and a corrected answer once the tutor releases them.
+- See feedback, a corrected answer and the tutor's mark once the tutor releases them.
+- Mock exams: sit a timed paper (e.g. answer 4 of 6 in 180 minutes). A countdown runs from the server-set deadline, answers are saved in the browser as the student types, the paper hands itself in when time runs out, and anything sent more than 2 minutes late is flagged.
+- Class recordings on each topic: a link to the video and the transcript.
+- Progress page: answers written, tutor marks per topic, and topics to focus on (average below 50 or not yet attempted).
 
 **Tutor**
 - Upload a topic's notes as a PDF (scanned is fine, up to 25 MB). Claude transcribes it into sections, lists every case and statute, drafts practice questions with model-answer outlines, and lists inconsistencies to check. The result is a draft topic.
@@ -27,6 +30,10 @@ This is the first slice of the pilot MVP described in the build strategy. It cov
 - Marking queue with three pilot measures: answers waiting, average minutes per script, and how many AI drafts were released without edits.
 - AI first marking against the model-answer outline: issues found, partial or missed; authorities used well or badly; a provisional grade.
 - Citation check: any case the student cites that is not in the course library is flagged (the seeded sample answer cites an invented "R v Smith" to show this).
+- Mock papers: build a paper from any questions in the course (draft questions stay out of open practice, so they can be kept for mocks), set the time and the number to answer, publish. Mock answers go into the same marking queue, labelled with the paper.
+- Class recordings: add a recording link and a transcript (upload Zoom's .vtt captions file, or paste text). Transcripts marked "Use for AI" become part of the topic's library for the study helper, the marking and the citation checker.
+- Students page: each student's answers, marks, mocks sat and last activity.
+- AI cost estimate for the month on the dashboard, from the token usage of every call.
 - The marking loop: start review (starts the timer), write a few words of notes, have Claude turn them into formal feedback and a corrected answer, edit, then approve and release.
 
 ## Run it
@@ -51,7 +58,20 @@ Open http://localhost:3000. The database is created and seeded on first request 
 - Outputs are structured (Zod schemas), so marking always lists every outline issue.
 - `src/lib/citations.ts` scans answers and AI output for "X v Y" case names and flags anything not in the library.
 - Nothing the AI writes about a student's answer reaches the student until the tutor approves it.
-- Model: `claude-opus-5-5`, with server-side refusal fallback enabled.
+- Case names said in a class transcript count as "in the library" for the citation checker, labelled as such.
+
+## AI models and cost
+
+The default is the low-cost setup:
+
+| Task | Default model | Why |
+| --- | --- | --- |
+| Study helper (students, high volume) | `claude-haiku-5-5` | Cheapest; answers short questions from the notes |
+| First marking, feedback drafts, PDF import (tutor) | `claude-sonnet-5-5` | Better legal reasoning, still half the price of Opus; the tutor reviews all of it |
+
+Switch any task with an environment variable: `AI_MODEL` (all tasks), or `AI_MODEL_HELPER`, `AI_MODEL_MARKING`, `AI_MODEL_FEEDBACK`, `AI_MODEL_IMPORT`, e.g. `AI_MODEL_MARKING=claude-opus-5-5` if marking quality needs a lift.
+
+Cost controls: output caps per request (4k tokens for the helper, 12k for marking and feedback), prompt caching of the topic library, class transcripts capped at about 50k tokens per request (most recent classes first), and a limit of `HELPER_DAILY_LIMIT` study helper questions per student per 24 hours (default 30). Sonnet uses server-side refusal fallback; Haiku has none, so a refusal there shows an error.
 
 ## Code map
 
@@ -67,4 +87,4 @@ Open http://localhost:3000. The database is created and seeded on first request 
 
 ## Not built yet
 
-Payment portal (instalment schedule generation, card/mobile payments), the .mu domain and hosting, password reset by email, sign-in rate limiting, Zoom recordings and transcripts, timed 4-of-6 mock papers, past-paper import, French.
+Payment portal (instalment schedule generation, card/mobile payments), the .mu domain and hosting, password reset by email, sign-in rate limiting, automatic Zoom import (recordings are linked and transcripts uploaded by hand for now), past-paper import, French.

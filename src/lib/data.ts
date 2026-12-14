@@ -1,7 +1,7 @@
 import "server-only";
 import { connection } from "next/server";
 import { getDb } from "./db";
-import type { Authority, Question, Submission, Subtopic, Topic } from "./types";
+import type { Authority, MockAttempt, MockPaper, Question, Recording, Submission, Subtopic, Topic } from "./types";
 
 // node:sqlite is synchronous, so wait for a request before querying
 // (otherwise Next.js would run these queries at build time).
@@ -30,7 +30,13 @@ export async function getTopic(id: number, { forTutor }: { forTutor: boolean }) 
        ORDER BY CASE level WHEN 'recall' THEN 1 WHEN 'scenario' THEN 2 ELSE 3 END, id`,
     )
     .all(id) as unknown as Question[];
-  return { topic, subtopics, authorities, questions };
+  const recordings = d
+    .prepare(
+      `SELECT * FROM recordings WHERE topic_id = ? ${forTutor ? "" : "AND status = 'published'"}
+       ORDER BY COALESCE(recorded_on, created_at), id`,
+    )
+    .all(id) as unknown as Recording[];
+  return { topic, subtopics, authorities, questions, recordings };
 }
 
 export async function getQuestion(id: number, { forTutor }: { forTutor: boolean }) {
@@ -50,14 +56,17 @@ export type SubmissionRow = Submission & {
   topic_id: number;
   topic_title: string;
   student_name: string;
+  mock_title: string | null;
 };
 
 const SUBMISSION_SELECT = `
-  SELECT s.*, q.prompt, q.level, q.topic_id, t.title AS topic_title, u.name AS student_name
+  SELECT s.*, q.prompt, q.level, q.topic_id, t.title AS topic_title, u.name AS student_name, mp.title AS mock_title
   FROM submissions s
   JOIN questions q ON q.id = s.question_id
   JOIN topics t ON t.id = q.topic_id
-  JOIN users u ON u.id = s.user_id`;
+  JOIN users u ON u.id = s.user_id
+  LEFT JOIN mock_attempts ma ON ma.id = s.mock_attempt_id
+  LEFT JOIN mock_papers mp ON mp.id = ma.paper_id`;
 
 export async function listSubmissions(opts: { userId?: number } = {}): Promise<SubmissionRow[]> {
   await connection();
@@ -76,11 +85,15 @@ export async function getSubmission(id: number, opts: { userId?: number } = {}):
   return row;
 }
 
-/** The AI's closed library for a topic (tutor view: includes drafts). */
+/**
+ * The AI's closed library for a topic: notes, authorities, and the transcripts
+ * of recordings the tutor marked "use for AI" (drafts included, so the tutor
+ * can add a transcript before sharing the video).
+ */
 export async function getLibrary(topicId: number) {
   const t = await getTopic(topicId, { forTutor: true });
   if (!t) throw new Error(`Topic ${topicId} not found`);
-  return t;
+  return { ...t, transcripts: t.recordings.filter((r) => r.include_in_ai && r.transcript.trim()) };
 }
 
 export async function tutorStats() {
@@ -104,4 +117,117 @@ export async function listImports(): Promise<ImportRow[]> {
 export async function studentCount(): Promise<number> {
   await connection();
   return (getDb().prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'student'").get() as { n: number }).n;
+}
+
+// ---------- Mock papers ----------
+
+export type MockPaperRow = MockPaper & { question_count: number };
+
+export async function listMockPapers({ forTutor }: { forTutor: boolean }): Promise<MockPaperRow[]> {
+  await connection();
+  return getDb()
+    .prepare(
+      `SELECT p.*, (SELECT COUNT(*) FROM mock_paper_questions m WHERE m.paper_id = p.id) AS question_count
+       FROM mock_papers p ${forTutor ? "" : "WHERE p.status = 'published'"} ORDER BY p.id DESC`,
+    )
+    .all() as unknown as MockPaperRow[];
+}
+
+export async function getMockPaper(id: number, { forTutor }: { forTutor: boolean }) {
+  await connection();
+  const d = getDb();
+  const paper = d.prepare("SELECT * FROM mock_papers WHERE id = ?").get(id) as unknown as MockPaper | undefined;
+  if (!paper || (!forTutor && paper.status !== "published")) return null;
+  const questions = d
+    .prepare(
+      `SELECT q.*, t.title AS topic_title FROM mock_paper_questions m
+       JOIN questions q ON q.id = m.question_id JOIN topics t ON t.id = q.topic_id
+       WHERE m.paper_id = ? ORDER BY m.position`,
+    )
+    .all(id) as unknown as (Question & { topic_title: string })[];
+  return { paper, questions };
+}
+
+/** Every question in the course, for the tutor to pick from when building a paper. */
+export async function listAllQuestions() {
+  await connection();
+  return getDb()
+    .prepare(
+      `SELECT q.*, t.title AS topic_title FROM questions q JOIN topics t ON t.id = q.topic_id
+       ORDER BY t.id, CASE q.level WHEN 'exam' THEN 1 WHEN 'scenario' THEN 2 ELSE 3 END, q.id`,
+    )
+    .all() as unknown as (Question & { topic_title: string })[];
+}
+
+export async function getAttempt(id: number, userId: number): Promise<MockAttempt | null> {
+  await connection();
+  const a = getDb().prepare("SELECT * FROM mock_attempts WHERE id = ? AND user_id = ?").get(id, userId) as unknown as
+    | MockAttempt
+    | undefined;
+  return a ?? null;
+}
+
+export async function listAttempts(userId: number) {
+  await connection();
+  return getDb()
+    .prepare(
+      `SELECT a.*, p.title FROM mock_attempts a JOIN mock_papers p ON p.id = a.paper_id
+       WHERE a.user_id = ? ORDER BY a.id DESC`,
+    )
+    .all(userId) as unknown as (MockAttempt & { title: string })[];
+}
+
+// ---------- Progress ----------
+
+/** Only tutor-released results count: AI marking the tutor hasn't approved is never shown to students. */
+export async function studentProgress(userId: number) {
+  await connection();
+  return getDb()
+    .prepare(
+      `SELECT t.id AS topic_id, t.title,
+              COUNT(s.id) AS answered,
+              SUM(CASE WHEN s.status = 'released' THEN 1 ELSE 0 END) AS released,
+              AVG(CASE WHEN s.status = 'released' THEN s.final_mark END) AS avg_mark,
+              MAX(s.created_at) AS last_answer
+       FROM topics t
+       LEFT JOIN questions q ON q.topic_id = t.id
+       LEFT JOIN submissions s ON s.question_id = q.id AND s.user_id = ?
+       WHERE t.status = 'published'
+       GROUP BY t.id ORDER BY t.id`,
+    )
+    .all(userId) as { topic_id: number; title: string; answered: number; released: number; avg_mark: number | null; last_answer: string | null }[];
+}
+
+export async function tutorStudentOverview() {
+  await connection();
+  return getDb()
+    .prepare(
+      `SELECT u.id, u.name, u.email, u.created_at,
+              COUNT(s.id) AS answered,
+              SUM(CASE WHEN s.status = 'released' THEN 1 ELSE 0 END) AS released,
+              AVG(CASE WHEN s.status = 'released' THEN s.final_mark END) AS avg_mark,
+              MAX(s.created_at) AS last_answer,
+              (SELECT COUNT(*) FROM mock_attempts a WHERE a.user_id = u.id AND a.submitted_at IS NOT NULL) AS mocks_done
+       FROM users u LEFT JOIN submissions s ON s.user_id = u.id
+       WHERE u.role = 'student' GROUP BY u.id ORDER BY u.name`,
+    )
+    .all() as { id: number; name: string; email: string; created_at: string; answered: number; released: number; avg_mark: number | null; last_answer: string | null; mocks_done: number }[];
+}
+
+export async function listAttemptSubmissions(attemptId: number, userId: number): Promise<SubmissionRow[]> {
+  await connection();
+  return getDb()
+    .prepare(`${SUBMISSION_SELECT} WHERE s.mock_attempt_id = ? AND s.user_id = ? ORDER BY s.id`)
+    .all(attemptId, userId) as unknown as SubmissionRow[];
+}
+
+/** Estimated Claude API spend for the current calendar month (UTC), in USD. */
+export async function aiSpendThisMonth() {
+  await connection();
+  return getDb()
+    .prepare(
+      `SELECT COUNT(*) AS calls, COALESCE(SUM(est_cost_usd), 0) AS usd FROM ai_usage
+       WHERE created_at >= strftime('%Y-%m-01 00:00:00', 'now')`,
+    )
+    .get() as { calls: number; usd: number };
 }

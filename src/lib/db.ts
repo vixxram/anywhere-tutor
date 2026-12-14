@@ -119,6 +119,63 @@ CREATE TABLE IF NOT EXISTS submissions (
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   released_at TEXT
 );
+-- Recorded live classes. Transcripts become part of the topic's AI library,
+-- because about half of what the tutor teaches is said in class, not in the notes.
+CREATE TABLE IF NOT EXISTS recordings (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  topic_id INTEGER NOT NULL REFERENCES topics(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  recorded_on TEXT,
+  video_url TEXT,
+  transcript TEXT NOT NULL DEFAULT '',
+  include_in_ai INTEGER NOT NULL DEFAULT 1,
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','published')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+-- Timed mock papers in the exam format: answer N of the questions.
+CREATE TABLE IF NOT EXISTS mock_papers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  course_id INTEGER NOT NULL REFERENCES courses(id),
+  title TEXT NOT NULL,
+  instructions TEXT NOT NULL DEFAULT '',
+  duration_minutes INTEGER NOT NULL,
+  answers_required INTEGER NOT NULL DEFAULT 4,
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','published')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS mock_paper_questions (
+  paper_id INTEGER NOT NULL REFERENCES mock_papers(id) ON DELETE CASCADE,
+  question_id INTEGER NOT NULL REFERENCES questions(id),
+  position INTEGER NOT NULL,
+  PRIMARY KEY (paper_id, question_id)
+);
+CREATE TABLE IF NOT EXISTS mock_attempts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  paper_id INTEGER NOT NULL REFERENCES mock_papers(id),
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  started_at TEXT NOT NULL,
+  deadline_at TEXT NOT NULL,
+  submitted_at TEXT,
+  late INTEGER NOT NULL DEFAULT 0
+);
+-- One row per Claude API call, so the tutor can see what the AI costs.
+CREATE TABLE IF NOT EXISTS ai_usage (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  task TEXT NOT NULL,
+  model TEXT NOT NULL,
+  input_tokens INTEGER NOT NULL,
+  output_tokens INTEGER NOT NULL,
+  cache_read_tokens INTEGER NOT NULL DEFAULT 0,
+  cache_write_tokens INTEGER NOT NULL DEFAULT 0,
+  est_cost_usd REAL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+-- Study helper questions, counted for the per-student daily limit.
+CREATE TABLE IF NOT EXISTS helper_questions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 -- Tutor PDF uploads, turned into draft topics by Claude.
 CREATE TABLE IF NOT EXISTS imports (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -140,9 +197,22 @@ export function getDb(): DatabaseSync {
   db = new DatabaseSync(DB_PATH);
   db.exec("PRAGMA foreign_keys = ON;");
   db.exec(SCHEMA);
+  migrate(db);
   const row = db.prepare("SELECT COUNT(*) AS n FROM courses").get() as { n: number };
   if (row.n === 0) seed(db, criminalInvestigation);
   return db;
+}
+
+/** Columns added after a table was first created. Safe to run on every start. */
+function migrate(d: DatabaseSync) {
+  const addColumn = (table: string, column: string, ddl: string) => {
+    const cols = d.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+    if (!cols.some((c) => c.name === column)) d.exec(`ALTER TABLE ${table} ADD COLUMN ${ddl}`);
+  };
+  // Answers written inside a timed mock paper.
+  addColumn("submissions", "mock_attempt_id", "mock_attempt_id INTEGER REFERENCES mock_attempts(id)");
+  // The tutor's own mark out of 100, set when releasing feedback.
+  addColumn("submissions", "final_mark", "final_mark INTEGER");
 }
 
 /** One course for the pilot. Fee and instalments are set when payments are built. */

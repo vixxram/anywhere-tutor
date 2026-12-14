@@ -38,9 +38,19 @@ export function matchAuthority(caseName: string, library: Authority[]): Authorit
     });
 }
 
-export function checkCitations(text: string, library: Authority[]): CitationFlag[] {
+/**
+ * `classTexts` are the live-class transcripts in the library: a case the tutor
+ * discussed in class counts as known, so recent cases he teaches aren't flagged.
+ */
+export function checkCitations(text: string, library: Authority[], classTexts: string[] = []): CitationFlag[] {
+  const classTokens = new Set(classTexts.flatMap((t) => keyTokens(t)));
   return findCaseNames(text).map((name) => {
     const m = matchAuthority(name, library);
-    return { text: name, inLibrary: Boolean(m), matched: m ? `${m.name} ${m.citation}` : undefined };
+    if (m) return { text: name, inLibrary: true, matched: `${m.name} ${m.citation}` };
+    const tokens = keyTokens(name);
+    if (tokens.length > 0 && tokens.every((t) => classTokens.has(t))) {
+      return { text: name, inLibrary: true, matched: "Mentioned in a class transcript (not in the notes)" };
+    }
+    return { text: name, inLibrary: false };
   });
 }

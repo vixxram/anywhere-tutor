@@ -35,11 +35,19 @@ async function Header() {
     <header className="border-b border-stone-200 bg-white">
       <nav className="mx-auto flex max-w-5xl items-center gap-6 px-6 py-3 text-sm">
         <Link href="/" className="font-semibold text-indigo-800">Anywhere Tutor</Link>
-        {user?.role === "student" && <Link href="/student" className="text-stone-600 hover:text-stone-900">My course</Link>}
+        {user?.role === "student" && (
+          <>
+            <Link href="/student" className="text-stone-600 hover:text-stone-900">My course</Link>
+            <Link href="/student/mocks" className="text-stone-600 hover:text-stone-900">Mock exams</Link>
+            <Link href="/student/progress" className="text-stone-600 hover:text-stone-900">Progress</Link>
+          </>
+        )}
         {user?.role === "tutor" && (
           <>
             <Link href="/tutor" className="text-stone-600 hover:text-stone-900">Marking</Link>
             <Link href="/tutor/topics" className="text-stone-600 hover:text-stone-900">Content</Link>
+            <Link href="/tutor/mocks" className="text-stone-600 hover:text-stone-900">Mock exams</Link>
+            <Link href="/tutor/students" className="text-stone-600 hover:text-stone-900">Students</Link>
           </>
         )}
         <span className="ml-auto flex items-center gap-4">

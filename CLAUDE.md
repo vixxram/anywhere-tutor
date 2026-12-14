@@ -12,5 +12,5 @@ Next.js 16 (App Router, server actions) + TypeScript + Tailwind 4, SQLite via `n
 - Legal text lives in `src/content/legal.ts`; bump `LEGAL_VERSIONS` on any change so users re-accept.
 - DB queries live in `src/lib/data.ts` and call `await connection()` first (sync driver; prevents build-time queries).
 - Mutations are server actions in `src/app/actions.ts`; validate every FormData field.
-- Default model `claude-opus-5-5`; structured outputs with Zod via `betaZodOutputFormat`.
+- Models are chosen per task in `src/lib/ai.ts` (`modelFor`): Haiku 5.5 for the study helper, Sonnet 5.5 for marking, feedback and import, overridable by env (the owner asked for the low-cost setup). Structured outputs with Zod via `betaZodOutputFormat`. Log every call with `logUsage`.
 - Check before committing: `npx tsc --noEmit`, `npm run lint`, `npm run build`.

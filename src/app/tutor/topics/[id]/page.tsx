@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 import { Card, LevelBadge, PageTitle } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
-import { deleteQuestion, saveQuestion, setTopicStatus, updateSubtopic, updateTopic } from "@/app/actions";
+import { deleteQuestion, deleteRecording, saveQuestion, saveRecording, setTopicStatus, updateSubtopic, updateTopic } from "@/app/actions";
 import { getTopic } from "@/lib/data";
-import type { Question } from "@/lib/types";
+import type { Question, Recording } from "@/lib/types";
 
 const field = "mt-1 w-full rounded-lg border border-stone-300 p-2 text-sm font-normal";
 
@@ -11,7 +11,7 @@ export default async function TutorTopic({ params }: PageProps<"/tutor/topics/[i
   const { id } = await params;
   const data = await getTopic(Number(id), { forTutor: true });
   if (!data) notFound();
-  const { topic, subtopics, authorities, questions } = data;
+  const { topic, subtopics, authorities, questions, recordings } = data;
   const approved = questions.filter((q) => q.status === "approved").length;
   const published = topic.status === "published";
 
@@ -57,6 +57,37 @@ export default async function TutorTopic({ params }: PageProps<"/tutor/topics/[i
             </form>
           </details>
         ))}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">Class recordings ({recordings.length})</h2>
+        <p className="text-sm text-stone-600">
+          Link the Zoom recording and add its transcript (upload Zoom&apos;s .vtt file, or paste text). With &quot;Use for AI&quot; ticked, the study helper and marking also draw on what you said in class.
+        </p>
+        {recordings.map((r) => (
+          <details key={r.id} className="rounded-xl border border-stone-200 bg-white shadow-sm">
+            <summary className="flex cursor-pointer items-center gap-3 px-5 py-3">
+              <span className="flex-1 text-sm font-medium">{r.title}</span>
+              <span className="text-xs text-stone-500">{r.recorded_on ?? ""}</span>
+              <span className="text-xs text-stone-500">{r.transcript ? `${Math.round(r.transcript.length / 1000)}k chars` : "no transcript"}</span>
+              <span className={`rounded-full px-2 py-0.5 text-xs ${r.status === "published" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
+                {r.status === "published" ? "Shared" : "Draft"}
+              </span>
+            </summary>
+            <div className="space-y-3 border-t border-stone-100 px-5 py-4">
+              <RecordingForm topicId={topic.id} r={r} />
+              <form action={deleteRecording}>
+                <input type="hidden" name="topic_id" value={topic.id} />
+                <input type="hidden" name="recording_id" value={r.id} />
+                <button className="text-xs text-red-700 hover:underline">Delete recording</button>
+              </form>
+            </div>
+          </details>
+        ))}
+        <details className="rounded-xl border border-dashed border-stone-300 bg-white">
+          <summary className="cursor-pointer px-5 py-3 font-medium text-indigo-700">+ Add a class recording</summary>
+          <div className="border-t border-stone-100 px-5 py-4"><RecordingForm topicId={topic.id} /></div>
+        </details>
       </section>
 
       <section className="space-y-3">
@@ -124,6 +155,30 @@ function QuestionForm({ topicId, q }: { topicId: number; q?: Question }) {
         <input type="checkbox" name="status" value="approved" defaultChecked={q?.status === "approved"} /> Approved: students can see it
       </label>
       <SubmitButton pending="Saving..." variant="secondary">{q ? "Save question" : "Add question"}</SubmitButton>
+    </form>
+  );
+}
+
+function RecordingForm({ topicId, r }: { topicId: number; r?: Recording }) {
+  return (
+    <form action={saveRecording} className="space-y-3">
+      <input type="hidden" name="topic_id" value={topicId} />
+      {r && <input type="hidden" name="recording_id" value={r.id} />}
+      <div className="grid gap-3 sm:grid-cols-[1fr_180px]">
+        <label className="block text-sm font-medium">Title<input name="title" defaultValue={r?.title} required placeholder="Class 3: arrest and detention" className={field} /></label>
+        <label className="block text-sm font-medium">Class date<input name="recorded_on" type="date" defaultValue={r?.recorded_on ?? ""} className={field} /></label>
+      </div>
+      <label className="block text-sm font-medium">Recording link (Zoom, Google Drive, YouTube unlisted...)<input name="video_url" type="url" defaultValue={r?.video_url ?? ""} placeholder="https://" className={field} /></label>
+      <label className="block text-sm font-medium">
+        Transcript file <span className="font-normal text-stone-500">(.vtt, .srt or .txt; replaces the text below)</span>
+        <input name="transcript_file" type="file" accept=".vtt,.srt,.txt,text/vtt,text/plain" className="mt-1 block text-sm font-normal" />
+      </label>
+      <label className="block text-sm font-medium">Transcript<textarea name="transcript" defaultValue={r?.transcript} rows={8} className={`${field} font-mono`} /></label>
+      <div className="flex flex-wrap gap-6 text-sm">
+        <label className="flex items-center gap-2"><input type="checkbox" name="include_in_ai" defaultChecked={r ? Boolean(r.include_in_ai) : true} /> Use for AI (study helper and marking)</label>
+        <label className="flex items-center gap-2"><input type="checkbox" name="status" value="published" defaultChecked={r?.status === "published"} /> Share with students</label>
+      </div>
+      <SubmitButton pending="Saving..." variant="secondary">{r ? "Save recording" : "Add recording"}</SubmitButton>
     </form>
   );
 }
