@@ -1,10 +1,12 @@
 import { notFound } from "next/navigation";
 import { Card, Markdown, PageTitle, StatusBadge } from "@/components/ui";
 import { getSubmission } from "@/lib/data";
+import { requireUser } from "@/lib/auth";
 
 export default async function StudentSubmission({ params }: PageProps<"/student/submissions/[id]">) {
   const { id } = await params;
-  const s = await getSubmission(Number(id));
+  const user = await requireUser("student");
+  const s = await getSubmission(Number(id), { userId: user.id });
   if (!s) notFound();
   const released = s.status === "released";
   return (

@@ -1,0 +1,20 @@
+import { redirect } from "next/navigation";
+import { Card, PageTitle } from "@/components/ui";
+import { ConsentForm } from "@/components/auth-forms";
+import { currentUser, missingConsents } from "@/lib/auth";
+
+export default async function ConsentPage() {
+  const user = await currentUser();
+  if (!user) redirect("/login");
+  const missing = missingConsents(user.id);
+  if (missing.length === 0) redirect(user.role === "tutor" ? "/tutor" : "/student");
+  return (
+    <div className="mx-auto max-w-md">
+      <PageTitle title="We've updated our policies" />
+      <Card>
+        <p className="mb-4 text-sm text-stone-600">Please read and accept the updated documents to keep using Anywhere Tutor.</p>
+        <ConsentForm docs={missing} />
+      </Card>
+    </div>
+  );
+}

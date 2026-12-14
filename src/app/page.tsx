@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { Card } from "@/components/ui";
-import { connection } from "next/server";
+import { redirect } from "next/navigation";
+import { currentUser } from "@/lib/auth";
 import { aiConfigured } from "@/lib/ai";
 
 export default async function Home() {
-  await connection();
+  const user = await currentUser();
+  if (user) redirect(user.role === "tutor" ? "/tutor" : "/student");
   return (
     <div className="space-y-8">
       <div>
@@ -15,16 +17,16 @@ export default async function Home() {
         </p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Link href="/student">
+        <Link href="/signup">
           <Card className="h-full hover:border-indigo-300">
-            <h2 className="text-lg font-semibold">I&apos;m a student</h2>
-            <p className="mt-1 text-sm text-stone-600">Course notes, practice questions, study helper, your feedback.</p>
+            <h2 className="text-lg font-semibold">New student</h2>
+            <p className="mt-1 text-sm text-stone-600">Create your account with the course code from your tutor.</p>
           </Card>
         </Link>
-        <Link href="/tutor">
+        <Link href="/login">
           <Card className="h-full hover:border-indigo-300">
-            <h2 className="text-lg font-semibold">I&apos;m the tutor</h2>
-            <p className="mt-1 text-sm text-stone-600">Review queue: AI first marking, your notes into formal feedback, approve and release.</p>
+            <h2 className="text-lg font-semibold">Sign in</h2>
+            <p className="mt-1 text-sm text-stone-600">Students and tutors.</p>
           </Card>
         </Link>
       </div>

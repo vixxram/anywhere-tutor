@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { Card, PageTitle, StatusBadge } from "@/components/ui";
 import { listSubmissions, listTopics } from "@/lib/data";
+import { requireUser } from "@/lib/auth";
 
 export default async function StudentHome() {
-  const [topics, subs] = await Promise.all([listTopics(), listSubmissions({ student: "Demo student" })]);
+  const user = await requireUser("student");
+  const [topics, subs] = await Promise.all([listTopics({ forTutor: false }), listSubmissions({ userId: user.id })]);
   return (
     <div className="space-y-8">
-      <PageTitle eyebrow="Student" title="Your course" />
+      <PageTitle eyebrow={`Welcome, ${user.name}`} title="Your course" />
       <div className="space-y-3">
         {topics.map((t) => (
           <Link key={t.id} href={`/student/topics/${t.id}`} className="block">

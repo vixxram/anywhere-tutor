@@ -6,7 +6,7 @@ import { getTopic } from "@/lib/data";
 
 export default async function TopicPage({ params }: PageProps<"/student/topics/[id]">) {
   const { id } = await params;
-  const data = await getTopic(Number(id));
+  const data = await getTopic(Number(id), { forTutor: false });
   if (!data) notFound();
   const { topic, subtopics, authorities, questions } = data;
   return (
