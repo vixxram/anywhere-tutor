@@ -8,7 +8,7 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
   const { id } = await params;
   const data = await getTopic(Number(id), { forTutor: false });
   if (!data) notFound();
-  const { topic, subtopics, authorities, questions } = data;
+  const { topic, subtopics, authorities, questions, recordings } = data;
   return (
     <div className="space-y-8">
       <PageTitle eyebrow={topic.course} title={topic.title} back={{ href: "/student", label: "Your course" }} />
@@ -28,6 +28,28 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
               </div>
             </details>
           ))}
+
+          {recordings.length > 0 && (
+            <>
+              <h2 className="pt-4 text-lg font-semibold">Class recordings</h2>
+              {recordings.map((r) => (
+                <details key={r.id} className="rounded-xl border border-stone-200 bg-white shadow-sm">
+                  <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-3">
+                    <span className="flex-1 font-medium">{r.title}</span>
+                    {r.recorded_on && <span className="text-xs text-stone-500">{r.recorded_on}</span>}
+                    {r.video_url && (
+                      <a href={r.video_url} target="_blank" rel="noopener noreferrer" className="text-sm text-indigo-700 underline">
+                        Watch
+                      </a>
+                    )}
+                  </summary>
+                  {r.transcript && (
+                    <div className="max-h-96 overflow-y-auto whitespace-pre-wrap border-t border-stone-100 px-5 py-4 text-sm leading-relaxed text-stone-700">{r.transcript}</div>
+                  )}
+                </details>
+              ))}
+            </>
+          )}
 
           <h2 className="pt-4 text-lg font-semibold">Practice questions</h2>
           {questions.map((q) => (

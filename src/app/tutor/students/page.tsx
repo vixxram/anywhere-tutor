@@ -1,0 +1,44 @@
+import { Card, PageTitle } from "@/components/ui";
+import { tutorStudentOverview } from "@/lib/data";
+
+export default async function TutorStudents() {
+  const rows = await tutorStudentOverview();
+  return (
+    <div className="space-y-6">
+      <PageTitle eyebrow="Tutor" title="Students" />
+      {rows.length === 0 ? (
+        <p className="text-sm text-stone-500">No students have signed up yet.</p>
+      ) : (
+        <Card className="overflow-x-auto p-0">
+          <table className="w-full text-sm">
+            <thead className="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-500">
+              <tr>
+                <th className="px-5 py-2">Student</th>
+                <th className="px-3 py-2">Answers</th>
+                <th className="px-3 py-2">Released</th>
+                <th className="px-3 py-2">Average mark</th>
+                <th className="px-3 py-2">Mocks sat</th>
+                <th className="px-3 py-2">Last active</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-stone-100">
+              {rows.map((r) => (
+                <tr key={r.id}>
+                  <td className="px-5 py-2">
+                    <p className="font-medium">{r.name}</p>
+                    <p className="text-xs text-stone-500">{r.email}</p>
+                  </td>
+                  <td className="px-3 py-2">{r.answered}</td>
+                  <td className="px-3 py-2">{r.released}</td>
+                  <td className={`px-3 py-2 ${r.avg_mark != null && r.avg_mark < 50 ? "font-medium text-amber-800" : ""}`}>{r.avg_mark == null ? "–" : Math.round(r.avg_mark)}</td>
+                  <td className="px-3 py-2">{r.mocks_done}</td>
+                  <td className="px-3 py-2 text-stone-500">{r.last_answer ? r.last_answer.slice(0, 10) : "–"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Card>
+      )}
+    </div>
+  );
+}

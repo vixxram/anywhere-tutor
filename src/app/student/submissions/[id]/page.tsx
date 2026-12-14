@@ -17,6 +17,8 @@ export default async function StudentSubmission({ params }: PageProps<"/student/
           <p className="text-sm">{s.prompt}</p>
           <StatusBadge status={s.status} studentView />
         </div>
+        {s.mock_title && <p className="mt-2 text-xs text-stone-500">Written in the mock exam: {s.mock_title}</p>}
+        {released && s.final_mark != null && <p className="mt-3 text-lg font-semibold">Mark: {s.final_mark}/100</p>}
       </Card>
       {!released && (
         <p className="rounded-lg border border-stone-200 bg-white p-4 text-sm text-stone-600">

@@ -27,6 +27,8 @@ export default async function ReviewPage({ params }: PageProps<"/tutor/submissio
         <StatusBadge status={s.status} />
         {s.review_started_at && s.status !== "released" && <span className="text-xs text-stone-500">Review timer running</span>}
         {s.tutor_seconds != null && <span className="text-xs text-stone-500">Took {(s.tutor_seconds / 60).toFixed(1)} min</span>}
+        {s.mock_title && <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-xs text-indigo-800">Mock exam: {s.mock_title}</span>}
+        {s.final_mark != null && <span className="text-xs font-medium text-stone-700">Mark: {s.final_mark}/100</span>}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -141,6 +143,10 @@ export default async function ReviewPage({ params }: PageProps<"/tutor/submissio
             <label className="block text-sm font-medium">
               Corrected answer
               <textarea name="corrected_answer" required rows={18} defaultValue={s.corrected_answer ?? ""} className="mt-1 w-full rounded-lg border border-stone-300 p-3 font-normal" />
+            </label>
+            <label className="block text-sm font-medium">
+              Mark out of 100 <span className="font-normal text-stone-500">(optional; shown to the student and used in progress tracking)</span>
+              <input name="final_mark" type="number" min={0} max={100} step={1} defaultValue={s.final_mark ?? ""} className="mt-1 block w-32 rounded-lg border border-stone-300 p-2 font-normal" />
             </label>
             <SubmitButton pending="Releasing...">Approve and release to student</SubmitButton>
           </form>

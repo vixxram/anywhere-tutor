@@ -2,15 +2,83 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
-import type { Authority, Marking, Question, Subtopic, Topic } from "./types";
+import { getDb } from "./db";
+import type { Authority, Marking, Question, Recording, Subtopic, Topic } from "./types";
 
 // All AI features answer only from the topic's closed library (the tutor's
 // notes and the authorities they cite). Nothing reaches a student without
 // tutor approval, except the study helper, which is grounded and cites sources.
 
-const MODEL = "claude-opus-5-5";
+// ---------- Models and cost controls ----------
+// Default is the low-cost setup: Claude Haiku 5.5 for the high-volume study
+// helper, Claude Sonnet 5.5 for the tutor-facing work where legal reasoning
+// matters (marking, feedback drafts, PDF import). Each task can be switched
+// with an environment variable, e.g. AI_MODEL_MARKING=claude-opus-5-5.
 
-export type Library = { topic: Topic; subtopics: Subtopic[]; authorities: Authority[] };
+export type AiTask = "helper" | "marking" | "feedback" | "import";
+
+const DEFAULT_MODELS: Record<AiTask, string> = {
+  helper: "claude-haiku-5-5",
+  marking: "claude-sonnet-5-5",
+  feedback: "claude-sonnet-5-5",
+  import: "claude-sonnet-5-5",
+};
+
+// Output caps per request (includes the model's thinking).
+const MAX_TOKENS: Record<AiTask, number> = { helper: 4000, marking: 12000, feedback: 12000, import: 64000 };
+
+export function modelFor(task: AiTask): string {
+  return process.env[`AI_MODEL_${task.toUpperCase()}`] || process.env.AI_MODEL || DEFAULT_MODELS[task];
+}
+
+/**
+ * Server-side refusal fallback exists for Sonnet 5.5, Opus 5/5.5 and Fable 5.x,
+ * not for Haiku. Send it only where it is accepted.
+ */
+function fallbackParams(model: string) {
+  return /^claude-(sonnet-5-5|opus-5|fable-5)/.test(model)
+    ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }
+    : {};
+}
+
+// USD per million tokens, for the estimate on the tutor dashboard only.
+const PRICES: Record<string, { input: number; output: number }> = {
+  "claude-haiku-5-5": { input: 0.1, output: 0.5 },
+  "claude-sonnet-5-5": { input: 2, output: 10 },
+  "claude-opus-5-5": { input: 4, output: 20 },
+};
+
+type Usage = {
+  input_tokens: number;
+  output_tokens: number;
+  cache_read_input_tokens?: number | null;
+  cache_creation_input_tokens?: number | null;
+};
+
+function logUsage(task: AiTask, model: string, u: Usage) {
+  try {
+    const p = PRICES[model];
+    const cacheRead = u.cache_read_input_tokens ?? 0;
+    const cacheWrite = u.cache_creation_input_tokens ?? 0;
+    const cost = p
+      ? (u.input_tokens * p.input + cacheRead * p.input * 0.1 + cacheWrite * p.input * 1.25 + u.output_tokens * p.output) / 1e6
+      : null;
+    getDb()
+      .prepare(
+        `INSERT INTO ai_usage (task, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens, est_cost_usd)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run(task, model, u.input_tokens, u.output_tokens, cacheRead, cacheWrite, cost);
+  } catch (e) {
+    console.error("Could not log AI usage", e);
+  }
+}
+
+export type Library = { topic: Topic; subtopics: Subtopic[]; authorities: Authority[]; transcripts?: Recording[] };
+
+// Keeps each request small and cheap (about 50k tokens of transcripts, the
+// most recent classes first); a 3.5-hour class is roughly 200k characters.
+const MAX_TRANSCRIPT_CHARS = 200_000;
 
 export function aiConfigured(): boolean {
   if (process.env.AI_DEMO_MODE === "1") return false;
@@ -26,13 +94,31 @@ function getClient() {
 function libraryText(lib: Library): string {
   const notes = lib.subtopics.map((s) => `### ${s.position}. ${s.title}\n${s.body}`).join("\n\n");
   const auth = lib.authorities.map((a) => `- [${a.kind}] ${a.name} ${a.citation}: ${a.note}`).join("\n");
+  let budget = MAX_TRANSCRIPT_CHARS;
+  const classes = [...(lib.transcripts ?? [])]
+    .reverse()
+    .map((r) => {
+      const text = r.transcript.slice(0, Math.max(0, budget));
+      budget -= text.length;
+      return text ? `<class_transcript title="${r.title}" date="${r.recorded_on ?? ""}">\n${text}\n</class_transcript>` : "";
+    })
+    .filter(Boolean)
+    .join("\n");
   return `<course_library topic="${lib.topic.title}" course="${lib.topic.course}">
 <tutor_notes>
 ${notes}
 </tutor_notes>
 <authorities>
 ${auth}
-</authorities>
+</authorities>${
+    classes
+      ? `
+<live_classes>
+Transcripts of the tutor's live classes. They are part of the course library: they add explanation, examples and recent cases that are not in the notes. Speech-to-text may misspell names; prefer the spelling in the notes and authorities when they match.
+${classes}
+</live_classes>`
+      : ""
+  }
 </course_library>`;
 }
 
@@ -50,20 +136,22 @@ function system(lib: Library): Anthropic.Beta.Messages.BetaTextBlockParam[] {
 }
 
 async function run<T extends z.ZodType>(
+  task: AiTask,
   lib: Library,
   schema: T,
   userText: string,
   effort: "low" | "medium" | "high",
 ): Promise<z.infer<T>> {
+  const model = modelFor(task);
   const response = await getClient().beta.messages.parse({
-    model: MODEL,
-    max_tokens: 16000,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
+    model,
+    max_tokens: MAX_TOKENS[task],
+    ...fallbackParams(model),
     system: system(lib),
     output_config: { effort, format: betaZodOutputFormat(schema) },
     messages: [{ role: "user", content: userText }],
   });
+  logUsage(task, model, response.usage);
   if (response.stop_reason === "refusal") {
     throw new Error("The AI declined this request. Please mark it manually.");
   }
@@ -103,6 +191,7 @@ const MarkingSchema = z.object({
 export async function markAnswer(lib: Library, q: Question, answer: string): Promise<Marking> {
   if (!aiConfigured()) return demoMarking(q);
   return run(
+    "marking",
     lib,
     MarkingSchema,
     `Mark this student answer for the tutor. This is a first marking that the tutor will review; be specific and fair.
@@ -120,7 +209,7 @@ ${answer}
 </student_answer>
 
 Compare the answer against the outline issue by issue. Judge application of law to the facts, not only recall. Note structure and whether there is a clear conclusion. Flag any authority the student cites that is not in the course library.`,
-    "high",
+    "medium",
   );
 }
 
@@ -144,6 +233,7 @@ export async function draftFeedback(
 ): Promise<{ feedback: string; corrected_answer: string }> {
   if (!aiConfigured()) return demoFeedback(tutorNotes);
   return run(
+    "feedback",
     lib,
     FeedbackSchema,
     `The tutor has reviewed a student's answer and written brief notes. Turn the tutor's notes into formal written feedback for the student, and write a corrected answer.
@@ -191,6 +281,7 @@ export async function askHelper(lib: Library, question: string) {
     };
   }
   return run(
+    "helper",
     lib,
     HelperSchema,
     `A student studying this topic asks the question below. Explain clearly as a tutor would, using only the course library, and cite the authorities you rely on. If the question goes beyond the course material, say so and suggest they raise it in the live class.
@@ -266,11 +357,11 @@ export type ImportedTopic = z.infer<typeof ImportSchema>;
 export async function importNotesPdf(pdfBase64: string, filename: string): Promise<ImportedTopic> {
   if (!aiConfigured()) throw new Error("Demo mode: add an Anthropic API key to import PDFs.");
   // Long output, so stream to avoid request timeouts.
+  const model = modelFor("import");
   const stream = getClient().beta.messages.stream({
-    model: MODEL,
-    max_tokens: 64000,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
+    model,
+    max_tokens: MAX_TOKENS.import,
+    ...fallbackParams(model),
     system: `You convert a law tutor's study notes for the Mauritian Bar examinations into structured course content. Preserve the tutor's wording, emphasis and order as closely as possible: this is a faithful transcription into sections, not a rewrite or summary. Keep every statutory reference, case name and citation exactly as written; never correct, add or invent an authority. The notes may be a scanned document; read every page.`,
     output_config: { effort: "high", format: betaZodOutputFormat(ImportSchema) },
     messages: [
@@ -287,6 +378,7 @@ export async function importNotesPdf(pdfBase64: string, filename: string): Promi
     ],
   });
   const response = await stream.finalMessage();
+  logUsage("import", model, response.usage);
   if (response.stop_reason === "refusal") throw new Error("The AI declined to process this document.");
   if (response.stop_reason === "max_tokens" || !response.parsed_output) {
     throw new Error("The document was too long to process in one go. Try splitting the PDF.");

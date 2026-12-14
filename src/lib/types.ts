@@ -67,6 +67,8 @@ export interface Submission {
   review_started_at: string | null;
   tutor_seconds: number | null;
   edited_by_tutor: number;
+  mock_attempt_id: number | null;
+  final_mark: number | null;
   created_at: string;
   released_at: string | null;
 }
@@ -87,4 +89,35 @@ export interface Marking {
   // added by the app, not the model:
   citation_check?: CitationFlag[];
   demo?: boolean;
+}
+
+export interface Recording {
+  id: number;
+  topic_id: number;
+  title: string;
+  recorded_on: string | null;
+  video_url: string | null;
+  transcript: string;
+  include_in_ai: number;
+  status: "draft" | "published";
+}
+
+export interface MockPaper {
+  id: number;
+  course_id: number;
+  title: string;
+  instructions: string;
+  duration_minutes: number;
+  answers_required: number;
+  status: "draft" | "published";
+}
+
+export interface MockAttempt {
+  id: number;
+  paper_id: number;
+  user_id: number;
+  started_at: string;
+  deadline_at: string;
+  submitted_at: string | null;
+  late: number;
 }
