@@ -6,7 +6,7 @@ import { randomUUID } from "node:crypto";
 import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { getDb, insertTopic } from "@/lib/db";
+import { DATA_DIR, getDb, insertTopic } from "@/lib/db";
 import { getAttempt, getLibrary, getMockPaper, getQuestion, getSubmission } from "@/lib/data";
 import { cleanTranscript } from "@/lib/transcript";
 import { askHelper, draftFeedback, importNotesPdf, markAnswer } from "@/lib/ai";
@@ -163,7 +163,7 @@ export async function approveAndRelease(fd: FormData) {
 
 // ---------- Tutor content: PDF import ----------
 
-const UPLOAD_DIR = path.join(process.cwd(), "data", "uploads");
+const UPLOAD_DIR = path.join(DATA_DIR, "uploads");
 const MAX_PDF_BYTES = 25 * 1024 * 1024; // the API's request cap is 32 MB including base64 overhead
 
 export async function uploadNotesPdf(fd: FormData) {
