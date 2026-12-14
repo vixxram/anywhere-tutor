@@ -19,6 +19,8 @@ export interface SeedTopic {
 
 export interface Topic {
   id: number;
+  course_id: number;
+  status: "draft" | "published";
   slug: string;
   course: string;
   title: string;
@@ -48,12 +50,14 @@ export interface Question {
   level: QuestionLevel;
   prompt: string;
   outline: string;
+  status: "draft" | "approved";
+  source: "tutor" | "ai" | "past_paper";
 }
 
 export interface Submission {
   id: number;
   question_id: number;
-  student_name: string;
+  user_id: number;
   answer: string;
   status: SubmissionStatus;
   ai_marking: string | null; // JSON of Marking

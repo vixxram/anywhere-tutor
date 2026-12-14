@@ -8,6 +8,8 @@ Next.js 16 (App Router, server actions) + TypeScript + Tailwind 4, SQLite via `n
 - English first; keep content in data, not hard-coded UI strings, so French can follow.
 
 ## Conventions
+- Auth: `requireUser(role)` from `src/lib/auth.ts` at the top of every protected page AND every server action. Students may only read their own submissions (`getSubmission(id, { userId })`) and published/approved content (`forTutor: false`).
+- Legal text lives in `src/content/legal.ts`; bump `LEGAL_VERSIONS` on any change so users re-accept.
 - DB queries live in `src/lib/data.ts` and call `await connection()` first (sync driver; prevents build-time queries).
 - Mutations are server actions in `src/app/actions.ts`; validate every FormData field.
 - Default model `claude-opus-5-5`; structured outputs with Zod via `betaZodOutputFormat`.

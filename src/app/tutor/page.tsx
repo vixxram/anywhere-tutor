@@ -1,16 +1,17 @@
 import Link from "next/link";
 import { Card, PageTitle, StatusBadge } from "@/components/ui";
-import { listSubmissions, tutorStats } from "@/lib/data";
+import { listSubmissions, studentCount, tutorStats } from "@/lib/data";
 
 export default async function TutorHome() {
-  const [subs, stats] = await Promise.all([listSubmissions(), tutorStats()]);
+  const [subs, stats, students] = await Promise.all([listSubmissions(), tutorStats(), studentCount()]);
   const open = subs.filter((s) => s.status !== "released");
   const done = subs.filter((s) => s.status === "released");
   const avgMin = stats.avg_seconds ? (stats.avg_seconds / 60).toFixed(1) : "–";
   return (
     <div className="space-y-8">
       <PageTitle eyebrow="Tutor" title="Marking queue" />
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-4">
+        <Stat label="Students signed up" value={String(students)} />
         <Stat label="Waiting for you" value={String(open.length)} />
         <Stat label="Average minutes per script" value={avgMin} />
         <Stat label="Released with no edits to AI draft" value={stats.released ? `${stats.unedited ?? 0} of ${stats.released}` : "–"} />

@@ -15,7 +15,7 @@ export default async function ReviewPage({ params }: PageProps<"/tutor/submissio
   const { id } = await params;
   const s = await getSubmission(Number(id));
   if (!s) notFound();
-  const q = await getQuestion(s.question_id);
+  const q = await getQuestion(s.question_id, { forTutor: true });
   if (!q) notFound();
   const marking = s.ai_marking ? (JSON.parse(s.ai_marking) as Marking) : null;
   const unknownCites = marking?.citation_check?.filter((c) => !c.inLibrary) ?? [];

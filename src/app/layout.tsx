@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Geist } from "next/font/google";
+import { currentUser } from "@/lib/auth";
+import { logout } from "./auth-actions";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -13,23 +15,47 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geist.variable} h-full antialiased`}>
-      <body className="min-h-full bg-stone-50 text-stone-900">
-        <header className="border-b border-stone-200 bg-white">
-          <nav className="mx-auto flex max-w-5xl items-center gap-6 px-6 py-3 text-sm">
-            <Link href="/" className="font-semibold text-indigo-800">
-              Anywhere Tutor
-            </Link>
-            <Link href="/student" className="text-stone-600 hover:text-stone-900">
-              Student
-            </Link>
-            <Link href="/tutor" className="text-stone-600 hover:text-stone-900">
-              Tutor
-            </Link>
-            <span className="ml-auto rounded bg-amber-50 px-2 py-0.5 text-xs text-amber-800">Pilot prototype</span>
-          </nav>
-        </header>
-        <main className="mx-auto max-w-5xl px-6 py-8">{children}</main>
+      <body className="flex min-h-full flex-col bg-stone-50 text-stone-900">
+        <Header />
+        <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-8">{children}</main>
+        <footer className="border-t border-stone-200 bg-white">
+          <div className="mx-auto flex max-w-5xl gap-4 px-6 py-4 text-xs text-stone-500">
+            <Link href="/legal/privacy">Privacy policy</Link>
+            <Link href="/legal/terms">Terms and conditions</Link>
+          </div>
+        </footer>
       </body>
     </html>
+  );
+}
+
+async function Header() {
+  const user = await currentUser();
+  return (
+    <header className="border-b border-stone-200 bg-white">
+      <nav className="mx-auto flex max-w-5xl items-center gap-6 px-6 py-3 text-sm">
+        <Link href="/" className="font-semibold text-indigo-800">Anywhere Tutor</Link>
+        {user?.role === "student" && <Link href="/student" className="text-stone-600 hover:text-stone-900">My course</Link>}
+        {user?.role === "tutor" && (
+          <>
+            <Link href="/tutor" className="text-stone-600 hover:text-stone-900">Marking</Link>
+            <Link href="/tutor/topics" className="text-stone-600 hover:text-stone-900">Content</Link>
+          </>
+        )}
+        <span className="ml-auto flex items-center gap-4">
+          {user ? (
+            <>
+              <span className="text-stone-500">{user.name}</span>
+              <form action={logout}><button className="text-stone-600 hover:text-stone-900">Sign out</button></form>
+            </>
+          ) : (
+            <>
+              <Link href="/login" className="text-stone-600 hover:text-stone-900">Sign in</Link>
+              <Link href="/signup" className="rounded-lg bg-indigo-700 px-3 py-1.5 font-medium text-white hover:bg-indigo-800">Sign up</Link>
+            </>
+          )}
+        </span>
+      </nav>
+    </header>
   );
 }

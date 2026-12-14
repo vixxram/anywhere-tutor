@@ -1,0 +1,116 @@
+// DRAFT legal documents. They must be reviewed by a Mauritian lawyer and the
+// placeholders in [square brackets] filled in before real students sign up.
+// Bump the version whenever the text changes: users must accept the new version.
+
+export const LEGAL_VERSIONS = {
+  privacy: "2026-12-draft-1",
+  terms: "2026-12-draft-1",
+} as const;
+
+export type LegalDoc = keyof typeof LEGAL_VERSIONS;
+
+export const LEGAL_TITLES: Record<LegalDoc, string> = {
+  privacy: "Privacy policy",
+  terms: "Terms and conditions of enrolment",
+};
+
+export const LEGAL_TEXT: Record<LegalDoc, string> = {
+  privacy: `> **Draft for legal review.** Not yet in force. Placeholders are in [square brackets].
+
+## 1. Who we are
+
+Anywhere Tutor is operated by [legal name of the business], [registered address], Mauritius ("we", "us"). We are the controller of your personal data under the **Data Protection Act 2017** of Mauritius. Contact: [privacy email].
+
+[If required, our registration number with the Data Protection Office: ____.]
+
+## 2. What we collect
+
+- **Account details:** your name, email address and a securely hashed password.
+- **Study activity:** the answers you submit, your tutor's feedback, your questions to the study helper, and your progress.
+- **Enrolment and billing details:** the course you are enrolled in and your instalment schedule. When online payments are introduced, payments will be handled by a payment provider; we will not store your full card details.
+- **Technical data:** a session cookie that keeps you signed in, and basic server logs.
+
+## 3. Why we use it
+
+| Purpose | Legal basis |
+| --- | --- |
+| Providing the course, marking and feedback | Performance of our contract with you |
+| AI-assisted marking and the study helper (see section 4) | Performance of contract, and your consent |
+| Collecting course fees | Performance of contract |
+| Keeping the platform secure | Our legitimate interests |
+| Meeting legal obligations, e.g. accounting records | Legal obligation |
+
+We do not sell your data and do not use it for advertising.
+
+## 4. AI processing and transfers outside Mauritius
+
+Your answers and questions are sent to **Anthropic** (the provider of the Claude AI model) to draft a first marking, feedback and study-helper replies. Your tutor reviews all AI-drafted feedback before you see it. Anthropic processes this data in [the United States] under its commercial terms, which do not allow it to train its models on this data. Our hosting provider is [name, location].
+
+These are transfers of personal data outside Mauritius. By accepting this policy you consent to them, as allowed by the Data Protection Act 2017. [Lawyer to confirm the appropriate basis and safeguards.]
+
+## 5. Who sees your data
+
+Your tutor, and our staff who run the platform. Other students cannot see your answers or feedback.
+
+## 6. How long we keep it
+
+Account and study data: for the course and [12] months after it ends, then deleted or anonymised. Billing records: as long as the law requires, currently [7 years]. You can ask us to delete your account sooner (section 7), subject to records we must keep.
+
+## 7. Your rights
+
+Under the Data Protection Act 2017 you can ask to access, correct or erase your data, object to or restrict its processing, and withdraw consent at any time. Withdrawing consent to AI processing means your answers will be marked by your tutor only. Write to [privacy email]. You can also complain to the **Data Protection Office** of Mauritius.
+
+## 8. Security
+
+Passwords are stored as one-way hashes, connections are encrypted, and access to student data is limited to your tutor and platform staff.
+
+## 9. Changes
+
+If we change this policy we will ask you to review and accept the new version when you next sign in.`,
+
+  terms: `> **Draft for legal review.** Not yet in force. Placeholders are in [square brackets].
+
+These terms are an agreement between you and [legal name of the business] ("we") for your enrolment in the course and your use of Anywhere Tutor.
+
+## 1. The course
+
+The course runs from [start date] to [end date] and prepares you for the [name of examination]. It includes live classes, course notes, practice questions, AI-assisted feedback reviewed by your tutor, and the study helper. We do not guarantee any examination result.
+
+## 2. Course fee and monthly instalments
+
+1. The course fee is **[amount] MUR for the whole course**.
+2. You may pay it in **[number] monthly instalments of [amount] MUR**, due on the [day] of each month from [first due date].
+3. **The full course fee is owed once you enrol.** Instalments are a way to pay it, not a charge per class. They remain payable **whether or not you attend classes or use the platform**.
+4. If an instalment is more than [number] days late, we may suspend your access until it is paid. [Late fee, if any: ____.]
+5. Cancellation and refunds: [cooling-off period, refund rules if you withdraw before the course starts, and any hardship policy. Lawyer to confirm against consumer protection law in Mauritius.]
+
+Online payment is not available yet; until it is, we will tell you how to pay.
+
+## 3. Your account
+
+Keep your password private. The account is for you alone; do not share access, notes or recordings with anyone who is not enrolled.
+
+## 4. Course materials
+
+Notes, recordings, questions and model answers belong to your tutor ([name]) or to us. You may use them for your own study only. You may not copy, sell, publish or share them.
+
+## 5. AI feedback
+
+AI drafts a first marking and feedback, which your tutor reviews and approves before you see it. The study helper answers from the course notes only and may still make mistakes. Nothing on the platform is legal advice; check important points with your tutor and the primary sources.
+
+## 6. Academic integrity
+
+Submit your own work. Do not use the platform to cheat in any examination.
+
+## 7. Ending your enrolment
+
+You may stop using the platform at any time, but section 2 still applies to the fee. We may end your access for serious or repeated breach of these terms.
+
+## 8. Liability
+
+[Limitation of liability, to be drafted by counsel.]
+
+## 9. Law
+
+These terms are governed by the laws of Mauritius, and the courts of Mauritius have jurisdiction.`,
+};

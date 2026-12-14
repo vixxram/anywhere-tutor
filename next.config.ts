@@ -1,8 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // node:sqlite is a Node built-in; keep it out of the bundle.
-  serverExternalPackages: [],
+  experimental: {
+    // Tutors upload note PDFs (up to 25 MB) through a server action.
+    serverActions: { bodySizeLimit: "26mb" },
+  },
   turbopack: {
     rules: {
       "*.css": {

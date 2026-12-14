@@ -6,7 +6,7 @@ import { getQuestion } from "@/lib/data";
 
 export default async function QuestionPage({ params }: PageProps<"/student/questions/[id]">) {
   const { id } = await params;
-  const q = await getQuestion(Number(id));
+  const q = await getQuestion(Number(id), { forTutor: false });
   if (!q) notFound();
   return (
     <div className="space-y-6">

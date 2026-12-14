@@ -227,3 +227,69 @@ function demoFeedback(notes: string) {
     corrected_answer: "_Demo mode: the corrected answer appears here once an API key is set._",
   };
 }
+
+// ---------- 4. Import a PDF of notes as a draft topic ----------
+
+const ImportSchema = z.object({
+  title: z.string().describe("Topic title as the notes give it"),
+  course: z.string().describe("Subject or paper, e.g. 'Criminal Procedure'"),
+  summary: z.string().describe("One or two sentences on what the topic covers"),
+  subtopics: z
+    .array(z.object({ title: z.string(), body: z.string().describe("The notes for this section in Markdown") }))
+    .describe("The notes split into 5-12 sections in their original order"),
+  authorities: z
+    .array(
+      z.object({
+        kind: z.enum(["case", "statute"]),
+        name: z.string(),
+        citation: z.string().describe("Exactly as written in the notes; empty string if none"),
+        note: z.string().describe("What the notes say it stands for, in one sentence"),
+      }),
+    )
+    .describe("Every case and statute the notes cite, once each"),
+  questions: z
+    .array(
+      z.object({
+        level: z.enum(["recall", "scenario", "exam"]),
+        prompt: z.string(),
+        outline: z.string().describe("Model answer outline: issues, law with authority, application, conclusion"),
+      }),
+    )
+    .describe("Practice questions: about 4 recall, 2 scenario, 1 exam-style"),
+  inconsistencies: z
+    .array(z.string())
+    .describe("Places where the notes contradict themselves, e.g. one case cited with two different references"),
+});
+
+export type ImportedTopic = z.infer<typeof ImportSchema>;
+
+export async function importNotesPdf(pdfBase64: string, filename: string): Promise<ImportedTopic> {
+  if (!aiConfigured()) throw new Error("Demo mode: add an Anthropic API key to import PDFs.");
+  // Long output, so stream to avoid request timeouts.
+  const stream = getClient().beta.messages.stream({
+    model: MODEL,
+    max_tokens: 64000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    system: `You convert a law tutor's study notes for the Mauritian Bar examinations into structured course content. Preserve the tutor's wording, emphasis and order as closely as possible: this is a faithful transcription into sections, not a rewrite or summary. Keep every statutory reference, case name and citation exactly as written; never correct, add or invent an authority. The notes may be a scanned document; read every page.`,
+    output_config: { effort: "high", format: betaZodOutputFormat(ImportSchema) },
+    messages: [
+      {
+        role: "user",
+        content: [
+          { type: "document", source: { type: "base64", media_type: "application/pdf", data: pdfBase64 }, title: filename },
+          {
+            type: "text",
+            text: "Turn these notes into a draft topic. Then write practice questions in the style of the Bar examination (open-ended problem scenarios needing application of law), each with a model answer outline that uses only authorities from these notes. The tutor will review everything before students see it.",
+          },
+        ],
+      },
+    ],
+  });
+  const response = await stream.finalMessage();
+  if (response.stop_reason === "refusal") throw new Error("The AI declined to process this document.");
+  if (response.stop_reason === "max_tokens" || !response.parsed_output) {
+    throw new Error("The document was too long to process in one go. Try splitting the PDF.");
+  }
+  return response.parsed_output as ImportedTopic;
+}
