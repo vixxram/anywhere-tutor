@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Anywhere Tutor
 
-## Getting Started
+Bar exam preparation for Mauritian law graduates: the tutor's notes, exam-style practice, and feedback that AI drafts and the tutor approves before students see it.
 
-First, run the development server:
+This is the first slice of the pilot MVP described in the build strategy. It covers one topic from the coach's Criminal Procedure notes (Criminal Investigation and Arrest) end to end.
+
+## What works
+
+**Students**
+- Course hub: the topic's notes in ten subtopics, its 29 authorities, and practice questions at three levels (recall, scenario, exam-style).
+- Answer a question and submit it to the tutor.
+- Study helper: asks Claude about the topic; answers come only from the course library, with any case not in the library flagged.
+- See feedback and a corrected answer once the tutor releases them.
+
+**Tutor**
+- Marking queue with three pilot measures: answers waiting, average minutes per script, and how many AI drafts were released without edits.
+- AI first marking against the model-answer outline: issues found, partial or missed; authorities used well or badly; a provisional grade.
+- Citation check: any case the student cites that is not in the course library is flagged (the seeded sample answer cites an invented "R v Smith" to show this).
+- The marking loop: start review (starts the timer), write a few words of notes, have Claude turn them into formal feedback and a corrected answer, edit, then approve and release.
+
+## Run it
+
+Needs Node 22.13 or later (uses the built-in `node:sqlite`).
 
 ```bash
+npm install
+cp .env.example .env.local   # add ANTHROPIC_API_KEY for real AI; leave empty for demo mode
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. The database is created and seeded on first request in `data/app.db`. Delete that file to reset.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How the AI is kept accurate
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Every request carries the topic's closed library (notes + authorities) in the system prompt, with rules to use nothing else and to say "not covered" rather than guess.
+- Outputs are structured (Zod schemas), so marking always lists every outline issue.
+- `src/lib/citations.ts` scans answers and AI output for "X v Y" case names and flags anything not in the library.
+- Nothing the AI writes about a student's answer reaches the student until the tutor approves it.
+- Model: `claude-opus-5-5`, with server-side refusal fallback enabled.
 
-## Learn More
+## Code map
 
-To learn more about Next.js, take a look at the following resources:
+| Path | What it is |
+| --- | --- |
+| `src/content/criminal-investigation.ts` | Seed content from the coach's notes: subtopics, authorities, questions, a sample answer |
+| `src/lib/db.ts` | SQLite schema and seeding (plain SQL, portable to Postgres/Supabase) |
+| `src/lib/data.ts` | Read queries |
+| `src/lib/ai.ts` | Claude calls: first marking, notes to feedback, study helper, demo-mode fallbacks |
+| `src/lib/citations.ts` | Citation checker |
+| `src/app/actions.ts` | Server actions for submit, marking, review and release |
+| `src/app/student/*`, `src/app/tutor/*` | Pages |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Not built yet
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Accounts and roles (every action is open; see the note in `actions.ts`), PDF upload and OCR of new notes, Zoom recordings and transcripts, timed 4-of-6 mock papers, past-paper import, French, payments, hosting.

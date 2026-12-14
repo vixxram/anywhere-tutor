@@ -1,0 +1,86 @@
+export type QuestionLevel = "recall" | "scenario" | "exam";
+
+export type SubmissionStatus =
+  | "submitted" // student has submitted, AI has not marked yet
+  | "ai_marked" // AI first marking ready for the tutor
+  | "feedback_drafted" // tutor notes turned into formal feedback, awaiting approval
+  | "released"; // tutor approved; student can see it
+
+export interface SeedTopic {
+  slug: string;
+  course: string;
+  title: string;
+  summary: string;
+  subtopics: { title: string; body: string }[];
+  authorities: { kind: "case" | "statute"; name: string; citation: string; note: string }[];
+  questions: { level: QuestionLevel; prompt: string; outline: string }[];
+  sampleSubmission?: { studentName: string; questionIndex: number; answer: string };
+}
+
+export interface Topic {
+  id: number;
+  slug: string;
+  course: string;
+  title: string;
+  summary: string;
+}
+
+export interface Subtopic {
+  id: number;
+  topic_id: number;
+  position: number;
+  title: string;
+  body: string;
+}
+
+export interface Authority {
+  id: number;
+  topic_id: number;
+  kind: "case" | "statute";
+  name: string;
+  citation: string;
+  note: string;
+}
+
+export interface Question {
+  id: number;
+  topic_id: number;
+  level: QuestionLevel;
+  prompt: string;
+  outline: string;
+}
+
+export interface Submission {
+  id: number;
+  question_id: number;
+  student_name: string;
+  answer: string;
+  status: SubmissionStatus;
+  ai_marking: string | null; // JSON of Marking
+  tutor_notes: string | null;
+  feedback: string | null;
+  corrected_answer: string | null;
+  review_started_at: string | null;
+  tutor_seconds: number | null;
+  edited_by_tutor: number;
+  created_at: string;
+  released_at: string | null;
+}
+
+export interface CitationFlag {
+  text: string; // the case name as written
+  inLibrary: boolean;
+  matched?: string; // library authority it matched
+}
+
+export interface Marking {
+  issues: { issue: string; status: "found" | "partial" | "missed"; comment: string }[];
+  authorities: { name: string; used_well: boolean; comment: string }[];
+  strengths: string[];
+  weaknesses: string[];
+  provisional_grade: string;
+  summary: string;
+  // added by the app, not the model:
+  citation_check?: CitationFlag[];
+  demo?: boolean;
+}
