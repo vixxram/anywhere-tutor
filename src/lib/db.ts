@@ -10,7 +10,10 @@ import { LEGAL_VERSIONS } from "@/content/legal";
 // Local SQLite for the prototype. The schema is plain SQL so it can move to
 // Postgres (e.g. Supabase) when the pilot needs hosting and accounts.
 
-const DB_PATH = process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "app.db");
+// On a host that deploys each release into a new folder (e.g. Hostinger), set DATA_DIR
+// to a folder outside the release so the database and uploads survive redeploys.
+export const DATA_DIR = process.env.DATA_DIR || path.join(process.cwd(), "data");
+const DB_PATH = process.env.DATABASE_PATH || path.join(DATA_DIR, "app.db");
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
