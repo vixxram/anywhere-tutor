@@ -37,8 +37,19 @@ so each push to `main` redeploys.
 ## Backups
 
 Everything lives in `DATA_DIR`: `app.db` (users, answers, feedback, consents) and
-`uploads/`. Hostinger's daily backups include the home folder; download a copy of
-`DATA_DIR` before big changes.
+`uploads/`.
+
+- The app writes a snapshot of the database every day to `DATA_DIR/backups/app-YYYY-MM-DD.db`
+  (on start if the newest is over a day old, then checked hourly) and keeps the last 14
+  (`BACKUP_KEEP_DAYS` to change, `BACKUPS=off` to disable).
+- Hostinger's own account backups include the home folder, so they also hold `DATA_DIR`.
+- To restore: stop the app in hPanel, copy a snapshot over `DATA_DIR/app.db`, start it again.
+
+## Health check
+
+`/api/health` returns `{"ok":true,"ai":"live"|"demo","lastBackup":...}` with status 200,
+or 503 if the database does not answer. Point an uptime monitor at it. `"ai":"demo"` means
+`ANTHROPIC_API_KEY` is missing.
 
 ## Before real students sign up
 
