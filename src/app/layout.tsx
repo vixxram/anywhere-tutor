@@ -14,12 +14,32 @@ import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
+/** The public address for share links; a bad APP_URL value falls back to the brand domain rather than breaking the site. */
+function siteUrl(): URL {
+  try {
+    return new URL(process.env.APP_URL || "");
+  } catch {
+    return new URL(`https://www.${BRAND.domain}`);
+  }
+}
+
 export const metadata: Metadata = {
-  title: { default: BRAND.name, template: `%s · ${BRAND.name}` },
+  metadataBase: siteUrl(),
+  title: { default: `${BRAND.name} · ${BRAND.tagline}`, template: `%s · ${BRAND.name}` },
   description: BRAND.metaDescription,
   applicationName: BRAND.name,
   appleWebApp: { capable: true, title: BRAND.name, statusBarStyle: "default" },
   icons: { apple: "/icons/apple-touch-icon.png" },
+  // Link previews when the site is shared (WhatsApp, Facebook, LinkedIn, X). The image is app/opengraph-image.png.
+  openGraph: {
+    type: "website",
+    siteName: BRAND.name,
+    title: `${BRAND.name} · ${BRAND.headline}`,
+    description: BRAND.metaDescription,
+    url: "/",
+    locale: "en_GB",
+  },
+  twitter: { card: "summary_large_image", title: `${BRAND.name} · ${BRAND.headline}`, description: BRAND.metaDescription },
 };
 
 export const viewport: Viewport = { themeColor: "#11655c" };

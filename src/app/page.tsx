@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser, homeFor, type Role } from "@/lib/auth";
 import { AUDIENCES, BRAND, FAQ, FEATURES, HIGHLIGHTS, HOW_IT_WORKS } from "@/content/brand";
-import { FINAL_CTA, HERO, SHOWCASE, TUTOR_PITCH } from "@/content/landing";
+import { BEFORE_AFTER, FINAL_CTA, HERO, SHOWCASE, TUTOR_BENEFITS, TUTOR_PITCH } from "@/content/landing";
 import { COURSE_TYPE_LIST, type CourseTypeId } from "@/content/course-types";
 import { Icon } from "@/components/icons";
 import { tutorPageFor } from "@/content/tutor-pages";
@@ -83,6 +83,39 @@ export default async function Home() {
         ))}
       </section>
 
+      {/* Why tutors choose NuLekol: the benefits, then a before-and-after week. */}
+      <section id="tutors" className="scroll-mt-20 border-t border-ink-100 py-24">
+        <div className="max-w-2xl">
+          <p className="text-sm font-semibold text-brand-700">{TUTOR_BENEFITS.eyebrow}</p>
+          <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{TUTOR_BENEFITS.title}</h2>
+          <p className="mt-4 text-lg leading-relaxed text-ink-500">{TUTOR_BENEFITS.text}</p>
+        </div>
+        <div className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          {TUTOR_BENEFITS.items.map((b) => (
+            <div key={b.title}>
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-700"><Icon name={b.icon} className="h-5 w-5" /></span>
+              <h3 className="mt-4 font-semibold">{b.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-ink-500">{b.text}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-16 overflow-hidden rounded-2xl border border-ink-100">
+          <div className="grid grid-cols-[1fr_1fr] bg-ink-50 text-sm font-semibold sm:grid-cols-[0.8fr_1fr_1fr]">
+            <p className="hidden px-5 py-3.5 sm:block">{BEFORE_AFTER.title}</p>
+            <p className="px-5 py-3.5 text-ink-500">{BEFORE_AFTER.before}</p>
+            <p className="px-5 py-3.5 text-brand-700">{BEFORE_AFTER.after}</p>
+          </div>
+          {BEFORE_AFTER.rows.map((r) => (
+            <div key={r.task} className="grid grid-cols-[1fr_1fr] border-t border-ink-100 text-sm sm:grid-cols-[0.8fr_1fr_1fr]">
+              <p className="col-span-2 px-5 pt-4 font-semibold sm:col-span-1 sm:py-4">{r.task}</p>
+              <p className="flex gap-2 px-5 py-3 text-ink-500 sm:py-4"><span className="mt-0.5 text-ink-300">✕</span>{r.before}</p>
+              <p className="flex gap-2 px-5 py-3 text-ink-800 sm:py-4"><Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />{r.after}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* Everything included. */}
       <section id="features" className="bleed scroll-mt-16 bg-ink-50 py-24">
         <div className="mx-auto max-w-6xl px-6">
@@ -114,7 +147,7 @@ export default async function Home() {
       </section>
 
       {/* For tutors, on a dark band. */}
-      <section id="tutors" className="bleed scroll-mt-16 bg-brand-900 text-white">
+      <section id="start" className="bleed scroll-mt-16 bg-brand-900 text-white">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-20 lg:grid-cols-[1.2fr_1fr]">
           <div>
             <p className="text-sm font-semibold text-brand-200">{AUDIENCES.tutors.title}</p>
