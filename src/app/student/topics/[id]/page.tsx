@@ -20,18 +20,18 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
   return (
     <div className="space-y-8">
       <PageTitle eyebrow={topic.course} title={topic.title} back={{ href: "/student", label: data.topic.course_title }} />
-      <p className="-mt-4 max-w-3xl text-stone-600">{topic.summary}</p>
+      <p className="-mt-4 max-w-3xl text-slate-600">{topic.summary}</p>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-3">
           <h2 className="text-lg font-semibold">Notes</h2>
           {subtopics.map((s) => (
-            <details key={s.id} className="group rounded-xl border border-stone-200 bg-white shadow-sm">
+            <details key={s.id} className="group rounded-xl border border-slate-200 bg-white shadow-sm">
               <summary className="cursor-pointer list-none px-5 py-3 font-medium">
-                <span className="mr-2 text-stone-400">{s.position}.</span>
+                <span className="mr-2 text-slate-400">{s.position}.</span>
                 {s.title}
               </summary>
-              <div className="border-t border-stone-100 px-5 py-4 text-sm">
+              <div className="border-t border-slate-100 px-5 py-4 text-sm">
                 <Markdown>{s.body}</Markdown>
               </div>
             </details>
@@ -48,10 +48,10 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
             <>
               <h2 className="pt-4 text-lg font-semibold">Class recordings</h2>
               {recordings.map((r) => (
-                <details key={r.id} className="rounded-xl border border-stone-200 bg-white shadow-sm">
+                <details key={r.id} className="rounded-xl border border-slate-200 bg-white shadow-sm">
                   <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-3">
                     <span className="flex-1 font-medium">{r.title}</span>
-                    {r.recorded_on && <span className="text-xs text-stone-500">{r.recorded_on}</span>}
+                    {r.recorded_on && <span className="text-xs text-slate-500">{r.recorded_on}</span>}
                     {r.video_url && (
                       <a href={r.video_url} target="_blank" rel="noopener noreferrer" className="text-sm text-indigo-700 underline">
                         Watch
@@ -59,7 +59,7 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
                     )}
                   </summary>
                   {r.transcript && (
-                    <div className="max-h-96 overflow-y-auto whitespace-pre-wrap border-t border-stone-100 px-5 py-4 text-sm leading-relaxed text-stone-700">{r.transcript}</div>
+                    <div className="max-h-96 overflow-y-auto whitespace-pre-wrap border-t border-slate-100 px-5 py-4 text-sm leading-relaxed text-slate-700">{r.transcript}</div>
                   )}
                 </details>
               ))}
@@ -85,7 +85,7 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
               {authorities.map((a) => (
                 <li key={a.id}>
                   <span className={a.kind === "case" ? "italic" : "font-medium"}>{a.name}</span>{" "}
-                  <span className="text-stone-500">{a.citation}</span>
+                  <span className="text-slate-500">{a.citation}</span>
                 </li>
               ))}
             </ul>

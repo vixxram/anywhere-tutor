@@ -16,7 +16,7 @@ export default async function MaterialViewer({ params }: PageProps<"/student/mat
   return (
     <div className="space-y-4">
       <PageTitle eyebrow={m.course_title} title={m.title} back={{ href: "/student/materials", label: "Materials" }} />
-      {m.description && <p className="text-sm text-stone-600">{m.description}</p>}
+      {m.description && <p className="text-sm text-slate-600">{m.description}</p>}
       <Card className="p-2">
         {m.mime === "application/pdf" ? (
           <iframe src={`${src}#toolbar=0&navpanes=0`} title={m.title} className="h-[80vh] w-full rounded" />
@@ -28,13 +28,13 @@ export default async function MaterialViewer({ params }: PageProps<"/student/mat
         ) : m.mime.startsWith("video/") ? (
           <video src={src} controls controlsList="nodownload" className="max-h-[80vh] w-full" />
         ) : (
-          <p className="p-4 text-sm text-stone-600">This file can&apos;t be shown in the browser.</p>
+          <p className="p-4 text-sm text-slate-600">This file can&apos;t be shown in the browser.</p>
         )}
       </Card>
       {m.access === "download" ? (
         <a href={`${src}?download=1`} className="inline-block rounded-lg bg-indigo-700 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-800">Download</a>
       ) : (
-        <p className="text-xs text-stone-500">View only: your tutor has shared this to read online. Please don&apos;t copy or share it.</p>
+        <p className="text-xs text-slate-500">View only: your tutor has shared this to read online. Please don&apos;t copy or share it.</p>
       )}
     </div>
   );

@@ -12,21 +12,21 @@ export default async function People() {
   return (
     <div className="space-y-6">
       <PageTitle eyebrow="Owner" title="People" back={{ href: "/owner", label: "Business overview" }} />
-      <p className="-mt-4 max-w-3xl text-sm text-stone-600">
+      <p className="-mt-4 max-w-3xl text-sm text-slate-600">
         New tutors sign up with the tutor invite code, or sign up as a learner and you make them a tutor here. Assign them to a course on the course page.
       </p>
       <Card className="overflow-x-auto p-0">
         <table className="w-full text-sm">
-          <thead className="bg-stone-50 text-left text-xs uppercase tracking-wide text-stone-500">
+          <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
             <tr><th className="px-5 py-2">Name</th><th className="px-3 py-2">Role</th><th className="px-3 py-2">Courses</th><th className="px-3 py-2">Joined</th><th className="px-3 py-2"></th></tr>
           </thead>
-          <tbody className="divide-y divide-stone-100">
+          <tbody className="divide-y divide-slate-100">
             {people.map((p) => (
               <tr key={p.id}>
-                <td className="px-5 py-2"><p className="font-medium">{p.name}</p><p className="text-xs text-stone-500">{p.email}</p></td>
+                <td className="px-5 py-2"><p className="font-medium">{p.name}</p><p className="text-xs text-slate-500">{p.email}</p></td>
                 <td className="px-3 py-2">{ROLE[p.role]}</td>
-                <td className="px-3 py-2 text-xs text-stone-600">{p.role === "student" ? p.enrolled_in ?? "–" : p.teaches ? `Teaches ${p.teaches}` : "–"}</td>
-                <td className="px-3 py-2 text-xs text-stone-500">{p.created_at.slice(0, 10)}</td>
+                <td className="px-3 py-2 text-xs text-slate-600">{p.role === "student" ? p.enrolled_in ?? "–" : p.teaches ? `Teaches ${p.teaches}` : "–"}</td>
+                <td className="px-3 py-2 text-xs text-slate-500">{p.created_at.slice(0, 10)}</td>
                 <td className="px-3 py-2">
                   {p.role !== "owner" && p.id !== me.id && (
                     <div className="flex flex-wrap items-center gap-3">

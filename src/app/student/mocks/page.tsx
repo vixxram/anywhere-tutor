@@ -12,11 +12,11 @@ export default async function StudentMocks() {
   return (
     <div className="space-y-8">
       <PageTitle eyebrow="Exam practice" title="Mock exams" />
-      <p className="-mt-4 max-w-3xl text-sm text-stone-600">
+      <p className="-mt-4 max-w-3xl text-sm text-slate-600">
         Sit a full paper under exam conditions. The timer starts when you click Start and keeps running if you close the page. Your tutor marks each answer.
       </p>
       {papers.length === 0 ? (
-        <p className="text-sm text-stone-500">No mock papers yet. Your tutor will publish them here.</p>
+        <p className="text-sm text-slate-500">No mock papers yet. Your tutor will publish them here.</p>
       ) : (
         <div className="space-y-3">
           {papers.map((p) => {
@@ -25,9 +25,9 @@ export default async function StudentMocks() {
             return (
               <Card key={p.id} className="flex flex-wrap items-center gap-4">
                 <div className="flex-1">
-                  <p className="text-xs text-stone-500">{p.course_title}</p>
+                  <p className="text-xs text-slate-500">{p.course_title}</p>
                   <h2 className="font-semibold">{p.title}</h2>
-                  <p className="text-sm text-stone-600">
+                  <p className="text-sm text-slate-600">
                     Answer {p.answers_required} of {p.question_count} questions · {p.duration_minutes} minutes
                     {done > 0 && ` · sat ${done} time${done > 1 ? "s" : ""}`}
                   </p>
@@ -50,13 +50,13 @@ export default async function StudentMocks() {
       {attempts.some((a) => a.submitted_at) && (
         <div>
           <h2 className="mb-3 text-lg font-semibold">Your papers</h2>
-          <Card className="divide-y divide-stone-100 p-0">
+          <Card className="divide-y divide-slate-100 p-0">
             {attempts
               .filter((a) => a.submitted_at)
               .map((a) => (
-                <Link key={a.id} href={`/student/mocks/attempts/${a.id}`} className="flex items-center gap-4 px-5 py-3 hover:bg-stone-50">
+                <Link key={a.id} href={`/student/mocks/attempts/${a.id}`} className="flex items-center gap-4 px-5 py-3 hover:bg-slate-50">
                   <span className="flex-1 text-sm">{a.title}</span>
-                  <span className="text-xs text-stone-500">{new Date(a.submitted_at!).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</span>
+                  <span className="text-xs text-slate-500">{new Date(a.submitted_at!).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</span>
                   {a.late ? <span className="text-xs text-amber-700">Late</span> : null}
                 </Link>
               ))}

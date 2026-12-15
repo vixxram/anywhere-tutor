@@ -32,7 +32,7 @@ export default async function StudentHome() {
     <div className="space-y-8">
       <PageTitle eyebrow={`Welcome, ${user.name}`} title="Your learning" />
 
-      <div className="grid gap-4 sm:grid-cols-4">
+      <div className="stat-grid grid gap-4 sm:grid-cols-4">
         <Tile href={released[0] ? `/student/submissions/${released[0].id}` : undefined} label="Feedback ready" value={String(released.length)} />
         <Tile label="Answers with your tutor" value={String(withTutor.length)} />
         <Tile href="/student/mocks" label="Mock exams available" value={String(mocks.length)} />
@@ -63,7 +63,7 @@ export default async function StudentHome() {
               <Card key={r.id} className="flex flex-wrap items-center gap-3 border-indigo-200 bg-indigo-50/40">
                 <div className="flex-1 text-sm">
                   <p className="font-semibold">Your class: {r.name}</p>
-                  {r.schedule && <p className="text-stone-600">{r.schedule}</p>}
+                  {r.schedule && <p className="text-slate-600">{r.schedule}</p>}
                 </div>
                 {r.meeting_url && (
                   <a href={r.meeting_url} target="_blank" rel="noreferrer" className="rounded-lg bg-indigo-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-800">Join live class</a>
@@ -76,7 +76,7 @@ export default async function StudentHome() {
               </p>
             )}
             {courseTopics.length === 0 ? (
-              <p className="text-sm text-stone-500">Your {ct.terms.tutor} hasn&apos;t published any {ct.terms.topics} yet.</p>
+              <p className="text-sm text-slate-500">Your {ct.terms.tutor} hasn&apos;t published any {ct.terms.topics} yet.</p>
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
                 {courseTopics.map((t) => {
@@ -84,10 +84,10 @@ export default async function StudentHome() {
                   return (
                     <Link key={t.id} href={`/student/topics/${t.id}`} className="block">
                       <Card className="h-full hover:border-indigo-300">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">{t.course}</p>
+                        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t.course}</p>
                         <h3 className="mt-1 font-semibold">{t.title}</h3>
-                        <p className="mt-1 line-clamp-2 text-sm text-stone-600">{t.summary}</p>
-                        <p className="mt-2 text-xs text-stone-500">
+                        <p className="mt-1 line-clamp-2 text-sm text-slate-600">{t.summary}</p>
+                        <p className="mt-2 text-xs text-slate-500">
                           {p?.answered ? `${p.answered} answered` : "Not started"}
                           {p?.avg_mark != null ? ` · average ${Math.round(p.avg_mark)}/100` : ""}
                         </p>
@@ -109,11 +109,11 @@ export default async function StudentHome() {
       <div>
         <h2 className="mb-3 text-lg font-semibold">Your answers</h2>
         {subs.length === 0 ? (
-          <p className="text-sm text-stone-500">No answers yet. Open a {courses[0] ? courseType(courses[0].course_type).terms.topic : "topic"} and try a practice question.</p>
+          <p className="text-sm text-slate-500">No answers yet. Open a {courses[0] ? courseType(courses[0].course_type).terms.topic : "topic"} and try a practice question.</p>
         ) : (
-          <Card className="divide-y divide-stone-100 p-0">
+          <Card className="divide-y divide-slate-100 p-0">
             {subs.slice(0, 15).map((s) => (
-              <Link key={s.id} href={`/student/submissions/${s.id}`} className="flex items-center gap-4 px-5 py-3 hover:bg-stone-50">
+              <Link key={s.id} href={`/student/submissions/${s.id}`} className="flex items-center gap-4 px-5 py-3 hover:bg-slate-50">
                 <span className="line-clamp-1 flex-1 text-sm">{s.prompt}</span>
                 {s.status === "released" && s.final_mark != null && <span className="text-sm font-medium">{s.final_mark}/100</span>}
                 <StatusBadge status={s.status} studentView />
@@ -130,7 +130,7 @@ function Tile({ label, value, href, warn = false }: { label: string; value: stri
   const body = (
     <Card className={`h-full ${warn ? "border-red-300 bg-red-50" : ""} ${href ? "hover:border-indigo-300" : ""}`}>
       <p className={`text-2xl font-semibold ${warn ? "text-red-700" : ""}`}>{value}</p>
-      <p className="text-sm text-stone-500">{label}</p>
+      <p className="text-sm text-slate-500">{label}</p>
     </Card>
   );
   return href ? <Link href={href} className="block">{body}</Link> : body;

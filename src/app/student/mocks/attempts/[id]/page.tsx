@@ -43,14 +43,14 @@ export default async function MockAttemptPage({ params }: PageProps<"/student/mo
           Submitted {new Date(attempt.submitted_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}.
           {attempt.late ? " This paper was handed in after the time allowed, and your tutor can see that." : ""}
         </p>
-        <p className="mt-2 text-sm text-stone-600">Your tutor marks each answer. Feedback and marks appear below once released.</p>
+        <p className="mt-2 text-sm text-slate-600">Your tutor marks each answer. Feedback and marks appear below once released.</p>
       </Card>
       {subs.length === 0 ? (
-        <p className="text-sm text-stone-500">No answers were written in this attempt.</p>
+        <p className="text-sm text-slate-500">No answers were written in this attempt.</p>
       ) : (
-        <Card className="divide-y divide-stone-100 p-0">
+        <Card className="divide-y divide-slate-100 p-0">
           {subs.map((s) => (
-            <Link key={s.id} href={`/student/submissions/${s.id}`} className="flex items-center gap-4 px-5 py-3 hover:bg-stone-50">
+            <Link key={s.id} href={`/student/submissions/${s.id}`} className="flex items-center gap-4 px-5 py-3 hover:bg-slate-50">
               <span className="line-clamp-1 flex-1 text-sm">{s.prompt}</span>
               {s.status === "released" && s.final_mark != null && <span className="text-sm font-medium">{s.final_mark}/100</span>}
               <StatusBadge status={s.status} studentView />

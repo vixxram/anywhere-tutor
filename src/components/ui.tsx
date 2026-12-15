@@ -12,48 +12,48 @@ export function Markdown({ children }: { children: string }) {
 }
 
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <section className={`rounded-xl border border-stone-200 bg-white p-5 shadow-sm ${className}`}>{children}</section>;
+  return <section className={`rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-200/60 ${className}`}>{children}</section>;
 }
 
 export function PageTitle({ eyebrow, title, back }: { eyebrow?: string; title: string; back?: { href: string; label: string } }) {
   return (
     <div className="mb-6">
       {back && (
-        <Link href={back.href} className="text-sm text-stone-500 hover:text-stone-800">
+        <Link href={back.href} className="text-sm text-slate-500 hover:text-slate-800">
           ← {back.label}
         </Link>
       )}
-      {eyebrow && <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-indigo-700">{eyebrow}</p>}
-      <h1 className="mt-1 text-2xl font-semibold text-stone-900">{title}</h1>
+      {eyebrow && <p className="brand-text mt-2 inline-block text-xs font-bold uppercase tracking-widest">{eyebrow}</p>}
+      <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">{title}</h1>
     </div>
   );
 }
 
 const STATUS: Record<SubmissionStatus, { label: string; cls: string }> = {
-  submitted: { label: "Waiting for AI marking", cls: "bg-stone-100 text-stone-700" },
+  submitted: { label: "Being marked", cls: "bg-slate-100 text-slate-700" },
   ai_marked: { label: "Ready for tutor review", cls: "bg-amber-100 text-amber-800" },
   feedback_drafted: { label: "Feedback drafted", cls: "bg-sky-100 text-sky-800" },
   released: { label: "Feedback released", cls: "bg-emerald-100 text-emerald-800" },
 };
 
 export function StatusBadge({ status, studentView = false }: { status: SubmissionStatus; studentView?: boolean }) {
-  const s = studentView && status !== "released" ? { label: "With your tutor", cls: "bg-stone-100 text-stone-700" } : STATUS[status];
+  const s = studentView && status !== "released" ? { label: "With your tutor", cls: "bg-slate-100 text-slate-700" } : STATUS[status];
   return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${s.cls}`}>{s.label}</span>;
 }
 
 const LEVEL: Record<string, string> = { recall: "Recall", scenario: "Scenario", exam: "Exam-style" };
 export function LevelBadge({ level, label }: { level: string; label?: string }) {
-  const cls = level === "exam" ? "bg-indigo-100 text-indigo-800" : level === "scenario" ? "bg-violet-100 text-violet-800" : "bg-stone-100 text-stone-700";
+  const cls = level === "exam" ? "bg-indigo-100 text-indigo-800" : level === "scenario" ? "bg-violet-100 text-violet-800" : "bg-slate-100 text-slate-700";
   return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${cls}`}>{label ?? LEVEL[level] ?? level}</span>;
 }
 
 export function Button({ children, variant = "primary", ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" }) {
   const cls =
     variant === "primary"
-      ? "bg-indigo-700 text-white hover:bg-indigo-800"
-      : "border border-stone-300 bg-white text-stone-800 hover:bg-stone-50";
+      ? "bg-indigo-600 text-white shadow-sm shadow-indigo-600/30 hover:bg-indigo-700"
+      : "border border-slate-300 bg-white text-slate-800 hover:border-indigo-300 hover:bg-indigo-50";
   return (
-    <button {...props} className={`rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50 ${cls} ${props.className ?? ""}`}>
+    <button {...props} className={`rounded-xl px-4 py-2 text-sm font-semibold transition disabled:opacity-50 ${cls} ${props.className ?? ""}`}>
       {children}
     </button>
   );

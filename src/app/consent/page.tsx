@@ -13,7 +13,7 @@ export default async function ConsentPage() {
     <div className="mx-auto max-w-md">
       <PageTitle title="We've updated our policies" />
       <Card>
-        <p className="mb-4 text-sm text-stone-600">Please read and accept the updated documents to keep using {BRAND.name}.</p>
+        <p className="mb-4 text-sm text-slate-600">Please read and accept the updated documents to keep using {BRAND.name}.</p>
         <ConsentForm docs={missing} />
       </Card>
     </div>

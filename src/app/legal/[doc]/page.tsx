@@ -13,7 +13,7 @@ export default async function LegalPage({ params }: PageProps<"/legal/[doc]">) {
   return (
     <div className="mx-auto max-w-3xl">
       <PageTitle title={LEGAL_TITLES[d]} />
-      <p className="-mt-4 mb-4 text-xs text-stone-500">Version {LEGAL_VERSIONS[d]}</p>
+      <p className="-mt-4 mb-4 text-xs text-slate-500">Version {LEGAL_VERSIONS[d]}</p>
       <Card className="text-sm [&_table]:w-full [&_td]:border [&_td]:p-2 [&_th]:border [&_th]:p-2 [&_th]:text-left">
         <Markdown>{LEGAL_TEXT[d]}</Markdown>
       </Card>

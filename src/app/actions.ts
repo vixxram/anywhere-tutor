@@ -128,7 +128,7 @@ export async function generateFeedback(fd: FormData) {
   const notes = textField(fd, "tutor_notes", 5000);
   const s = await getSubmission(id);
   if (!s) throw new Error("Submission not found");
-  if (!s.ai_marking) throw new Error("Run the AI marking first");
+  if (!s.ai_marking) throw new Error("Run the first marking first");
   const q = await getQuestion(s.question_id, { forTutor: true });
   if (!q) throw new Error("Question not found");
   const lib = await getLibrary(q.topic_id);
@@ -285,7 +285,7 @@ export async function resolveSectionImport(fd: FormData) {
 const unsortedSlug = (courseId: number) => `past-papers-unsorted-${courseId}`;
 const courseTypeId = (courseId: number) =>
   (getDb().prepare("SELECT course_type FROM courses WHERE id = ?").get(courseId) as { course_type: string } | undefined)?.course_type ?? "bar_exam";
-const NO_OUTLINE = "Not written yet. Write the model answer outline before approving this question or using it in a mock: the AI marking needs it.";
+const NO_OUTLINE = "Not written yet. Write the model answer outline before approving this question or using it in a mock: the first marking needs it.";
 
 /** Past paper PDF -> draft exam-style questions, each filed under the topic it tests. */
 async function processPastPaperImport(importId: number, stored: string, filename: string, courseId: number) {

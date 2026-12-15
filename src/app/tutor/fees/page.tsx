@@ -9,7 +9,7 @@ import { courseType } from "@/content/course-types";
 import { formatMoney } from "@/lib/billing";
 import { InstalmentStatus } from "@/components/fees";
 
-const field = "mt-1 w-full rounded-lg border border-stone-300 p-2 text-sm font-normal";
+const field = "mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm font-normal";
 
 export default async function TutorFees({ searchParams }: PageProps<"/tutor/fees">) {
   const user = await requireUser("tutor");
@@ -30,11 +30,11 @@ export default async function TutorFees({ searchParams }: PageProps<"/tutor/fees
     <div className="space-y-8">
       <PageTitle eyebrow={`${ct.name} · ${course.title}`} title="Fees" />
       <CoursePicker courses={courses} current={course} path="/tutor/fees" />
-      <p className="-mt-4 max-w-3xl text-sm text-stone-600">
+      <p className="-mt-4 max-w-3xl text-sm text-slate-600">
         The whole-course fee is paid in monthly instalments, owed whether or not the {ct.terms.learner} attends. There is no online payment yet: record payments here when you receive them (bank transfer, Juice, cash).
       </p>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="stat-grid grid gap-4 sm:grid-cols-3">
         <Stat label="Received" value={formatMoney(paid, course.currency)} />
         <Stat label="Overdue" value={formatMoney(overdue, course.currency)} warn={overdue > 0} />
         <Stat label="Still to come (incl. overdue)" value={formatMoney(outstanding, course.currency)} />
@@ -49,42 +49,42 @@ export default async function TutorFees({ searchParams }: PageProps<"/tutor/fees
           <label className="block text-sm font-medium">First instalment due<input name="starts_on" type="date" required defaultValue={course.starts_on ?? ""} className={field} /></label>
           <div className="sm:col-span-3"><SubmitButton pending="Saving..." variant="secondary">Save fee plan</SubmitButton></div>
         </form>
-        <p className="mt-3 text-xs text-stone-500">Changing the plan applies to students who join afterwards. Existing schedules stay as they are.</p>
+        <p className="mt-3 text-xs text-slate-500">Changing the plan applies to students who join afterwards. Existing schedules stay as they are.</p>
         {planSet && withoutSchedule > 0 && (
-          <form action={generateSchedules} className="mt-4 flex items-center gap-3 border-t border-stone-100 pt-4">
+          <form action={generateSchedules} className="mt-4 flex items-center gap-3 border-t border-slate-100 pt-4">
             <input type="hidden" name="course_id" value={course.id} />
             <SubmitButton pending="Creating...">Create schedules</SubmitButton>
-            <span className="text-sm text-stone-600">{withoutSchedule} student{withoutSchedule > 1 ? "s have" : " has"} no instalment schedule yet.</span>
+            <span className="text-sm text-slate-600">{withoutSchedule} student{withoutSchedule > 1 ? "s have" : " has"} no instalment schedule yet.</span>
           </form>
         )}
       </Card>
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold capitalize">{ct.terms.learners}</h2>
-        {students.length === 0 && <p className="text-sm text-stone-500">No {ct.terms.learners} enrolled yet.</p>}
+        {students.length === 0 && <p className="text-sm text-slate-500">No {ct.terms.learners} enrolled yet.</p>}
         {students.map((s) => {
           const owed = s.instalments.filter((i) => i.overdue);
           return (
-            <details key={s.enrolment_id} className="rounded-xl border border-stone-200 bg-white shadow-sm">
+            <details key={s.enrolment_id} className="rounded-xl border border-slate-200 bg-white shadow-sm">
               <summary className="flex cursor-pointer items-center gap-4 px-5 py-3">
                 <span className="flex-1">
-                  <span className="font-medium">{s.name}</span> <span className="text-xs text-stone-500">{s.email}</span>
+                  <span className="font-medium">{s.name}</span> <span className="text-xs text-slate-500">{s.email}</span>
                 </span>
                 {s.instalments.length === 0 ? (
-                  <span className="text-xs text-stone-500">No schedule</span>
+                  <span className="text-xs text-slate-500">No schedule</span>
                 ) : (
-                  <span className="text-xs text-stone-600">
+                  <span className="text-xs text-slate-600">
                     {s.instalments.filter((i) => i.status === "paid").length} of {s.instalments.length} paid
                   </span>
                 )}
                 {owed.length > 0 && <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-800">{owed.length} overdue</span>}
               </summary>
               {s.instalments.length > 0 && (
-                <table className="w-full border-t border-stone-100 text-sm">
-                  <tbody className="divide-y divide-stone-100">
+                <table className="w-full border-t border-slate-100 text-sm">
+                  <tbody className="divide-y divide-slate-100">
                     {s.instalments.map((i) => (
                       <tr key={i.id}>
-                        <td className="px-5 py-2 text-stone-500">#{i.number}</td>
+                        <td className="px-5 py-2 text-slate-500">#{i.number}</td>
                         <td className="px-3 py-2">{i.due_on}</td>
                         <td className="px-3 py-2">{formatMoney(i.amount_cents, course.currency)}</td>
                         <td className="px-3 py-2"><InstalmentStatus i={i} /></td>
@@ -93,14 +93,14 @@ export default async function TutorFees({ searchParams }: PageProps<"/tutor/fees
                             <input type="hidden" name="instalment_id" value={i.id} />
                             {i.status === "due" ? (
                               <>
-                                <input name="ref" placeholder="Reference (optional)" className="w-40 rounded border border-stone-300 px-2 py-1 text-xs" />
+                                <input name="ref" placeholder="Reference (optional)" className="w-40 rounded border border-slate-300 px-2 py-1 text-xs" />
                                 <button name="action" value="paid" className="rounded bg-emerald-700 px-2 py-1 text-xs text-white">Mark paid</button>
-                                <button name="action" value="waived" className="text-xs text-stone-600 underline">Waive</button>
+                                <button name="action" value="waived" className="text-xs text-slate-600 underline">Waive</button>
                               </>
                             ) : (
                               <>
-                                {i.provider_ref && <span className="text-xs text-stone-500">{i.provider_ref}</span>}
-                                <button name="action" value="undo" className="text-xs text-stone-600 underline">Undo</button>
+                                {i.provider_ref && <span className="text-xs text-slate-500">{i.provider_ref}</span>}
+                                <button name="action" value="undo" className="text-xs text-slate-600 underline">Undo</button>
                               </>
                             )}
                           </form>
@@ -122,7 +122,7 @@ function Stat({ label, value, warn = false }: { label: string; value: string; wa
   return (
     <Card>
       <p className={`text-2xl font-semibold ${warn ? "text-red-700" : ""}`}>{value}</p>
-      <p className="text-sm text-stone-500">{label}</p>
+      <p className="text-sm text-slate-500">{label}</p>
     </Card>
   );
 }
