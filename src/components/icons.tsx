@@ -41,13 +41,19 @@ export function Icon({ name, className = "h-5 w-5" }: { name: string; className?
   );
 }
 
-/** The NuLekol mark: a lagoon-teal tile with an open "N" and a small rising sun. */
+/** The NuLekol mark: a lagoon-teal tile with a bold "N" and a small rising sun (same drawing as the app icon). */
 export function LogoMark({ className = "h-8 w-8" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-      <rect width="32" height="32" rx="8" fill="#11655c" />
-      <path d="M9.5 23V10l13 13V10" fill="none" stroke="white" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="24.5" cy="7.5" r="3" fill="#fca521" />
+      <defs>
+        <linearGradient id="nlk-tile" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#1a8c7f" />
+          <stop offset="1" stopColor="#0c4a44" />
+        </linearGradient>
+      </defs>
+      <rect width="32" height="32" rx="7.5" fill="url(#nlk-tile)" />
+      <path d="M9.1 23.6V11.1l12.3 12.5V11.1" fill="none" stroke="white" strokeWidth="3.3" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="25.1" cy="7" r="2.5" fill="#fca521" />
     </svg>
   );
 }
