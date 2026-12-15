@@ -7,3 +7,38 @@
 body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
+
+::selection {
+  background: #e0e7ff;
+}
+
+/* The brand gradient: indigo -> fuchsia -> orange (the Mauritian sunset). */
+.brand-gradient {
+  background-image: linear-gradient(120deg, #4338ca 0%, #7c3aed 35%, #c026d3 65%, #f97316 100%);
+}
+.brand-text {
+  background-image: linear-gradient(90deg, #4f46e5, #c026d3 55%, #f97316);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+textarea:focus,
+select:focus {
+  outline: 2px solid #818cf8;
+  outline-offset: 1px;
+  border-color: #6366f1;
+}
+
+/* Number tiles on dashboards: each gets a colour along the top edge. */
+.stat-grid > * > section,
+.stat-grid > section {
+  border-top-width: 4px;
+}
+.stat-grid > :nth-child(6n + 1) section, .stat-grid > section:nth-child(6n + 1) { border-top-color: #6366f1; }
+.stat-grid > :nth-child(6n + 2) section, .stat-grid > section:nth-child(6n + 2) { border-top-color: #d946ef; }
+.stat-grid > :nth-child(6n + 3) section, .stat-grid > section:nth-child(6n + 3) { border-top-color: #f97316; }
+.stat-grid > :nth-child(6n + 4) section, .stat-grid > section:nth-child(6n + 4) { border-top-color: #10b981; }
+.stat-grid > :nth-child(6n + 5) section, .stat-grid > section:nth-child(6n + 5) { border-top-color: #0ea5e9; }
+.stat-grid > :nth-child(6n + 6) section, .stat-grid > section:nth-child(6n + 6) { border-top-color: #f43f5e; }

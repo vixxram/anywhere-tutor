@@ -10,7 +10,7 @@ export default async function StudentMaterials() {
   return (
     <div className="space-y-8">
       <PageTitle eyebrow="Your courses" title="Materials" />
-      {materials.length === 0 && <Card><p className="text-sm text-stone-600">Your tutor hasn&apos;t shared any files yet.</p></Card>}
+      {materials.length === 0 && <Card><p className="text-sm text-slate-600">Your tutor hasn&apos;t shared any files yet.</p></Card>}
       {courses.map(([id, title]) => (
         <section key={id} className="space-y-2">
           <h2 className="text-lg font-semibold">{title}</h2>

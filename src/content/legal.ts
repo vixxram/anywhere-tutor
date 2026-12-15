@@ -3,8 +3,8 @@
 // Bump the version whenever the text changes: users must accept the new version.
 
 export const LEGAL_VERSIONS = {
-  privacy: "2026-12-draft-2",
-  terms: "2026-12-draft-2",
+  privacy: "2026-12-draft-3",
+  terms: "2026-12-draft-3",
 } as const;
 
 export type LegalDoc = keyof typeof LEGAL_VERSIONS;
@@ -35,16 +35,16 @@ NuLekol is operated by [legal name of the business], [registered address], Mauri
 | Purpose | Legal basis |
 | --- | --- |
 | Providing the course, marking and feedback | Performance of our contract with you |
-| AI-assisted marking and the study helper (see section 4) | Performance of contract, and your consent |
+| Automated first marking and the study helper (see section 4) | Performance of contract, and your consent |
 | Collecting course fees | Performance of contract |
 | Keeping the platform secure | Our legitimate interests |
 | Meeting legal obligations, e.g. accounting records | Legal obligation |
 
 We do not sell your data and do not use it for advertising.
 
-## 4. AI processing and transfers outside Mauritius
+## 4. Automated processing and transfers outside Mauritius
 
-Your answers and questions are sent to **Anthropic** (the provider of the Claude AI model) to draft a first marking, feedback and study-helper replies. Your tutor reviews all AI-drafted feedback before you see it. Anthropic processes this data in [the United States] under its commercial terms, which do not allow it to train its models on this data. Our hosting provider is [name, location].
+To prepare a first marking, draft feedback and study-helper replies, your answers and questions are processed by automated software from our service provider **Anthropic**. Your tutor reviews all feedback before you see it. Anthropic processes this data in [the United States] under its commercial terms, which do not allow it to use the data to train its systems. Our hosting provider is [name, location].
 
 These are transfers of personal data outside Mauritius. By accepting this policy you consent to them, as allowed by the Data Protection Act 2017. [Lawyer to confirm the appropriate basis and safeguards.]
 
@@ -58,7 +58,7 @@ Account and study data: for the course and [12] months after it ends, then delet
 
 ## 7. Your rights
 
-Under the Data Protection Act 2017 you can ask to access, correct or erase your data, object to or restrict its processing, and withdraw consent at any time. Withdrawing consent to AI processing means your answers will be marked by your tutor only. Write to [privacy email]. You can also complain to the **Data Protection Office** of Mauritius.
+Under the Data Protection Act 2017 you can ask to access, correct or erase your data, object to or restrict its processing, and withdraw consent at any time. Withdrawing consent to automated processing means your answers will be marked by your tutor only. Write to [privacy email]. You can also complain to the **Data Protection Office** of Mauritius.
 
 ## 8. Security
 
@@ -74,7 +74,7 @@ These terms are an agreement between you and [legal name of the business] ("we")
 
 ## 1. The course
 
-The course runs from [start date] to [end date] and prepares you for [the examination or qualification, if any]. It includes live classes, course notes, practice questions, AI-assisted feedback reviewed by your tutor, and the study helper. We do not guarantee any examination result.
+The course runs from [start date] to [end date] and prepares you for [the examination or qualification, if any]. It includes live classes, course notes, practice questions, feedback reviewed by your tutor, and the study helper. We do not guarantee any examination result.
 
 ## 2. Course fee and monthly instalments
 
@@ -94,9 +94,9 @@ Keep your password private. The account is for you alone; do not share access, n
 
 Notes, recordings, questions and model answers belong to your tutor ([name]) or to us. You may use them for your own study only. You may not copy, sell, publish or share them.
 
-## 5. AI feedback
+## 5. Feedback and the study helper
 
-AI drafts a first marking and feedback, which your tutor reviews and approves before you see it. The study helper answers from the course notes only and may still make mistakes. Nothing on the platform is professional advice (for example legal, financial or accounting advice); check important points with your tutor and the primary sources.
+A first marking and draft feedback are prepared automatically, and your tutor reviews and approves them before you see them. The study helper answers from the course notes only and may still make mistakes. Nothing on the platform is professional advice (for example legal, financial or accounting advice); check important points with your tutor and the primary sources.
 
 ## 6. Academic integrity
 

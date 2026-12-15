@@ -22,49 +22,49 @@ export default async function TutorTopics({ searchParams }: PageProps<"/tutor/to
       <PageTitle eyebrow={`${ct.name} · ${course.title}`} title="Course content" />
       <CoursePicker courses={courses} current={course} path="/tutor/topics" />
 
-      {!aiConfigured() && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Demo mode: building content from uploads needs an Anthropic API key.</p>}
+      {!aiConfigured() && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Building content from uploads is not switched on yet. Ask the site owner to finish setting it up.</p>}
       <div className="grid gap-4 lg:grid-cols-3">
         <UploadCard
           title="Add notes"
           action={uploadNotes}
           courseId={course.id}
           button="Upload notes"
-          text={`A PDF, or photos of your handwritten or printed pages taken with your phone, in page order. AI turns them into a draft ${ct.terms.topic} with sections, ${ct.sourcesLabel.toLowerCase()} and practice questions.`}
+          text={`A PDF, or photos of your handwritten or printed pages taken with your phone, in page order. They are typed up into a draft ${ct.terms.topic} with sections, ${ct.sourcesLabel.toLowerCase()} and practice questions.`}
         />
         <UploadCard
           title="Start from the syllabus"
           action={uploadSyllabus}
           courseId={course.id}
           button="Upload syllabus"
-          text={`A PDF or photos of the syllabus. AI creates one draft ${ct.terms.topic} per unit, with the learning outcomes as section headings, ready for your notes.`}
+          text={`A PDF or photos of the syllabus. You get one draft ${ct.terms.topic} per unit, with the learning outcomes as section headings, ready for your notes.`}
         />
         <UploadCard
           title="Add a past exam paper"
           action={uploadPastPaper}
           courseId={course.id}
           button="Upload past paper"
-          text={`A PDF or photos. AI copies each question word for word, files it under the ${ct.terms.topic} it tests and drafts a model answer outline. You can turn the paper into a timed mock.`}
+          text={`A PDF or photos. Each question is copied word for word, filed under the ${ct.terms.topic} it tests, with a draft a model answer outline. You can turn the paper into a timed mock.`}
         />
       </div>
-      <p className="-mt-4 text-xs text-stone-500">Everything AI builds stays a draft until you check it and publish. Up to 30 files and 25 MB at a time; photos are straightened and resized automatically.</p>
+      <p className="-mt-4 text-xs text-slate-500">Everything built from uploads stays a draft until you check it and publish. Up to 30 files and 25 MB at a time; photos are straightened and resized automatically.</p>
 
       {imports.length > 0 && (
         <Card>
           <h2 className="font-semibold">Uploads</h2>
-          <ul className="mt-2 divide-y divide-stone-100 text-sm">
+          <ul className="mt-2 divide-y divide-slate-100 text-sm">
             {imports.map((i) => (
               <li key={i.id} className="flex flex-wrap items-center gap-3 py-2">
-                <span className="rounded-full bg-stone-100 px-2 py-0.5 text-xs text-stone-600">{i.kind === "past_paper" ? "Past paper" : i.kind === "syllabus" ? "Syllabus" : "Notes"}</span>
+                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{i.kind === "past_paper" ? "Past paper" : i.kind === "syllabus" ? "Syllabus" : "Notes"}</span>
                 <span className="flex-1">
                   {i.filename}
-                  {i.summary && <span className="block text-xs text-stone-500">{i.summary}</span>}
+                  {i.summary && <span className="block text-xs text-slate-500">{i.summary}</span>}
                 </span>
-                {i.status === "processing" && <span className="text-stone-500">Processing (a few minutes)...</span>}
+                {i.status === "processing" && <span className="text-slate-500">Processing (a few minutes)...</span>}
                 {i.status === "failed" && <span className="text-red-700">Failed: {i.error}</span>}
                 {i.status === "ready" && i.kind === "notes" && i.topic_id && (
                   <Link href={`/tutor/topics/${i.topic_id}`} className="text-indigo-700 underline">Review draft</Link>
                 )}
-                {i.status === "ready" && i.kind === "syllabus" && <span className="text-stone-600">Drafts added below</span>}
+                {i.status === "ready" && i.kind === "syllabus" && <span className="text-slate-600">Drafts added below</span>}
                 {i.status === "ready" && i.kind === "past_paper" && (
                   <>
                     {i.topic_id && <Link href={`/tutor/topics/${i.topic_id}`} className="text-indigo-700 underline">Sort questions</Link>}
@@ -77,7 +77,7 @@ export default async function TutorTopics({ searchParams }: PageProps<"/tutor/to
               </li>
             ))}
           </ul>
-          {processing && <p className="mt-2 text-xs text-stone-500">Refresh this page to check progress.</p>}
+          {processing && <p className="mt-2 text-xs text-slate-500">Refresh this page to check progress.</p>}
         </Card>
       )}
 
@@ -87,22 +87,22 @@ export default async function TutorTopics({ searchParams }: PageProps<"/tutor/to
           <Link key={t.id} href={`/tutor/topics/${t.id}`} className="block">
             <Card className="flex items-center gap-4 hover:border-indigo-300">
               <div className="flex-1">
-                <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">{t.course}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{t.course}</p>
                 <p className="font-medium">{t.title}</p>
               </div>
-              <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${t.status === "published" ? "bg-emerald-100 text-emerald-800" : "bg-stone-100 text-stone-700"}`}>
+              <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${t.status === "published" ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-700"}`}>
                 {t.status === "published" ? "Published" : "Draft"}
               </span>
             </Card>
           </Link>
         ))}
-        <details className="rounded-xl border border-dashed border-stone-300 bg-white">
+        <details className="rounded-xl border border-dashed border-slate-300 bg-white">
           <summary className="cursor-pointer px-5 py-3 font-medium text-indigo-700">+ Write a new {ct.terms.topic} by hand</summary>
-          <form action={createTopic} className="grid gap-3 border-t border-stone-100 px-5 py-4 sm:grid-cols-2">
+          <form action={createTopic} className="grid gap-3 border-t border-slate-100 px-5 py-4 sm:grid-cols-2">
             <input type="hidden" name="course_id" value={course.id} />
-            <label className="block text-sm font-medium">Title<input name="title" required className="mt-1 w-full rounded-lg border border-stone-300 p-2 text-sm font-normal" /></label>
-            <label className="block text-sm font-medium">Subject or paper<input name="subject" required className="mt-1 w-full rounded-lg border border-stone-300 p-2 text-sm font-normal" /></label>
-            <label className="block text-sm font-medium sm:col-span-2">Summary<textarea name="summary" rows={2} className="mt-1 w-full rounded-lg border border-stone-300 p-2 text-sm font-normal" /></label>
+            <label className="block text-sm font-medium">Title<input name="title" required className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm font-normal" /></label>
+            <label className="block text-sm font-medium">Subject or paper<input name="subject" required className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm font-normal" /></label>
+            <label className="block text-sm font-medium sm:col-span-2">Summary<textarea name="summary" rows={2} className="mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm font-normal" /></label>
             <div><SubmitButton pending="Creating..." variant="secondary">Create</SubmitButton></div>
           </form>
         </details>
@@ -115,7 +115,7 @@ function UploadCard({ title, text, action, courseId, button }: { title: string; 
   return (
     <Card className="flex flex-col">
       <h2 className="font-semibold">{title}</h2>
-      <p className="mt-1 flex-1 text-sm text-stone-600">{text}</p>
+      <p className="mt-1 flex-1 text-sm text-slate-600">{text}</p>
       <form action={action} className="mt-4 space-y-3">
         <input type="hidden" name="course_id" value={courseId} />
         <input type="file" name="files" multiple required accept="application/pdf,image/jpeg,image/png,image/webp,image/*" className="block w-full text-sm" />

@@ -85,14 +85,14 @@ export function MockExam({
       className="space-y-6"
     >
       <input type="hidden" name="attempt_id" value={attemptId} />
-      <div className={`sticky top-0 z-10 flex flex-wrap items-center gap-4 rounded-xl border p-4 shadow-sm ${warn ? "border-red-300 bg-red-50" : "border-stone-200 bg-white"}`}>
+      <div className={`sticky top-0 z-10 flex flex-wrap items-center gap-4 rounded-xl border p-4 shadow-sm ${warn ? "border-red-300 bg-red-50" : "border-slate-200 bg-white"}`}>
         <span className={`font-mono text-2xl font-semibold ${warn ? "text-red-700" : ""}`} aria-live="polite">
           {left > 0 ? fmt(left) : "Time is up"}
         </span>
-        <span className={`text-sm ${tooMany ? "font-medium text-red-700" : "text-stone-600"}`}>
+        <span className={`text-sm ${tooMany ? "font-medium text-red-700" : "text-slate-600"}`}>
           {answered} of {answersRequired} answered{tooMany ? `: clear ${answered - answersRequired} answer${answered - answersRequired > 1 ? "s" : ""} before handing in` : ""}
         </span>
-        <span className="ml-auto text-xs text-stone-500">Saved in this browser as you type</span>
+        <span className="ml-auto text-xs text-slate-500">Saved in this browser as you type</span>
         <SubmitButton pending="Handing in...">Hand in paper</SubmitButton>
       </div>
 
@@ -104,7 +104,7 @@ export function MockExam({
 
       {questions.map((q, i) => (
         <Card key={q.id}>
-          <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
             Question {i + 1} · {q.topic}
           </p>
           <p className="mt-2 whitespace-pre-wrap text-sm">{q.prompt}</p>
@@ -114,7 +114,7 @@ export function MockExam({
             value={answers[q.id] ?? ""}
             onChange={(e) => update(q.id, e.target.value)}
             rows={answers[q.id]?.trim() ? 14 : 3}
-            className="mt-3 w-full rounded-xl border border-stone-300 bg-white p-4 text-sm leading-relaxed"
+            className="mt-3 w-full rounded-xl border border-slate-300 bg-white p-4 text-sm leading-relaxed"
             placeholder="Leave blank if you are not answering this question."
           />
         </Card>

@@ -8,7 +8,7 @@ import { courseIdsFor } from "@/lib/scope";
 import { CoursePicker, pickCourse } from "@/components/course-picker";
 import { courseType } from "@/content/course-types";
 
-const field = "mt-1 w-full rounded-lg border border-stone-300 p-2 text-sm font-normal";
+const field = "mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm font-normal";
 
 export default async function TutorMocks({ searchParams }: PageProps<"/tutor/mocks">) {
   const user = await requireUser("tutor");
@@ -21,16 +21,16 @@ export default async function TutorMocks({ searchParams }: PageProps<"/tutor/moc
     <div className="space-y-8">
       <PageTitle eyebrow={`${ct.name} · ${course.title}`} title="Mock exams" />
       <CoursePicker courses={courses} current={course} path="/tutor/mocks" />
-      <p className="-mt-4 max-w-3xl text-sm text-stone-600">
-        Timed papers in the exam format. {ct.terms.learners[0].toUpperCase() + ct.terms.learners.slice(1)} choose which questions to answer; each answer goes to your marking queue with an AI first marking, like any other answer.
+      <p className="-mt-4 max-w-3xl text-sm text-slate-600">
+        Timed papers in the exam format. {ct.terms.learners[0].toUpperCase() + ct.terms.learners.slice(1)} choose which questions to answer; each answer goes to your marking queue with a first marking, like any other answer.
       </p>
 
       {papers.length > 0 && (
-        <Card className="divide-y divide-stone-100 p-0">
+        <Card className="divide-y divide-slate-100 p-0">
           {papers.map((p) => (
-            <Link key={p.id} href={`/tutor/mocks/${p.id}`} className="flex items-center gap-4 px-5 py-3 hover:bg-stone-50">
+            <Link key={p.id} href={`/tutor/mocks/${p.id}`} className="flex items-center gap-4 px-5 py-3 hover:bg-slate-50">
               <span className="flex-1 text-sm font-medium">{p.title}</span>
-              <span className="text-xs text-stone-500">
+              <span className="text-xs text-slate-500">
                 Answer {p.answers_required} of {p.question_count} · {p.duration_minutes} min
               </span>
               <span className={`rounded-full px-2 py-0.5 text-xs ${p.status === "published" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>

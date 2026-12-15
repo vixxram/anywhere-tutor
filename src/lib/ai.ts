@@ -160,10 +160,10 @@ async function run<T extends z.ZodType>(
   });
   logUsage(task, model, response.usage, lib.topic.course_id ?? null);
   if (response.stop_reason === "refusal") {
-    throw new Error("The AI declined this request. Please mark it manually.");
+    throw new Error("This answer could not be marked automatically. Please mark it yourself.");
   }
   if (response.stop_reason === "max_tokens" || !response.parsed_output) {
-    throw new Error("The AI response was incomplete. Please try again.");
+    throw new Error("The draft was incomplete. Please try again.");
   }
   return response.parsed_output as z.infer<T>;
 }
@@ -283,7 +283,7 @@ export async function askHelper(lib: Library, question: string) {
   if (!aiConfigured()) {
     return {
       answer:
-        "_Demo mode: no Anthropic API key is set, so the study helper cannot answer yet. Add a key to `.env.local` to try it._",
+        "_The study helper is not switched on yet. Please ask your tutor._",
       covered: false,
       authorities_used: [] as string[],
     };
@@ -311,18 +311,18 @@ function demoMarking(q: Question): Marking {
       .map((s) => s.trim())
       .filter(Boolean)
       .slice(0, 5)
-      .map((issue) => ({ issue, status: "partial" as const, comment: "Demo mode: add an API key for real marking." })),
+      .map((issue) => ({ issue, status: "partial" as const, comment: "Sample marking: first marking is not switched on yet." })),
     authorities: [],
-    strengths: ["Demo mode placeholder."],
-    weaknesses: ["Demo mode placeholder."],
+    strengths: ["Sample only."],
+    weaknesses: ["Sample only."],
     provisional_grade: "Not graded (demo mode)",
-    summary: "Demo mode: no Anthropic API key is set, so this marking is a placeholder.",
+    summary: "Sample only: first marking is not switched on yet, so this is a placeholder.",
   };
 }
 
 function demoFeedback(notes: string) {
   return {
-    feedback: `_Demo mode: no Anthropic API key is set. With a key, your notes below become formal feedback._\n\n**Your notes:** ${notes}`,
+    feedback: `_Feedback drafting is not switched on yet, so here are your notes as written._\n\n**Your notes:** ${notes}`,
     corrected_answer: "_Demo mode: the corrected answer appears here once an API key is set._",
   };
 }
@@ -382,7 +382,7 @@ const PHOTO_NOTE =
 
 export async function importNotes(files: SourceFile[], typeId: string, courseId: number): Promise<ImportedTopic> {
   const ct = courseType(typeId);
-  if (!aiConfigured()) throw new Error("Demo mode: add an Anthropic API key to import notes.");
+  if (!aiConfigured()) throw new Error("This feature is not switched on yet. Ask the site owner to finish setting it up.");
   // Long output, so stream to avoid request timeouts.
   const model = modelFor("import");
   const stream = getClient().beta.messages.stream({
@@ -406,7 +406,7 @@ export async function importNotes(files: SourceFile[], typeId: string, courseId:
   });
   const response = await stream.finalMessage();
   logUsage("import", model, response.usage, courseId);
-  if (response.stop_reason === "refusal") throw new Error("The AI declined to process this document.");
+  if (response.stop_reason === "refusal") throw new Error("This document could not be processed.");
   if (response.stop_reason === "max_tokens" || !response.parsed_output) {
     throw new Error("The notes were too long to process in one go. Upload fewer pages at a time.");
   }
@@ -441,7 +441,7 @@ export type ImportedSyllabus = z.infer<typeof SyllabusSchema>;
 /** A syllabus -> one draft topic per unit, with the learning outcomes as section headings for the tutor's notes. */
 export async function importSyllabus(files: SourceFile[], typeId: string, courseId: number): Promise<ImportedSyllabus> {
   const ct = courseType(typeId);
-  if (!aiConfigured()) throw new Error("Demo mode: add an Anthropic API key to import a syllabus.");
+  if (!aiConfigured()) throw new Error("This feature is not switched on yet. Ask the site owner to finish setting it up.");
   const model = modelFor("import");
   const stream = getClient().beta.messages.stream({
     model,
@@ -458,7 +458,7 @@ export async function importSyllabus(files: SourceFile[], typeId: string, course
   });
   const response = await stream.finalMessage();
   logUsage("import", model, response.usage, courseId);
-  if (response.stop_reason === "refusal") throw new Error("The AI declined to process this syllabus.");
+  if (response.stop_reason === "refusal") throw new Error("This syllabus could not be processed.");
   if (response.stop_reason === "max_tokens" || !response.parsed_output) {
     throw new Error("The syllabus was too long to process in one go. Upload fewer pages at a time.");
   }
@@ -475,7 +475,7 @@ const SectionSchema = z.object({
 /** Photos or a PDF of a few pages -> one section to add to an existing topic. */
 export async function transcribeSection(files: SourceFile[], topicTitle: string, typeId: string, courseId: number) {
   const ct = courseType(typeId);
-  if (!aiConfigured()) throw new Error("Demo mode: add an Anthropic API key to transcribe photos.");
+  if (!aiConfigured()) throw new Error("This feature is not switched on yet. Ask the site owner to finish setting it up.");
   const model = modelFor("import");
   const stream = getClient().beta.messages.stream({
     model,
@@ -492,7 +492,7 @@ export async function transcribeSection(files: SourceFile[], topicTitle: string,
   });
   const response = await stream.finalMessage();
   logUsage("import", model, response.usage, courseId);
-  if (response.stop_reason === "refusal") throw new Error("The AI declined to process these pages.");
+  if (response.stop_reason === "refusal") throw new Error("These pages could not be processed.");
   if (response.stop_reason === "max_tokens" || !response.parsed_output) {
     throw new Error("Too many pages to transcribe in one go. Upload fewer photos at a time.");
   }
@@ -527,7 +527,7 @@ export async function importPastPaper(
   courseId: number,
 ): Promise<ImportedPastPaper> {
   const ct = courseType(typeId);
-  if (!aiConfigured()) throw new Error("Demo mode: add an Anthropic API key to import past papers.");
+  if (!aiConfigured()) throw new Error("This feature is not switched on yet. Ask the site owner to finish setting it up.");
   const model = modelFor("import");
   const topicList = topics.map((t) => `- id ${t.id}: ${t.title} (${t.course})`).join("\n");
   const stream = getClient().beta.messages.stream({
@@ -552,7 +552,7 @@ export async function importPastPaper(
   });
   const response = await stream.finalMessage();
   logUsage("import", model, response.usage, courseId);
-  if (response.stop_reason === "refusal") throw new Error("The AI declined to process this document.");
+  if (response.stop_reason === "refusal") throw new Error("This document could not be processed.");
   if (response.stop_reason === "max_tokens" || !response.parsed_output) {
     throw new Error("The paper was too long to process in one go. Upload fewer pages at a time.");
   }

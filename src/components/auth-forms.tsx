@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { acceptUpdatedConsents, createResetLink, login, requestPasswordReset, resetPassword, signup, type FormState, type ResetLinkState } from "@/app/auth-actions";
 import { SubmitButton } from "./submit-button";
 
-const input = "mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm";
+const input = "mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm";
 
 function ErrorLine({ state }: { state: FormState }) {
   return state.error ? <p className="rounded bg-red-50 p-2 text-sm text-red-800" role="alert">{state.error}</p> : null;
@@ -12,13 +12,13 @@ function ErrorLine({ state }: { state: FormState }) {
 
 function ConsentBoxes({ docs }: { docs: ("privacy" | "terms")[] }) {
   return (
-    <div className="space-y-2 rounded-lg bg-stone-50 p-3 text-sm">
+    <div className="space-y-2 rounded-lg bg-slate-50 p-3 text-sm">
       {docs.includes("privacy") && (
         <label className="flex gap-2">
           <input type="checkbox" name="accept_privacy" required className="mt-1" />
           <span>
             I have read and accept the{" "}
-            <Link href="/legal/privacy" target="_blank" className="text-indigo-700 underline">privacy policy</Link>, including AI processing of my answers and its transfer outside Mauritius.
+            <Link href="/legal/privacy" target="_blank" className="text-indigo-700 underline">privacy policy</Link>, including how my answers are processed and transferred outside Mauritius.
           </span>
         </label>
       )}
@@ -43,11 +43,11 @@ export function SignupForm() {
       <ErrorLine state={state} />
       <label className="block text-sm font-medium">Full name<input name="name" required defaultValue={v.name} className={input} autoComplete="name" /></label>
       <label className="block text-sm font-medium">Email<input name="email" type="email" required defaultValue={v.email} className={input} autoComplete="email" /></label>
-      <label className="block text-sm font-medium">Password<input name="password" type="password" required minLength={10} className={input} autoComplete="new-password" /><span className="text-xs font-normal text-stone-500">At least 10 characters.</span></label>
-      <label className="block text-sm font-medium">Course code<input name="code" defaultValue={v.code} className={input} /><span className="text-xs font-normal text-stone-500">Students: your tutor gives you this code. Tutors: enter your tutor invite code.</span></label>
+      <label className="block text-sm font-medium">Password<input name="password" type="password" required minLength={10} className={input} autoComplete="new-password" /><span className="text-xs font-normal text-slate-500">At least 10 characters.</span></label>
+      <label className="block text-sm font-medium">Course code<input name="code" defaultValue={v.code} className={input} /><span className="text-xs font-normal text-slate-500">Students: your tutor gives you this code. Tutors: enter your tutor invite code.</span></label>
       <ConsentBoxes docs={["privacy", "terms"]} />
       <SubmitButton pending="Creating account...">Create account</SubmitButton>
-      <p className="text-sm text-stone-600">Already have an account? <Link href="/login" className="text-indigo-700 underline">Sign in</Link></p>
+      <p className="text-sm text-slate-600">Already have an account? <Link href="/login" className="text-indigo-700 underline">Sign in</Link></p>
     </form>
   );
 }
@@ -60,7 +60,7 @@ export function LoginForm() {
       <label className="block text-sm font-medium">Email<input name="email" type="email" required defaultValue={state.values?.email} className={input} autoComplete="email" /></label>
       <label className="block text-sm font-medium">Password<input name="password" type="password" required className={input} autoComplete="current-password" /></label>
       <SubmitButton pending="Signing in...">Sign in</SubmitButton>
-      <p className="text-sm text-stone-600">
+      <p className="text-sm text-slate-600">
         <Link href="/forgot-password" className="text-indigo-700 underline">Forgot your password?</Link> · New student?{" "}
         <Link href="/signup" className="text-indigo-700 underline">Create an account</Link>
       </p>
@@ -103,7 +103,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
     <form action={action} className="space-y-4">
       <ErrorLine state={state} />
       <input type="hidden" name="token" value={token} />
-      <label className="block text-sm font-medium">New password<input name="password" type="password" required minLength={10} className={input} autoComplete="new-password" /><span className="text-xs font-normal text-stone-500">At least 10 characters.</span></label>
+      <label className="block text-sm font-medium">New password<input name="password" type="password" required minLength={10} className={input} autoComplete="new-password" /><span className="text-xs font-normal text-slate-500">At least 10 characters.</span></label>
       <label className="block text-sm font-medium">Type it again<input name="confirm" type="password" required minLength={10} className={input} autoComplete="new-password" /></label>
       <SubmitButton pending="Saving...">Set new password</SubmitButton>
     </form>
@@ -116,8 +116,8 @@ export function ResetLinkButton({ userId, requested }: { userId: number; request
   if (state.link) {
     return (
       <div className="space-y-1">
-        <input readOnly value={state.link} onFocus={(e) => e.currentTarget.select()} className="w-64 rounded border border-stone-300 px-2 py-1 font-mono text-xs" aria-label={`Reset link for ${state.name}`} />
-        <p className="text-xs text-stone-500">Send this to {state.name}. It works once, for 24 hours.</p>
+        <input readOnly value={state.link} onFocus={(e) => e.currentTarget.select()} className="w-64 rounded border border-slate-300 px-2 py-1 font-mono text-xs" aria-label={`Reset link for ${state.name}`} />
+        <p className="text-xs text-slate-500">Send this to {state.name}. It works once, for 24 hours.</p>
       </div>
     );
   }

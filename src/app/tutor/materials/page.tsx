@@ -8,7 +8,7 @@ import { CoursePicker, pickCourse } from "@/components/course-picker";
 import { courseType } from "@/content/course-types";
 import { formatBytes, materialKind } from "@/components/materials";
 
-const field = "mt-1 w-full rounded-lg border border-stone-300 p-2 text-sm font-normal";
+const field = "mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm font-normal";
 
 export default async function TutorMaterials({ searchParams }: PageProps<"/tutor/materials">) {
   const user = await requireUser("tutor");
@@ -29,7 +29,7 @@ export default async function TutorMaterials({ searchParams }: PageProps<"/tutor
 
       <Card>
         <h2 className="font-semibold">Share a file</h2>
-        <p className="mt-1 text-sm text-stone-600">
+        <p className="mt-1 text-sm text-slate-600">
           Handouts, slides, worksheets, past papers, audio. Choose <strong>view only</strong> to let {ct.terms.learners} read it online without a download button,
           or <strong>downloadable</strong> to let them keep a copy. Word, PowerPoint and Excel files can only be downloadable.
         </p>
@@ -64,14 +64,14 @@ export default async function TutorMaterials({ searchParams }: PageProps<"/tutor
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Shared files ({materials.length})</h2>
         {materials.length === 0 ? (
-          <p className="text-sm text-stone-500">Nothing shared yet.</p>
+          <p className="text-sm text-slate-500">Nothing shared yet.</p>
         ) : (
-          <Card className="divide-y divide-stone-100 p-0">
+          <Card className="divide-y divide-slate-100 p-0">
             {materials.map((m) => (
               <div key={m.id} className="flex flex-wrap items-center gap-3 px-5 py-3 text-sm">
                 <div className="min-w-0 flex-1">
                   <a href={`/api/materials/${m.id}`} target="_blank" rel="noreferrer" className="font-medium hover:underline">{m.title}</a>
-                  <p className="text-xs text-stone-500">
+                  <p className="text-xs text-slate-500">
                     {materialKind(m.mime)} · {formatBytes(m.size_bytes)} · {m.classroom_name ? `only ${m.classroom_name}` : "whole course"}
                     {m.topic_title ? ` · ${m.topic_title}` : ""}
                   </p>
@@ -79,7 +79,7 @@ export default async function TutorMaterials({ searchParams }: PageProps<"/tutor
                 <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${m.access === "view" ? "bg-sky-100 text-sky-800" : "bg-violet-100 text-violet-800"}`}>
                   {m.access === "view" ? "View only" : "Downloadable"}
                 </span>
-                <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${m.status === "published" ? "bg-emerald-100 text-emerald-800" : "bg-stone-100 text-stone-700"}`}>
+                <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${m.status === "published" ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-700"}`}>
                   {m.status === "published" ? "Published" : "Draft"}
                 </span>
                 <form action={updateMaterial} className="flex gap-2">

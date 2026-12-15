@@ -6,7 +6,7 @@ import { getMockPaper, listAllQuestions } from "@/lib/data";
 import { requireUser } from "@/lib/auth";
 import { canAccess } from "@/lib/scope";
 
-const field = "mt-1 w-full rounded-lg border border-stone-300 p-2 text-sm font-normal";
+const field = "mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm font-normal";
 
 export default async function TutorMockPaper({ params }: PageProps<"/tutor/mocks/[id]">) {
   const { id } = await params;
@@ -28,7 +28,7 @@ export default async function TutorMockPaper({ params }: PageProps<"/tutor/mocks
       <Card className="flex flex-wrap items-center gap-4">
         <div className="flex-1 text-sm">
           <p className="font-medium">{published ? "Published: students can sit this paper." : "Draft: students cannot see this paper yet."}</p>
-          <p className="text-stone-600">
+          <p className="text-slate-600">
             {questions.length} questions · answer {paper.answers_required} · {paper.duration_minutes} minutes
           </p>
         </div>
@@ -50,20 +50,20 @@ export default async function TutorMockPaper({ params }: PageProps<"/tutor/mocks
 
         <section className="space-y-3">
           <h2 className="text-lg font-semibold">Questions on this paper</h2>
-          <p className="text-sm text-stone-600">
+          <p className="text-sm text-slate-600">
             Tick the questions to include. Exam-level questions work best. Questions stay hidden from practice until you approve them, so you can keep mock-only questions as drafts.
           </p>
           {ordered.length === 0 ? (
-            <p className="text-sm text-stone-500">No questions yet. Add some in Content first.</p>
+            <p className="text-sm text-slate-500">No questions yet. Add some in Content first.</p>
           ) : (
-            <Card className="divide-y divide-stone-100 p-0">
+            <Card className="divide-y divide-slate-100 p-0">
               {ordered.map((q) => (
-                <label key={q.id} className="flex cursor-pointer items-start gap-3 px-5 py-3 hover:bg-stone-50">
+                <label key={q.id} className="flex cursor-pointer items-start gap-3 px-5 py-3 hover:bg-slate-50">
                   <input type="checkbox" name="question_ids" value={q.id} defaultChecked={selected.has(q.id)} className="mt-1" />
                   <span className="flex-1">
                     <span className="flex items-center gap-2">
                       <LevelBadge level={q.level} />
-                      <span className="text-xs text-stone-500">{q.topic_title}</span>
+                      <span className="text-xs text-slate-500">{q.topic_title}</span>
                       {q.status !== "approved" && <span className="text-xs text-amber-700">draft (mock only)</span>}
                     </span>
                     <span className="mt-1 line-clamp-2 block text-sm">{q.prompt}</span>
