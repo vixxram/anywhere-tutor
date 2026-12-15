@@ -76,7 +76,7 @@ export default async function TutorMaterials({ searchParams }: PageProps<"/tutor
                     {m.topic_title ? ` · ${m.topic_title}` : ""}
                   </p>
                 </div>
-                <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${m.access === "view" ? "bg-sky-100 text-sky-800" : "bg-violet-100 text-violet-800"}`}>
+                <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${m.access === "view" ? "bg-sky-100 text-sky-800" : "bg-sun-100 text-sun-700"}`}>
                   {m.access === "view" ? "View only" : "Downloadable"}
                 </span>
                 <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${m.status === "published" ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-700"}`}>

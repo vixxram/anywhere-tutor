@@ -43,7 +43,7 @@ export function Board({ user, courseId, posts, classrooms, tutorWord }: {
       {posts.map((p) => {
         const answered = p.replies.some((r) => r.author_role !== "student");
         return (
-          <Card key={p.id} className={p.pinned ? "border-fuchsia-200 bg-fuchsia-50/40" : ""}>
+          <Card key={p.id} className={p.pinned ? "border-sun-200 bg-sun-50/40" : ""}>
             <div id={`post-${p.id}`} className="scroll-mt-24">
               <PostHead p={p} />
               <p className="mt-2 whitespace-pre-wrap text-sm">{p.body}</p>
@@ -83,7 +83,7 @@ function PostHead({ p }: { p: BoardPost }) {
     <p className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
       <span className={`font-semibold ${staff ? "text-indigo-700" : "text-slate-800"}`}>{p.author}</span>
       {staff && <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-indigo-800">Tutor</span>}
-      {p.pinned ? <span className="rounded-full bg-fuchsia-100 px-2 py-0.5 text-fuchsia-800">Pinned</span> : null}
+      {p.pinned ? <span className="rounded-full bg-sun-100 px-2 py-0.5 text-sun-700">Pinned</span> : null}
       {p.classroom_name && <span>· {p.classroom_name} only</span>}
       <span>· {when(p.created_at)}</span>
     </p>

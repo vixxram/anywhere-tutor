@@ -903,3 +903,18 @@ export async function userSettings(userId: number) {
     phone: string | null; notify_email: number; notify_whatsapp: number;
   };
 }
+
+/** Tutor home: the next few scheduled classes across the tutor's courses. */
+export async function tutorUpcomingSessions(courseIds: number[], limit = 5) {
+  await connection();
+  const rows = getDb()
+    .prepare(
+      `SELECT s.id, s.starts_at, s.duration_minutes, s.title, r.id AS classroom_id, r.name AS classroom_name, c.title AS course_title
+       FROM class_sessions s JOIN classrooms r ON r.id = s.classroom_id AND r.status = 'active' JOIN courses c ON c.id = r.course_id
+       WHERE r.course_id IN ${idList(courseIds)} AND s.cancelled = 0
+       ORDER BY s.starts_at`,
+    )
+    .all() as { id: number; starts_at: string; duration_minutes: number; title: string; classroom_id: number; classroom_name: string; course_title: string }[];
+  const now = Date.now();
+  return rows.filter((s) => Date.parse(s.starts_at) + s.duration_minutes * 60_000 >= now).slice(0, limit);
+}

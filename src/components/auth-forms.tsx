@@ -4,7 +4,8 @@ import { useActionState } from "react";
 import { acceptUpdatedConsents, createResetLink, login, requestPasswordReset, resetPassword, signup, type FormState, type ResetLinkState } from "@/app/auth-actions";
 import { SubmitButton } from "./submit-button";
 
-const input = "mt-1 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm";
+const input = "mt-1.5 w-full rounded-lg border border-ink-200 bg-white px-3 py-2.5 text-sm text-ink-900 placeholder:text-ink-300";
+const full = "w-full py-2.5";
 
 function ErrorLine({ state }: { state: FormState }) {
   return state.error ? <p className="rounded bg-red-50 p-2 text-sm text-red-800" role="alert">{state.error}</p> : null;
@@ -12,7 +13,7 @@ function ErrorLine({ state }: { state: FormState }) {
 
 function ConsentBoxes({ docs }: { docs: ("privacy" | "terms")[] }) {
   return (
-    <div className="space-y-2 rounded-lg bg-slate-50 p-3 text-sm">
+    <div className="space-y-2.5 rounded-lg border border-ink-100 bg-ink-50 p-3.5 text-[13px] leading-snug text-ink-600">
       {docs.includes("privacy") && (
         <label className="flex gap-2">
           <input type="checkbox" name="accept_privacy" required className="mt-1" />
@@ -41,13 +42,13 @@ export function SignupForm() {
   return (
     <form action={action} className="space-y-4">
       <ErrorLine state={state} />
-      <label className="block text-sm font-medium">Full name<input name="name" required defaultValue={v.name} className={input} autoComplete="name" /></label>
-      <label className="block text-sm font-medium">Email<input name="email" type="email" required defaultValue={v.email} className={input} autoComplete="email" /></label>
-      <label className="block text-sm font-medium">Password<input name="password" type="password" required minLength={10} className={input} autoComplete="new-password" /><span className="text-xs font-normal text-slate-500">At least 10 characters.</span></label>
-      <label className="block text-sm font-medium">Course code<input name="code" defaultValue={v.code} className={input} /><span className="text-xs font-normal text-slate-500">Students: your tutor gives you this code. Tutors: enter your tutor invite code.</span></label>
+      <label className="block text-sm font-medium text-ink-700">Full name<input name="name" required defaultValue={v.name} className={input} autoComplete="name" /></label>
+      <label className="block text-sm font-medium text-ink-700">Email<input name="email" type="email" required defaultValue={v.email} className={input} autoComplete="email" /></label>
+      <label className="block text-sm font-medium text-ink-700">Password<input name="password" type="password" required minLength={10} className={input} autoComplete="new-password" /><span className="text-xs font-normal text-slate-500">At least 10 characters.</span></label>
+      <label className="block text-sm font-medium text-ink-700">Course code<input name="code" defaultValue={v.code} className={input} /><span className="text-xs font-normal text-slate-500">Students: your tutor gives you this code. Tutors: enter your tutor invite code.</span></label>
       <ConsentBoxes docs={["privacy", "terms"]} />
-      <SubmitButton pending="Creating account...">Create account</SubmitButton>
-      <p className="text-sm text-slate-600">Already have an account? <Link href="/login" className="text-indigo-700 underline">Sign in</Link></p>
+      <SubmitButton pending="Creating account..." className={full}>Create account</SubmitButton>
+      <p className="text-center text-sm text-ink-500">Already have an account? <Link href="/login" className="font-semibold text-brand-700 hover:underline">Sign in</Link></p>
     </form>
   );
 }
@@ -57,12 +58,14 @@ export function LoginForm() {
   return (
     <form action={action} className="space-y-4">
       <ErrorLine state={state} />
-      <label className="block text-sm font-medium">Email<input name="email" type="email" required defaultValue={state.values?.email} className={input} autoComplete="email" /></label>
-      <label className="block text-sm font-medium">Password<input name="password" type="password" required className={input} autoComplete="current-password" /></label>
-      <SubmitButton pending="Signing in...">Sign in</SubmitButton>
-      <p className="text-sm text-slate-600">
-        <Link href="/forgot-password" className="text-indigo-700 underline">Forgot your password?</Link> · New student?{" "}
-        <Link href="/signup" className="text-indigo-700 underline">Create an account</Link>
+      <label className="block text-sm font-medium text-ink-700">Email<input name="email" type="email" required defaultValue={state.values?.email} className={input} autoComplete="email" /></label>
+      <label className="block text-sm font-medium text-ink-700">Password<input name="password" type="password" required className={input} autoComplete="current-password" /></label>
+      <p className="-mt-1 text-right text-sm">
+        <Link href="/forgot-password" className="font-medium text-brand-700 hover:underline">Forgot your password?</Link>
+      </p>
+      <SubmitButton pending="Signing in..." className={full}>Sign in</SubmitButton>
+      <p className="border-t border-ink-100 pt-4 text-center text-sm text-ink-500">
+        New student? <Link href="/signup" className="font-semibold text-brand-700 hover:underline">Create an account</Link>
       </p>
     </form>
   );
@@ -74,7 +77,7 @@ export function ConsentForm({ docs }: { docs: ("privacy" | "terms")[] }) {
     <form action={action} className="space-y-4">
       <ErrorLine state={state} />
       <ConsentBoxes docs={docs} />
-      <SubmitButton pending="Saving...">Continue</SubmitButton>
+      <SubmitButton pending="Saving..." className={full}>Continue</SubmitButton>
     </form>
   );
 }
@@ -91,8 +94,8 @@ export function ForgotPasswordForm() {
   return (
     <form action={action} className="space-y-4">
       <ErrorLine state={state} />
-      <label className="block text-sm font-medium">Email<input name="email" type="email" required className={input} autoComplete="email" /></label>
-      <SubmitButton pending="Sending...">Ask for a reset link</SubmitButton>
+      <label className="block text-sm font-medium text-ink-700">Email<input name="email" type="email" required className={input} autoComplete="email" /></label>
+      <SubmitButton pending="Sending..." className={full}>Ask for a reset link</SubmitButton>
     </form>
   );
 }
@@ -103,9 +106,9 @@ export function ResetPasswordForm({ token }: { token: string }) {
     <form action={action} className="space-y-4">
       <ErrorLine state={state} />
       <input type="hidden" name="token" value={token} />
-      <label className="block text-sm font-medium">New password<input name="password" type="password" required minLength={10} className={input} autoComplete="new-password" /><span className="text-xs font-normal text-slate-500">At least 10 characters.</span></label>
-      <label className="block text-sm font-medium">Type it again<input name="confirm" type="password" required minLength={10} className={input} autoComplete="new-password" /></label>
-      <SubmitButton pending="Saving...">Set new password</SubmitButton>
+      <label className="block text-sm font-medium text-ink-700">New password<input name="password" type="password" required minLength={10} className={input} autoComplete="new-password" /><span className="text-xs font-normal text-slate-500">At least 10 characters.</span></label>
+      <label className="block text-sm font-medium text-ink-700">Type it again<input name="confirm" type="password" required minLength={10} className={input} autoComplete="new-password" /></label>
+      <SubmitButton pending="Saving..." className={full}>Set new password</SubmitButton>
     </form>
   );
 }
