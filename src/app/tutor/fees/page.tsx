@@ -8,6 +8,8 @@ import { CoursePicker, pickCourse } from "@/components/course-picker";
 import { courseType } from "@/content/course-types";
 import { formatMoney } from "@/lib/billing";
 import { InstalmentStatus } from "@/components/fees";
+import Link from "next/link";
+import { paymentsConfigured } from "@/lib/payments";
 
 const field = "mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm font-normal";
 
@@ -31,7 +33,10 @@ export default async function TutorFees({ searchParams }: PageProps<"/tutor/fees
       <PageTitle eyebrow={`${ct.name} · ${course.title}`} title="Fees" />
       <CoursePicker courses={courses} current={course} path="/tutor/fees" />
       <p className="-mt-4 max-w-3xl text-sm text-slate-600">
-        The whole-course fee is paid in monthly instalments, owed whether or not the {ct.terms.learner} attends. There is no online payment yet: record payments here when you receive them (bank transfer, Juice, cash).
+        The whole-course fee is paid in monthly instalments, owed whether or not the {ct.terms.learner} attends. {paymentsConfigured()
+          ? `${ct.terms.learners[0].toUpperCase()}${ct.terms.learners.slice(1)} can pay online by card or mobile wallet; those payments are marked here automatically. Record other payments (bank transfer, cash) when you receive them.`
+          : "There is no online payment yet: record payments here when you receive them (bank transfer, Juice, cash)."}{" "}
+        Each paid instalment gets a receipt, and reminders go out 3 days before an instalment is due and weekly while it is overdue.
       </p>
 
       <div className="stat-grid grid gap-4 sm:grid-cols-3">
@@ -100,6 +105,7 @@ export default async function TutorFees({ searchParams }: PageProps<"/tutor/fees
                             ) : (
                               <>
                                 {i.provider_ref && <span className="text-xs text-slate-500">{i.provider_ref}</span>}
+                                {i.status === "paid" && <Link href={`/receipts/${i.id}`} className="text-xs text-indigo-700 underline">Receipt</Link>}
                                 <button name="action" value="undo" className="text-xs text-slate-600 underline">Undo</button>
                               </>
                             )}

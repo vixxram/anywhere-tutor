@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { Card, PageTitle, StatusBadge } from "@/components/ui";
 import { JoinCourseForm } from "@/components/join-course";
-import { listCourses, listMaterialsForStudent, listMockPapers, listSubmissions, listTopics, studentClassrooms, studentFees, studentProgress } from "@/lib/data";
+import { listCourses, listMaterialsForStudent, listMockPapers, listQuizzes, listSubmissions, listTopics, studentClassrooms, studentFees, studentProgress, studentSessions, studyPlanData } from "@/lib/data";
+import { InstallApp } from "@/components/install-app";
+import { BRAND } from "@/content/brand";
+import { daysUntil, formatWhen, nowMs } from "@/lib/time";
 import { requireUser } from "@/lib/auth";
 import { courseIdsFor } from "@/lib/scope";
 import { courseType } from "@/content/course-types";
@@ -10,7 +13,7 @@ import { formatMoney } from "@/lib/billing";
 export default async function StudentHome() {
   const user = await requireUser("student");
   const courseIds = courseIdsFor(user);
-  const [courses, topics, subs, mocks, progress, fees, rooms, materials] = await Promise.all([
+  const [courses, topics, subs, mocks, progress, fees, rooms, materials, sessions, quizzes, plan] = await Promise.all([
     listCourses(courseIds),
     listTopics({ forTutor: false, courseIds }),
     listSubmissions({ userId: user.id }),
@@ -19,7 +22,21 @@ export default async function StudentHome() {
     studentFees(user.id),
     studentClassrooms(user.id),
     listMaterialsForStudent(user.id),
+    studentSessions(user.id),
+    listQuizzes({ courseIds, forTutor: false, userId: user.id }),
+    studyPlanData(user.id, courseIds),
   ]);
+  const now = nowMs();
+  const nextClass = sessions.find((s) => !s.cancelled && Date.parse(s.starts_at) + s.duration_minutes * 60_000 >= now);
+  const exams = courses
+    .map((c) => plan.plans.get(c.id)?.exam_on ?? c.exam_on)
+    .filter((d): d is string => Boolean(d) && daysUntil(d!) >= 0)
+    .sort();
+  // During a scheduled class, "Join live class" goes through the app so attendance is recorded.
+  const liveFor = (roomId: number) =>
+    sessions.find((s) => s.classroom_id === roomId && !s.cancelled
+      && now >= Date.parse(s.starts_at) - 15 * 60_000 && now <= Date.parse(s.starts_at) + s.duration_minutes * 60_000)?.id;
+  const newQuizzes = quizzes.filter((q) => q.best_score == null).length;
   const released = subs.filter((s) => s.status === "released");
   const withTutor = subs.filter((s) => s.status !== "released");
   const nextDue = fees
@@ -31,6 +48,13 @@ export default async function StudentHome() {
   return (
     <div className="space-y-8">
       <PageTitle eyebrow={`Welcome, ${user.name}`} title="Your learning" />
+      <InstallApp appName={BRAND.name} />
+
+      <div className="stat-grid grid gap-4 sm:grid-cols-3">
+        <Tile href="/student/plan" label={exams[0] ? `days to your exam (${exams[0]})` : "Set your exam date for a study plan"} value={exams[0] ? String(daysUntil(exams[0])) : "Plan"} />
+        <Tile href="/student/classes" label={nextClass ? `Next class · ${nextClass.classroom_name}` : "No class scheduled"} value={nextClass ? formatWhen(nextClass.starts_at) : "–"} />
+        <Tile href="/student/quizzes" label={newQuizzes ? "quizzes to try" : "Quick quizzes"} value={newQuizzes ? String(newQuizzes) : String(quizzes.length)} />
+      </div>
 
       <div className="stat-grid grid gap-4 sm:grid-cols-4">
         <Tile href={released[0] ? `/student/submissions/${released[0].id}` : undefined} label="Feedback ready" value={String(released.length)} />
@@ -66,7 +90,7 @@ export default async function StudentHome() {
                   {r.schedule && <p className="text-slate-600">{r.schedule}</p>}
                 </div>
                 {r.meeting_url && (
-                  <a href={r.meeting_url} target="_blank" rel="noreferrer" className="rounded-lg bg-indigo-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-800">Join live class</a>
+                  <a href={liveFor(r.id) ? `/student/classes/join/${liveFor(r.id)}` : r.meeting_url} target="_blank" rel="noreferrer" className="rounded-lg bg-indigo-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-800">Join live class</a>
                 )}
               </Card>
             ))}

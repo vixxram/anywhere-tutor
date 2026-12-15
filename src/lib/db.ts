@@ -244,6 +244,114 @@ CREATE TABLE IF NOT EXISTS materials (
   created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+-- Live class sessions of a classroom, for reminders and the attendance register.
+CREATE TABLE IF NOT EXISTS class_sessions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  classroom_id INTEGER NOT NULL REFERENCES classrooms(id) ON DELETE CASCADE,
+  starts_at TEXT NOT NULL, -- UTC ISO time
+  duration_minutes INTEGER NOT NULL DEFAULT 60,
+  title TEXT NOT NULL DEFAULT '',
+  cancelled INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS class_sessions_room ON class_sessions (classroom_id, starts_at);
+-- The register. 'present' may also be set automatically when a learner joins the live class from the app.
+CREATE TABLE IF NOT EXISTS attendance (
+  session_id INTEGER NOT NULL REFERENCES class_sessions(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  status TEXT NOT NULL CHECK (status IN ('present','late','absent','excused')),
+  source TEXT NOT NULL DEFAULT 'tutor' CHECK (source IN ('tutor','joined')),
+  marked_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (session_id, user_id)
+);
+-- Quick quizzes: multiple choice, marked instantly against the tutor's answer key.
+CREATE TABLE IF NOT EXISTS quizzes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  course_id INTEGER NOT NULL REFERENCES courses(id),
+  topic_id INTEGER REFERENCES topics(id) ON DELETE SET NULL,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','published')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS quiz_questions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  quiz_id INTEGER NOT NULL REFERENCES quizzes(id) ON DELETE CASCADE,
+  position INTEGER NOT NULL,
+  prompt TEXT NOT NULL,
+  options TEXT NOT NULL, -- JSON array of strings
+  correct INTEGER NOT NULL, -- index into options
+  explanation TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS quiz_attempts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  quiz_id INTEGER NOT NULL REFERENCES quizzes(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  answers TEXT NOT NULL, -- JSON object: question id -> chosen option index
+  score INTEGER NOT NULL,
+  total INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+-- Class noticeboard: learners' questions, replies, and tutor notices.
+-- classroom_id NULL means the whole course can see it.
+CREATE TABLE IF NOT EXISTS board_posts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  course_id INTEGER NOT NULL REFERENCES courses(id),
+  classroom_id INTEGER REFERENCES classrooms(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  parent_id INTEGER REFERENCES board_posts(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL DEFAULT 'question' CHECK (kind IN ('question','notice','reply')),
+  body TEXT NOT NULL,
+  pinned INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS board_posts_course ON board_posts (course_id, parent_id, created_at);
+-- Personal study plan: the learner's exam date and which topics they have covered.
+CREATE TABLE IF NOT EXISTS study_plans (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  course_id INTEGER NOT NULL REFERENCES courses(id),
+  exam_on TEXT NOT NULL,
+  revision_weeks INTEGER NOT NULL DEFAULT 2,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, course_id)
+);
+CREATE TABLE IF NOT EXISTS study_done (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  topic_id INTEGER NOT NULL REFERENCES topics(id) ON DELETE CASCADE,
+  done_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, topic_id)
+);
+-- Reminders and alerts. Shown in the app, and sent by email / WhatsApp when those are set up.
+-- dedupe_key stops the same reminder being created twice.
+CREATE TABLE IF NOT EXISTS notifications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL DEFAULT '',
+  url TEXT,
+  dedupe_key TEXT UNIQUE,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  read_at TEXT,
+  email_status TEXT, -- NULL: not tried yet; 'sent', 'failed', 'off'
+  whatsapp_status TEXT
+);
+CREATE INDEX IF NOT EXISTS notifications_user ON notifications (user_id, created_at);
+-- Online payments of instalments through the payment provider.
+CREATE TABLE IF NOT EXISTS payments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  instalment_id INTEGER NOT NULL REFERENCES instalments(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  provider TEXT NOT NULL,
+  merchant_ref TEXT NOT NULL UNIQUE,
+  checkout_id TEXT,
+  amount_cents INTEGER NOT NULL,
+  currency TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'started' CHECK (status IN ('started','paid','failed','cancelled')),
+  result_code TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  completed_at TEXT
+);
 `;
 
 let db: DatabaseSync | null = null;
@@ -293,6 +401,15 @@ function migrate(d: DatabaseSync) {
   // Photo transcriptions wait here (JSON) until the tutor adds or discards them.
   addColumn("imports", "result", "result TEXT");
   addColumn("imports", "resolved_at", "resolved_at TEXT");
+
+  // Reminders: phone number for WhatsApp and the learner's choices.
+  addColumn("users", "phone", "phone TEXT");
+  addColumn("users", "notify_email", "notify_email INTEGER NOT NULL DEFAULT 1");
+  addColumn("users", "notify_whatsapp", "notify_whatsapp INTEGER NOT NULL DEFAULT 0");
+  // The course's exam date, the default for learners' study plans.
+  addColumn("courses", "exam_on", "exam_on TEXT");
+  // Receipt number, given when an instalment is paid.
+  addColumn("instalments", "receipt_no", "receipt_no TEXT");
 }
 
 /**

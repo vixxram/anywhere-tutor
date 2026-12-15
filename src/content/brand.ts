@@ -53,7 +53,10 @@ export const AUDIENCES = {
 export const FAQ = [
   { q: "How do I join a course?", a: "Your tutor gives you a course or classroom code. Sign up, type the code, and the course appears straight away." },
   { q: "Who checks my answers?", a: "Your tutor. Every piece of feedback is checked and approved by your tutor before you see it." },
-  { q: "Can I use it on my phone?", a: "Yes. NuLekol works in any modern browser on phones, tablets and computers. There is nothing to install." },
+  { q: "Can I use it on my phone?", a: "Yes. NuLekol works in any modern browser on phones, tablets and computers. You can also add it to your home screen from the browser, so it opens like an app, with nothing to download from an app store." },
   { q: "Can I download the course notes?", a: "Your tutor decides. Some materials are view-only online, others can be downloaded." },
   { q: "I am a tutor. How do I start?", a: "Ask the NuLekol team for a tutor invite code, sign up with it, and we set up your course with you." },
 ] as const;
+
+/** Times for classes and reminders are entered and shown in this zone. */
+export const TIME_ZONE = "Indian/Mauritius";
