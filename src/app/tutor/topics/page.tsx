@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Card, PageTitle } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
+import { saveExamDate } from "@/app/actions";
 import { createMockFromImport, createTopic, uploadNotes, uploadPastPaper, uploadSyllabus } from "@/app/actions";
 import { listCourses, listImports, listTopics } from "@/lib/data";
 import { aiConfigured } from "@/lib/ai";
@@ -21,6 +22,14 @@ export default async function TutorTopics({ searchParams }: PageProps<"/tutor/to
     <div className="space-y-8">
       <PageTitle eyebrow={`${ct.name} · ${course.title}`} title="Course content" />
       <CoursePicker courses={courses} current={course} path="/tutor/topics" />
+      <form action={saveExamDate} className="-mt-2 flex flex-wrap items-end gap-3 text-sm">
+        <input type="hidden" name="course_id" value={course.id} />
+        <label className="font-medium">Exam date
+          <input name="exam_on" type="date" defaultValue={course.exam_on ?? ""} className="ml-2 rounded-lg border border-slate-300 p-1.5 font-normal" />
+        </label>
+        <SubmitButton pending="..." variant="secondary">Save</SubmitButton>
+        <span className="text-slate-500">{ct.terms.learners[0].toUpperCase() + ct.terms.learners.slice(1)}&apos; study plans count down to this date (each can change their own).</span>
+      </form>
 
       {!aiConfigured() && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Building content from uploads is not switched on yet. Ask the site owner to finish setting it up.</p>}
       <div className="grid gap-4 lg:grid-cols-3">

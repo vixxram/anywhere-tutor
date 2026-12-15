@@ -29,6 +29,9 @@ export type CourseRef =
   | { importId: number }
   | { classroomId: number }
   | { materialId: number }
+  | { sessionId: number }
+  | { quizId: number }
+  | { postId: number }
   | { userId: number };
 
 /** The course a record belongs to (for a student user: any of their courses). */
@@ -53,6 +56,9 @@ function courseIdsOf(ref: CourseRef): number[] {
   if ("importId" in ref) return one("SELECT course_id AS id FROM imports WHERE id = ?", ref.importId);
   if ("classroomId" in ref) return one("SELECT course_id AS id FROM classrooms WHERE id = ?", ref.classroomId);
   if ("materialId" in ref) return one("SELECT course_id AS id FROM materials WHERE id = ?", ref.materialId);
+  if ("sessionId" in ref) return one("SELECT r.course_id AS id FROM class_sessions s JOIN classrooms r ON r.id = s.classroom_id WHERE s.id = ?", ref.sessionId);
+  if ("quizId" in ref) return one("SELECT course_id AS id FROM quizzes WHERE id = ?", ref.quizId);
+  if ("postId" in ref) return one("SELECT course_id AS id FROM board_posts WHERE id = ?", ref.postId);
   return (d.prepare("SELECT course_id AS id FROM enrolments WHERE user_id = ?").all(ref.userId) as { id: number }[]).map((r) => r.id);
 }
 
@@ -80,5 +86,20 @@ export function studentCanOpenMaterial(userId: number, materialId: number): bool
          AND (m.classroom_id IS NULL OR EXISTS (SELECT 1 FROM classroom_members cm WHERE cm.classroom_id = m.classroom_id AND cm.user_id = ?))`,
     )
     .get(userId, materialId, userId);
+  return Boolean(row);
+}
+
+/**
+ * Whether a student may see a noticeboard post: in one of their active courses, and
+ * either for the whole course or for a classroom they are in. Staff use canAccess.
+ */
+export function studentCanSeePost(userId: number, postId: number): boolean {
+  const row = getDb()
+    .prepare(
+      `SELECT 1 FROM board_posts p
+       JOIN enrolments e ON e.course_id = p.course_id AND e.user_id = ? AND e.status = 'active'
+       WHERE p.id = ? AND (p.classroom_id IS NULL OR EXISTS (SELECT 1 FROM classroom_members cm WHERE cm.classroom_id = p.classroom_id AND cm.user_id = ?))`,
+    )
+    .get(userId, postId, userId);
   return Boolean(row);
 }

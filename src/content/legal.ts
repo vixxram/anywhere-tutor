@@ -3,8 +3,8 @@
 // Bump the version whenever the text changes: users must accept the new version.
 
 export const LEGAL_VERSIONS = {
-  privacy: "2026-12-draft-3",
-  terms: "2026-12-draft-3",
+  privacy: "2026-12-draft-4",
+  terms: "2026-12-draft-4",
 } as const;
 
 export type LegalDoc = keyof typeof LEGAL_VERSIONS;
@@ -27,7 +27,10 @@ NuLekol is operated by [legal name of the business], [registered address], Mauri
 
 - **Account details:** your name, email address and a securely hashed password.
 - **Study activity:** the answers you submit, your tutor's feedback, your questions to the study helper, and your progress.
-- **Enrolment and billing details:** the course you are enrolled in and your instalment schedule. When online payments are introduced, payments will be handled by a payment provider; we will not store your full card details.
+- **Enrolment and billing details:** the course you are enrolled in, your instalment schedule, payments and receipts. Online payments are handled by our payment provider, [Peach Payments]; you enter your card or wallet details on their page and we never see or store them.
+- **Class attendance:** whether you attended each live class, as recorded by your tutor or when you join a class from the platform.
+- **Contact for reminders:** if you choose, your mobile number, so we can send class, fee and course reminders by WhatsApp. Email reminders go to your account email; you can turn either off in the app at any time.
+- **Noticeboard posts:** questions and replies you post on your course noticeboard.
 - **Technical data:** a session cookie that keeps you signed in, and basic server logs.
 
 ## 3. Why we use it
@@ -50,7 +53,9 @@ These are transfers of personal data outside Mauritius. By accepting this policy
 
 ## 5. Who sees your data
 
-Your tutor, and our staff who run the platform. Other students cannot see your answers or feedback.
+Your tutor, and our staff who run the platform. Other students cannot see your answers, marks, attendance or feedback. What you post on the course noticeboard can be seen by your tutor and the other students of that course or classroom.
+
+Service providers who act for us: our payment provider (for online payments), our email provider, and Meta's WhatsApp Business service (only if you turn on WhatsApp reminders).
 
 ## 6. How long we keep it
 
@@ -84,7 +89,7 @@ The course runs from [start date] to [end date] and prepares you for [the examin
 4. If an instalment is more than [number] days late, we may suspend your access until it is paid. [Late fee, if any: ____.]
 5. Cancellation and refunds: [cooling-off period, refund rules if you withdraw before the course starts, and any hardship policy. Lawyer to confirm against consumer protection law in Mauritius.]
 
-Online payment is not available yet; until it is, we will tell you how to pay.
+You can pay instalments online on the platform (card or mobile wallet, where available) or as your tutor tells you. Each payment gets a receipt. We send reminders before an instalment is due and while it is overdue.
 
 ## 3. Your account
 

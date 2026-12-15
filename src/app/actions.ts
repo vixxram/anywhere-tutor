@@ -13,7 +13,12 @@ import { askHelper, draftFeedback, draftOutline, importNotes, importPastPaper, i
 import { formFiles, loadImportFiles, saveImportFiles, saveMaterialFile, viewableInBrowser } from "@/lib/uploads";
 import { checkCitations } from "@/lib/citations";
 import { requireUser } from "@/lib/auth";
-import { assertAccess } from "@/lib/scope";
+import { assertAccess, canAccess, studentCanSeePost } from "@/lib/scope";
+import { deliverPending, learnersOf, normalisePhone, notify, staffOf } from "@/lib/notify";
+import { markPaid, paymentsConfigured, startCheckout } from "@/lib/payments";
+import { appUrl } from "@/lib/url";
+import { localToUtc } from "@/lib/time";
+import { MESSAGES } from "@/content/messages";
 import { courseType } from "@/content/course-types";
 import type { Marking, QuestionLevel } from "@/lib/types";
 
@@ -166,6 +171,8 @@ export async function approveAndRelease(fd: FormData) {
        WHERE id = ?`,
     )
     .run(feedback, corrected, edited ? 1 : 0, finalMark, id);
+  notify([s.user_id], { kind: "feedback", ...MESSAGES.feedbackReleased(s.prompt.slice(0, 80)), url: `/student/submissions/${id}`, key: `feedback:${id}` });
+  after(deliverPending);
   revalidatePath("/tutor");
   redirect("/tutor");
 }
@@ -437,7 +444,13 @@ export async function setTopicStatus(fd: FormData) {
   const id = intField(fd, "topic_id");
   assertAccess(user, { topicId: id });
   const status = fd.get("status") === "published" ? "published" : "draft";
-  getDb().prepare("UPDATE topics SET status = ? WHERE id = ?").run(status, id);
+  const d = getDb();
+  d.prepare("UPDATE topics SET status = ? WHERE id = ?").run(status, id);
+  if (status === "published") {
+    const t = d.prepare("SELECT course_id, title FROM topics WHERE id = ?").get(id) as { course_id: number; title: string };
+    notify(learnersOf(t.course_id), { kind: "notes", ...MESSAGES.newNotes(t.title), url: `/student/topics/${id}`, key: `topic:${id}` });
+    after(deliverPending);
+  }
   revalidatePath(`/tutor/topics/${id}`);
 }
 
@@ -773,7 +786,8 @@ export async function recordInstalment(fd: FormData) {
   const ref = String(fd.get("ref") ?? "").trim().slice(0, 200) || null;
   const d = getDb();
   if (action === "paid") {
-    d.prepare("UPDATE instalments SET status = 'paid', paid_at = datetime('now'), provider = 'manual', provider_ref = ? WHERE id = ?").run(ref, id);
+    markPaid(id, "manual", ref);
+    after(deliverPending);
   } else if (action === "waived") {
     d.prepare("UPDATE instalments SET status = 'waived', paid_at = NULL, provider = 'manual', provider_ref = ? WHERE id = ?").run(ref, id);
   } else if (action === "undo") {
@@ -914,6 +928,7 @@ export async function uploadMaterial(fd: FormData) {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(courseId, classroomId, topicId, title, String(fd.get("description") ?? "").trim().slice(0, 1000), filename, stored, mime, size, finalAccess, status, user.id);
+  if (status === "published") materialPublished(getDb().prepare("SELECT last_insert_rowid() AS id").get() as { id: number });
   revalidatePath("/tutor/materials");
 }
 
@@ -929,6 +944,7 @@ export async function updateMaterial(fd: FormData) {
     fs.rmSync(m.stored_path, { force: true });
   } else if (action === "publish" || action === "unpublish") {
     d.prepare("UPDATE materials SET status = ? WHERE id = ?").run(action === "publish" ? "published" : "draft", id);
+    if (action === "publish") materialPublished({ id });
   } else if (action === "view" || action === "download") {
     if (action === "view" && !viewableInBrowser(m.mime)) throw new Error("This kind of file can't be shown in a browser, so it can only be downloadable");
     d.prepare("UPDATE materials SET access = ? WHERE id = ?").run(action, id);
@@ -936,4 +952,319 @@ export async function updateMaterial(fd: FormData) {
     throw new Error("Invalid action");
   }
   revalidatePath("/tutor/materials");
+}
+
+function materialPublished({ id }: { id: number }) {
+  const m = getDb().prepare("SELECT course_id, classroom_id, title FROM materials WHERE id = ?").get(id) as
+    | { course_id: number; classroom_id: number | null; title: string }
+    | undefined;
+  if (!m) return;
+  notify(learnersOf(m.course_id, m.classroom_id), { kind: "material", ...MESSAGES.newMaterial(m.title), url: "/student/materials", key: `material:${id}` });
+  after(deliverPending);
+}
+
+// ---------- Live classes and the attendance register ----------
+
+const ATTENDANCE = ["present", "late", "absent", "excused"] as const;
+
+/** Schedule a class, optionally repeated weekly (up to 52 times). */
+export async function addClassSessions(fd: FormData) {
+  const user = await requireUser("tutor");
+  const classroomId = intField(fd, "classroom_id");
+  assertAccess(user, { classroomId });
+  const start = localToUtc(String(fd.get("starts_at") ?? ""));
+  if (!start) throw new Error("Choose the date and time of the class");
+  const duration = Number(fd.get("duration_minutes") || 60);
+  if (!Number.isInteger(duration) || duration < 10 || duration > 600) throw new Error("Length must be 10 to 600 minutes");
+  const weeks = Number(fd.get("repeat_weeks") || 1);
+  if (!Number.isInteger(weeks) || weeks < 1 || weeks > 52) throw new Error("Repeat for 1 to 52 weeks");
+  const title = String(fd.get("title") ?? "").trim().slice(0, 200);
+  const ins = getDb().prepare("INSERT INTO class_sessions (classroom_id, starts_at, duration_minutes, title) VALUES (?, ?, ?, ?)");
+  for (let w = 0; w < weeks; w++) ins.run(classroomId, new Date(start.getTime() + w * 7 * 864e5).toISOString(), duration, title);
+  revalidatePath(`/tutor/classrooms/${classroomId}`);
+}
+
+export async function updateClassSession(fd: FormData) {
+  const user = await requireUser("tutor");
+  const id = intField(fd, "session_id");
+  assertAccess(user, { sessionId: id });
+  const d = getDb();
+  const s = d.prepare("SELECT classroom_id FROM class_sessions WHERE id = ?").get(id) as { classroom_id: number };
+  const action = String(fd.get("action"));
+  if (action === "cancel" || action === "restore") d.prepare("UPDATE class_sessions SET cancelled = ? WHERE id = ?").run(action === "cancel" ? 1 : 0, id);
+  else if (action === "delete") d.prepare("DELETE FROM class_sessions WHERE id = ?").run(id);
+  else throw new Error("Invalid action");
+  revalidatePath(`/tutor/classrooms/${s.classroom_id}`);
+}
+
+/** Save the register: one status per learner in the classroom (blank = not marked). */
+export async function saveRegister(fd: FormData) {
+  const user = await requireUser("tutor");
+  const id = intField(fd, "session_id");
+  assertAccess(user, { sessionId: id });
+  const d = getDb();
+  const members = d
+    .prepare("SELECT m.user_id FROM class_sessions s JOIN classroom_members m ON m.classroom_id = s.classroom_id WHERE s.id = ?")
+    .all(id) as { user_id: number }[];
+  d.exec("BEGIN");
+  try {
+    for (const { user_id } of members) {
+      const v = String(fd.get(`status_${user_id}`) ?? "");
+      if (!v) d.prepare("DELETE FROM attendance WHERE session_id = ? AND user_id = ?").run(id, user_id);
+      else if ((ATTENDANCE as readonly string[]).includes(v))
+        d.prepare(
+          `INSERT INTO attendance (session_id, user_id, status, source) VALUES (?, ?, ?, 'tutor')
+           ON CONFLICT (session_id, user_id) DO UPDATE SET status = excluded.status, source = 'tutor', marked_at = datetime('now')`,
+        ).run(id, user_id, v);
+      else throw new Error("Invalid attendance status");
+    }
+    d.exec("COMMIT");
+  } catch (e) {
+    d.exec("ROLLBACK");
+    throw e;
+  }
+  revalidatePath(`/tutor/sessions/${id}`);
+  redirect(`/tutor/sessions/${id}?saved=1`);
+}
+
+// ---------- Quick quizzes (marked against the tutor's answer key) ----------
+
+export async function createQuiz(fd: FormData) {
+  const user = await requireUser("tutor");
+  const courseId = intField(fd, "course_id");
+  assertAccess(user, { courseId });
+  const topicId = optionalCourseChild(fd, "topic_id", courseId);
+  const r = getDb()
+    .prepare("INSERT INTO quizzes (course_id, topic_id, title, description) VALUES (?, ?, ?, ?)")
+    .run(courseId, topicId, textField(fd, "title", 200), String(fd.get("description") ?? "").trim().slice(0, 1000));
+  redirect(`/tutor/quizzes/${Number(r.lastInsertRowid)}`);
+}
+
+export async function updateQuiz(fd: FormData) {
+  const user = await requireUser("tutor");
+  const id = intField(fd, "quiz_id");
+  assertAccess(user, { quizId: id });
+  const d = getDb();
+  const action = String(fd.get("action"));
+  if (action === "details") {
+    const q = d.prepare("SELECT course_id FROM quizzes WHERE id = ?").get(id) as { course_id: number };
+    d.prepare("UPDATE quizzes SET title = ?, description = ?, topic_id = ? WHERE id = ?").run(
+      textField(fd, "title", 200), String(fd.get("description") ?? "").trim().slice(0, 1000), optionalCourseChild(fd, "topic_id", q.course_id), id,
+    );
+  } else if (action === "publish") {
+    const n = (d.prepare("SELECT COUNT(*) AS n FROM quiz_questions WHERE quiz_id = ?").get(id) as { n: number }).n;
+    if (n === 0) throw new Error("Add at least one question before publishing");
+    d.prepare("UPDATE quizzes SET status = 'published' WHERE id = ?").run(id);
+    const q = d.prepare("SELECT course_id, title FROM quizzes WHERE id = ?").get(id) as { course_id: number; title: string };
+    notify(learnersOf(q.course_id), { kind: "quiz", ...MESSAGES.newQuiz(q.title), url: `/student/quizzes/${id}`, key: `quiz:${id}` });
+    after(deliverPending);
+  } else if (action === "unpublish") {
+    d.prepare("UPDATE quizzes SET status = 'draft' WHERE id = ?").run(id);
+  } else if (action === "delete") {
+    d.prepare("DELETE FROM quizzes WHERE id = ?").run(id);
+    redirect("/tutor/quizzes");
+  } else throw new Error("Invalid action");
+  revalidatePath(`/tutor/quizzes/${id}`);
+}
+
+/** Add or edit a multiple choice question: 2 to 6 options, one correct. */
+export async function saveQuizQuestion(fd: FormData) {
+  const user = await requireUser("tutor");
+  const quizId = intField(fd, "quiz_id");
+  assertAccess(user, { quizId });
+  const prompt = textField(fd, "prompt", 2000);
+  const raw = fd.getAll("option").map((o) => String(o).trim().slice(0, 500));
+  const correctRaw = Number(fd.get("correct"));
+  if (!Number.isInteger(correctRaw) || correctRaw < 0 || correctRaw >= raw.length || !raw[correctRaw]) throw new Error("Tick the correct answer");
+  // Drop blank options, keeping track of where the correct one ends up.
+  const options = raw.filter(Boolean);
+  const correct = raw.slice(0, correctRaw).filter(Boolean).length;
+  if (options.length < 2 || options.length > 6) throw new Error("Give 2 to 6 answer options");
+  const explanation = String(fd.get("explanation") ?? "").trim().slice(0, 2000);
+  const d = getDb();
+  const qid = Number(fd.get("question_id") || 0);
+  if (qid) {
+    const own = d.prepare("SELECT 1 FROM quiz_questions WHERE id = ? AND quiz_id = ?").get(qid, quizId);
+    if (!own) throw new Error("Question not found");
+    d.prepare("UPDATE quiz_questions SET prompt = ?, options = ?, correct = ?, explanation = ? WHERE id = ?").run(prompt, JSON.stringify(options), correct, explanation, qid);
+  } else {
+    const next = (d.prepare("SELECT COALESCE(MAX(position), 0) + 1 AS n FROM quiz_questions WHERE quiz_id = ?").get(quizId) as { n: number }).n;
+    d.prepare("INSERT INTO quiz_questions (quiz_id, position, prompt, options, correct, explanation) VALUES (?, ?, ?, ?, ?, ?)").run(
+      quizId, next, prompt, JSON.stringify(options), correct, explanation,
+    );
+  }
+  revalidatePath(`/tutor/quizzes/${quizId}`);
+}
+
+export async function deleteQuizQuestion(fd: FormData) {
+  const user = await requireUser("tutor");
+  const quizId = intField(fd, "quiz_id");
+  assertAccess(user, { quizId });
+  getDb().prepare("DELETE FROM quiz_questions WHERE id = ? AND quiz_id = ?").run(intField(fd, "question_id"), quizId);
+  revalidatePath(`/tutor/quizzes/${quizId}`);
+}
+
+/** Mark a learner's quiz at once against the answer key and show the score. */
+export async function submitQuiz(fd: FormData) {
+  const user = await requireUser("student");
+  const quizId = intField(fd, "quiz_id");
+  assertAccess(user, { quizId });
+  const d = getDb();
+  const quiz = d.prepare("SELECT status FROM quizzes WHERE id = ?").get(quizId) as { status: string } | undefined;
+  if (quiz?.status !== "published") throw new Error("Quiz not found");
+  const questions = d.prepare("SELECT id, options, correct FROM quiz_questions WHERE quiz_id = ?").all(quizId) as { id: number; options: string; correct: number }[];
+  const answers: Record<string, number> = {};
+  let score = 0;
+  for (const q of questions) {
+    const v = fd.get(`q_${q.id}`);
+    if (v === null || v === "") continue;
+    const choice = Number(v);
+    if (!Number.isInteger(choice) || choice < 0 || choice >= (JSON.parse(q.options) as string[]).length) throw new Error("Invalid answer");
+    answers[q.id] = choice;
+    if (choice === q.correct) score++;
+  }
+  const r = d.prepare("INSERT INTO quiz_attempts (quiz_id, user_id, answers, score, total) VALUES (?, ?, ?, ?, ?)").run(
+    quizId, user.id, JSON.stringify(answers), score, questions.length,
+  );
+  redirect(`/student/quizzes/${quizId}?attempt=${Number(r.lastInsertRowid)}`);
+}
+
+// ---------- Class noticeboard ----------
+
+/** A learner's question, a tutor's notice, or a reply from anyone who can see the post. */
+export async function postToBoard(fd: FormData) {
+  const user = await requireUser();
+  const body = textField(fd, "body", 5000);
+  const d = getDb();
+  const staff = user.role !== "student";
+  const parentId = Number(fd.get("parent_id") || 0);
+  let courseId: number;
+  let classroomId: number | null;
+  let kind: "question" | "notice" | "reply";
+  if (parentId) {
+    if (!Number.isInteger(parentId) || parentId < 0) throw new Error("Invalid parent_id");
+    if (staff) assertAccess(user, { postId: parentId });
+    else if (!studentCanSeePost(user.id, parentId)) throw new Error("Not found");
+    const p = d.prepare("SELECT course_id, classroom_id, parent_id, user_id FROM board_posts WHERE id = ?").get(parentId) as {
+      course_id: number; classroom_id: number | null; parent_id: number | null; user_id: number;
+    };
+    if (p.parent_id) throw new Error("Reply to the first post of the thread");
+    ({ course_id: courseId, classroom_id: classroomId } = p);
+    kind = "reply";
+  } else {
+    courseId = intField(fd, "course_id");
+    assertAccess(user, { courseId });
+    classroomId = optionalCourseChild(fd, "classroom_id", courseId);
+    if (classroomId && !staff) {
+      const member = d.prepare("SELECT 1 FROM classroom_members WHERE classroom_id = ? AND user_id = ?").get(classroomId, user.id);
+      if (!member) throw new Error("Not found");
+    }
+    kind = staff ? "notice" : "question";
+  }
+  const r = d
+    .prepare("INSERT INTO board_posts (course_id, classroom_id, user_id, parent_id, kind, body, pinned) VALUES (?, ?, ?, ?, ?, ?, ?)")
+    .run(courseId, classroomId, user.id, parentId || null, kind, body, kind === "notice" && fd.get("pinned") === "on" ? 1 : 0);
+  const postId = Number(r.lastInsertRowid);
+  const title = (d.prepare("SELECT title FROM courses WHERE id = ?").get(courseId) as { title: string }).title;
+  const url = (role: "student" | "tutor") => `/${role}/board?course=${courseId}#post-${parentId || postId}`;
+  if (kind === "question") notify(staffOf(courseId), { kind: "board", ...MESSAGES.boardQuestion(user.name, title), url: url("tutor") });
+  if (kind === "notice") notify(learnersOf(courseId, classroomId), { kind: "board", ...MESSAGES.boardNotice(title), url: url("student"), key: `notice:${postId}` });
+  if (kind === "reply") {
+    const p = d.prepare("SELECT user_id FROM board_posts WHERE id = ?").get(parentId) as { user_id: number };
+    const author = d.prepare("SELECT role FROM users WHERE id = ?").get(p.user_id) as { role: string };
+    if (p.user_id !== user.id) notify([p.user_id], { kind: "board", ...MESSAGES.boardReply(user.name), url: url(author.role === "student" ? "student" : "tutor") });
+  }
+  after(deliverPending);
+  revalidatePath(staff ? "/tutor/board" : "/student/board");
+}
+
+/** Authors may delete their own posts; staff may delete or pin any post in their courses. */
+export async function moderatePost(fd: FormData) {
+  const user = await requireUser();
+  const id = intField(fd, "post_id");
+  const d = getDb();
+  const p = d.prepare("SELECT user_id FROM board_posts WHERE id = ?").get(id) as { user_id: number } | undefined;
+  if (!p) throw new Error("Not found");
+  const staff = user.role !== "student" && canAccess(user, { postId: id });
+  const action = String(fd.get("action"));
+  if (action === "delete" && (staff || p.user_id === user.id)) d.prepare("DELETE FROM board_posts WHERE id = ?").run(id);
+  else if ((action === "pin" || action === "unpin") && staff) d.prepare("UPDATE board_posts SET pinned = ? WHERE id = ?").run(action === "pin" ? 1 : 0, id);
+  else throw new Error("Not allowed");
+  revalidatePath(staff ? "/tutor/board" : "/student/board");
+}
+
+// ---------- Personal study plan ----------
+
+function isoDateField(fd: FormData, key: string): string {
+  const v = String(fd.get(key) ?? "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || Number.isNaN(Date.parse(v))) throw new Error("Choose a date");
+  return v;
+}
+
+export async function saveStudyPlan(fd: FormData) {
+  const user = await requireUser("student");
+  const courseId = intField(fd, "course_id");
+  assertAccess(user, { courseId });
+  const examOn = isoDateField(fd, "exam_on");
+  const revision = Number(fd.get("revision_weeks") ?? 2);
+  if (!Number.isInteger(revision) || revision < 0 || revision > 12) throw new Error("Revision weeks must be 0 to 12");
+  getDb()
+    .prepare(
+      `INSERT INTO study_plans (user_id, course_id, exam_on, revision_weeks) VALUES (?, ?, ?, ?)
+       ON CONFLICT (user_id, course_id) DO UPDATE SET exam_on = excluded.exam_on, revision_weeks = excluded.revision_weeks, updated_at = datetime('now')`,
+    )
+    .run(user.id, courseId, examOn, revision);
+  revalidatePath("/student/plan");
+}
+
+export async function toggleTopicDone(fd: FormData) {
+  const user = await requireUser("student");
+  const topicId = intField(fd, "topic_id");
+  assertAccess(user, { topicId });
+  const d = getDb();
+  if (fd.get("done") === "1") d.prepare("INSERT OR IGNORE INTO study_done (user_id, topic_id) VALUES (?, ?)").run(user.id, topicId);
+  else d.prepare("DELETE FROM study_done WHERE user_id = ? AND topic_id = ?").run(user.id, topicId);
+  revalidatePath("/student/plan");
+}
+
+/** The course exam date, the default for every learner's study plan. */
+export async function saveExamDate(fd: FormData) {
+  const user = await requireUser("tutor");
+  const courseId = intField(fd, "course_id");
+  assertAccess(user, { courseId });
+  const v = String(fd.get("exam_on") ?? "");
+  getDb().prepare("UPDATE courses SET exam_on = ? WHERE id = ?").run(v ? isoDateField(fd, "exam_on") : null, courseId);
+  revalidatePath("/tutor/topics");
+}
+
+// ---------- Reminders: settings and the in-app list ----------
+
+export async function saveReminderSettings(fd: FormData) {
+  const user = await requireUser();
+  const rawPhone = String(fd.get("phone") ?? "").trim();
+  const phone = rawPhone ? normalisePhone(rawPhone) : null;
+  if (rawPhone && !phone) throw new Error("Enter a phone number like 5712 3456 or +230 5712 3456");
+  const whatsapp = fd.get("notify_whatsapp") === "on";
+  if (whatsapp && !phone) throw new Error("Add your phone number to get WhatsApp reminders");
+  getDb()
+    .prepare("UPDATE users SET phone = ?, notify_email = ?, notify_whatsapp = ? WHERE id = ?")
+    .run(phone, fd.get("notify_email") === "on" ? 1 : 0, whatsapp ? 1 : 0, user.id);
+  revalidatePath("/notifications");
+  redirect("/notifications?saved=1");
+}
+
+export async function markNotificationsRead() {
+  const user = await requireUser();
+  getDb().prepare("UPDATE notifications SET read_at = datetime('now') WHERE user_id = ? AND read_at IS NULL").run(user.id);
+  revalidatePath("/notifications");
+}
+
+// ---------- Online payment of an instalment ----------
+
+export async function payInstalment(fd: FormData) {
+  const user = await requireUser("student");
+  const id = intField(fd, "instalment_id");
+  if (!paymentsConfigured()) throw new Error("Online payment is not available yet");
+  const url = await startCheckout(id, user.id, await appUrl()); // checks the instalment is the learner's own
+  redirect(url);
 }

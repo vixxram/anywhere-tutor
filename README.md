@@ -106,6 +106,16 @@ Cost controls: output caps per request (4k tokens for the helper, 12k for markin
 
 Online payment portal (card/mobile money), the .mu domain, password reset by email (needs an email provider), automatic Zoom import (recordings are linked and transcripts uploaded by hand for now), fetching past papers straight from the Supreme Court website, French.
 
+## Classes, quizzes, noticeboard, study plan, reminders and payments
+
+- **Attendance:** tutors schedule live classes per classroom (weekly repeats), take a register (present, late, absent, excused). Learners who open the live class from the app during the class are marked present automatically.
+- **Quick quizzes:** multiple choice, written by the tutor with an answer key; marked instantly, no automated marking involved. Tutors see first-try and best scores and how many got each question right.
+- **Noticeboard:** per course, optionally per classroom. Learners ask, tutors answer and post pinned notices.
+- **Study plan:** counts down to the exam date (set by the tutor on Content, changeable by each learner) and spreads uncovered topics over the remaining weeks, keeping revision weeks at the end.
+- **Reminders:** stored in `notifications`, shown behind the bell. Every 10 minutes (`src/lib/notify.ts`) the server creates class reminders (24 h before), fee reminders (3 days before due, then weekly while overdue, up to 4 times), then sends pending ones by email (`SMTP_*`) and WhatsApp (`WHATSAPP_*`) when configured. Events (feedback released, notes/materials/quizzes published, noticeboard posts, payments) create reminders at once.
+- **Payments:** `src/lib/payments.ts`, Peach Payments Hosted Checkout. The return page and webhook never trust the payload; they ask Peach for the checkout status. Open payments are re-checked every 15 minutes. Every paid instalment (online or by hand) gets a receipt at `/receipts/[id]`.
+- **Install as an app:** `src/app/manifest.ts`, icons in `public/icons`, `public/sw.js` (offline page only; pages are never cached).
+
 ## Classrooms, materials and photo uploads
 
 - **Classrooms** (`/tutor/classrooms`): groups inside a course, each with a schedule, a live class link and its own join code. Signing up (or joining) with a classroom code enrols the student in the course and puts them in that classroom. A student is in at most one classroom per course.

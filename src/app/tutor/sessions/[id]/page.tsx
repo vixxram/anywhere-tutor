@@ -1,0 +1,71 @@
+import { notFound } from "next/navigation";
+import { Card, PageTitle } from "@/components/ui";
+import { SubmitButton } from "@/components/submit-button";
+import { saveRegister } from "@/app/actions";
+import { getSession, sessionRegister } from "@/lib/data";
+import { requireUser } from "@/lib/auth";
+import { canAccess } from "@/lib/scope";
+import { formatWhen } from "@/lib/time";
+import { courseType } from "@/content/course-types";
+import { BRAND } from "@/content/brand";
+
+export const metadata = { title: "Register" };
+
+const OPTIONS = [
+  { value: "present", label: "Present", cls: "has-[:checked]:bg-emerald-600" },
+  { value: "late", label: "Late", cls: "has-[:checked]:bg-amber-500" },
+  { value: "absent", label: "Absent", cls: "has-[:checked]:bg-red-600" },
+  { value: "excused", label: "Excused", cls: "has-[:checked]:bg-slate-500" },
+];
+
+export default async function Register({ params, searchParams }: PageProps<"/tutor/sessions/[id]">) {
+  const id = Number((await params).id);
+  const user = await requireUser("tutor");
+  if (!Number.isInteger(id) || id <= 0 || !canAccess(user, { sessionId: id })) notFound();
+  const s = await getSession(id);
+  if (!s) notFound();
+  const rows = await sessionRegister(id);
+  const ct = courseType(s.course_type);
+  const saved = (await searchParams).saved === "1";
+
+  return (
+    <div className="space-y-6">
+      <PageTitle eyebrow={`${s.course_title} · ${s.classroom_name}`} title={`Register: ${formatWhen(s.starts_at)}`} back={{ href: `/tutor/classrooms/${s.classroom_id}`, label: s.classroom_name }} />
+      {s.title && <p className="-mt-4 text-sm text-slate-600">{s.title}</p>}
+      {saved && <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Register saved.</p>}
+      <p className="text-sm text-slate-600">
+        Fees stay due whether or not a {ct.terms.learner} attends. “Joined from app” means they opened the live class link from {BRAND.name} during the class.
+      </p>
+      {rows.length === 0 ? (
+        <p className="text-sm text-slate-500">Nobody is in this classroom yet.</p>
+      ) : (
+        <form action={saveRegister} className="space-y-4">
+          <input type="hidden" name="session_id" value={id} />
+          <Card className="divide-y divide-slate-100 p-0">
+            {rows.map((r) => (
+              <div key={r.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
+                <div className="min-w-40 flex-1">
+                  <p className="font-medium">{r.name}</p>
+                  {r.source === "joined" && <p className="text-xs text-emerald-700">Joined from app</p>}
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {OPTIONS.map((o) => (
+                    <label key={o.value} className={`cursor-pointer rounded-lg border border-slate-300 px-3 py-1.5 text-sm has-[:checked]:border-transparent has-[:checked]:text-white ${o.cls}`}>
+                      <input type="radio" name={`status_${r.id}`} value={o.value} defaultChecked={r.status === o.value} className="sr-only" />
+                      {o.label}
+                    </label>
+                  ))}
+                  <label className="cursor-pointer rounded-lg px-2 py-1.5 text-xs text-slate-500 has-[:checked]:font-semibold">
+                    <input type="radio" name={`status_${r.id}`} value="" defaultChecked={!r.status} className="sr-only" />
+                    Not marked
+                  </label>
+                </div>
+              </div>
+            ))}
+          </Card>
+          <SubmitButton pending="Saving...">Save register</SubmitButton>
+        </form>
+      )}
+    </div>
+  );
+}
