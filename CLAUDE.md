@@ -1,6 +1,6 @@
-# Anywhere Tutor
+# NuLekol
 
-Next.js 16 (App Router, server actions) + TypeScript + Tailwind 4, SQLite via `node:sqlite`, Claude via `@anthropic-ai/sdk`. See AGENTS.md: this Next.js version differs from older ones; read `node_modules/next/dist/docs/` before using an unfamiliar API.
+Online tutor-student platform (brand in `src/content/brand.ts`). Next.js 16 (App Router, server actions) + TypeScript + Tailwind 4, SQLite via `node:sqlite`, Claude via `@anthropic-ai/sdk`. See AGENTS.md: this Next.js version differs from older ones; read `node_modules/next/dist/docs/` before using an unfamiliar API.
 
 ## Product rules (from the coach interview)
 - The tutor approves every piece of AI feedback before a student sees it. Do not add any path that releases AI output about a student's answer without tutor approval.

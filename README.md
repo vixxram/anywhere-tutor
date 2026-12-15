@@ -1,6 +1,6 @@
-# Anywhere Tutor
+# NuLekol
 
-Bar exam preparation for Mauritian law graduates: the tutor's notes, exam-style practice, and feedback that AI drafts and the tutor approves before students see it.
+NuLekol ("our school" in Mauritian Creole) is an online tutor-student platform. Tutors run their courses on it (Bar exam preparation, high school tuition, language coaching, professional programmes such as ACCA): their notes, exam-style practice, and feedback that AI drafts and the tutor approves before students see it. The code and repository still use the working name `anywhere-tutor`.
 
 The pilot MVP described in the build strategy. It is seeded with one topic from the coach's Criminal Procedure notes (Criminal Investigation and Arrest).
 

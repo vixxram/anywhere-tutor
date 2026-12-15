@@ -3,8 +3,8 @@
 // Bump the version whenever the text changes: users must accept the new version.
 
 export const LEGAL_VERSIONS = {
-  privacy: "2026-12-draft-1",
-  terms: "2026-12-draft-1",
+  privacy: "2026-12-draft-2",
+  terms: "2026-12-draft-2",
 } as const;
 
 export type LegalDoc = keyof typeof LEGAL_VERSIONS;
@@ -19,7 +19,7 @@ export const LEGAL_TEXT: Record<LegalDoc, string> = {
 
 ## 1. Who we are
 
-Anywhere Tutor is operated by [legal name of the business], [registered address], Mauritius ("we", "us"). We are the controller of your personal data under the **Data Protection Act 2017** of Mauritius. Contact: [privacy email].
+NuLekol is operated by [legal name of the business], [registered address], Mauritius ("we", "us"). We are the controller of your personal data under the **Data Protection Act 2017** of Mauritius. Contact: [privacy email].
 
 [If required, our registration number with the Data Protection Office: ____.]
 
@@ -70,11 +70,11 @@ If we change this policy we will ask you to review and accept the new version wh
 
   terms: `> **Draft for legal review.** Not yet in force. Placeholders are in [square brackets].
 
-These terms are an agreement between you and [legal name of the business] ("we") for your enrolment in the course and your use of Anywhere Tutor.
+These terms are an agreement between you and [legal name of the business] ("we") for your enrolment in the course and your use of NuLekol, an online platform on which tutors run their courses.
 
 ## 1. The course
 
-The course runs from [start date] to [end date] and prepares you for the [name of examination]. It includes live classes, course notes, practice questions, AI-assisted feedback reviewed by your tutor, and the study helper. We do not guarantee any examination result.
+The course runs from [start date] to [end date] and prepares you for [the examination or qualification, if any]. It includes live classes, course notes, practice questions, AI-assisted feedback reviewed by your tutor, and the study helper. We do not guarantee any examination result.
 
 ## 2. Course fee and monthly instalments
 
@@ -96,7 +96,7 @@ Notes, recordings, questions and model answers belong to your tutor ([name]) or 
 
 ## 5. AI feedback
 
-AI drafts a first marking and feedback, which your tutor reviews and approves before you see it. The study helper answers from the course notes only and may still make mistakes. Nothing on the platform is legal advice; check important points with your tutor and the primary sources.
+AI drafts a first marking and feedback, which your tutor reviews and approves before you see it. The study helper answers from the course notes only and may still make mistakes. Nothing on the platform is professional advice (for example legal, financial or accounting advice); check important points with your tutor and the primary sources.
 
 ## 6. Academic integrity
 
