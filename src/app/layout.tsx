@@ -8,6 +8,7 @@ import { Icon, Wordmark } from "@/components/icons";
 import { SideNav, MobileNav } from "@/components/app-nav";
 import { navFor, PUBLIC_NAV, ROLE_LABEL } from "@/content/navigation";
 import { ServiceWorker } from "@/components/install-app";
+import { TUTOR_PAGES } from "@/content/tutor-pages";
 import { unreadCount } from "@/lib/data";
 import "./globals.css";
 
@@ -132,7 +133,7 @@ function PublicShell({ children }: { children: React.ReactNode }) {
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">{children}</main>
       <footer className="bg-ink-950 text-ink-300 print:hidden">
-        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-5">
           <div className="lg:col-span-2">
             <Link href="/"><Wordmark name={BRAND.name} dark /></Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed">{BRAND.description}</p>
@@ -144,6 +145,14 @@ function PublicShell({ children }: { children: React.ReactNode }) {
               <li><Link href="/signup" className="hover:text-white">Join a course</Link></li>
               <li><Link href="/login" className="hover:text-white">Sign in</Link></li>
               <li><Link href="/forgot-password" className="hover:text-white">Forgot password</Link></li>
+            </ul>
+          </div>
+          <div className="text-sm">
+            <p className="font-semibold text-white">For tutors</p>
+            <ul className="mt-4 space-y-2.5">
+              {TUTOR_PAGES.map((p) => (
+                <li key={p.slug}><Link href={`/for/${p.slug}`} className="hover:text-white">{p.card.title}</Link></li>
+              ))}
             </ul>
           </div>
           <div className="text-sm">
