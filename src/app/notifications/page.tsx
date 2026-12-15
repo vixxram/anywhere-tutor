@@ -23,7 +23,7 @@ export default async function Notifications({ searchParams }: PageProps<"/notifi
 
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Latest {unread > 0 && <span className="ml-1 rounded-full bg-fuchsia-600 px-2 py-0.5 text-xs text-white">{unread} new</span>}</h2>
+          <h2 className="text-lg font-semibold">Latest {unread > 0 && <span className="ml-1 rounded-full bg-sun-600 px-2 py-0.5 text-xs text-white">{unread} new</span>}</h2>
           {unread > 0 && (
             <form action={markNotificationsRead}><SubmitButton pending="..." variant="secondary">Mark all as read</SubmitButton></form>
           )}
@@ -35,7 +35,7 @@ export default async function Notifications({ searchParams }: PageProps<"/notifi
             {items.map((n) => {
               const body = (
                 <div className={`flex gap-3 px-5 py-3 ${n.read_at ? "" : "bg-indigo-50/50"}`}>
-                  <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.read_at ? "bg-transparent" : "bg-fuchsia-600"}`} />
+                  <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.read_at ? "bg-transparent" : "bg-sun-600"}`} />
                   <div className="flex-1">
                     <p className="text-sm font-medium">{n.title}</p>
                     {n.body && <p className="text-sm text-slate-600">{n.body}</p>}

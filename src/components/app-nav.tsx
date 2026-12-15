@@ -1,0 +1,65 @@
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
+import type { NavGroup } from "@/content/navigation";
+import { Icon } from "./icons";
+
+const ROOTS = new Set(["/student", "/tutor", "/owner"]);
+
+function isActive(path: string, href: string) {
+  if (ROOTS.has(href)) return path === href;
+  return path === href || path.startsWith(`${href}/`);
+}
+
+/** The grouped links of the signed-in sidebar, with the current page marked. */
+export function SideNav({ groups }: { groups: NavGroup[] }) {
+  const path = usePathname();
+  return (
+    <nav className="space-y-6 text-sm" aria-label="Main">
+      {groups.map((g, gi) => (
+        <div key={g.title ?? gi}>
+          {g.title && <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-ink-400">{g.title}</p>}
+          <ul className="space-y-0.5">
+            {g.items.map((it) => {
+              const on = isActive(path, it.href);
+              return (
+                <li key={it.href}>
+                  <Link
+                    href={it.href}
+                    aria-current={on ? "page" : undefined}
+                    className={`flex items-center gap-3 rounded-lg px-3 py-2 font-medium transition ${
+                      on ? "bg-brand-50 text-brand-800" : "text-ink-600 hover:bg-ink-50 hover:text-ink-900"
+                    }`}
+                  >
+                    <Icon name={it.icon} className={`h-[18px] w-[18px] ${on ? "text-brand-600" : "text-ink-400"}`} />
+                    {it.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+/** On phones the sidebar folds into a menu button in the top bar. */
+export function MobileNav({ groups }: { groups: NavGroup[] }) {
+  const path = usePathname();
+  const ref = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (ref.current) ref.current.open = false;
+  }, [path]);
+  return (
+    <details ref={ref} className="group lg:hidden">
+      <summary className="flex cursor-pointer list-none items-center rounded-lg p-2 text-ink-600 hover:bg-ink-50" aria-label="Menu">
+        <Icon name="menu" className="h-5 w-5" />
+      </summary>
+      <div className="absolute inset-x-0 top-full z-40 max-h-[80vh] overflow-y-auto border-b border-ink-100 bg-white px-4 py-4 shadow-lg">
+        <SideNav groups={groups} />
+      </div>
+    </details>
+  );
+}
