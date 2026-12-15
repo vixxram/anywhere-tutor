@@ -1,11 +1,17 @@
 import { Card, PageTitle } from "@/components/ui";
 import { tutorStudentOverview } from "@/lib/data";
+import { ResetLinkButton } from "@/components/auth-forms";
 
 export default async function TutorStudents() {
   const rows = await tutorStudentOverview();
   return (
     <div className="space-y-6">
       <PageTitle eyebrow="Tutor" title="Students" />
+      {rows.some((r) => r.reset_requested) && (
+        <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm">
+          {rows.filter((r) => r.reset_requested).map((r) => r.name).join(", ")} asked to reset their password. Make a link below and send it to them directly.
+        </p>
+      )}
       {rows.length === 0 ? (
         <p className="text-sm text-stone-500">No students have signed up yet.</p>
       ) : (
@@ -19,6 +25,7 @@ export default async function TutorStudents() {
                 <th className="px-3 py-2">Average mark</th>
                 <th className="px-3 py-2">Mocks sat</th>
                 <th className="px-3 py-2">Last active</th>
+                <th className="px-3 py-2">Account</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
@@ -33,6 +40,7 @@ export default async function TutorStudents() {
                   <td className={`px-3 py-2 ${r.avg_mark != null && r.avg_mark < 50 ? "font-medium text-amber-800" : ""}`}>{r.avg_mark == null ? "–" : Math.round(r.avg_mark)}</td>
                   <td className="px-3 py-2">{r.mocks_done}</td>
                   <td className="px-3 py-2 text-stone-500">{r.last_answer ? r.last_answer.slice(0, 10) : "–"}</td>
+                  <td className="px-3 py-2"><ResetLinkButton userId={r.id} requested={Boolean(r.reset_requested)} /></td>
                 </tr>
               ))}
             </tbody>

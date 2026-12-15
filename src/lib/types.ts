@@ -52,6 +52,8 @@ export interface Question {
   outline: string;
   status: "draft" | "approved";
   source: "tutor" | "ai" | "past_paper";
+  paper_label: string | null;
+  import_id: number | null;
 }
 
 export interface Submission {

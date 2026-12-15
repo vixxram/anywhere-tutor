@@ -385,3 +385,82 @@ export async function importNotesPdf(pdfBase64: string, filename: string): Promi
   }
   return response.parsed_output as ImportedTopic;
 }
+
+// ---------- 5. Import a past exam paper ----------
+
+const PastPaperSchema = z.object({
+  paper_label: z.string().describe("The paper as named on it, e.g. 'Bar Examination 2023: Criminal Law and Procedure'"),
+  year: z.string().describe("Exam year as written, or empty string"),
+  instructions: z.string().describe("Instructions to candidates, verbatim (e.g. 'Answer FOUR questions'); empty if none"),
+  duration_minutes: z.number().int().describe("Time allowed in minutes if stated, else 0"),
+  answers_required: z.number().int().describe("Number of questions candidates must answer if stated, else 0"),
+  questions: z
+    .array(
+      z.object({
+        number: z.string().describe("Question number as printed"),
+        prompt: z.string().describe("The full question text, verbatim, including every sub-part"),
+        topic_id: z.number().int().describe("id of the course topic this question mainly tests, from the list given; 0 if none fits"),
+      }),
+    )
+    .describe("Every question on the paper, in order"),
+});
+
+export type ImportedPastPaper = z.infer<typeof PastPaperSchema>;
+
+export async function importPastPaperPdf(
+  pdfBase64: string,
+  filename: string,
+  topics: { id: number; title: string; course: string }[],
+): Promise<ImportedPastPaper> {
+  if (!aiConfigured()) throw new Error("Demo mode: add an Anthropic API key to import past papers.");
+  const model = modelFor("import");
+  const topicList = topics.map((t) => `- id ${t.id}: ${t.title} (${t.course})`).join("\n");
+  const stream = getClient().beta.messages.stream({
+    model,
+    max_tokens: 32000,
+    ...fallbackParams(model),
+    system:
+      "You transcribe past Mauritian Bar examination papers for a tutor. Copy every question exactly as printed, with all sub-parts and facts; never shorten, correct or add to the text. The paper may be scanned; read every page.",
+    output_config: { effort: "medium", format: betaZodOutputFormat(PastPaperSchema) },
+    messages: [
+      {
+        role: "user",
+        content: [
+          { type: "document", source: { type: "base64", media_type: "application/pdf", data: pdfBase64 }, title: filename },
+          {
+            type: "text",
+            text: `Transcribe this past paper. For each question, pick the course topic it mainly tests from this list, or 0 if none fits:\n${topicList || "(no topics yet: use 0)"}`,
+          },
+        ],
+      },
+    ],
+  });
+  const response = await stream.finalMessage();
+  logUsage("import", model, response.usage);
+  if (response.stop_reason === "refusal") throw new Error("The AI declined to process this document.");
+  if (response.stop_reason === "max_tokens" || !response.parsed_output) {
+    throw new Error("The paper was too long to process in one go. Try splitting the PDF.");
+  }
+  return response.parsed_output as ImportedPastPaper;
+}
+
+const OutlineSchema = z.object({
+  outline: z.string().describe("Model answer outline: the issues, the law with authority from the library, application to the facts, conclusion"),
+  gaps: z.string().describe("Issues the question raises that the course library does not cover, or empty string"),
+});
+
+/** Draft a model answer outline for a past-paper question from one topic's library. */
+export async function draftOutline(lib: Library, prompt: string) {
+  if (!aiConfigured()) throw new Error("Demo mode");
+  return run(
+    "import",
+    lib,
+    OutlineSchema,
+    `Write a model answer outline for this past Bar examination question, for the tutor to check. Use only the course library. Where the question raises an issue the library does not cover, list it under gaps instead of answering it.
+
+<question>
+${prompt}
+</question>`,
+    "medium",
+  );
+}

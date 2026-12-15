@@ -2,14 +2,14 @@ import { notFound } from "next/navigation";
 import { Card, LevelBadge, PageTitle } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { deleteQuestion, deleteRecording, saveQuestion, saveRecording, setTopicStatus, updateSubtopic, updateTopic } from "@/app/actions";
-import { getTopic } from "@/lib/data";
+import { getTopic, listTopics } from "@/lib/data";
 import type { Question, Recording } from "@/lib/types";
 
 const field = "mt-1 w-full rounded-lg border border-stone-300 p-2 text-sm font-normal";
 
 export default async function TutorTopic({ params }: PageProps<"/tutor/topics/[id]">) {
   const { id } = await params;
-  const data = await getTopic(Number(id), { forTutor: true });
+  const [data, allTopics] = await Promise.all([getTopic(Number(id), { forTutor: true }), listTopics({ forTutor: true })]);
   if (!data) notFound();
   const { topic, subtopics, authorities, questions, recordings } = data;
   const approved = questions.filter((q) => q.status === "approved").length;
@@ -93,7 +93,7 @@ export default async function TutorTopic({ params }: PageProps<"/tutor/topics/[i
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Practice questions</h2>
         <p className="text-sm text-stone-600">Students only see approved questions. The model answer outline guides the AI marking.</p>
-        {questions.map((q) => <QuestionEditor key={q.id} topicId={topic.id} q={q} />)}
+        {questions.map((q) => <QuestionEditor key={q.id} topicId={topic.id} q={q} topics={allTopics} />)}
         <details className="rounded-xl border border-dashed border-stone-300 bg-white">
           <summary className="cursor-pointer px-5 py-3 font-medium text-indigo-700">+ Add a question</summary>
           <div className="border-t border-stone-100 px-5 py-4"><QuestionForm topicId={topic.id} /></div>
@@ -114,18 +114,21 @@ export default async function TutorTopic({ params }: PageProps<"/tutor/topics/[i
   );
 }
 
-function QuestionEditor({ topicId, q }: { topicId: number; q: Question }) {
+type TopicOption = { id: number; title: string };
+
+function QuestionEditor({ topicId, q, topics }: { topicId: number; q: Question; topics: TopicOption[] }) {
   return (
     <details className="rounded-xl border border-stone-200 bg-white shadow-sm">
       <summary className="flex cursor-pointer items-center gap-3 px-5 py-3">
         <LevelBadge level={q.level} />
         <span className="line-clamp-1 flex-1 text-sm">{q.prompt}</span>
+        {q.paper_label && <span className="shrink-0 text-xs text-stone-500">{q.paper_label}</span>}
         <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${q.status === "approved" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}`}>
           {q.status === "approved" ? "Approved" : q.source === "ai" ? "AI draft" : "Draft"}
         </span>
       </summary>
       <div className="space-y-3 border-t border-stone-100 px-5 py-4">
-        <QuestionForm topicId={topicId} q={q} />
+        <QuestionForm topicId={topicId} q={q} topics={topics} />
         <form action={deleteQuestion}>
           <input type="hidden" name="topic_id" value={topicId} />
           <input type="hidden" name="question_id" value={q.id} />
@@ -136,7 +139,7 @@ function QuestionEditor({ topicId, q }: { topicId: number; q: Question }) {
   );
 }
 
-function QuestionForm({ topicId, q }: { topicId: number; q?: Question }) {
+function QuestionForm({ topicId, q, topics }: { topicId: number; q?: Question; topics?: TopicOption[] }) {
   return (
     <form action={saveQuestion} className="space-y-3">
       <input type="hidden" name="topic_id" value={topicId} />
@@ -151,6 +154,14 @@ function QuestionForm({ topicId, q }: { topicId: number; q?: Question }) {
       </label>
       <label className="block text-sm font-medium">Question<textarea name="prompt" defaultValue={q?.prompt} required rows={4} className={field} /></label>
       <label className="block text-sm font-medium">Model answer outline<textarea name="outline" defaultValue={q?.outline} required rows={8} className={field} /></label>
+      {q && topics && topics.length > 1 && (
+        <label className="block text-sm font-medium">
+          Topic
+          <select name="move_to_topic_id" defaultValue={topicId} className={field}>
+            {topics.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
+          </select>
+        </label>
+      )}
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" name="status" value="approved" defaultChecked={q?.status === "approved"} /> Approved: students can see it
       </label>

@@ -11,9 +11,13 @@ The pilot MVP described in the build strategy. It is seeded with one topic from 
 - Students sign up with the course code (`STUDENT_SIGNUP_CODE`); the tutor signs up with `TUTOR_INVITE_CODE`.
 - Sign-up requires ticking the privacy policy and the terms; the accepted version and time are stored. When a document's version changes, users must accept it again before continuing.
 - Students only see published topics, approved questions and their own answers. Every server action checks the user's role.
+- Sign-in protection: after 5 wrong passwords for an email, sign-in for it pauses for 15 minutes.
+- Password reset without email: a student asks on "Forgot your password?", the tutor sees the request on the Students page and makes a one-time link (valid 24 hours) to send on WhatsApp. Using it signs the student out everywhere. For the tutor's own account, run `npm run reset-link <email>` on the server. Links use `APP_URL` if set, else the request's host.
 
-**Billing-ready data model (no payments yet)**
-- `courses` (fee, currency MUR, number of instalments), `enrolments` (fee plan copied at enrolment) and `instalments` (one row per monthly instalment, owed whether or not the student attends). Nothing charges money yet.
+**Fees (recorded by hand; no online payment yet)**
+- The tutor sets the whole-course fee, the number of monthly instalments and the first due date. Each student gets a schedule (at sign-up, or with "Create schedules" for students who joined earlier); amounts add up exactly.
+- The tutor marks instalments paid (with a reference such as a Juice or bank transfer number), waives or undoes them, and sees received, overdue and outstanding totals. Students see their own schedule.
+- The tables (`courses`, `enrolments`, `instalments` with `provider`/`provider_ref`) are ready for a payment portal to fill in later.
 
 **Students**
 - Course hub: the topic's notes in ten subtopics, its 29 authorities, and practice questions at three levels (recall, scenario, exam-style).
@@ -30,6 +34,7 @@ The pilot MVP described in the build strategy. It is seeded with one topic from 
 - Marking queue with three pilot measures: answers waiting, average minutes per script, and how many AI drafts were released without edits.
 - AI first marking against the model-answer outline: issues found, partial or missed; authorities used well or badly; a provisional grade.
 - Citation check: any case the student cites that is not in the course library is flagged (the seeded sample answer cites an invented "R v Smith" to show this).
+- Past papers: upload a past Bar paper PDF. Claude copies each question word for word, files it under the topic it tests (or "Past paper questions to sort"), and drafts a model answer outline from that topic's notes, listing what the notes don't cover. All questions are drafts; one click turns the paper into a draft mock.
 - Mock papers: build a paper from any questions in the course (draft questions stay out of open practice, so they can be kept for mocks), set the time and the number to answer, publish. Mock answers go into the same marking queue, labelled with the paper.
 - Class recordings: add a recording link and a transcript (upload Zoom's .vtt captions file, or paste text). Transcripts marked "Use for AI" become part of the topic's library for the study helper, the marking and the citation checker.
 - Students page: each student's answers, marks, mocks sat and last activity.
@@ -87,4 +92,4 @@ Cost controls: output caps per request (4k tokens for the helper, 12k for markin
 
 ## Not built yet
 
-Payment portal (instalment schedule generation, card/mobile payments), the .mu domain and hosting, password reset by email, sign-in rate limiting, automatic Zoom import (recordings are linked and transcripts uploaded by hand for now), past-paper import, French.
+Online payment portal (card/mobile money), the .mu domain, password reset by email (needs an email provider), automatic Zoom import (recordings are linked and transcripts uploaded by hand for now), fetching past papers straight from the Supreme Court website, French.
