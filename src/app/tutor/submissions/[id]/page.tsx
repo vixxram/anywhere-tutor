@@ -3,6 +3,9 @@ import { Card, Markdown, PageTitle, StatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { approveAndRelease, generateFeedback, runMarkingAction, startReview } from "@/app/actions";
 import { getQuestion, getSubmission } from "@/lib/data";
+import { requireUser } from "@/lib/auth";
+import { canAccess } from "@/lib/scope";
+import { courseType } from "@/content/course-types";
 import type { Marking } from "@/lib/types";
 
 const ISSUE: Record<string, string> = {
@@ -13,8 +16,11 @@ const ISSUE: Record<string, string> = {
 
 export default async function ReviewPage({ params }: PageProps<"/tutor/submissions/[id]">) {
   const { id } = await params;
+  const user = await requireUser("tutor");
+  if (!canAccess(user, { submissionId: Number(id) })) notFound();
   const s = await getSubmission(Number(id));
   if (!s) notFound();
+  const ct = courseType(s.course_type);
   const q = await getQuestion(s.question_id, { forTutor: true });
   if (!q) notFound();
   const marking = s.ai_marking ? (JSON.parse(s.ai_marking) as Marking) : null;
@@ -22,7 +28,7 @@ export default async function ReviewPage({ params }: PageProps<"/tutor/submissio
 
   return (
     <div className="space-y-6">
-      <PageTitle eyebrow={`${s.topic_title} · ${s.student_name}`} title="Review answer" back={{ href: "/tutor", label: "Marking queue" }} />
+      <PageTitle eyebrow={`${s.topic_title} · ${s.student_name}`} title="Review answer" back={{ href: "/tutor", label: "Today" }} />
       <div className="flex items-center gap-3">
         <StatusBadge status={s.status} />
         {s.review_started_at && s.status !== "released" && <span className="text-xs text-stone-500">Review timer running</span>}
@@ -87,7 +93,7 @@ export default async function ReviewPage({ params }: PageProps<"/tutor/submissio
                 </ul>
                 {marking.authorities.length > 0 && (
                   <div>
-                    <p className="font-medium">Authorities cited</p>
+                    <p className="font-medium">{ct.sourcesLabel} cited</p>
                     <ul className="mt-1 space-y-1">
                       {marking.authorities.map((a, n) => (
                         <li key={n}>
@@ -133,11 +139,11 @@ export default async function ReviewPage({ params }: PageProps<"/tutor/submissio
       {s.status === "feedback_drafted" && (
         <Card>
           <h2 className="mb-1 font-semibold">Check, edit and release</h2>
-          <p className="mb-4 text-sm text-stone-600">Nothing reaches the student until you release it. Markdown is supported.</p>
+          <p className="mb-4 text-sm text-stone-600">Nothing reaches the {ct.terms.learner} until you release it. Markdown is supported.</p>
           <form action={approveAndRelease} className="space-y-4">
             <input type="hidden" name="id" value={s.id} />
             <label className="block text-sm font-medium">
-              Feedback to the student
+              Feedback to the {ct.terms.learner}
               <textarea name="feedback" required rows={14} defaultValue={s.feedback ?? ""} className="mt-1 w-full rounded-lg border border-stone-300 p-3 font-normal" />
             </label>
             <label className="block text-sm font-medium">
@@ -145,10 +151,10 @@ export default async function ReviewPage({ params }: PageProps<"/tutor/submissio
               <textarea name="corrected_answer" required rows={18} defaultValue={s.corrected_answer ?? ""} className="mt-1 w-full rounded-lg border border-stone-300 p-3 font-normal" />
             </label>
             <label className="block text-sm font-medium">
-              Mark out of 100 <span className="font-normal text-stone-500">(optional; shown to the student and used in progress tracking)</span>
+              Mark out of 100 <span className="font-normal text-stone-500">(optional; {ct.markHint} Shown to the {ct.terms.learner} and used in progress tracking.)</span>
               <input name="final_mark" type="number" min={0} max={100} step={1} defaultValue={s.final_mark ?? ""} className="mt-1 block w-32 rounded-lg border border-stone-300 p-2 font-normal" />
             </label>
-            <SubmitButton pending="Releasing...">Approve and release to student</SubmitButton>
+            <SubmitButton pending="Releasing...">Approve and release to {ct.terms.learner}</SubmitButton>
           </form>
         </Card>
       )}

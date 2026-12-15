@@ -8,6 +8,8 @@ Next.js 16 (App Router, server actions) + TypeScript + Tailwind 4, SQLite via `n
 - English first; keep content in data, not hard-coded UI strings, so French can follow.
 
 ## Conventions
+- Roles: owner, tutor, student. `requireUser("tutor")` also admits the owner. Course access: `courseIdsFor(user)` for lists, `canAccess`/`assertAccess(user, ref)` from `src/lib/scope.ts` on every detail page and server action.
+- Course types (`src/content/course-types.ts`) hold all wording and AI instructions that differ by kind of teaching; never hard-code law-specific text in UI or prompts.
 - Auth: `requireUser(role)` from `src/lib/auth.ts` at the top of every protected page AND every server action. Students may only read their own submissions (`getSubmission(id, { userId })`) and published/approved content (`forTutor: false`).
 - Legal text lives in `src/content/legal.ts`; bump `LEGAL_VERSIONS` on any change so users re-accept.
 - DB queries live in `src/lib/data.ts` and call `await connection()` first (sync driver; prevents build-time queries).

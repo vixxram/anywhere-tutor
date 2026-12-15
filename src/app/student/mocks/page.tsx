@@ -4,10 +4,11 @@ import { SubmitButton } from "@/components/submit-button";
 import { startMockAttempt } from "@/app/actions";
 import { listAttempts, listMockPapers } from "@/lib/data";
 import { requireUser } from "@/lib/auth";
+import { courseIdsFor } from "@/lib/scope";
 
 export default async function StudentMocks() {
   const user = await requireUser("student");
-  const [papers, attempts] = await Promise.all([listMockPapers({ forTutor: false }), listAttempts(user.id)]);
+  const [papers, attempts] = await Promise.all([listMockPapers({ forTutor: false, courseIds: courseIdsFor(user) }), listAttempts(user.id)]);
   return (
     <div className="space-y-8">
       <PageTitle eyebrow="Exam practice" title="Mock exams" />
@@ -24,6 +25,7 @@ export default async function StudentMocks() {
             return (
               <Card key={p.id} className="flex flex-wrap items-center gap-4">
                 <div className="flex-1">
+                  <p className="text-xs text-stone-500">{p.course_title}</p>
                   <h2 className="font-semibold">{p.title}</h2>
                   <p className="text-sm text-stone-600">
                     Answer {p.answers_required} of {p.question_count} questions · {p.duration_minutes} minutes

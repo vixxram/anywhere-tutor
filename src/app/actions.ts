@@ -13,6 +13,8 @@ import { generateSchedule } from "@/lib/billing";
 import { askHelper, draftFeedback, draftOutline, importNotesPdf, importPastPaperPdf, markAnswer } from "@/lib/ai";
 import { checkCitations } from "@/lib/citations";
 import { requireUser } from "@/lib/auth";
+import { assertAccess } from "@/lib/scope";
+import { courseType } from "@/content/course-types";
 import type { Marking, QuestionLevel } from "@/lib/types";
 
 // Every action checks who is signed in and their role. Server actions are
@@ -39,6 +41,7 @@ export async function submitAnswer(fd: FormData) {
   const answer = textField(fd, "answer");
   const q = await getQuestion(questionId, { forTutor: false });
   if (!q) throw new Error("Question not found");
+  assertAccess(user, { questionId });
   const { lastInsertRowid } = getDb()
     .prepare("INSERT INTO submissions (question_id, user_id, answer) VALUES (?, ?, ?)")
     .run(questionId, user.id, answer);
@@ -61,6 +64,7 @@ export async function askHelperAction(_prev: HelperState, fd: FormData): Promise
   try {
     const topicId = intField(fd, "topic_id");
     const question = textField(fd, "question", 2000);
+    assertAccess(user, { topicId });
     const lib = await getLibrary(topicId);
     if (user.role === "student" && lib.topic.status !== "published") throw new Error("Topic not found");
     if (user.role === "student") {
@@ -74,7 +78,7 @@ export async function askHelperAction(_prev: HelperState, fd: FormData): Promise
       d.prepare("INSERT INTO helper_questions (user_id) VALUES (?)").run(user.id);
     }
     const r = await askHelper(lib, question);
-    return { question, answer: r.answer, covered: r.covered, flags: checkCitations(r.answer, lib.authorities, classTexts(lib)) };
+    return { question, answer: r.answer, covered: r.covered, flags: courseType(lib.topic.course_type).citationCheck ? checkCitations(r.answer, lib.authorities, classTexts(lib)) : [] };
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Something went wrong" };
   }
@@ -91,15 +95,16 @@ async function runMarking(id: number) {
   if (!q) return;
   const lib = await getLibrary(q.topic_id);
   const marking: Marking = await markAnswer(lib, q, s.answer);
-  marking.citation_check = checkCitations(s.answer, lib.authorities, classTexts(lib));
+  if (courseType(lib.topic.course_type).citationCheck) marking.citation_check = checkCitations(s.answer, lib.authorities, classTexts(lib));
   getDb()
     .prepare("UPDATE submissions SET ai_marking = ?, status = CASE WHEN status = 'submitted' THEN 'ai_marked' ELSE status END WHERE id = ?")
     .run(JSON.stringify(marking), id);
 }
 
 export async function runMarkingAction(fd: FormData) {
-  await requireUser("tutor");
+  const user = await requireUser("tutor");
   const id = intField(fd, "id");
+  assertAccess(user, { submissionId: id });
   await runMarking(id);
   revalidatePath(`/tutor/submissions/${id}`);
 }
@@ -107,8 +112,9 @@ export async function runMarkingAction(fd: FormData) {
 // ---------- Tutor review ----------
 
 export async function startReview(fd: FormData) {
-  await requireUser("tutor");
+  const user = await requireUser("tutor");
   const id = intField(fd, "id");
+  assertAccess(user, { submissionId: id });
   getDb()
     .prepare("UPDATE submissions SET review_started_at = COALESCE(review_started_at, datetime('now')) WHERE id = ?")
     .run(id);
@@ -116,8 +122,9 @@ export async function startReview(fd: FormData) {
 }
 
 export async function generateFeedback(fd: FormData) {
-  await requireUser("tutor");
+  const user = await requireUser("tutor");
   const id = intField(fd, "id");
+  assertAccess(user, { submissionId: id });
   const notes = textField(fd, "tutor_notes", 5000);
   const s = await getSubmission(id);
   if (!s) throw new Error("Submission not found");
@@ -137,8 +144,9 @@ export async function generateFeedback(fd: FormData) {
 }
 
 export async function approveAndRelease(fd: FormData) {
-  await requireUser("tutor");
+  const user = await requireUser("tutor");
   const id = intField(fd, "id");
+  assertAccess(user, { submissionId: id });
   const feedback = textField(fd, "feedback");
   const corrected = textField(fd, "corrected_answer");
   const markRaw = String(fd.get("final_mark") ?? "").trim();
@@ -169,19 +177,23 @@ const MAX_PDF_BYTES = 25 * 1024 * 1024; // the API's request cap is 32 MB includ
 
 export async function uploadNotesPdf(fd: FormData) {
   const user = await requireUser("tutor");
-  const { importId, stored, filename } = await saveUploadedPdf(fd, user.id, "notes");
-  after(() => processImport(importId, stored, filename));
+  const courseId = intField(fd, "course_id");
+  assertAccess(user, { courseId });
+  const { importId, stored, filename } = await saveUploadedPdf(fd, user.id, "notes", courseId);
+  after(() => processImport(importId, stored, filename, courseId));
   revalidatePath("/tutor/topics");
 }
 
 export async function uploadPastPaperPdf(fd: FormData) {
   const user = await requireUser("tutor");
-  const { importId, stored, filename } = await saveUploadedPdf(fd, user.id, "past_paper");
-  after(() => processPastPaperImport(importId, stored, filename));
+  const courseId = intField(fd, "course_id");
+  assertAccess(user, { courseId });
+  const { importId, stored, filename } = await saveUploadedPdf(fd, user.id, "past_paper", courseId);
+  after(() => processPastPaperImport(importId, stored, filename, courseId));
   revalidatePath("/tutor/topics");
 }
 
-async function saveUploadedPdf(fd: FormData, userId: number, kind: "notes" | "past_paper") {
+async function saveUploadedPdf(fd: FormData, userId: number, kind: "notes" | "past_paper", courseId: number) {
   const file = fd.get("pdf");
   if (!(file instanceof File) || file.size === 0) throw new Error("Choose a PDF file");
   if (file.size > MAX_PDF_BYTES) throw new Error("The PDF is larger than 25 MB. Split it into smaller files.");
@@ -193,20 +205,24 @@ async function saveUploadedPdf(fd: FormData, userId: number, kind: "notes" | "pa
   fs.writeFileSync(stored, bytes);
   const filename = file.name.slice(0, 200);
   const { lastInsertRowid } = getDb()
-    .prepare("INSERT INTO imports (filename, stored_path, created_by, kind) VALUES (?, ?, ?, ?)")
-    .run(filename, stored, userId, kind);
+    .prepare("INSERT INTO imports (filename, stored_path, created_by, kind, course_id) VALUES (?, ?, ?, ?, ?)")
+    .run(filename, stored, userId, kind, courseId);
   return { importId: Number(lastInsertRowid), stored, filename };
 }
 
-const UNSORTED_SLUG = "past-papers-unsorted";
+const unsortedSlug = (courseId: number) => `past-papers-unsorted-${courseId}`;
+const courseTypeId = (courseId: number) =>
+  (getDb().prepare("SELECT course_type FROM courses WHERE id = ?").get(courseId) as { course_type: string } | undefined)?.course_type ?? "bar_exam";
 const NO_OUTLINE = "Not written yet. Write the model answer outline before approving this question or using it in a mock: the AI marking needs it.";
 
 /** Past paper PDF -> draft exam-style questions, each filed under the topic it tests. */
-async function processPastPaperImport(importId: number, stored: string, filename: string) {
+async function processPastPaperImport(importId: number, stored: string, filename: string, courseId: number) {
   const d = getDb();
   try {
-    const topics = d.prepare("SELECT id, title, course FROM topics WHERE slug != ?").all(UNSORTED_SLUG) as { id: number; title: string; course: string }[];
-    const paper = await importPastPaperPdf(fs.readFileSync(stored).toString("base64"), filename, topics);
+    const topics = d
+      .prepare("SELECT id, title, course FROM topics WHERE course_id = ? AND slug != ?")
+      .all(courseId, unsortedSlug(courseId)) as { id: number; title: string; course: string }[];
+    const paper = await importPastPaperPdf(fs.readFileSync(stored).toString("base64"), filename, topics, courseTypeId(courseId), courseId);
     const known = new Set(topics.map((t) => t.id));
 
     // Draft model answer outlines from each matched topic's library (outside the transaction: slow).
@@ -229,14 +245,13 @@ async function processPastPaperImport(importId: number, stored: string, filename
     try {
       let unsortedId = 0;
       if (drafts.some((q) => !q.topicId)) {
-        const existing = d.prepare("SELECT id FROM topics WHERE slug = ?").get(UNSORTED_SLUG) as { id: number } | undefined;
+        const existing = d.prepare("SELECT id FROM topics WHERE slug = ?").get(unsortedSlug(courseId)) as { id: number } | undefined;
         if (existing) unsortedId = existing.id;
         else {
-          const course = d.prepare("SELECT id FROM courses ORDER BY id LIMIT 1").get() as { id: number };
           unsortedId = Number(
             d
               .prepare("INSERT INTO topics (course_id, slug, course, title, summary, status) VALUES (?, ?, ?, ?, ?, 'draft')")
-              .run(course.id, UNSORTED_SLUG, "Past papers", "Past paper questions to sort", "Questions from imported past papers that don't fit an existing topic yet. Move each one to its topic.")
+              .run(courseId, unsortedSlug(courseId), "Past papers", "Past paper questions to sort", "Questions from imported past papers that don't fit an existing topic yet. Move each one to its topic.")
               .lastInsertRowid,
           );
         }
@@ -274,24 +289,26 @@ async function processPastPaperImport(importId: number, stored: string, filename
 
 /** Turn an imported past paper into a draft mock paper with the same questions. */
 export async function createMockFromImport(fd: FormData) {
-  await requireUser("tutor");
+  const user = await requireUser("tutor");
   const importId = intField(fd, "import_id");
+  assertAccess(user, { importId });
   const d = getDb();
-  const imp = d.prepare("SELECT summary FROM imports WHERE id = ? AND kind = 'past_paper' AND status = 'ready'").get(importId) as
-    | { summary: string | null }
+  const imp = d.prepare("SELECT summary, course_id FROM imports WHERE id = ? AND kind = 'past_paper' AND status = 'ready'").get(importId) as
+    | { summary: string | null; course_id: number }
     | undefined;
   if (!imp) throw new Error("Import not found");
   const qs = d.prepare("SELECT id, paper_label FROM questions WHERE import_id = ? ORDER BY id").all(importId) as { id: number; paper_label: string }[];
   if (qs.length === 0) throw new Error("This paper has no questions left");
   const title = `Mock: ${(imp.summary ?? "Past paper").split(" · ")[0]}`.slice(0, 200);
-  const course = d.prepare("SELECT id FROM courses ORDER BY id LIMIT 1").get() as { id: number };
+  const course = d.prepare("SELECT id, course_type FROM courses WHERE id = ?").get(imp.course_id) as { id: number; course_type: string };
+  const defaults = courseType(course.course_type).mockDefaults;
   let paperId = 0;
   d.exec("BEGIN");
   try {
     paperId = Number(
       d
         .prepare("INSERT INTO mock_papers (course_id, title, instructions, duration_minutes, answers_required) VALUES (?, ?, ?, ?, ?)")
-        .run(course.id, title, "Answer FOUR questions. All questions carry equal marks.", 180, Math.min(4, qs.length)).lastInsertRowid,
+        .run(course.id, title, defaults.instructions, defaults.durationMinutes, Math.min(defaults.answersRequired, qs.length)).lastInsertRowid,
     );
     const ins = d.prepare("INSERT INTO mock_paper_questions (paper_id, question_id, position) VALUES (?, ?, ?)");
     qs.forEach((q, i) => ins.run(paperId, q.id, i + 1));
@@ -303,17 +320,16 @@ export async function createMockFromImport(fd: FormData) {
   redirect(`/tutor/mocks/${paperId}`);
 }
 
-async function processImport(importId: number, stored: string, filename: string) {
+async function processImport(importId: number, stored: string, filename: string, courseId: number) {
   const d = getDb();
   try {
-    const t = await importNotesPdf(fs.readFileSync(stored).toString("base64"), filename);
-    const course = d.prepare("SELECT id FROM courses ORDER BY id LIMIT 1").get() as { id: number };
+    const t = await importNotesPdf(fs.readFileSync(stored).toString("base64"), filename, courseTypeId(courseId), courseId);
     const slug = `${t.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60)}-${importId}`;
     d.exec("BEGIN");
     try {
       const topicId = insertTopic(
         d,
-        course.id,
+        courseId,
         {
           slug,
           course: t.course,
@@ -345,26 +361,29 @@ async function processImport(importId: number, stored: string, filename: string)
 // ---------- Tutor content: review and publish ----------
 
 export async function setTopicStatus(fd: FormData) {
-  await requireUser("tutor");
+  const user = await requireUser("tutor");
   const id = intField(fd, "topic_id");
+  assertAccess(user, { topicId: id });
   const status = fd.get("status") === "published" ? "published" : "draft";
   getDb().prepare("UPDATE topics SET status = ? WHERE id = ?").run(status, id);
   revalidatePath(`/tutor/topics/${id}`);
 }
 
 export async function updateTopic(fd: FormData) {
-  await requireUser("tutor");
+  const user = await requireUser("tutor");
   const id = intField(fd, "topic_id");
+  assertAccess(user, { topicId: id });
   getDb()
     .prepare("UPDATE topics SET title = ?, course = ?, summary = ? WHERE id = ?")
-    .run(textField(fd, "title", 200), textField(fd, "course", 200), textField(fd, "summary", 4000), id);
+    .run(textField(fd, "title", 200), textField(fd, "course", 200), String(fd.get("summary") ?? "").trim().slice(0, 4000), id);
   revalidatePath(`/tutor/topics/${id}`);
 }
 
 export async function updateSubtopic(fd: FormData) {
-  await requireUser("tutor");
+  const user = await requireUser("tutor");
   const id = intField(fd, "subtopic_id");
   const topicId = intField(fd, "topic_id");
+  assertAccess(user, { topicId });
   getDb()
     .prepare("UPDATE subtopics SET title = ?, body = ? WHERE id = ? AND topic_id = ?")
     .run(textField(fd, "title", 300), textField(fd, "body", 50000), id, topicId);
@@ -374,8 +393,9 @@ export async function updateSubtopic(fd: FormData) {
 const LEVELS: QuestionLevel[] = ["recall", "scenario", "exam"];
 
 export async function saveQuestion(fd: FormData) {
-  await requireUser("tutor");
+  const user = await requireUser("tutor");
   const topicId = intField(fd, "topic_id");
+  assertAccess(user, { topicId });
   const level = String(fd.get("level")) as QuestionLevel;
   if (!LEVELS.includes(level)) throw new Error("Invalid level");
   const prompt = textField(fd, "prompt", 5000);
@@ -384,7 +404,7 @@ export async function saveQuestion(fd: FormData) {
   const id = Number(fd.get("question_id") || 0);
   const d = getDb();
   const moveTo = Number(fd.get("move_to_topic_id") || 0);
-  if (moveTo > 0 && moveTo !== topicId && !d.prepare("SELECT 1 FROM topics WHERE id = ?").get(moveTo)) throw new Error("Topic not found");
+  if (moveTo > 0 && moveTo !== topicId) assertAccess(user, { topicId: moveTo });
   if (id > 0) {
     d.prepare("UPDATE questions SET level = ?, prompt = ?, outline = ?, status = ?, topic_id = ? WHERE id = ? AND topic_id = ?").run(
       level, prompt, outline, status, moveTo > 0 ? moveTo : topicId, id, topicId,
@@ -399,9 +419,10 @@ export async function saveQuestion(fd: FormData) {
 }
 
 export async function deleteQuestion(fd: FormData) {
-  await requireUser("tutor");
+  const user = await requireUser("tutor");
   const id = intField(fd, "question_id");
   const topicId = intField(fd, "topic_id");
+  assertAccess(user, { topicId });
   const d = getDb();
   const used = d.prepare("SELECT 1 FROM submissions WHERE question_id = ? LIMIT 1").get(id);
   if (used) throw new Error("Students have answered this question; set it back to draft instead of deleting it.");
@@ -435,8 +456,9 @@ function optionalDate(fd: FormData, key: string): string | null {
 }
 
 export async function saveRecording(fd: FormData) {
-  await requireUser("tutor");
+  const user = await requireUser("tutor");
   const topicId = intField(fd, "topic_id");
+  assertAccess(user, { topicId });
   const id = Number(fd.get("recording_id") || 0);
   const title = textField(fd, "title", 200);
   const recordedOn = optionalDate(fd, "recorded_on");
@@ -471,9 +493,10 @@ export async function saveRecording(fd: FormData) {
 }
 
 export async function deleteRecording(fd: FormData) {
-  await requireUser("tutor");
+  const user = await requireUser("tutor");
   const id = intField(fd, "recording_id");
   const topicId = intField(fd, "topic_id");
+  assertAccess(user, { topicId });
   getDb().prepare("DELETE FROM recordings WHERE id = ? AND topic_id = ?").run(id, topicId);
   revalidatePath(`/tutor/topics/${topicId}`);
 }
@@ -494,19 +517,20 @@ function paperFields(fd: FormData) {
 }
 
 export async function createMockPaper(fd: FormData) {
-  await requireUser("tutor");
+  const user = await requireUser("tutor");
+  const courseId = intField(fd, "course_id");
+  assertAccess(user, { courseId });
   const f = paperFields(fd);
-  const d = getDb();
-  const course = d.prepare("SELECT id FROM courses ORDER BY id LIMIT 1").get() as { id: number };
-  const { lastInsertRowid } = d
+  const { lastInsertRowid } = getDb()
     .prepare("INSERT INTO mock_papers (course_id, title, instructions, duration_minutes, answers_required) VALUES (?, ?, ?, ?, ?)")
-    .run(course.id, f.title, f.instructions, f.duration, f.required);
+    .run(courseId, f.title, f.instructions, f.duration, f.required);
   redirect(`/tutor/mocks/${Number(lastInsertRowid)}`);
 }
 
 export async function updateMockPaper(fd: FormData) {
-  await requireUser("tutor");
+  const user = await requireUser("tutor");
   const id = intField(fd, "paper_id");
+  assertAccess(user, { paperId: id });
   const f = paperFields(fd);
   const questionIds = fd
     .getAll("question_ids")
@@ -531,9 +555,10 @@ export async function updateMockPaper(fd: FormData) {
     if (changed) {
       d.prepare("DELETE FROM mock_paper_questions WHERE paper_id = ?").run(id);
       const ins = d.prepare("INSERT INTO mock_paper_questions (paper_id, question_id, position) VALUES (?, ?, ?)");
-      const exists = d.prepare("SELECT 1 FROM questions WHERE id = ?");
+      // Only questions from this paper's own course.
+      const exists = d.prepare("SELECT 1 FROM questions q JOIN topics t ON t.id = q.topic_id WHERE q.id = ? AND t.course_id = ?");
       questionIds.forEach((qid, i) => {
-        if (!exists.get(qid)) throw new Error("Question not found");
+        if (!exists.get(qid, current.paper.course_id)) throw new Error("Question not found");
         ins.run(id, qid, i + 1);
       });
     }
@@ -546,8 +571,9 @@ export async function updateMockPaper(fd: FormData) {
 }
 
 export async function setMockStatus(fd: FormData) {
-  await requireUser("tutor");
+  const user = await requireUser("tutor");
   const id = intField(fd, "paper_id");
+  assertAccess(user, { paperId: id });
   const status = fd.get("status") === "published" ? "published" : "draft";
   const p = await getMockPaper(id, { forTutor: true });
   if (!p) throw new Error("Paper not found");
@@ -568,6 +594,7 @@ export async function startMockAttempt(fd: FormData) {
   const paperId = intField(fd, "paper_id");
   const p = await getMockPaper(paperId, { forTutor: false });
   if (!p) throw new Error("Paper not found");
+  assertAccess(user, { paperId });
   const d = getDb();
   const open = d
     .prepare("SELECT id FROM mock_attempts WHERE paper_id = ? AND user_id = ? AND submitted_at IS NULL")
@@ -620,7 +647,9 @@ export async function submitMockAttempt(fd: FormData) {
 // ---------- Fees: plan, schedules, payments recorded by hand ----------
 
 export async function saveFeePlan(fd: FormData) {
-  await requireUser("tutor");
+  const user = await requireUser("tutor");
+  const courseId = intField(fd, "course_id");
+  assertAccess(user, { courseId });
   const rupees = Number(String(fd.get("fee_total") ?? "").replace(/[,\s]/g, ""));
   if (!Number.isFinite(rupees) || rupees <= 0 || rupees > 10_000_000) throw new Error("Enter the whole-course fee in rupees");
   const count = intField(fd, "instalment_count");
@@ -628,16 +657,18 @@ export async function saveFeePlan(fd: FormData) {
   const startsOn = optionalDate(fd, "starts_on");
   if (!startsOn) throw new Error("Choose the date the first instalment is due");
   getDb()
-    .prepare("UPDATE courses SET fee_total_cents = ?, instalment_count = ?, starts_on = ? WHERE id = (SELECT id FROM courses ORDER BY id LIMIT 1)")
-    .run(Math.round(rupees * 100), count, startsOn);
+    .prepare("UPDATE courses SET fee_total_cents = ?, instalment_count = ?, starts_on = ? WHERE id = ?")
+    .run(Math.round(rupees * 100), count, startsOn, courseId);
   revalidatePath("/tutor/fees");
 }
 
 /** Give every active student without a schedule one, from the current course plan. */
-export async function generateSchedules() {
-  await requireUser("tutor");
+export async function generateSchedules(fd: FormData) {
+  const user = await requireUser("tutor");
+  const courseId = intField(fd, "course_id");
+  assertAccess(user, { courseId });
   const d = getDb();
-  const course = d.prepare("SELECT id, fee_total_cents, instalment_count, starts_on FROM courses ORDER BY id LIMIT 1").get() as {
+  const course = d.prepare("SELECT id, fee_total_cents, instalment_count, starts_on FROM courses WHERE id = ?").get(courseId) as {
     id: number;
     fee_total_cents: number | null;
     instalment_count: number | null;
@@ -663,8 +694,9 @@ export async function generateSchedules() {
 }
 
 export async function recordInstalment(fd: FormData) {
-  await requireUser("tutor");
+  const user = await requireUser("tutor");
   const id = intField(fd, "instalment_id");
+  assertAccess(user, { instalmentId: id });
   const action = String(fd.get("action"));
   const ref = String(fd.get("ref") ?? "").trim().slice(0, 200) || null;
   const d = getDb();
@@ -678,4 +710,31 @@ export async function recordInstalment(fd: FormData) {
     throw new Error("Invalid action");
   }
   revalidatePath("/tutor/fees");
+}
+
+// ---------- Tutor content: write a topic by hand ----------
+
+export async function createTopic(fd: FormData) {
+  const user = await requireUser("tutor");
+  const courseId = intField(fd, "course_id");
+  assertAccess(user, { courseId });
+  const title = textField(fd, "title", 200);
+  const subject = textField(fd, "subject", 200);
+  const slug = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50)}-${Date.now().toString(36)}`;
+  const { lastInsertRowid } = getDb()
+    .prepare("INSERT INTO topics (course_id, slug, course, title, summary, status) VALUES (?, ?, ?, ?, ?, 'draft')")
+    .run(courseId, slug, subject, title, String(fd.get("summary") ?? "").trim().slice(0, 4000));
+  redirect(`/tutor/topics/${Number(lastInsertRowid)}`);
+}
+
+export async function addSubtopic(fd: FormData) {
+  const user = await requireUser("tutor");
+  const topicId = intField(fd, "topic_id");
+  assertAccess(user, { topicId });
+  const d = getDb();
+  const next = (d.prepare("SELECT COALESCE(MAX(position), 0) + 1 AS n FROM subtopics WHERE topic_id = ?").get(topicId) as { n: number }).n;
+  d.prepare("INSERT INTO subtopics (topic_id, position, title, body) VALUES (?, ?, ?, ?)").run(
+    topicId, next, textField(fd, "title", 300), textField(fd, "body", 50000),
+  );
+  revalidatePath(`/tutor/topics/${topicId}`);
 }

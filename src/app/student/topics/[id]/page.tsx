@@ -3,15 +3,21 @@ import { notFound } from "next/navigation";
 import { Card, LevelBadge, Markdown, PageTitle } from "@/components/ui";
 import { StudyHelper } from "./study-helper";
 import { getTopic } from "@/lib/data";
+import { requireUser } from "@/lib/auth";
+import { canAccess } from "@/lib/scope";
+import { courseType } from "@/content/course-types";
 
 export default async function TopicPage({ params }: PageProps<"/student/topics/[id]">) {
   const { id } = await params;
+  const user = await requireUser("student");
+  if (!canAccess(user, { topicId: Number(id) })) notFound();
   const data = await getTopic(Number(id), { forTutor: false });
   if (!data) notFound();
+  const ct = courseType(data.topic.course_type);
   const { topic, subtopics, authorities, questions, recordings } = data;
   return (
     <div className="space-y-8">
-      <PageTitle eyebrow={topic.course} title={topic.title} back={{ href: "/student", label: "Your course" }} />
+      <PageTitle eyebrow={topic.course} title={topic.title} back={{ href: "/student", label: data.topic.course_title }} />
       <p className="-mt-4 max-w-3xl text-stone-600">{topic.summary}</p>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
@@ -55,7 +61,7 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
           {questions.map((q) => (
             <Link key={q.id} href={`/student/questions/${q.id}`} className="block">
               <Card className="hover:border-indigo-300">
-                <LevelBadge level={q.level} />
+                <LevelBadge level={q.level} label={ct.levels[q.level]} />
                 <p className="mt-2 text-sm">{q.prompt}</p>
               </Card>
             </Link>
@@ -63,9 +69,9 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
         </div>
 
         <aside className="space-y-6">
-          <StudyHelper topicId={topic.id} />
+          <StudyHelper topicId={topic.id} tutorWord={ct.terms.tutor} />
           <Card>
-            <h2 className="font-semibold">Authorities ({authorities.length})</h2>
+            <h2 className="font-semibold">{ct.sourcesLabel} ({authorities.length})</h2>
             <ul className="mt-3 space-y-2 text-sm">
               {authorities.map((a) => (
                 <li key={a.id}>

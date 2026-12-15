@@ -2,13 +2,14 @@ import Link from "next/link";
 import { Card, PageTitle } from "@/components/ui";
 import { listAttempts, studentProgress } from "@/lib/data";
 import { requireUser } from "@/lib/auth";
+import { courseIdsFor } from "@/lib/scope";
 
 // A topic with an average below this is shown as one to work on.
 const WEAK_BELOW = 50;
 
 export default async function StudentProgressPage() {
   const user = await requireUser("student");
-  const [rows, attempts] = await Promise.all([studentProgress(user.id), listAttempts(user.id)]);
+  const [rows, attempts] = await Promise.all([studentProgress(user.id, courseIdsFor(user)), listAttempts(user.id)]);
   const answered = rows.reduce((n, r) => n + r.answered, 0);
   const released = rows.reduce((n, r) => n + r.released, 0);
   const marked = rows.filter((r) => r.avg_mark != null);

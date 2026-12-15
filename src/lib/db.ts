@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS users (
   email TEXT NOT NULL UNIQUE COLLATE NOCASE,
   name TEXT NOT NULL,
   password_hash TEXT NOT NULL,
-  role TEXT NOT NULL CHECK (role IN ('student','tutor')),
+  role TEXT NOT NULL CHECK (role IN ('student','tutor','owner')),
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE TABLE IF NOT EXISTS sessions (
@@ -92,7 +92,7 @@ CREATE TABLE IF NOT EXISTS subtopics (
 CREATE TABLE IF NOT EXISTS authorities (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   topic_id INTEGER NOT NULL REFERENCES topics(id) ON DELETE CASCADE,
-  kind TEXT NOT NULL CHECK (kind IN ('case','statute')),
+  kind TEXT NOT NULL CHECK (kind IN ('case','statute','source')),
   name TEXT NOT NULL,
   citation TEXT NOT NULL,
   note TEXT NOT NULL
@@ -240,6 +240,45 @@ function migrate(d: DatabaseSync) {
   addColumn("questions", "import_id", "import_id INTEGER REFERENCES imports(id) ON DELETE SET NULL");
   // What an import produced, shown in the imports list.
   addColumn("imports", "summary", "summary TEXT");
+
+  // Widened CHECK constraints: the owner role, and 'source' library items for non-law courses.
+  rebuildTable(d, "users", "'owner'");
+  rebuildTable(d, "authorities", "'source'");
+
+  // Several courses, each with its own type, tutor and join code.
+  addColumn("courses", "course_type", "course_type TEXT NOT NULL DEFAULT 'bar_exam'");
+  addColumn("courses", "signup_code", "signup_code TEXT");
+  addColumn("courses", "tutor_id", "tutor_id INTEGER REFERENCES users(id) ON DELETE SET NULL");
+  addColumn("courses", "status", "status TEXT NOT NULL DEFAULT 'active'");
+  d.exec("CREATE UNIQUE INDEX IF NOT EXISTS courses_signup_code ON courses (signup_code COLLATE NOCASE) WHERE signup_code IS NOT NULL");
+  addColumn("imports", "course_id", "course_id INTEGER REFERENCES courses(id)");
+  addColumn("ai_usage", "course_id", "course_id INTEGER");
+}
+
+/**
+ * SQLite can't change a CHECK constraint in place, so copy the table into a new one
+ * built from the current SCHEMA when its stored definition lacks `marker`.
+ */
+function rebuildTable(d: DatabaseSync, table: string, marker: string) {
+  const row = d.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?").get(table) as { sql: string } | undefined;
+  if (!row || row.sql.includes(marker)) return;
+  const create = new RegExp(`CREATE TABLE IF NOT EXISTS ${table} \\([\\s\\S]*?\\n\\);`).exec(SCHEMA)?.[0];
+  if (!create) throw new Error(`No schema for ${table}`);
+  const cols = (d.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((c) => c.name).join(", ");
+  d.exec("PRAGMA foreign_keys = OFF;");
+  d.exec("BEGIN");
+  try {
+    d.exec(create.replace(`CREATE TABLE IF NOT EXISTS ${table} (`, `CREATE TABLE ${table}__new (`));
+    d.exec(`INSERT INTO ${table}__new (${cols}) SELECT ${cols} FROM ${table}`);
+    d.exec(`DROP TABLE ${table}`);
+    d.exec(`ALTER TABLE ${table}__new RENAME TO ${table}`);
+    d.exec("COMMIT");
+  } catch (e) {
+    d.exec("ROLLBACK");
+    throw e;
+  } finally {
+    d.exec("PRAGMA foreign_keys = ON;");
+  }
 }
 
 /** One course for the pilot. Fee and instalments are set when payments are built. */
@@ -260,7 +299,10 @@ function seed(d: DatabaseSync, t: SeedTopic) {
       const student = d
         .prepare("INSERT INTO users (email, name, password_hash, role) VALUES (?, ?, ?, 'student')")
         .run("student@example.com", "Demo Student", pw);
-      for (const uid of [tutor.lastInsertRowid, student.lastInsertRowid]) {
+      const owner = d
+        .prepare("INSERT INTO users (email, name, password_hash, role) VALUES (?, ?, ?, 'owner')")
+        .run("owner@example.com", "Demo Owner", pw);
+      for (const uid of [tutor.lastInsertRowid, student.lastInsertRowid, owner.lastInsertRowid]) {
         for (const doc of ["privacy", "terms"] as const) {
           d.prepare("INSERT INTO consents (user_id, document, version) VALUES (?, ?, ?)").run(uid, doc, LEGAL_VERSIONS[doc]);
         }

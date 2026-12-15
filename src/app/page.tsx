@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { Card } from "@/components/ui";
 import { redirect } from "next/navigation";
-import { currentUser } from "@/lib/auth";
+import { currentUser, homeFor, type Role } from "@/lib/auth";
 import { aiConfigured } from "@/lib/ai";
 
 export default async function Home() {
   const user = await currentUser();
-  if (user) redirect(user.role === "tutor" ? "/tutor" : "/student");
+  if (user) redirect(homeFor(user.role as Role));
   return (
     <div className="space-y-8">
       <div>
