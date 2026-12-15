@@ -113,7 +113,7 @@ export function loadImportFiles(stored: string, name: string): SourceFile[] {
 
 /** Save a material for students. Returns where it is stored and its real type. */
 export async function saveMaterialFile(file: File): Promise<{ stored: string; mime: string; size: number; filename: string }> {
-  if (file.size > MAX_MATERIAL_BYTES) throw new Error("The file is larger than 25 MB. For long videos, add a link to the recording instead.");
+  if (file.size > MAX_MATERIAL_BYTES) throw new Error("The file is larger than 25 MB. Split it, or make it smaller.");
   const bytes = Buffer.from(await file.arrayBuffer());
   const mime = sniffType(bytes, file.name);
   if (!mime) throw new Error("This kind of file isn't supported. Use PDF, a photo (JPEG, PNG, WebP), Word, PowerPoint, Excel, MP3 or MP4.");

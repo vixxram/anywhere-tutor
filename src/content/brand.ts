@@ -19,7 +19,7 @@ export const HIGHLIGHTS = ["Feedback checked by your tutor", "Works on any phone
 
 /** The platform's main features, for the landing page. `icon` names an icon in components/icons.tsx. */
 export const FEATURES = [
-  { icon: "video", title: "Live classes and recordings", text: "Join the live class in one tap, then watch the recording and read the transcript when you revise." },
+  { icon: "video", title: "Live classes", text: "Join the live class in one tap, and add every class to your own phone calendar with its reminder." },
   { icon: "book", title: "Notes that are easy to build", text: "Tutors upload a PDF or simply take photos of their notes or syllabus. They are typed up as a draft to check and publish." },
   { icon: "file", title: "Materials, your way", text: "Share handouts, slides and audio as view-only online or downloadable, with the whole course or one classroom." },
   { icon: "pencil", title: "Practice and mock exams", text: "Interactive questions at every level and timed mock papers in the real exam format." },
@@ -31,7 +31,7 @@ export const FEATURES = [
 
 /** How a course runs on the platform, in order. Shown on the landing page. */
 export const HOW_IT_WORKS = [
-  { title: "Tutors teach", text: "Run live classes, share notes, recordings and materials, and set practice questions and mock exams." },
+  { title: "Tutors teach", text: "Run live classes, share notes and materials, and set practice questions and mock exams." },
   { title: "Students learn at their own pace", text: "Read the notes, answer questions, sit mocks and ask the study helper between classes." },
   { title: "Marking is drafted for you", text: "Each answer gets a first marking and draft feedback, based only on the course material." },
   { title: "The tutor validates", text: "The tutor checks, corrects and approves. Students only see feedback their tutor released." },

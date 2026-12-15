@@ -2,6 +2,9 @@ import { Card, PageTitle } from "@/components/ui";
 import { studentClassrooms, studentSessions } from "@/lib/data";
 import { requireUser } from "@/lib/auth";
 import { formatWhen, nowMs } from "@/lib/time";
+import { calendarToken } from "@/lib/calendar";
+import { appUrl } from "@/lib/url";
+import { CalendarCard } from "@/components/calendar-card";
 
 export const metadata = { title: "Classes" };
 
@@ -25,6 +28,7 @@ export default async function StudentClasses() {
   return (
     <div className="space-y-8">
       <PageTitle title="Your classes" />
+      {rooms.length > 0 && <CalendarCard feedUrl={`${await appUrl()}/api/calendar/${calendarToken(user.id)}.ics`} />}
       {rooms.length === 0 && <p className="text-sm text-slate-600">You are not in a classroom yet. Your tutor will add you, or give you a classroom code.</p>}
 
       <section className="space-y-3">
