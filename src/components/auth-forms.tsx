@@ -44,7 +44,7 @@ export function SignupForm() {
       <label className="block text-sm font-medium">Full name<input name="name" required defaultValue={v.name} className={input} autoComplete="name" /></label>
       <label className="block text-sm font-medium">Email<input name="email" type="email" required defaultValue={v.email} className={input} autoComplete="email" /></label>
       <label className="block text-sm font-medium">Password<input name="password" type="password" required minLength={10} className={input} autoComplete="new-password" /><span className="text-xs font-normal text-stone-500">At least 10 characters.</span></label>
-      <label className="block text-sm font-medium">Course code<input name="code" defaultValue={v.code} className={input} /><span className="text-xs font-normal text-stone-500">Your tutor gives you this code.</span></label>
+      <label className="block text-sm font-medium">Course code<input name="code" defaultValue={v.code} className={input} /><span className="text-xs font-normal text-stone-500">Students: your tutor gives you this code. Tutors: enter your tutor invite code.</span></label>
       <ConsentBoxes docs={["privacy", "terms"]} />
       <SubmitButton pending="Creating account...">Create account</SubmitButton>
       <p className="text-sm text-stone-600">Already have an account? <Link href="/login" className="text-indigo-700 underline">Sign in</Link></p>

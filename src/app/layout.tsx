@@ -3,13 +3,14 @@ import Link from "next/link";
 import { Geist } from "next/font/google";
 import { currentUser } from "@/lib/auth";
 import { logout } from "./auth-actions";
+import { BRAND } from "@/content/brand";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Anywhere Tutor",
-  description: "Bar exam preparation: notes, practice and tutor-validated AI feedback.",
+  title: { default: BRAND.name, template: `%s · ${BRAND.name}` },
+  description: BRAND.metaDescription,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-8">{children}</main>
         <footer className="border-t border-stone-200 bg-white">
           <div className="mx-auto flex max-w-5xl gap-4 px-6 py-4 text-xs text-stone-500">
+            <span>© {BRAND.name}</span>
             <Link href="/legal/privacy">Privacy policy</Link>
             <Link href="/legal/terms">Terms and conditions</Link>
           </div>
@@ -34,7 +36,7 @@ async function Header() {
   return (
     <header className="border-b border-stone-200 bg-white">
       <nav className="mx-auto flex max-w-5xl items-center gap-6 px-6 py-3 text-sm">
-        <Link href="/" className="font-semibold text-indigo-800">Anywhere Tutor</Link>
+        <Link href="/" className="text-lg font-bold tracking-tight text-indigo-800">{BRAND.name}</Link>
         {user?.role === "student" && (
           <>
             <Link href="/student" className="text-stone-600 hover:text-stone-900">Home</Link>

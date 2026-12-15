@@ -10,6 +10,8 @@ export interface CourseType {
   id: CourseTypeId;
   name: string;
   description: string;
+  /** Who runs this kind of course, for the public landing page. */
+  audience: string;
   /** What the people and units are called in the UI. */
   terms: {
     learner: string;
@@ -46,6 +48,7 @@ export const COURSE_TYPES: Record<CourseTypeId, CourseType> = {
     id: "bar_exam",
     name: "Bar exam preparation",
     description: "Law graduates preparing for professional Bar examinations: problem scenarios answered as a practising lawyer.",
+    audience: "Bar exam tutors and law coaches",
     terms: { learner: "candidate", learners: "candidates", tutor: "tutor", topic: "topic", topics: "topics" },
     levels: { recall: "Recall", scenario: "Scenario", exam: "Exam-style" },
     examGuidance: "Exam conditions: answer as a practising lawyer. Identify the issues, state the law with authority, apply it to the facts, and conclude.",
@@ -69,6 +72,7 @@ export const COURSE_TYPES: Record<CourseTypeId, CourseType> = {
     id: "school",
     name: "School tuition",
     description: "Secondary school pupils (e.g. SC / HSC, O and A level) studying a subject with a tutor.",
+    audience: "High school tuition tutors",
     terms: { learner: "student", learners: "students", tutor: "tutor", topic: "chapter", topics: "chapters" },
     levels: { recall: "Quick check", scenario: "Practice problem", exam: "Exam question" },
     examGuidance: "Exam conditions: show your working or reasoning step by step, use the correct terms, and give a clear final answer.",
@@ -91,6 +95,7 @@ export const COURSE_TYPES: Record<CourseTypeId, CourseType> = {
     id: "language",
     name: "Language coaching",
     description: "Learners improving a language (e.g. English, French) for school, work, travel or exams such as IELTS or DELF.",
+    audience: "Language coaches",
     terms: { learner: "learner", learners: "learners", tutor: "coach", topic: "unit", topics: "units" },
     levels: { recall: "Vocabulary and grammar", scenario: "Short writing task", exam: "Exam-style task" },
     examGuidance: "Exam conditions: answer in the target language, meet the word count, and organise your answer clearly.",
@@ -114,6 +119,7 @@ export const COURSE_TYPES: Record<CourseTypeId, CourseType> = {
     id: "professional",
     name: "Professional exams",
     description: "Tertiary and professional qualifications such as ACCA, CIMA, CFA or other professional bodies.",
+    audience: "Lecturers of professional course programmes",
     terms: { learner: "candidate", learners: "candidates", tutor: "tutor", topic: "topic", topics: "topics" },
     levels: { recall: "Knowledge check", scenario: "Case question", exam: "Exam-standard question" },
     examGuidance: "Exam conditions: answer the requirement that is asked, apply the technical knowledge to the scenario, show workings for calculations, and manage your time per mark.",

@@ -1,4 +1,4 @@
-# Deploying Anywhere Tutor
+# Deploying NuLekol
 
 The pilot runs on Hostinger web hosting as a Node.js app, on the plan that already
 hosts the other sites. No extra cost. The database stays SQLite for the pilot; move to
