@@ -5,6 +5,7 @@ import { AUDIENCES, BRAND, FAQ, FEATURES, HIGHLIGHTS, HOW_IT_WORKS } from "@/con
 import { FINAL_CTA, HERO, SHOWCASE, TUTOR_PITCH } from "@/content/landing";
 import { COURSE_TYPE_LIST, type CourseTypeId } from "@/content/course-types";
 import { Icon } from "@/components/icons";
+import { tutorPageFor } from "@/content/tutor-pages";
 
 // Icon for each kind of course (visual only; the wording is in course-types.ts).
 const TYPE_ICON: Record<CourseTypeId, string> = { bar_exam: "scale", school: "school", language: "globe", professional: "briefcase" };
@@ -44,15 +45,19 @@ export default async function Home() {
       <section className="mx-auto max-w-5xl py-14">
         <p className="text-center text-sm font-medium text-ink-500">One platform for every kind of tutor</p>
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {COURSE_TYPE_LIST.map((t) => (
-            <div key={t.id} className="flex items-center gap-3 rounded-xl border border-ink-100 px-4 py-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-ink-50 text-ink-700"><Icon name={TYPE_ICON[t.id]} className="h-5 w-5" /></span>
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">{t.name}</p>
-                <p className="truncate text-xs text-ink-500">{t.audience}</p>
-              </div>
-            </div>
-          ))}
+          {COURSE_TYPE_LIST.map((t) => {
+            const page = tutorPageFor(t.id);
+            return (
+              <Link key={t.id} href={page ? `/for/${page.slug}` : "#tutors"} className="group flex items-center gap-3 rounded-xl border border-ink-100 px-4 py-3 transition hover:border-brand-300 hover:bg-brand-50/40 hover:shadow-sm">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-ink-50 text-ink-700 group-hover:bg-white group-hover:text-brand-700"><Icon name={TYPE_ICON[t.id]} className="h-5 w-5" /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold">{page?.card.title ?? t.name}</span>
+                  <span className="block text-xs text-ink-500">{page?.card.text ?? t.audience}</span>
+                </span>
+                <Icon name="arrow" className="h-4 w-4 shrink-0 text-ink-300 transition group-hover:translate-x-0.5 group-hover:text-brand-700" />
+              </Link>
+            );
+          })}
         </div>
       </section>
 
