@@ -1,7 +1,66 @@
 @import "tailwindcss";
 
+/*
+ * NuLekol palette (2026-12 redesign).
+ * One strong colour, used with restraint on white and soft grey, in the way the
+ * best learning platforms do it: "lagoon" teal for actions and the active place,
+ * deep "ink" navy for dark surfaces and headings, and a warm "sun" amber only for
+ * small highlights. Status colours (green, amber, red) keep their usual meaning.
+ */
 @theme inline {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme {
+  --color-brand-50: #eefbf8;
+  --color-brand-100: #d4f4ec;
+  --color-brand-200: #ace8da;
+  --color-brand-300: #74d4c2;
+  --color-brand-400: #3db9a5;
+  --color-brand-500: #1d9c8a;
+  --color-brand-600: #127e71;
+  --color-brand-700: #11655c;
+  --color-brand-800: #11514b;
+  --color-brand-900: #10433f;
+  --color-brand-950: #042724;
+
+  --color-ink-50: #f4f7fa;
+  --color-ink-100: #e6ecf2;
+  --color-ink-200: #c9d4df;
+  --color-ink-300: #9fb0c1;
+  --color-ink-400: #6f8499;
+  --color-ink-500: #4f647a;
+  --color-ink-600: #3b4e62;
+  --color-ink-700: #2b3c4e;
+  --color-ink-800: #1b2a3a;
+  --color-ink-900: #0f1d2b;
+  --color-ink-950: #08121d;
+
+  --color-sun-50: #fff8eb;
+  --color-sun-100: #ffecc6;
+  --color-sun-200: #ffd788;
+  --color-sun-300: #ffbe4a;
+  --color-sun-400: #fca521;
+  --color-sun-500: #f08a09;
+  --color-sun-600: #d46804;
+  --color-sun-700: #b04807;
+
+  /*
+   * Older pages were written with Tailwind's "indigo". It now resolves to the
+   * brand teal, so every page (and any branch still using indigo) follows the
+   * palette. Write `brand-*` in new code.
+   */
+  --color-indigo-50: #eefbf8;
+  --color-indigo-100: #d4f4ec;
+  --color-indigo-200: #ace8da;
+  --color-indigo-300: #74d4c2;
+  --color-indigo-400: #3db9a5;
+  --color-indigo-500: #1d9c8a;
+  --color-indigo-600: #127e71;
+  --color-indigo-700: #11655c;
+  --color-indigo-800: #11514b;
+  --color-indigo-900: #10433f;
+  --color-indigo-950: #042724;
 }
 
 body {
@@ -9,36 +68,33 @@ body {
 }
 
 ::selection {
-  background: #e0e7ff;
+  background: #d4f4ec;
 }
 
-/* The brand gradient: indigo -> fuchsia -> orange (the Mauritian sunset). */
+/* Kept for older markup: a solid brand fill, no gradient. */
 .brand-gradient {
-  background-image: linear-gradient(120deg, #4338ca 0%, #7c3aed 35%, #c026d3 65%, #f97316 100%);
+  background-color: #11655c;
 }
 .brand-text {
-  background-image: linear-gradient(90deg, #4f46e5, #c026d3 55%, #f97316);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #127e71;
+}
+
+/* A section that runs the full width of the window from inside the page column. */
+.bleed {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
 }
 
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
 textarea:focus,
 select:focus {
-  outline: 2px solid #818cf8;
+  outline: 2px solid #74d4c2;
   outline-offset: 1px;
-  border-color: #6366f1;
+  border-color: #1d9c8a;
 }
 
-/* Number tiles on dashboards: each gets a colour along the top edge. */
+/* Number tiles on dashboards: plain cards, the number does the talking. */
 .stat-grid > * > section,
 .stat-grid > section {
-  border-top-width: 4px;
+  border-top-width: 1px;
 }
-.stat-grid > :nth-child(6n + 1) section, .stat-grid > section:nth-child(6n + 1) { border-top-color: #6366f1; }
-.stat-grid > :nth-child(6n + 2) section, .stat-grid > section:nth-child(6n + 2) { border-top-color: #d946ef; }
-.stat-grid > :nth-child(6n + 3) section, .stat-grid > section:nth-child(6n + 3) { border-top-color: #f97316; }
-.stat-grid > :nth-child(6n + 4) section, .stat-grid > section:nth-child(6n + 4) { border-top-color: #10b981; }
-.stat-grid > :nth-child(6n + 5) section, .stat-grid > section:nth-child(6n + 5) { border-top-color: #0ea5e9; }
-.stat-grid > :nth-child(6n + 6) section, .stat-grid > section:nth-child(6n + 6) { border-top-color: #f43f5e; }
