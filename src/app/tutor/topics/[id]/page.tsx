@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/auth";
 import { canAccess, courseIdsFor } from "@/lib/scope";
 import { courseType, type CourseType } from "@/content/course-types";
 import type { Question, Recording } from "@/lib/types";
+import { FEATURES_ON } from "@/content/features";
 
 const field = "mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm font-normal";
 
@@ -112,7 +113,7 @@ export default async function TutorTopic({ params }: PageProps<"/tutor/topics/[i
         </details>
       </section>
 
-      <section className="space-y-3">
+      {FEATURES_ON.recordings && <section className="space-y-3">
         <h2 className="text-lg font-semibold">Class recordings ({recordings.length})</h2>
         <p className="text-sm text-slate-600">
           Link the Zoom recording and add its transcript (upload Zoom&apos;s .vtt file, or paste text). With &quot;Use for the study helper and marking&quot; ticked, the study helper and marking also draw on what you said in class.
@@ -141,7 +142,7 @@ export default async function TutorTopic({ params }: PageProps<"/tutor/topics/[i
           <summary className="cursor-pointer px-5 py-3 font-medium text-indigo-700">+ Add a class recording</summary>
           <div className="border-t border-slate-100 px-5 py-4"><RecordingForm topicId={topic.id} ct={ct} /></div>
         </details>
-      </section>
+      </section>}
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Practice questions</h2>

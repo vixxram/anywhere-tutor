@@ -1,6 +1,7 @@
 import "server-only";
 import { connection } from "next/server";
 import { getDb } from "./db";
+import { FEATURES_ON } from "@/content/features";
 import type { Authority, MockAttempt, MockPaper, Question, Recording, Submission, Subtopic, Topic } from "./types";
 
 // node:sqlite is synchronous, so wait for a request before querying
@@ -131,7 +132,9 @@ export async function getSubmission(id: number, opts: { userId?: number } = {}):
 export async function getLibrary(topicId: number) {
   const t = await getTopic(topicId, { forTutor: true });
   if (!t) throw new Error(`Topic ${topicId} not found`);
-  return { ...t, transcripts: t.recordings.filter((r) => r.include_in_ai && r.transcript.trim()) };
+  // With recordings switched off, their transcripts are no longer used either.
+  const transcripts = FEATURES_ON.recordings ? t.recordings.filter((r) => r.include_in_ai && r.transcript.trim()) : [];
+  return { ...t, transcripts };
 }
 
 export async function tutorStats(courseIds: number[]) {

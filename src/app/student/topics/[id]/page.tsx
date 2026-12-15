@@ -7,6 +7,7 @@ import { MaterialList } from "@/components/materials";
 import { requireUser } from "@/lib/auth";
 import { canAccess } from "@/lib/scope";
 import { courseType } from "@/content/course-types";
+import { FEATURES_ON } from "@/content/features";
 
 export default async function TopicPage({ params }: PageProps<"/student/topics/[id]">) {
   const { id } = await params;
@@ -44,7 +45,7 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
             </>
           )}
 
-          {recordings.length > 0 && (
+          {FEATURES_ON.recordings && recordings.length > 0 && (
             <>
               <h2 className="pt-4 text-lg font-semibold">Class recordings</h2>
               {recordings.map((r) => (

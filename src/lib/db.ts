@@ -410,6 +410,9 @@ function migrate(d: DatabaseSync) {
   addColumn("courses", "exam_on", "exam_on TEXT");
   // Receipt number, given when an instalment is paid.
   addColumn("instalments", "receipt_no", "receipt_no TEXT");
+  // Secret for the learner's or tutor's calendar feed (classes in their own calendar app).
+  addColumn("users", "calendar_token", "calendar_token TEXT");
+  d.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_calendar_token ON users (calendar_token) WHERE calendar_token IS NOT NULL");
 }
 
 /**

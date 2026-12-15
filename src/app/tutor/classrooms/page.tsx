@@ -7,6 +7,9 @@ import { requireUser } from "@/lib/auth";
 import { courseIdsFor } from "@/lib/scope";
 import { CoursePicker, pickCourse } from "@/components/course-picker";
 import { courseType } from "@/content/course-types";
+import { calendarToken } from "@/lib/calendar";
+import { appUrl } from "@/lib/url";
+import { CalendarCard } from "@/components/calendar-card";
 
 const field = "mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm font-normal";
 
@@ -22,6 +25,7 @@ export default async function TutorClassrooms({ searchParams }: PageProps<"/tuto
     <div className="space-y-8">
       <PageTitle eyebrow={`${ct.name} · ${course.title}`} title="Classrooms" />
       <CoursePicker courses={courses} current={course} path="/tutor/classrooms" />
+      <CalendarCard feedUrl={`${await appUrl()}/api/calendar/${calendarToken(user.id)}.ics`} />
       <p className="-mt-4 max-w-2xl text-sm text-slate-600">
         Split the course into groups, for example a weekday and a weekend class. Each classroom has its own schedule, live class link and join code, and you can share
         materials with one classroom only. {ct.terms.learners[0].toUpperCase() + ct.terms.learners.slice(1)} who sign up with a classroom&apos;s code go straight into it.

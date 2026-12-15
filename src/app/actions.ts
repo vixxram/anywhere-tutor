@@ -19,6 +19,8 @@ import { markPaid, paymentsConfigured, startCheckout } from "@/lib/payments";
 import { appUrl } from "@/lib/url";
 import { localToUtc } from "@/lib/time";
 import { MESSAGES } from "@/content/messages";
+import { FEATURES_ON } from "@/content/features";
+import { calendarToken } from "@/lib/calendar";
 import { courseType } from "@/content/course-types";
 import type { Marking, QuestionLevel } from "@/lib/types";
 
@@ -542,6 +544,7 @@ function optionalDate(fd: FormData, key: string): string | null {
 
 export async function saveRecording(fd: FormData) {
   const user = await requireUser("tutor");
+  if (!FEATURES_ON.recordings) throw new Error("Class recordings are switched off");
   const topicId = intField(fd, "topic_id");
   assertAccess(user, { topicId });
   const id = Number(fd.get("recording_id") || 0);
@@ -1267,4 +1270,13 @@ export async function payInstalment(fd: FormData) {
   if (!paymentsConfigured()) throw new Error("Online payment is not available yet");
   const url = await startCheckout(id, user.id, await appUrl()); // checks the instalment is the learner's own
   redirect(url);
+}
+
+// ---------- Calendar feed ----------
+
+export async function renewCalendarLink() {
+  const user = await requireUser();
+  calendarToken(user.id, true);
+  revalidatePath("/student/classes");
+  revalidatePath("/tutor/classrooms");
 }
