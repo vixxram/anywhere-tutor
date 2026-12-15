@@ -27,6 +27,8 @@ export type CourseRef =
   | { recordingId: number }
   | { instalmentId: number }
   | { importId: number }
+  | { classroomId: number }
+  | { materialId: number }
   | { userId: number };
 
 /** The course a record belongs to (for a student user: any of their courses). */
@@ -49,6 +51,8 @@ function courseIdsOf(ref: CourseRef): number[] {
   if ("instalmentId" in ref)
     return one("SELECT e.course_id AS id FROM instalments i JOIN enrolments e ON e.id = i.enrolment_id WHERE i.id = ?", ref.instalmentId);
   if ("importId" in ref) return one("SELECT course_id AS id FROM imports WHERE id = ?", ref.importId);
+  if ("classroomId" in ref) return one("SELECT course_id AS id FROM classrooms WHERE id = ?", ref.classroomId);
+  if ("materialId" in ref) return one("SELECT course_id AS id FROM materials WHERE id = ?", ref.materialId);
   return (d.prepare("SELECT course_id AS id FROM enrolments WHERE user_id = ?").all(ref.userId) as { id: number }[]).map((r) => r.id);
 }
 
@@ -61,4 +65,20 @@ export function canAccess(user: Pick<User, "id" | "role">, ref: CourseRef): bool
 /** Throw unless this user may act on the record. Use in server actions after requireUser. */
 export function assertAccess(user: Pick<User, "id" | "role">, ref: CourseRef): void {
   if (!canAccess(user, ref)) throw new Error("Not found");
+}
+
+/**
+ * Whether a student may open a material: published, in one of their active courses,
+ * and either for the whole course or for a classroom they are in. Staff use canAccess.
+ */
+export function studentCanOpenMaterial(userId: number, materialId: number): boolean {
+  const row = getDb()
+    .prepare(
+      `SELECT 1 FROM materials m
+       JOIN enrolments e ON e.course_id = m.course_id AND e.user_id = ? AND e.status = 'active'
+       WHERE m.id = ? AND m.status = 'published'
+         AND (m.classroom_id IS NULL OR EXISTS (SELECT 1 FROM classroom_members cm WHERE cm.classroom_id = m.classroom_id AND cm.user_id = ?))`,
+    )
+    .get(userId, materialId, userId);
+  return Boolean(row);
 }

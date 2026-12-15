@@ -362,22 +362,40 @@ const ImportSchema = z.object({
 
 export type ImportedTopic = z.infer<typeof ImportSchema>;
 
-export async function importNotesPdf(pdfBase64: string, filename: string, typeId: string, courseId: number): Promise<ImportedTopic> {
+/** An uploaded file sent to the AI: a PDF, or a photo (JPEG, PNG, WebP or GIF). */
+export type SourceFile = { mediaType: string; data: string; name: string };
+
+/** PDFs become document blocks, photos become image blocks, in upload order. */
+function sourceBlocks(files: SourceFile[]): Anthropic.Beta.Messages.BetaContentBlockParam[] {
+  return files.map((f) =>
+    f.mediaType === "application/pdf"
+      ? { type: "document" as const, source: { type: "base64" as const, media_type: "application/pdf" as const, data: f.data }, title: f.name }
+      : {
+          type: "image" as const,
+          source: { type: "base64" as const, media_type: f.mediaType as "image/jpeg" | "image/png" | "image/webp" | "image/gif", data: f.data },
+        },
+  );
+}
+
+const PHOTO_NOTE =
+  "The material may be a scanned PDF or phone photos of handwritten or printed pages, in page order. Read every page. Where handwriting is unclear, give your best reading followed by [unclear] so the tutor can check it.";
+
+export async function importNotes(files: SourceFile[], typeId: string, courseId: number): Promise<ImportedTopic> {
   const ct = courseType(typeId);
-  if (!aiConfigured()) throw new Error("Demo mode: add an Anthropic API key to import PDFs.");
+  if (!aiConfigured()) throw new Error("Demo mode: add an Anthropic API key to import notes.");
   // Long output, so stream to avoid request timeouts.
   const model = modelFor("import");
   const stream = getClient().beta.messages.stream({
     model,
     max_tokens: MAX_TOKENS.import,
     ...fallbackParams(model),
-    system: `You convert ${ct.importContext} into structured course content (${ct.name}). Preserve the tutor's wording, emphasis and order as closely as possible: this is a faithful transcription into sections, not a rewrite or summary. The notes may be a scanned document; read every page.`,
+    system: `You convert ${ct.importContext} into structured course content (${ct.name}). Preserve the tutor's wording, emphasis and order as closely as possible: this is a faithful transcription into sections, not a rewrite or summary. ${PHOTO_NOTE}`,
     output_config: { effort: "high", format: betaZodOutputFormat(ImportSchema) },
     messages: [
       {
         role: "user",
         content: [
-          { type: "document", source: { type: "base64", media_type: "application/pdf", data: pdfBase64 }, title: filename },
+          ...sourceBlocks(files),
           {
             type: "text",
             text: `Turn these notes into a draft ${ct.terms.topic}. Then write practice questions at three levels (${ct.levels.recall}; ${ct.levels.scenario}; ${ct.levels.exam}) in the style of the final examination for this kind of course, each with a model answer outline that uses only material from these notes. ${ct.examGuidance} The tutor will review everything before ${ct.terms.learners} see it.`,
@@ -390,9 +408,95 @@ export async function importNotesPdf(pdfBase64: string, filename: string, typeId
   logUsage("import", model, response.usage, courseId);
   if (response.stop_reason === "refusal") throw new Error("The AI declined to process this document.");
   if (response.stop_reason === "max_tokens" || !response.parsed_output) {
-    throw new Error("The document was too long to process in one go. Try splitting the PDF.");
+    throw new Error("The notes were too long to process in one go. Upload fewer pages at a time.");
   }
   return response.parsed_output as ImportedTopic;
+}
+
+// ---------- 4b. Import a syllabus as an outline of draft topics ----------
+
+const SyllabusSchema = z.object({
+  title: z.string().describe("The syllabus or programme title as written"),
+  units: z
+    .array(
+      z.object({
+        title: z.string().describe("Unit, chapter or topic title as written"),
+        subject: z.string().describe("Subject or paper the unit belongs to"),
+        summary: z.string().describe("One or two sentences on what the unit covers, from the syllabus"),
+        sections: z
+          .array(
+            z.object({
+              title: z.string().describe("Sub-topic as written in the syllabus"),
+              outcomes: z.string().describe("The syllabus's learning outcomes or content points for it, as a Markdown bullet list, verbatim where possible"),
+            }),
+          )
+          .describe("The unit's sub-topics in syllabus order"),
+      }),
+    )
+    .describe("Every unit of the syllabus, in order"),
+});
+
+export type ImportedSyllabus = z.infer<typeof SyllabusSchema>;
+
+/** A syllabus -> one draft topic per unit, with the learning outcomes as section headings for the tutor's notes. */
+export async function importSyllabus(files: SourceFile[], typeId: string, courseId: number): Promise<ImportedSyllabus> {
+  const ct = courseType(typeId);
+  if (!aiConfigured()) throw new Error("Demo mode: add an Anthropic API key to import a syllabus.");
+  const model = modelFor("import");
+  const stream = getClient().beta.messages.stream({
+    model,
+    max_tokens: 32000,
+    ...fallbackParams(model),
+    system: `You transcribe a course syllabus (${ct.name}) into a structured outline for a tutor. Copy unit titles and learning outcomes as written; do not add content the syllabus does not contain. ${PHOTO_NOTE}`,
+    output_config: { effort: "medium", format: betaZodOutputFormat(SyllabusSchema) },
+    messages: [
+      {
+        role: "user",
+        content: [...sourceBlocks(files), { type: "text", text: `Turn this syllabus into an outline: one entry per ${ct.terms.topic}, each with its sub-topics and learning outcomes.` }],
+      },
+    ],
+  });
+  const response = await stream.finalMessage();
+  logUsage("import", model, response.usage, courseId);
+  if (response.stop_reason === "refusal") throw new Error("The AI declined to process this syllabus.");
+  if (response.stop_reason === "max_tokens" || !response.parsed_output) {
+    throw new Error("The syllabus was too long to process in one go. Upload fewer pages at a time.");
+  }
+  return response.parsed_output as ImportedSyllabus;
+}
+
+// ---------- 4c. Transcribe photos of a page into one new section ----------
+
+const SectionSchema = z.object({
+  title: z.string().describe("A short heading for this section, from the page if it has one"),
+  body: z.string().describe("The page transcribed into clean Markdown, keeping the tutor's wording, lists, emphasis and order"),
+});
+
+/** Photos or a PDF of a few pages -> one section to add to an existing topic. */
+export async function transcribeSection(files: SourceFile[], topicTitle: string, typeId: string, courseId: number) {
+  const ct = courseType(typeId);
+  if (!aiConfigured()) throw new Error("Demo mode: add an Anthropic API key to transcribe photos.");
+  const model = modelFor("import");
+  const stream = getClient().beta.messages.stream({
+    model,
+    max_tokens: 32000,
+    ...fallbackParams(model),
+    system: `You transcribe ${ct.importContext} This is a faithful transcription into Markdown, not a rewrite or summary. ${PHOTO_NOTE}`,
+    output_config: { effort: "medium", format: betaZodOutputFormat(SectionSchema) },
+    messages: [
+      {
+        role: "user",
+        content: [...sourceBlocks(files), { type: "text", text: `Transcribe these pages as one section of the ${ct.terms.topic} "${topicTitle}".` }],
+      },
+    ],
+  });
+  const response = await stream.finalMessage();
+  logUsage("import", model, response.usage, courseId);
+  if (response.stop_reason === "refusal") throw new Error("The AI declined to process these pages.");
+  if (response.stop_reason === "max_tokens" || !response.parsed_output) {
+    throw new Error("Too many pages to transcribe in one go. Upload fewer photos at a time.");
+  }
+  return response.parsed_output as z.infer<typeof SectionSchema>;
 }
 
 // ---------- 5. Import a past exam paper ----------
@@ -416,9 +520,8 @@ const PastPaperSchema = z.object({
 
 export type ImportedPastPaper = z.infer<typeof PastPaperSchema>;
 
-export async function importPastPaperPdf(
-  pdfBase64: string,
-  filename: string,
+export async function importPastPaper(
+  files: SourceFile[],
   topics: { id: number; title: string; course: string }[],
   typeId: string,
   courseId: number,
@@ -432,13 +535,13 @@ export async function importPastPaperPdf(
     max_tokens: 32000,
     ...fallbackParams(model),
     system:
-      `You transcribe past examination papers (${ct.name}) for a tutor. Copy every question exactly as printed, with all sub-parts and facts; never shorten, correct or add to the text. The paper may be scanned; read every page.`,
+      `You transcribe past examination papers (${ct.name}) for a tutor. Copy every question exactly as printed, with all sub-parts and facts; never shorten, correct or add to the text. ${PHOTO_NOTE}`,
     output_config: { effort: "medium", format: betaZodOutputFormat(PastPaperSchema) },
     messages: [
       {
         role: "user",
         content: [
-          { type: "document", source: { type: "base64", media_type: "application/pdf", data: pdfBase64 }, title: filename },
+          ...sourceBlocks(files),
           {
             type: "text",
             text: `Transcribe this past paper. For each question, pick the course topic it mainly tests from this list, or 0 if none fits:\n${topicList || "(no topics yet: use 0)"}`,
@@ -451,7 +554,7 @@ export async function importPastPaperPdf(
   logUsage("import", model, response.usage, courseId);
   if (response.stop_reason === "refusal") throw new Error("The AI declined to process this document.");
   if (response.stop_reason === "max_tokens" || !response.parsed_output) {
-    throw new Error("The paper was too long to process in one go. Try splitting the PDF.");
+    throw new Error("The paper was too long to process in one go. Upload fewer pages at a time.");
   }
   return response.parsed_output as ImportedPastPaper;
 }

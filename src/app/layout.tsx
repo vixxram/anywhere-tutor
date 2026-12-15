@@ -35,11 +35,12 @@ async function Header() {
   const user = await currentUser();
   return (
     <header className="border-b border-stone-200 bg-white">
-      <nav className="mx-auto flex max-w-5xl items-center gap-6 px-6 py-3 text-sm">
+      <nav className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-5 gap-y-2 px-6 py-3 text-sm">
         <Link href="/" className="text-lg font-bold tracking-tight text-indigo-800">{BRAND.name}</Link>
         {user?.role === "student" && (
           <>
             <Link href="/student" className="text-stone-600 hover:text-stone-900">Home</Link>
+            <Link href="/student/materials" className="text-stone-600 hover:text-stone-900">Materials</Link>
             <Link href="/student/mocks" className="text-stone-600 hover:text-stone-900">Mock exams</Link>
             <Link href="/student/progress" className="text-stone-600 hover:text-stone-900">Progress</Link>
             <Link href="/student/fees" className="text-stone-600 hover:text-stone-900">Fees</Link>
@@ -55,7 +56,9 @@ async function Header() {
           <>
             <Link href="/tutor" className="text-stone-600 hover:text-stone-900">{user.role === "owner" ? "Tutor view" : "Today"}</Link>
             <Link href="/tutor/topics" className="text-stone-600 hover:text-stone-900">Content</Link>
+            <Link href="/tutor/materials" className="text-stone-600 hover:text-stone-900">Materials</Link>
             <Link href="/tutor/mocks" className="text-stone-600 hover:text-stone-900">Mock exams</Link>
+            <Link href="/tutor/classrooms" className="text-stone-600 hover:text-stone-900">Classrooms</Link>
             <Link href="/tutor/students" className="text-stone-600 hover:text-stone-900">Students</Link>
             <Link href="/tutor/fees" className="text-stone-600 hover:text-stone-900">Fees</Link>
           </>

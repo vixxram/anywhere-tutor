@@ -148,7 +148,7 @@ export async function tutorStats(courseIds: number[]) {
 export type ImportRow = {
   id: number;
   filename: string;
-  kind: "notes" | "past_paper";
+  kind: "notes" | "past_paper" | "syllabus";
   status: "processing" | "ready" | "failed";
   error: string | null;
   topic_id: number | null;
@@ -161,7 +161,7 @@ export async function listImports(courseIds: number[]): Promise<ImportRow[]> {
   return getDb()
     .prepare(
       `SELECT id, filename, kind, status, error, topic_id, summary, created_at FROM imports
-       WHERE course_id IN ${idList(courseIds)} OR course_id IS NULL ORDER BY id DESC LIMIT 20`,
+       WHERE (course_id IN ${idList(courseIds)} OR course_id IS NULL) AND kind != 'section' ORDER BY id DESC LIMIT 20`,
     )
     .all() as unknown as ImportRow[];
 }
@@ -416,4 +416,217 @@ export async function aiSpendByModel() {
        WHERE created_at >= strftime('%Y-%m-01 00:00:00', 'now') GROUP BY task, model ORDER BY usd DESC`,
     )
     .all() as { task: string; model: string; calls: number; usd: number }[];
+}
+
+/** Photo transcriptions for a topic that the tutor has not added or discarded yet. */
+export async function listSectionImports(topicId: number) {
+  await connection();
+  const rows = getDb()
+    .prepare("SELECT id, filename, status, error, result, created_at FROM imports WHERE kind = 'section' AND topic_id = ? AND resolved_at IS NULL ORDER BY id")
+    .all(topicId) as { id: number; filename: string; status: "processing" | "ready" | "failed"; error: string | null; result: string | null; created_at: string }[];
+  return rows.map((r) => ({ ...r, section: r.result ? (JSON.parse(r.result) as { title: string; body: string }) : null }));
+}
+
+// ---------- Classrooms ----------
+
+export type ClassroomRow = {
+  id: number;
+  course_id: number;
+  course_title: string;
+  course_type: string;
+  name: string;
+  schedule: string;
+  meeting_url: string | null;
+  signup_code: string | null;
+  status: "active" | "archived";
+  members: number;
+  answers_30d: number;
+  avg_mark: number | null;
+  waiting: number;
+};
+
+const CLASSROOM_SELECT = `
+  SELECT r.*, c.title AS course_title, c.course_type,
+    (SELECT COUNT(*) FROM classroom_members m WHERE m.classroom_id = r.id) AS members,
+    (SELECT COUNT(*) FROM submissions s JOIN questions q ON q.id = s.question_id JOIN topics t ON t.id = q.topic_id
+       WHERE t.course_id = r.course_id AND s.user_id IN (SELECT user_id FROM classroom_members WHERE classroom_id = r.id)
+         AND s.created_at >= datetime('now', '-30 days')) AS answers_30d,
+    (SELECT AVG(s.final_mark) FROM submissions s JOIN questions q ON q.id = s.question_id JOIN topics t ON t.id = q.topic_id
+       WHERE t.course_id = r.course_id AND s.user_id IN (SELECT user_id FROM classroom_members WHERE classroom_id = r.id)
+         AND s.status = 'released') AS avg_mark,
+    (SELECT COUNT(*) FROM submissions s JOIN questions q ON q.id = s.question_id JOIN topics t ON t.id = q.topic_id
+       WHERE t.course_id = r.course_id AND s.user_id IN (SELECT user_id FROM classroom_members WHERE classroom_id = r.id)
+         AND s.status != 'released') AS waiting
+  FROM classrooms r JOIN courses c ON c.id = r.course_id`;
+
+export async function listClassrooms(courseIds: number[]): Promise<ClassroomRow[]> {
+  await connection();
+  return getDb()
+    .prepare(`${CLASSROOM_SELECT} WHERE r.course_id IN ${idList(courseIds)} ORDER BY r.status, r.course_id, r.name`)
+    .all() as unknown as ClassroomRow[];
+}
+
+export async function getClassroom(id: number): Promise<ClassroomRow | null> {
+  await connection();
+  return (getDb().prepare(`${CLASSROOM_SELECT} WHERE r.id = ?`).get(id) as unknown as ClassroomRow | undefined) ?? null;
+}
+
+/** Students enrolled in the classroom's course, with their classroom in that course (if any) and progress. */
+export async function classroomRoster(classroomId: number) {
+  await connection();
+  return getDb()
+    .prepare(
+      `SELECT u.id, u.name, u.email,
+         (SELECT r2.id FROM classroom_members m2 JOIN classrooms r2 ON r2.id = m2.classroom_id WHERE m2.user_id = u.id AND r2.course_id = r.course_id) AS classroom_id,
+         (SELECT r2.name FROM classroom_members m2 JOIN classrooms r2 ON r2.id = m2.classroom_id WHERE m2.user_id = u.id AND r2.course_id = r.course_id) AS classroom_name,
+         (SELECT COUNT(*) FROM submissions s JOIN questions q ON q.id = s.question_id JOIN topics t ON t.id = q.topic_id
+            WHERE s.user_id = u.id AND t.course_id = r.course_id) AS answered,
+         (SELECT AVG(s.final_mark) FROM submissions s JOIN questions q ON q.id = s.question_id JOIN topics t ON t.id = q.topic_id
+            WHERE s.user_id = u.id AND t.course_id = r.course_id AND s.status = 'released') AS avg_mark,
+         (SELECT MAX(s.created_at) FROM submissions s JOIN questions q ON q.id = s.question_id JOIN topics t ON t.id = q.topic_id
+            WHERE s.user_id = u.id AND t.course_id = r.course_id) AS last_answer
+       FROM classrooms r
+       JOIN enrolments e ON e.course_id = r.course_id AND e.status = 'active'
+       JOIN users u ON u.id = e.user_id AND u.role = 'student'
+       WHERE r.id = ? ORDER BY u.name`,
+    )
+    .all(classroomId) as { id: number; name: string; email: string; classroom_id: number | null; classroom_name: string | null; answered: number; avg_mark: number | null; last_answer: string | null }[];
+}
+
+/** The classrooms a student is in, for their home page. */
+export async function studentClassrooms(userId: number) {
+  await connection();
+  return getDb()
+    .prepare(
+      `SELECT r.id, r.course_id, r.name, r.schedule, r.meeting_url FROM classroom_members m
+       JOIN classrooms r ON r.id = m.classroom_id WHERE m.user_id = ? AND r.status = 'active'`,
+    )
+    .all(userId) as { id: number; course_id: number; name: string; schedule: string; meeting_url: string | null }[];
+}
+
+// ---------- Materials ----------
+
+export type MaterialRow = {
+  id: number;
+  course_id: number;
+  course_title: string;
+  classroom_id: number | null;
+  classroom_name: string | null;
+  topic_id: number | null;
+  topic_title: string | null;
+  title: string;
+  description: string;
+  filename: string;
+  mime: string;
+  size_bytes: number;
+  access: "view" | "download";
+  status: "draft" | "published";
+  created_at: string;
+};
+
+const MATERIAL_SELECT = `
+  SELECT m.id, m.course_id, c.title AS course_title, m.classroom_id, r.name AS classroom_name, m.topic_id, t.title AS topic_title,
+         m.title, m.description, m.filename, m.mime, m.size_bytes, m.access, m.status, m.created_at
+  FROM materials m JOIN courses c ON c.id = m.course_id
+  LEFT JOIN classrooms r ON r.id = m.classroom_id LEFT JOIN topics t ON t.id = m.topic_id`;
+
+export async function listMaterialsForTutor(courseIds: number[]): Promise<MaterialRow[]> {
+  await connection();
+  return getDb().prepare(`${MATERIAL_SELECT} WHERE m.course_id IN ${idList(courseIds)} ORDER BY m.id DESC`).all() as unknown as MaterialRow[];
+}
+
+/** Published materials a student may open: their courses, whole-course or their classroom. */
+export async function listMaterialsForStudent(userId: number, opts: { topicId?: number } = {}): Promise<MaterialRow[]> {
+  await connection();
+  return getDb()
+    .prepare(
+      `${MATERIAL_SELECT}
+       JOIN enrolments e ON e.course_id = m.course_id AND e.user_id = ? AND e.status = 'active'
+       WHERE m.status = 'published'
+         AND (m.classroom_id IS NULL OR EXISTS (SELECT 1 FROM classroom_members cm WHERE cm.classroom_id = m.classroom_id AND cm.user_id = ?))
+         ${opts.topicId ? "AND m.topic_id = ?" : ""}
+       ORDER BY m.course_id, m.id DESC`,
+    )
+    .all(...(opts.topicId ? [userId, userId, opts.topicId] : [userId, userId])) as unknown as MaterialRow[];
+}
+
+export async function getMaterial(id: number): Promise<(MaterialRow & { stored_path: string }) | null> {
+  await connection();
+  return (
+    (getDb()
+      .prepare(`${MATERIAL_SELECT.replace("m.created_at", "m.created_at, m.stored_path")} WHERE m.id = ?`)
+      .get(id) as unknown as (MaterialRow & { stored_path: string }) | undefined) ?? null
+  );
+}
+
+// ---------- Owner performance ----------
+
+/** Platform-wide numbers for the owner dashboard. */
+export async function ownerPerformance() {
+  await connection();
+  const d = getDb();
+  const kpis = d
+    .prepare(
+      `SELECT
+         (SELECT COUNT(DISTINCT s.user_id) FROM submissions s WHERE s.created_at >= datetime('now', '-7 days')) AS active_7d,
+         (SELECT COUNT(*) FROM submissions s WHERE s.created_at >= datetime('now', '-30 days')) AS answers_30d,
+         (SELECT COUNT(*) FROM submissions s WHERE s.status = 'released' AND s.released_at >= datetime('now', '-30 days')) AS released_30d,
+         (SELECT AVG(s.final_mark) FROM submissions s WHERE s.status = 'released' AND s.final_mark IS NOT NULL) AS avg_mark,
+         (SELECT AVG(CASE WHEN s.final_mark >= 50 THEN 100.0 ELSE 0 END) FROM submissions s WHERE s.status = 'released' AND s.final_mark IS NOT NULL) AS pass_rate,
+         (SELECT AVG((julianday(s.released_at) - julianday(s.created_at)) * 24) FROM submissions s
+            WHERE s.status = 'released' AND s.released_at >= datetime('now', '-30 days')) AS turnaround_hours,
+         (SELECT COUNT(*) FROM mock_attempts a WHERE a.submitted_at >= datetime('now', '-30 days')) AS mocks_30d,
+         (SELECT COUNT(*) FROM materials WHERE status = 'published') AS materials`,
+    )
+    .get() as {
+    active_7d: number;
+    answers_30d: number;
+    released_30d: number;
+    avg_mark: number | null;
+    pass_rate: number | null;
+    turnaround_hours: number | null;
+    mocks_30d: number;
+    materials: number;
+  };
+  // Answers per week for the last 8 weeks (week 0 = this week), for a small trend chart.
+  const weekly = d
+    .prepare(
+      `SELECT CAST((julianday('now') - julianday(created_at)) / 7 AS INTEGER) AS weeks_ago, COUNT(*) AS n
+       FROM submissions WHERE created_at >= datetime('now', '-56 days') GROUP BY weeks_ago`,
+    )
+    .all() as { weeks_ago: number; n: number }[];
+  const trend = Array.from({ length: 8 }, (_, i) => weekly.find((w) => w.weeks_ago === 7 - i)?.n ?? 0);
+  const tutors = d
+    .prepare(
+      `SELECT u.id, u.name,
+         (SELECT COUNT(*) FROM courses c WHERE c.tutor_id = u.id AND c.status = 'active') AS courses,
+         (SELECT COUNT(DISTINCT e.user_id) FROM enrolments e JOIN courses c ON c.id = e.course_id
+            WHERE c.tutor_id = u.id AND e.status = 'active') AS learners,
+         (SELECT COUNT(*) FROM submissions s JOIN questions q ON q.id = s.question_id JOIN topics t ON t.id = q.topic_id JOIN courses c ON c.id = t.course_id
+            WHERE c.tutor_id = u.id AND s.status = 'released' AND s.released_at >= datetime('now', '-30 days')) AS released_30d,
+         (SELECT COUNT(*) FROM submissions s JOIN questions q ON q.id = s.question_id JOIN topics t ON t.id = q.topic_id JOIN courses c ON c.id = t.course_id
+            WHERE c.tutor_id = u.id AND s.status != 'released') AS waiting,
+         (SELECT AVG((julianday(s.released_at) - julianday(s.created_at)) * 24) FROM submissions s JOIN questions q ON q.id = s.question_id
+            JOIN topics t ON t.id = q.topic_id JOIN courses c ON c.id = t.course_id
+            WHERE c.tutor_id = u.id AND s.status = 'released' AND s.released_at >= datetime('now', '-30 days')) AS turnaround_hours,
+         (SELECT AVG(s.tutor_seconds) FROM submissions s JOIN questions q ON q.id = s.question_id JOIN topics t ON t.id = q.topic_id JOIN courses c ON c.id = t.course_id
+            WHERE c.tutor_id = u.id AND s.status = 'released') AS avg_review_seconds,
+         (SELECT AVG(s.final_mark) FROM submissions s JOIN questions q ON q.id = s.question_id JOIN topics t ON t.id = q.topic_id JOIN courses c ON c.id = t.course_id
+            WHERE c.tutor_id = u.id AND s.status = 'released') AS avg_mark
+       FROM users u WHERE u.role IN ('tutor','owner') AND EXISTS (SELECT 1 FROM courses c WHERE c.tutor_id = u.id)
+       ORDER BY u.name`,
+    )
+    .all() as { id: number; name: string; courses: number; learners: number; released_30d: number; waiting: number; turnaround_hours: number | null; avg_review_seconds: number | null; avg_mark: number | null }[];
+  // Learners who have gone quiet: enrolled, but no answer in 14 days (or never).
+  const quiet = d
+    .prepare(
+      `SELECT u.id, u.name, c.title AS course_title,
+         (SELECT MAX(s.created_at) FROM submissions s WHERE s.user_id = u.id) AS last_answer
+       FROM enrolments e JOIN users u ON u.id = e.user_id JOIN courses c ON c.id = e.course_id
+       WHERE e.status = 'active' AND c.status = 'active' AND u.role = 'student'
+         AND NOT EXISTS (SELECT 1 FROM submissions s WHERE s.user_id = u.id AND s.created_at >= datetime('now', '-14 days'))
+       ORDER BY last_answer IS NOT NULL, last_answer LIMIT 15`,
+    )
+    .all() as { id: number; name: string; course_title: string; last_answer: string | null }[];
+  return { kpis, trend, tutors, quiet };
 }

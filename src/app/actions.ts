@@ -1,16 +1,16 @@
 "use server";
 
 import fs from "node:fs";
-import path from "node:path";
-import { randomUUID } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { DATA_DIR, getDb, insertTopic } from "@/lib/db";
+import { getDb, insertTopic } from "@/lib/db";
 import { getAttempt, getLibrary, getMockPaper, getQuestion, getSubmission } from "@/lib/data";
 import { cleanTranscript } from "@/lib/transcript";
 import { generateSchedule } from "@/lib/billing";
-import { askHelper, draftFeedback, draftOutline, importNotesPdf, importPastPaperPdf, markAnswer } from "@/lib/ai";
+import { askHelper, draftFeedback, draftOutline, importNotes, importPastPaper, importSyllabus, markAnswer, transcribeSection } from "@/lib/ai";
+import { formFiles, loadImportFiles, saveImportFiles, saveMaterialFile, viewableInBrowser } from "@/lib/uploads";
 import { checkCitations } from "@/lib/citations";
 import { requireUser } from "@/lib/auth";
 import { assertAccess } from "@/lib/scope";
@@ -170,44 +170,116 @@ export async function approveAndRelease(fd: FormData) {
   redirect("/tutor");
 }
 
-// ---------- Tutor content: PDF import ----------
+// ---------- Tutor content: import notes, syllabus, past papers (PDF or photos) ----------
 
-const UPLOAD_DIR = path.join(DATA_DIR, "uploads");
-const MAX_PDF_BYTES = 25 * 1024 * 1024; // the API's request cap is 32 MB including base64 overhead
+type ImportKind = "notes" | "past_paper" | "syllabus" | "section";
 
-export async function uploadNotesPdf(fd: FormData) {
+async function startImport(fd: FormData, kind: ImportKind) {
   const user = await requireUser("tutor");
   const courseId = intField(fd, "course_id");
   assertAccess(user, { courseId });
-  const { importId, stored, filename } = await saveUploadedPdf(fd, user.id, "notes", courseId);
-  after(() => processImport(importId, stored, filename, courseId));
-  revalidatePath("/tutor/topics");
-}
-
-export async function uploadPastPaperPdf(fd: FormData) {
-  const user = await requireUser("tutor");
-  const courseId = intField(fd, "course_id");
-  assertAccess(user, { courseId });
-  const { importId, stored, filename } = await saveUploadedPdf(fd, user.id, "past_paper", courseId);
-  after(() => processPastPaperImport(importId, stored, filename, courseId));
-  revalidatePath("/tutor/topics");
-}
-
-async function saveUploadedPdf(fd: FormData, userId: number, kind: "notes" | "past_paper", courseId: number) {
-  const file = fd.get("pdf");
-  if (!(file instanceof File) || file.size === 0) throw new Error("Choose a PDF file");
-  if (file.size > MAX_PDF_BYTES) throw new Error("The PDF is larger than 25 MB. Split it into smaller files.");
-  const bytes = Buffer.from(await file.arrayBuffer());
-  if (bytes.subarray(0, 5).toString("latin1") !== "%PDF-") throw new Error("That file is not a PDF");
-
-  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-  const stored = path.join(UPLOAD_DIR, `${randomUUID()}.pdf`); // never trust the uploaded name for paths
-  fs.writeFileSync(stored, bytes);
-  const filename = file.name.slice(0, 200);
+  let topicId: number | null = null;
+  if (kind === "section") {
+    topicId = intField(fd, "topic_id");
+    assertAccess(user, { topicId });
+    const t = getDb().prepare("SELECT course_id FROM topics WHERE id = ?").get(topicId) as { course_id: number } | undefined;
+    if (t?.course_id !== courseId) throw new Error("Topic not found");
+  }
+  const { dir, label } = await saveImportFiles(formFiles(fd, "files"));
   const { lastInsertRowid } = getDb()
-    .prepare("INSERT INTO imports (filename, stored_path, created_by, kind, course_id) VALUES (?, ?, ?, ?, ?)")
-    .run(filename, stored, userId, kind, courseId);
-  return { importId: Number(lastInsertRowid), stored, filename };
+    .prepare("INSERT INTO imports (filename, stored_path, created_by, kind, course_id, topic_id) VALUES (?, ?, ?, ?, ?, ?)")
+    .run(label, dir, user.id, kind, courseId, topicId);
+  return { importId: Number(lastInsertRowid), dir, label, courseId, topicId };
+}
+
+export async function uploadNotes(fd: FormData) {
+  const { importId, dir, label, courseId } = await startImport(fd, "notes");
+  after(() => processImport(importId, dir, label, courseId));
+  revalidatePath("/tutor/topics");
+}
+
+export async function uploadPastPaper(fd: FormData) {
+  const { importId, dir, label, courseId } = await startImport(fd, "past_paper");
+  after(() => processPastPaperImport(importId, dir, label, courseId));
+  revalidatePath("/tutor/topics");
+}
+
+export async function uploadSyllabus(fd: FormData) {
+  const { importId, dir, label, courseId } = await startImport(fd, "syllabus");
+  after(() => processSyllabusImport(importId, dir, label, courseId));
+  revalidatePath("/tutor/topics");
+}
+
+/** Photos of a few pages -> a transcribed section the tutor checks before adding it to the topic. */
+export async function uploadSectionPhotos(fd: FormData) {
+  const { importId, dir, label, courseId, topicId } = await startImport(fd, "section");
+  after(() => processSectionImport(importId, dir, label, courseId, topicId!));
+  revalidatePath(`/tutor/topics/${topicId}`);
+}
+
+function failImport(importId: number, e: unknown) {
+  console.error("Import failed", importId, e);
+  getDb().prepare("UPDATE imports SET status = 'failed', error = ? WHERE id = ?").run(e instanceof Error ? e.message.slice(0, 500) : "Import failed", importId);
+}
+
+async function processSyllabusImport(importId: number, stored: string, label: string, courseId: number) {
+  const d = getDb();
+  try {
+    const s = await importSyllabus(loadImportFiles(stored, label), courseTypeId(courseId), courseId);
+    d.exec("BEGIN");
+    try {
+      s.units.forEach((u, i) => {
+        const slug = `${u.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50)}-${importId}-${i + 1}`;
+        insertTopic(
+          d,
+          courseId,
+          {
+            slug,
+            course: u.subject || s.title,
+            title: u.title,
+            summary: u.summary,
+            subtopics: u.sections.map((x) => ({ title: x.title, body: `**From the syllabus:**\n\n${x.outcomes}\n\n_Your notes for this section go here._` })),
+            authorities: [],
+            questions: [],
+          },
+          { status: "draft", questionStatus: "draft", source: "ai" },
+        );
+      });
+      d.prepare("UPDATE imports SET status = 'ready', summary = ? WHERE id = ?").run(`${s.title} · ${s.units.length} draft outlines added`.slice(0, 500), importId);
+      d.exec("COMMIT");
+    } catch (e) {
+      d.exec("ROLLBACK");
+      throw e;
+    }
+  } catch (e) {
+    failImport(importId, e);
+  }
+}
+
+async function processSectionImport(importId: number, stored: string, label: string, courseId: number, topicId: number) {
+  try {
+    const t = getDb().prepare("SELECT title FROM topics WHERE id = ?").get(topicId) as { title: string };
+    const r = await transcribeSection(loadImportFiles(stored, label), t.title, courseTypeId(courseId), courseId);
+    getDb().prepare("UPDATE imports SET status = 'ready', result = ?, summary = ? WHERE id = ?").run(JSON.stringify(r), r.title.slice(0, 300), importId);
+  } catch (e) {
+    failImport(importId, e);
+  }
+}
+
+/** The tutor checked a transcribed section: add it to the topic (possibly edited), or discard it. */
+export async function resolveSectionImport(fd: FormData) {
+  const user = await requireUser("tutor");
+  const importId = intField(fd, "import_id");
+  assertAccess(user, { importId });
+  const d = getDb();
+  const imp = d.prepare("SELECT topic_id FROM imports WHERE id = ? AND kind = 'section' AND resolved_at IS NULL").get(importId) as { topic_id: number | null } | undefined;
+  if (!imp?.topic_id) throw new Error("Import not found");
+  if (fd.get("decision") === "add") {
+    const next = (d.prepare("SELECT COALESCE(MAX(position), 0) + 1 AS n FROM subtopics WHERE topic_id = ?").get(imp.topic_id) as { n: number }).n;
+    d.prepare("INSERT INTO subtopics (topic_id, position, title, body) VALUES (?, ?, ?, ?)").run(imp.topic_id, next, textField(fd, "title", 300), textField(fd, "body", 50000));
+  }
+  d.prepare("UPDATE imports SET resolved_at = datetime('now'), result = NULL WHERE id = ?").run(importId);
+  revalidatePath(`/tutor/topics/${imp.topic_id}`);
 }
 
 const unsortedSlug = (courseId: number) => `past-papers-unsorted-${courseId}`;
@@ -222,7 +294,7 @@ async function processPastPaperImport(importId: number, stored: string, filename
     const topics = d
       .prepare("SELECT id, title, course FROM topics WHERE course_id = ? AND slug != ?")
       .all(courseId, unsortedSlug(courseId)) as { id: number; title: string; course: string }[];
-    const paper = await importPastPaperPdf(fs.readFileSync(stored).toString("base64"), filename, topics, courseTypeId(courseId), courseId);
+    const paper = await importPastPaper(loadImportFiles(stored, filename), topics, courseTypeId(courseId), courseId);
     const known = new Set(topics.map((t) => t.id));
 
     // Draft model answer outlines from each matched topic's library (outside the transaction: slow).
@@ -323,7 +395,7 @@ export async function createMockFromImport(fd: FormData) {
 async function processImport(importId: number, stored: string, filename: string, courseId: number) {
   const d = getDb();
   try {
-    const t = await importNotesPdf(fs.readFileSync(stored).toString("base64"), filename, courseTypeId(courseId), courseId);
+    const t = await importNotes(loadImportFiles(stored, filename), courseTypeId(courseId), courseId);
     const slug = `${t.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60)}-${importId}`;
     d.exec("BEGIN");
     try {
@@ -435,16 +507,16 @@ export async function deleteQuestion(fd: FormData) {
 const MAX_TRANSCRIPT_CHARS = 400_000;
 const MAX_TRANSCRIPT_FILE_BYTES = 3 * 1024 * 1024;
 
-function optionalHttpsUrl(fd: FormData, key: string): string | null {
+function optionalHttpsUrl(fd: FormData, key: string, what = "The recording link"): string | null {
   const v = String(fd.get(key) ?? "").trim();
   if (!v) return null;
   let u: URL;
   try {
     u = new URL(v);
   } catch {
-    throw new Error("The recording link is not a valid web address");
+    throw new Error(`${what} is not a valid web address`);
   }
-  if (u.protocol !== "https:") throw new Error("The recording link must start with https://");
+  if (u.protocol !== "https:") throw new Error(`${what} must start with https://`);
   return u.toString();
 }
 
@@ -737,4 +809,131 @@ export async function addSubtopic(fd: FormData) {
     topicId, next, textField(fd, "title", 300), textField(fd, "body", 50000),
   );
   revalidatePath(`/tutor/topics/${topicId}`);
+}
+
+// ---------- Classrooms: groups of students inside a course ----------
+
+/** A short join code no course or classroom uses yet, e.g. "K7M2QX9A". */
+function newJoinCode(): string {
+  const d = getDb();
+  const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O, 1/I/L
+  for (;;) {
+    const code = Array.from(randomBytes(8), (b) => alphabet[b % alphabet.length]).join("");
+    const used =
+      d.prepare("SELECT 1 FROM courses WHERE signup_code = ? COLLATE NOCASE").get(code) ||
+      d.prepare("SELECT 1 FROM classrooms WHERE signup_code = ? COLLATE NOCASE").get(code);
+    if (!used) return code;
+  }
+}
+
+export async function saveClassroom(fd: FormData) {
+  const user = await requireUser("tutor");
+  const id = Number(fd.get("classroom_id") || 0);
+  const name = textField(fd, "name", 120);
+  const schedule = String(fd.get("schedule") ?? "").trim().slice(0, 300);
+  const meetingUrl = optionalHttpsUrl(fd, "meeting_url", "The live class link");
+  const d = getDb();
+  if (id) {
+    assertAccess(user, { classroomId: id });
+    const status = fd.get("status") === "archived" ? "archived" : "active";
+    d.prepare("UPDATE classrooms SET name = ?, schedule = ?, meeting_url = ?, status = ? WHERE id = ?").run(name, schedule, meetingUrl, status, id);
+    revalidatePath(`/tutor/classrooms/${id}`);
+    return;
+  }
+  const courseId = intField(fd, "course_id");
+  assertAccess(user, { courseId });
+  const r = d
+    .prepare("INSERT INTO classrooms (course_id, name, schedule, meeting_url, signup_code) VALUES (?, ?, ?, ?, ?)")
+    .run(courseId, name, schedule, meetingUrl, newJoinCode());
+  redirect(`/tutor/classrooms/${Number(r.lastInsertRowid)}`);
+}
+
+export async function newClassroomCode(fd: FormData) {
+  const user = await requireUser("tutor");
+  const id = intField(fd, "classroom_id");
+  assertAccess(user, { classroomId: id });
+  getDb().prepare("UPDATE classrooms SET signup_code = ? WHERE id = ?").run(newJoinCode(), id);
+  revalidatePath(`/tutor/classrooms/${id}`);
+}
+
+/** Put students of the course into this classroom (moving them from another one), or take them out. */
+export async function setClassroomMembers(fd: FormData) {
+  const user = await requireUser("tutor");
+  const id = intField(fd, "classroom_id");
+  assertAccess(user, { classroomId: id });
+  const d = getDb();
+  const room = d.prepare("SELECT course_id FROM classrooms WHERE id = ?").get(id) as { course_id: number };
+  const userIds = fd.getAll("user_id").map(Number).filter((n) => Number.isInteger(n) && n > 0);
+  if (userIds.length === 0) throw new Error("Choose at least one student");
+  const remove = fd.get("action") === "remove";
+  d.exec("BEGIN");
+  try {
+    for (const uid of userIds) {
+      const enrolled = d.prepare("SELECT 1 FROM enrolments WHERE user_id = ? AND course_id = ? AND status = 'active'").get(uid, room.course_id);
+      if (!enrolled) throw new Error("That student is not in this course");
+      d.prepare("DELETE FROM classroom_members WHERE user_id = ? AND classroom_id IN (SELECT id FROM classrooms WHERE course_id = ?)").run(uid, room.course_id);
+      if (!remove) d.prepare("INSERT INTO classroom_members (classroom_id, user_id) VALUES (?, ?)").run(id, uid);
+    }
+    d.exec("COMMIT");
+  } catch (e) {
+    d.exec("ROLLBACK");
+    throw e;
+  }
+  revalidatePath(`/tutor/classrooms/${id}`);
+}
+
+// ---------- Materials: files for students, view-only or downloadable ----------
+
+/** A classroom or topic id from the form that must belong to the course, or null for "whole course". */
+function optionalCourseChild(fd: FormData, key: "classroom_id" | "topic_id", courseId: number): number | null {
+  const v = Number(fd.get(key) || 0);
+  if (!v) return null;
+  if (!Number.isInteger(v) || v < 0) throw new Error(`Invalid ${key}`);
+  const table = key === "classroom_id" ? "classrooms" : "topics";
+  const row = getDb().prepare(`SELECT course_id FROM ${table} WHERE id = ?`).get(v) as { course_id: number } | undefined;
+  if (row?.course_id !== courseId) throw new Error(`Invalid ${key}`);
+  return v;
+}
+
+export async function uploadMaterial(fd: FormData) {
+  const user = await requireUser("tutor");
+  const courseId = intField(fd, "course_id");
+  assertAccess(user, { courseId });
+  const classroomId = optionalCourseChild(fd, "classroom_id", courseId);
+  const topicId = optionalCourseChild(fd, "topic_id", courseId);
+  const file = formFiles(fd, "file")[0];
+  if (!file) throw new Error("Choose a file");
+  const access = fd.get("access") === "download" ? "download" : "view";
+  const { stored, mime, size, filename } = await saveMaterialFile(file);
+  const finalAccess = access === "view" && !viewableInBrowser(mime) ? "download" : access; // Word etc. can't be shown in a browser
+  const title = String(fd.get("title") ?? "").trim().slice(0, 200) || filename.replace(/\.[^.]+$/, "");
+  const status = fd.get("publish") === "on" ? "published" : "draft";
+  getDb()
+    .prepare(
+      `INSERT INTO materials (course_id, classroom_id, topic_id, title, description, filename, stored_path, mime, size_bytes, access, status, created_by)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(courseId, classroomId, topicId, title, String(fd.get("description") ?? "").trim().slice(0, 1000), filename, stored, mime, size, finalAccess, status, user.id);
+  revalidatePath("/tutor/materials");
+}
+
+export async function updateMaterial(fd: FormData) {
+  const user = await requireUser("tutor");
+  const id = intField(fd, "material_id");
+  assertAccess(user, { materialId: id });
+  const d = getDb();
+  const m = d.prepare("SELECT mime, stored_path, status, access FROM materials WHERE id = ?").get(id) as { mime: string; stored_path: string; status: string; access: string };
+  const action = String(fd.get("action"));
+  if (action === "delete") {
+    d.prepare("DELETE FROM materials WHERE id = ?").run(id);
+    fs.rmSync(m.stored_path, { force: true });
+  } else if (action === "publish" || action === "unpublish") {
+    d.prepare("UPDATE materials SET status = ? WHERE id = ?").run(action === "publish" ? "published" : "draft", id);
+  } else if (action === "view" || action === "download") {
+    if (action === "view" && !viewableInBrowser(m.mime)) throw new Error("This kind of file can't be shown in a browser, so it can only be downloadable");
+    d.prepare("UPDATE materials SET access = ? WHERE id = ?").run(action, id);
+  } else {
+    throw new Error("Invalid action");
+  }
+  revalidatePath("/tutor/materials");
 }
