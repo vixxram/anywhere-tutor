@@ -4,6 +4,7 @@
 
 export const BRAND = {
   name: "NuLekol",
+  domain: "nulekol.com",
   meaning: "“Nu lekol” means “our school” in Mauritian Creole.",
   tagline: "Your tutor's school, online",
   description:

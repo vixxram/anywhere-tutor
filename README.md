@@ -105,3 +105,10 @@ Cost controls: output caps per request (4k tokens for the helper, 12k for markin
 ## Not built yet
 
 Online payment portal (card/mobile money), the .mu domain, password reset by email (needs an email provider), automatic Zoom import (recordings are linked and transcripts uploaded by hand for now), fetching past papers straight from the Supreme Court website, French.
+
+## Classrooms, materials and photo uploads
+
+- **Classrooms** (`/tutor/classrooms`): groups inside a course, each with a schedule, a live class link and its own join code. Signing up (or joining) with a classroom code enrols the student in the course and puts them in that classroom. A student is in at most one classroom per course.
+- **Materials** (`/tutor/materials`, `/student/materials`): files tutors share with the whole course or one classroom, optionally linked to a topic. *View only* files are served inline by `/api/materials/[id]` and shown in the viewer without a download button (this stops the easy route, not screenshots); *downloadable* files can be saved. Word, PowerPoint and Excel are always downloadable.
+- **Building notes from photos**: notes, a syllabus and past papers can be uploaded as a PDF or as phone photos (straightened and resized with `sharp`). A syllabus becomes one draft topic per unit with its learning outcomes as section headings. On a topic, "Add a section from photos" transcribes a few pages for the tutor to check before it is added.
+- **Owner dashboard** (`/owner`): learning performance (active learners, marks, feedback turnaround, weekly answers, learners gone quiet), tutors, classrooms, courses, fees and AI cost.

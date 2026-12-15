@@ -32,12 +32,12 @@ export async function signup(_prev: FormState, fd: FormData): Promise<FormState>
   const d = getDb();
   // Owner and tutors sign up with their invite codes; students with their course's join code.
   let role: Role = "student";
-  let courseId: number | null = null;
+  let join: CourseJoin | null = null;
   if (process.env.OWNER_INVITE_CODE && code === process.env.OWNER_INVITE_CODE) role = "owner";
   else if (process.env.TUTOR_INVITE_CODE && code === process.env.TUTOR_INVITE_CODE) role = "tutor";
   else {
-    courseId = courseForCode(code ?? "");
-    if (!courseId) return { error: "That course code is not right. Ask your tutor for it.", values };
+    join = courseForCode(code ?? "");
+    if (!join) return { error: "That course code is not right. Ask your tutor for it.", values };
   }
 
   if (d.prepare("SELECT 1 FROM users WHERE email = ?").get(email)) {
@@ -51,7 +51,7 @@ export async function signup(_prev: FormState, fd: FormData): Promise<FormState>
         .lastInsertRowid,
     );
     recordConsents(userId, ["privacy", "terms"]);
-    if (role === "student" && courseId) enrol(userId, courseId);
+    if (role === "student" && join) enrol(userId, join);
     d.exec("COMMIT");
   } catch (e) {
     d.exec("ROLLBACK");
@@ -65,23 +65,30 @@ export async function signup(_prev: FormState, fd: FormData): Promise<FormState>
  * The course a join code opens. A course's own code wins; STUDENT_SIGNUP_CODE (or no
  * code at all, when no course has one and the variable is unset) opens the first course.
  */
-function courseForCode(code: string): number | null {
+type CourseJoin = { courseId: number; classroomId: number | null };
+
+function courseForCode(code: string): CourseJoin | null {
   const d = getDb();
   const trimmed = code.trim();
   if (trimmed) {
     const c = d.prepare("SELECT id FROM courses WHERE signup_code = ? COLLATE NOCASE AND status = 'active'").get(trimmed) as { id: number } | undefined;
-    if (c) return c.id;
+    if (c) return { courseId: c.id, classroomId: null };
+    // A classroom's code puts the student straight into that classroom.
+    const r = d
+      .prepare("SELECT r.id, r.course_id FROM classrooms r JOIN courses c ON c.id = r.course_id WHERE r.signup_code = ? COLLATE NOCASE AND r.status = 'active' AND c.status = 'active'")
+      .get(trimmed) as { id: number; course_id: number } | undefined;
+    if (r) return { courseId: r.course_id, classroomId: r.id };
   }
   const envCode = process.env.STUDENT_SIGNUP_CODE;
   const anyCourseCodes = d.prepare("SELECT 1 FROM courses WHERE signup_code IS NOT NULL").get();
   const openByEnv = envCode ? trimmed === envCode : !trimmed && !anyCourseCodes;
   if (!openByEnv) return null;
   const first = d.prepare("SELECT id FROM courses WHERE status = 'active' ORDER BY id LIMIT 1").get() as { id: number } | undefined;
-  return first?.id ?? null;
+  return first ? { courseId: first.id, classroomId: null } : null;
 }
 
 /** Enrol a student, copying the course's fee plan so later price changes don't alter it. */
-function enrol(userId: number, courseId: number) {
+function enrol(userId: number, { courseId, classroomId }: CourseJoin) {
   const d = getDb();
   const course = d.prepare("SELECT fee_total_cents, instalment_count FROM courses WHERE id = ?").get(courseId) as {
     fee_total_cents: number | null;
@@ -91,21 +98,27 @@ function enrol(userId: number, courseId: number) {
     .prepare("INSERT INTO enrolments (user_id, course_id, fee_total_cents, instalment_count) VALUES (?, ?, ?, ?)")
     .run(userId, courseId, course.fee_total_cents, course.instalment_count);
   generateSchedule(d, Number(r.lastInsertRowid)); // no-op until the fee plan is set
+  if (classroomId) d.prepare("INSERT OR IGNORE INTO classroom_members (classroom_id, user_id) VALUES (?, ?)").run(classroomId, userId);
 }
 
 /** A signed-in student joins another course with its join code. */
 export async function joinCourse(_prev: FormState, fd: FormData): Promise<FormState> {
   const user = await requireUser("student");
   const code = String(fd.get("code") ?? "").trim().slice(0, 100);
-  const courseId = code ? courseForCode(code) : null;
-  if (!courseId) return { error: "That course code is not right. Ask your tutor for it." };
+  const join = code ? courseForCode(code) : null;
+  if (!join) return { error: "That course code is not right. Ask your tutor for it." };
   const d = getDb();
-  if (d.prepare("SELECT 1 FROM enrolments WHERE user_id = ? AND course_id = ?").get(user.id, courseId)) {
+  if (d.prepare("SELECT 1 FROM enrolments WHERE user_id = ? AND course_id = ?").get(user.id, join.courseId)) {
+    if (join.classroomId && !d.prepare("SELECT 1 FROM classroom_members m JOIN classrooms r ON r.id = m.classroom_id WHERE m.user_id = ? AND r.course_id = ?").get(user.id, join.courseId)) {
+      d.prepare("INSERT INTO classroom_members (classroom_id, user_id) VALUES (?, ?)").run(join.classroomId, user.id);
+      revalidatePath("/student");
+      return { values: { done: "1" } };
+    }
     return { error: "You are already in that course." };
   }
   d.exec("BEGIN");
   try {
-    enrol(user.id, courseId);
+    enrol(user.id, join);
     d.exec("COMMIT");
   } catch (e) {
     d.exec("ROLLBACK");

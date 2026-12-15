@@ -207,6 +207,43 @@ CREATE TABLE IF NOT EXISTS imports (
   created_by INTEGER NOT NULL REFERENCES users(id),
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+-- Classrooms: groups of students inside a course, each with its own schedule,
+-- live class link and join code. A student is in at most one classroom per course.
+CREATE TABLE IF NOT EXISTS classrooms (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  course_id INTEGER NOT NULL REFERENCES courses(id),
+  name TEXT NOT NULL,
+  schedule TEXT NOT NULL DEFAULT '',
+  meeting_url TEXT,
+  signup_code TEXT,
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','archived')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS classrooms_signup_code ON classrooms (signup_code COLLATE NOCASE) WHERE signup_code IS NOT NULL;
+CREATE TABLE IF NOT EXISTS classroom_members (
+  classroom_id INTEGER NOT NULL REFERENCES classrooms(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  added_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (classroom_id, user_id)
+);
+-- Files tutors share with students. 'view' files open in the browser only;
+-- 'download' files can be saved. classroom_id NULL means the whole course.
+CREATE TABLE IF NOT EXISTS materials (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  course_id INTEGER NOT NULL REFERENCES courses(id),
+  classroom_id INTEGER REFERENCES classrooms(id) ON DELETE SET NULL,
+  topic_id INTEGER REFERENCES topics(id) ON DELETE SET NULL,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  filename TEXT NOT NULL,
+  stored_path TEXT NOT NULL,
+  mime TEXT NOT NULL,
+  size_bytes INTEGER NOT NULL,
+  access TEXT NOT NULL DEFAULT 'view' CHECK (access IN ('view','download')),
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','published')),
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 `;
 
 let db: DatabaseSync | null = null;
@@ -253,6 +290,9 @@ function migrate(d: DatabaseSync) {
   d.exec("CREATE UNIQUE INDEX IF NOT EXISTS courses_signup_code ON courses (signup_code COLLATE NOCASE) WHERE signup_code IS NOT NULL");
   addColumn("imports", "course_id", "course_id INTEGER REFERENCES courses(id)");
   addColumn("ai_usage", "course_id", "course_id INTEGER");
+  // Photo transcriptions wait here (JSON) until the tutor adds or discards them.
+  addColumn("imports", "result", "result TEXT");
+  addColumn("imports", "resolved_at", "resolved_at TEXT");
 }
 
 /**

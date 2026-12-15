@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Card, PageTitle } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
-import { createMockFromImport, createTopic, uploadNotesPdf, uploadPastPaperPdf } from "@/app/actions";
+import { createMockFromImport, createTopic, uploadNotes, uploadPastPaper, uploadSyllabus } from "@/app/actions";
 import { listCourses, listImports, listTopics } from "@/lib/data";
 import { aiConfigured } from "@/lib/ai";
 import { requireUser } from "@/lib/auth";
@@ -22,31 +22,31 @@ export default async function TutorTopics({ searchParams }: PageProps<"/tutor/to
       <PageTitle eyebrow={`${ct.name} · ${course.title}`} title="Course content" />
       <CoursePicker courses={courses} current={course} path="/tutor/topics" />
 
-      <Card>
-        <h2 className="font-semibold">Add notes from a PDF</h2>
-        <p className="mt-1 text-sm text-stone-600">
-          Upload the notes for one {ct.terms.topic} (scanned PDFs work). AI splits them into sections, lists the {ct.sourcesLabel.toLowerCase()}, and drafts practice
-          questions. Everything stays as a draft until you check it and publish.
-        </p>
-        {!aiConfigured() && <p className="mt-2 text-sm text-amber-800">Demo mode: imports need an Anthropic API key.</p>}
-        <form action={uploadNotesPdf} className="mt-4 flex flex-wrap items-center gap-3">
-          <input type="hidden" name="course_id" value={course.id} />
-          <input type="file" name="pdf" accept="application/pdf" required className="text-sm" />
-          <SubmitButton pending="Uploading...">Upload PDF</SubmitButton>
-        </form>
-      </Card>
-
-      <Card>
-        <h2 className="font-semibold">Add a past exam paper</h2>
-        <p className="mt-1 text-sm text-stone-600">
-          Upload a past exam paper as a PDF (downloaded or scanned). AI copies each question word for word, files it under the {ct.terms.topic} it tests, and drafts a model answer outline from those notes. Questions stay as drafts until you approve them, and you can turn the whole paper into a timed mock.
-        </p>
-        <form action={uploadPastPaperPdf} className="mt-4 flex flex-wrap items-center gap-3">
-          <input type="hidden" name="course_id" value={course.id} />
-          <input type="file" name="pdf" accept="application/pdf" required className="text-sm" />
-          <SubmitButton pending="Uploading...">Upload past paper</SubmitButton>
-        </form>
-      </Card>
+      {!aiConfigured() && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Demo mode: building content from uploads needs an Anthropic API key.</p>}
+      <div className="grid gap-4 lg:grid-cols-3">
+        <UploadCard
+          title="Add notes"
+          action={uploadNotes}
+          courseId={course.id}
+          button="Upload notes"
+          text={`A PDF, or photos of your handwritten or printed pages taken with your phone, in page order. AI turns them into a draft ${ct.terms.topic} with sections, ${ct.sourcesLabel.toLowerCase()} and practice questions.`}
+        />
+        <UploadCard
+          title="Start from the syllabus"
+          action={uploadSyllabus}
+          courseId={course.id}
+          button="Upload syllabus"
+          text={`A PDF or photos of the syllabus. AI creates one draft ${ct.terms.topic} per unit, with the learning outcomes as section headings, ready for your notes.`}
+        />
+        <UploadCard
+          title="Add a past exam paper"
+          action={uploadPastPaper}
+          courseId={course.id}
+          button="Upload past paper"
+          text={`A PDF or photos. AI copies each question word for word, files it under the ${ct.terms.topic} it tests and drafts a model answer outline. You can turn the paper into a timed mock.`}
+        />
+      </div>
+      <p className="-mt-4 text-xs text-stone-500">Everything AI builds stays a draft until you check it and publish. Up to 30 files and 25 MB at a time; photos are straightened and resized automatically.</p>
 
       {imports.length > 0 && (
         <Card>
@@ -54,7 +54,7 @@ export default async function TutorTopics({ searchParams }: PageProps<"/tutor/to
           <ul className="mt-2 divide-y divide-stone-100 text-sm">
             {imports.map((i) => (
               <li key={i.id} className="flex flex-wrap items-center gap-3 py-2">
-                <span className="rounded-full bg-stone-100 px-2 py-0.5 text-xs text-stone-600">{i.kind === "past_paper" ? "Past paper" : "Notes"}</span>
+                <span className="rounded-full bg-stone-100 px-2 py-0.5 text-xs text-stone-600">{i.kind === "past_paper" ? "Past paper" : i.kind === "syllabus" ? "Syllabus" : "Notes"}</span>
                 <span className="flex-1">
                   {i.filename}
                   {i.summary && <span className="block text-xs text-stone-500">{i.summary}</span>}
@@ -64,6 +64,7 @@ export default async function TutorTopics({ searchParams }: PageProps<"/tutor/to
                 {i.status === "ready" && i.kind === "notes" && i.topic_id && (
                   <Link href={`/tutor/topics/${i.topic_id}`} className="text-indigo-700 underline">Review draft</Link>
                 )}
+                {i.status === "ready" && i.kind === "syllabus" && <span className="text-stone-600">Drafts added below</span>}
                 {i.status === "ready" && i.kind === "past_paper" && (
                   <>
                     {i.topic_id && <Link href={`/tutor/topics/${i.topic_id}`} className="text-indigo-700 underline">Sort questions</Link>}
@@ -107,5 +108,19 @@ export default async function TutorTopics({ searchParams }: PageProps<"/tutor/to
         </details>
       </div>
     </div>
+  );
+}
+
+function UploadCard({ title, text, action, courseId, button }: { title: string; text: string; action: (fd: FormData) => Promise<void>; courseId: number; button: string }) {
+  return (
+    <Card className="flex flex-col">
+      <h2 className="font-semibold">{title}</h2>
+      <p className="mt-1 flex-1 text-sm text-stone-600">{text}</p>
+      <form action={action} className="mt-4 space-y-3">
+        <input type="hidden" name="course_id" value={courseId} />
+        <input type="file" name="files" multiple required accept="application/pdf,image/jpeg,image/png,image/webp,image/*" className="block w-full text-sm" />
+        <SubmitButton pending="Uploading...">{button}</SubmitButton>
+      </form>
+    </Card>
   );
 }

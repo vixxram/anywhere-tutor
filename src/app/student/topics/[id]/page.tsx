@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card, LevelBadge, Markdown, PageTitle } from "@/components/ui";
 import { StudyHelper } from "./study-helper";
-import { getTopic } from "@/lib/data";
+import { getTopic, listMaterialsForStudent } from "@/lib/data";
+import { MaterialList } from "@/components/materials";
 import { requireUser } from "@/lib/auth";
 import { canAccess } from "@/lib/scope";
 import { courseType } from "@/content/course-types";
@@ -15,6 +16,7 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
   if (!data) notFound();
   const ct = courseType(data.topic.course_type);
   const { topic, subtopics, authorities, questions, recordings } = data;
+  const materials = await listMaterialsForStudent(user.id, { topicId: topic.id });
   return (
     <div className="space-y-8">
       <PageTitle eyebrow={topic.course} title={topic.title} back={{ href: "/student", label: data.topic.course_title }} />
@@ -34,6 +36,13 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
               </div>
             </details>
           ))}
+
+          {materials.length > 0 && (
+            <>
+              <h2 className="pt-4 text-lg font-semibold">Materials</h2>
+              <Card className="py-1"><MaterialList materials={materials} /></Card>
+            </>
+          )}
 
           {recordings.length > 0 && (
             <>

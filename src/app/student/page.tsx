@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Card, PageTitle, StatusBadge } from "@/components/ui";
 import { JoinCourseForm } from "@/components/join-course";
-import { listCourses, listMockPapers, listSubmissions, listTopics, studentFees, studentProgress } from "@/lib/data";
+import { listCourses, listMaterialsForStudent, listMockPapers, listSubmissions, listTopics, studentClassrooms, studentFees, studentProgress } from "@/lib/data";
 import { requireUser } from "@/lib/auth";
 import { courseIdsFor } from "@/lib/scope";
 import { courseType } from "@/content/course-types";
@@ -10,13 +10,15 @@ import { formatMoney } from "@/lib/billing";
 export default async function StudentHome() {
   const user = await requireUser("student");
   const courseIds = courseIdsFor(user);
-  const [courses, topics, subs, mocks, progress, fees] = await Promise.all([
+  const [courses, topics, subs, mocks, progress, fees, rooms, materials] = await Promise.all([
     listCourses(courseIds),
     listTopics({ forTutor: false, courseIds }),
     listSubmissions({ userId: user.id }),
     listMockPapers({ forTutor: false, courseIds }),
     studentProgress(user.id, courseIds),
     studentFees(user.id),
+    studentClassrooms(user.id),
+    listMaterialsForStudent(user.id),
   ]);
   const released = subs.filter((s) => s.status === "released");
   const withTutor = subs.filter((s) => s.status !== "released");
@@ -57,6 +59,22 @@ export default async function StudentHome() {
               <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">{ct.name}</p>
               <h2 className="text-xl font-semibold">{c.title}</h2>
             </div>
+            {rooms.filter((r) => r.course_id === c.id).map((r) => (
+              <Card key={r.id} className="flex flex-wrap items-center gap-3 border-indigo-200 bg-indigo-50/40">
+                <div className="flex-1 text-sm">
+                  <p className="font-semibold">Your class: {r.name}</p>
+                  {r.schedule && <p className="text-stone-600">{r.schedule}</p>}
+                </div>
+                {r.meeting_url && (
+                  <a href={r.meeting_url} target="_blank" rel="noreferrer" className="rounded-lg bg-indigo-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-800">Join live class</a>
+                )}
+              </Card>
+            ))}
+            {materials.some((m) => m.course_id === c.id) && (
+              <p className="text-sm">
+                <Link href="/student/materials" className="text-indigo-700 underline">{materials.filter((m) => m.course_id === c.id).length} materials</Link> shared by your {ct.terms.tutor}.
+              </p>
+            )}
             {courseTopics.length === 0 ? (
               <p className="text-sm text-stone-500">Your {ct.terms.tutor} hasn&apos;t published any {ct.terms.topics} yet.</p>
             ) : (

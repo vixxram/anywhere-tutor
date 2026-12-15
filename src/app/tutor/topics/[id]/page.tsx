@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import { Card, LevelBadge, PageTitle } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
-import { addSubtopic, deleteQuestion, deleteRecording, saveQuestion, saveRecording, setTopicStatus, updateSubtopic, updateTopic } from "@/app/actions";
-import { getTopic, listTopics } from "@/lib/data";
+import { addSubtopic, resolveSectionImport, uploadSectionPhotos, deleteQuestion, deleteRecording, saveQuestion, saveRecording, setTopicStatus, updateSubtopic, updateTopic } from "@/app/actions";
+import { getTopic, listSectionImports, listTopics } from "@/lib/data";
 import { requireUser } from "@/lib/auth";
 import { canAccess, courseIdsFor } from "@/lib/scope";
 import { courseType, type CourseType } from "@/content/course-types";
@@ -20,6 +20,7 @@ export default async function TutorTopic({ params }: PageProps<"/tutor/topics/[i
   const ct = courseType(topic.course_type);
   // Questions can move to another topic of the same course.
   const allTopics = (await listTopics({ forTutor: true, courseIds: courseIdsFor(user) })).filter((t) => t.course_id === topic.course_id);
+  const pending = await listSectionImports(topic.id);
   const approved = questions.filter((q) => q.status === "approved").length;
   const published = topic.status === "published";
 
@@ -52,7 +53,7 @@ export default async function TutorTopic({ params }: PageProps<"/tutor/topics/[i
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Notes ({subtopics.length} sections)</h2>
-        <p className="text-sm text-stone-600">Check each section against your PDF. The AI study helper and marking use exactly this text.</p>
+        <p className="text-sm text-stone-600">Check each section against your original notes. The AI study helper and marking use exactly this text.</p>
         {subtopics.map((s) => (
           <details key={s.id} className="rounded-xl border border-stone-200 bg-white shadow-sm">
             <summary className="cursor-pointer px-5 py-3 font-medium"><span className="mr-2 text-stone-400">{s.position}.</span>{s.title}</summary>
@@ -65,8 +66,43 @@ export default async function TutorTopic({ params }: PageProps<"/tutor/topics/[i
             </form>
           </details>
         ))}
+        {pending.map((p) => (
+          <Card key={p.id} className="border-indigo-200 bg-indigo-50/40">
+            <p className="text-xs font-semibold uppercase tracking-wide text-indigo-700">From your photos · {p.filename}</p>
+            {p.status === "processing" && <p className="mt-1 text-sm text-stone-600">Transcribing (about a minute). Refresh to check.</p>}
+            {p.status === "failed" && (
+              <form action={resolveSectionImport} className="mt-1 flex items-center gap-3 text-sm">
+                <span className="text-red-700">Failed: {p.error}</span>
+                <input type="hidden" name="import_id" value={p.id} />
+                <button name="decision" value="discard" className="text-stone-600 underline">Dismiss</button>
+              </form>
+            )}
+            {p.status === "ready" && p.section && (
+              <form action={resolveSectionImport} className="mt-2 space-y-3">
+                <p className="text-sm text-stone-600">Check the transcription against your pages and correct anything marked [unclear] before adding it.</p>
+                <input type="hidden" name="import_id" value={p.id} />
+                <label className="block text-sm font-medium">Section title<input name="title" defaultValue={p.section.title} required className={field} /></label>
+                <label className="block text-sm font-medium">Notes (Markdown)<textarea name="body" defaultValue={p.section.body} required rows={12} className={`${field} font-mono`} /></label>
+                <div className="flex gap-3">
+                  <button name="decision" value="add" className="rounded-lg bg-indigo-700 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-800">Add to notes</button>
+                  <button name="decision" value="discard" formNoValidate className="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm">Discard</button>
+                </div>
+              </form>
+            )}
+          </Card>
+        ))}
         <details className="rounded-xl border border-dashed border-stone-300 bg-white">
-          <summary className="cursor-pointer px-5 py-3 font-medium text-indigo-700">+ Add a section of notes</summary>
+          <summary className="cursor-pointer px-5 py-3 font-medium text-indigo-700">+ Add a section from photos of your notes</summary>
+          <form action={uploadSectionPhotos} className="space-y-3 border-t border-stone-100 px-5 py-4">
+            <p className="text-sm text-stone-600">Take photos of one or a few pages (handwritten or printed), in order. AI types them up for you to check before they are added.</p>
+            <input type="hidden" name="topic_id" value={topic.id} />
+            <input type="hidden" name="course_id" value={topic.course_id} />
+            <input type="file" name="files" multiple required accept="image/*,application/pdf" className="block w-full text-sm" />
+            <SubmitButton pending="Uploading..." variant="secondary">Transcribe pages</SubmitButton>
+          </form>
+        </details>
+        <details className="rounded-xl border border-dashed border-stone-300 bg-white">
+          <summary className="cursor-pointer px-5 py-3 font-medium text-indigo-700">+ Type a section of notes</summary>
           <form action={addSubtopic} className="space-y-3 border-t border-stone-100 px-5 py-4">
             <input type="hidden" name="topic_id" value={topic.id} />
             <label className="block text-sm font-medium">Section title<input name="title" required className={field} /></label>
