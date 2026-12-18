@@ -48,7 +48,12 @@ export default async function StudentQuiz({ params, searchParams }: PageProps<"/
             );
           })}
         </div>
-        <Link href={`/student/quizzes/${id}`} className="inline-block rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Try again</Link>
+        <div className="flex flex-wrap gap-3">
+          <Link href={`/student/quizzes/${id}`} className="inline-block rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Try again</Link>
+          {attempt.score < attempt.total && (
+            <Link href="/student/mistakes" className="inline-block rounded-xl border border-ink-200 bg-white px-4 py-2 text-sm font-semibold text-ink-800 hover:bg-ink-50">Practise my mistakes</Link>
+          )}
+        </div>
       </div>
     );
   }

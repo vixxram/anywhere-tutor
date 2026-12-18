@@ -1,4 +1,4 @@
-import { Card, PageTitle } from "@/components/ui";
+import { Card, Markdown, PageTitle } from "@/components/ui";
 import { studentClassrooms, studentSessions } from "@/lib/data";
 import { requireUser } from "@/lib/auth";
 import { formatWhen, nowMs } from "@/lib/time";
@@ -61,10 +61,18 @@ export default async function StudentClasses() {
           <p className="text-sm text-slate-500">No past classes yet.</p>
         ) : (
           <Card className="divide-y divide-slate-100 p-0">
-            {past.map((s) => (
-              <div key={s.id} className="flex items-center gap-3 px-5 py-2 text-sm">
-                <span className="flex-1">{formatWhen(s.starts_at)}{s.title && <span className="text-slate-500"> · {s.title}</span>}</span>
-                {s.attendance ? <span className={`rounded-full px-2 py-0.5 text-xs ${MARK[s.attendance].cls}`}>{MARK[s.attendance].label}</span> : <span className="text-xs text-slate-400">Not marked</span>}
+            {past.map((s, i) => (
+              <div key={s.id} className="px-5 py-2 text-sm">
+                <div className="flex items-center gap-3">
+                  <span className="flex-1">{formatWhen(s.starts_at)}{s.title && <span className="text-slate-500"> · {s.title}</span>}</span>
+                  {s.attendance ? <span className={`rounded-full px-2 py-0.5 text-xs ${MARK[s.attendance].cls}`}>{MARK[s.attendance].label}</span> : <span className="text-xs text-slate-400">Not marked</span>}
+                </div>
+                {s.recap && (
+                  <details className="mt-1" open={i === 0}>
+                    <summary className="cursor-pointer text-xs font-semibold text-brand-700">Class notes</summary>
+                    <div className="mt-2 rounded-lg bg-ink-50 p-3"><Markdown>{s.recap}</Markdown></div>
+                  </details>
+                )}
               </div>
             ))}
           </Card>

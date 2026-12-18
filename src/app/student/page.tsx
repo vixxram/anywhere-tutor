@@ -2,7 +2,9 @@ import Link from "next/link";
 import { Card, PageTitle, ProgressBar, SectionTitle, StatusBadge } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { JoinCourseForm } from "@/components/join-course";
-import { listCourses, listMaterialsForStudent, listMockPapers, listQuizzes, listSubmissions, listTopics, studentClassrooms, studentFees, studentProgress, studentSessions, studyPlanData } from "@/lib/data";
+import { MasteryBadge, StreakCard } from "@/components/streak";
+import { HomeworkItem } from "@/components/homework";
+import { cardsDueCount, masteryRows, studentHomework, studyStreak, listCourses, listMaterialsForStudent, listMockPapers, listQuizzes, listSubmissions, listTopics, studentClassrooms, studentFees, studentProgress, studentSessions, studyPlanData } from "@/lib/data";
 import { InstallApp } from "@/components/install-app";
 import { BRAND } from "@/content/brand";
 import { daysUntil, formatWhen, nowMs } from "@/lib/time";
@@ -27,6 +29,11 @@ export default async function StudentHome() {
     listQuizzes({ courseIds, forTutor: false, userId: user.id }),
     studyPlanData(user.id, courseIds),
   ]);
+  const [streak, homework, cardsDue, mastery] = await Promise.all([
+    studyStreak(user.id), studentHomework(user.id), cardsDueCount(user.id), masteryRows(courseIds, user.id),
+  ]);
+  const todo = homework.filter((h) => !h.done);
+  const levelOf = new Map(mastery.map((m) => [m.topic_id, m.level]));
   const now = nowMs();
   const nextClass = sessions.find((s) => !s.cancelled && Date.parse(s.starts_at) + s.duration_minutes * 60_000 >= now);
   const exams = courses
@@ -132,6 +139,7 @@ export default async function StudentHome() {
                             <p className="font-medium">{t.title}</p>
                             {t.summary && <p className="line-clamp-1 text-sm text-ink-500">{t.summary}</p>}
                           </div>
+                          <MasteryBadge level={levelOf.get(t.id) ?? "not_started"} />
                           <span className="hidden shrink-0 text-right text-xs text-ink-500 sm:block">
                             {p?.answered ? `${p.answered} answered` : "Not started"}
                             {p?.avg_mark != null ? <><br />average {Math.round(p.avg_mark)}/100</> : null}
@@ -171,6 +179,18 @@ export default async function StudentHome() {
 
         {/* Right column: what is coming up, at a glance. */}
         <aside className="space-y-4">
+          <StreakCard s={streak} />
+
+          {todo.length > 0 && (
+            <Card className="p-0">
+              <div className="flex items-center justify-between px-5 pt-4">
+                <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">Homework to do</p>
+                <Link href="/student/homework" className="text-xs font-semibold text-brand-700 hover:underline">All</Link>
+              </div>
+              <div className="divide-y divide-ink-100">{todo.slice(0, 3).map((a) => <HomeworkItem key={a.id} a={a} compact />)}</div>
+            </Card>
+          )}
+
           <Card>
             <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">Next class</p>
             {nextClass ? (
@@ -200,6 +220,7 @@ export default async function StudentHome() {
             <ul className="divide-y divide-ink-100 text-sm">
               <Row href={released[0] ? `/student/submissions/${released[0].id}` : undefined} icon="check" label="Feedback ready" value={released.length} />
               <Row icon="inbox" label="With your tutor" value={withTutor.length} />
+              <Row href={cardsDue ? "/student/cards/study?deck=all" : "/student/cards"} icon="cards" label={cardsDue ? "Flashcards due" : "Flashcards"} value={cardsDue} />
               <Row href="/student/quizzes" icon="bolt" label={newQuizzes ? "Quizzes to try" : "Quizzes"} value={newQuizzes || quizzes.length} />
               <Row href="/student/mocks" icon="clock" label="Mock exams" value={mocks.length} />
             </ul>

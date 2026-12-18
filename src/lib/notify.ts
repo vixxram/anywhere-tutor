@@ -5,6 +5,9 @@ import { formatMoney } from "./billing";
 import { formatWhen } from "./time";
 import { MESSAGES } from "@/content/messages";
 import { BRAND } from "@/content/brand";
+import { LEARNING_MESSAGES } from "@/content/learning";
+import { addDays, homeworkNotDoneDueOn } from "./learning";
+import { localToday } from "./time";
 
 // Reminders and alerts. Every one is stored and shown in the app (the bell).
 // When email (SMTP_*) or WhatsApp (WHATSAPP_*) settings exist, they are also sent
@@ -171,6 +174,11 @@ export function createScheduledReminders(now = new Date()) {
       const week = Math.floor((f.days_late - 1) / 7);
       if (week < 4) notify([f.user_id], { kind: "fee", ...MESSAGES.feeOverdue(amount, f.due_on, f.title), url: "/student/fees", key: `fee-late:${f.id}:${week}` });
     }
+  }
+
+  // Homework due tomorrow (local time) that the learner hasn't done yet.
+  for (const h of homeworkNotDoneDueOn(addDays(localToday(), 1))) {
+    notify([h.user_id], { kind: "homework", ...LEARNING_MESSAGES.homeworkDue(h.title, h.due_on), url: "/student/homework", key: `homework-due:${h.id}` });
   }
 }
 

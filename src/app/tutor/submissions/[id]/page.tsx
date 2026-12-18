@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
 import { Card, Markdown, PageTitle, StatusBadge } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
-import { approveAndRelease, generateFeedback, runMarkingAction, startReview } from "@/app/actions";
-import { getQuestion, getSubmission } from "@/lib/data";
+import { approveAndRelease, deleteComment, generateFeedback, runMarkingAction, saveComment, startReview } from "@/app/actions";
+import { getQuestion, getSubmission, listComments } from "@/lib/data";
+import { CommentBankField } from "@/components/comment-bank";
 import { requireUser } from "@/lib/auth";
 import { canAccess } from "@/lib/scope";
 import { courseType } from "@/content/course-types";
@@ -24,6 +25,7 @@ export default async function ReviewPage({ params }: PageProps<"/tutor/submissio
   const q = await getQuestion(s.question_id, { forTutor: true });
   if (!q) notFound();
   const marking = s.ai_marking ? (JSON.parse(s.ai_marking) as Marking) : null;
+  const comments = await listComments(user.id);
   const unknownCites = marking?.citation_check?.filter((c) => !c.inLibrary) ?? [];
 
   return (
@@ -120,7 +122,8 @@ export default async function ReviewPage({ params }: PageProps<"/tutor/submissio
                 <form action={generateFeedback} className="space-y-3">
                   <input type="hidden" name="id" value={s.id} />
                   <p className="text-sm text-slate-600">A few words is enough. They are written up as formal feedback and a corrected answer for you to check.</p>
-                  <textarea
+                  <CommentBankField
+                    comments={comments}
                     name="tutor_notes"
                     required
                     rows={4}
@@ -144,7 +147,9 @@ export default async function ReviewPage({ params }: PageProps<"/tutor/submissio
             <input type="hidden" name="id" value={s.id} />
             <label className="block text-sm font-medium">
               Feedback to the {ct.terms.learner}
-              <textarea name="feedback" required rows={14} defaultValue={s.feedback ?? ""} className="mt-1 w-full rounded-lg border border-slate-300 p-3 font-normal" />
+              <span className="mt-1 block font-normal">
+                <CommentBankField comments={comments} name="feedback" required rows={14} defaultValue={s.feedback ?? ""} className="w-full rounded-lg border border-slate-300 p-3" />
+              </span>
             </label>
             <label className="block text-sm font-medium">
               Corrected answer
@@ -157,6 +162,32 @@ export default async function ReviewPage({ params }: PageProps<"/tutor/submissio
             <SubmitButton pending="Releasing...">Approve and release to {ct.terms.learner}</SubmitButton>
           </form>
         </Card>
+      )}
+
+      {s.status !== "released" && (
+        <details className="rounded-xl border border-ink-100 bg-white">
+          <summary className="cursor-pointer px-5 py-3 text-sm font-semibold">Comment bank ({comments.length})</summary>
+          <div className="space-y-3 border-t border-ink-100 px-5 py-4 text-sm">
+            <p className="text-ink-600">Comments you write often. Tap one above your notes or feedback to add it.</p>
+            <form action={saveComment} className="flex gap-2">
+              <input name="body" required maxLength={1000} placeholder="e.g. State the rule before applying it to the facts." className="flex-1 rounded-lg border border-ink-200 p-2" />
+              <SubmitButton pending="Saving..." variant="secondary">Save comment</SubmitButton>
+            </form>
+            {comments.length > 0 && (
+              <ul className="divide-y divide-ink-100">
+                {comments.map((c) => (
+                  <li key={c.id} className="flex items-start gap-3 py-2">
+                    <span className="flex-1">{c.body}</span>
+                    <form action={deleteComment}>
+                      <input type="hidden" name="comment_id" value={c.id} />
+                      <button className="text-xs text-red-700 underline">Delete</button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </details>
       )}
 
       {s.status === "released" && (

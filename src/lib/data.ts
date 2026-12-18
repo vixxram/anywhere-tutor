@@ -2,6 +2,9 @@ import "server-only";
 import { connection } from "next/server";
 import { getDb } from "./db";
 import { FEATURES_ON } from "@/content/features";
+import { localToday } from "./time";
+import { addDays, HOMEWORK_DONE_SQL, KNOWN_BOX, masteryLevel, mondayOf, streakFrom } from "./learning";
+import type { HomeworkKind, MasteryLevel } from "@/content/learning";
 import type { Authority, MockAttempt, MockPaper, Question, Recording, Submission, Subtopic, Topic } from "./types";
 
 // node:sqlite is synchronous, so wait for a request before querying
@@ -667,7 +670,7 @@ export async function getSession(id: number) {
        FROM class_sessions s JOIN classrooms r ON r.id = s.classroom_id JOIN courses c ON c.id = r.course_id WHERE s.id = ?`,
     )
     .get(id) as unknown as
-    | (Omit<SessionRow, "marked" | "present"> & { classroom_name: string; course_id: number; meeting_url: string | null; course_title: string; course_type: string })
+    | (Omit<SessionRow, "marked" | "present"> & { recap: string | null; classroom_name: string; course_id: number; meeting_url: string | null; course_title: string; course_type: string })
     | undefined) ?? null;
 }
 
@@ -703,7 +706,7 @@ export async function studentSessions(userId: number) {
   await connection();
   return getDb()
     .prepare(
-      `SELECT s.id, s.starts_at, s.duration_minutes, s.title, s.cancelled, r.id AS classroom_id, r.name AS classroom_name, r.course_id, r.meeting_url,
+      `SELECT s.id, s.starts_at, s.duration_minutes, s.title, s.cancelled, s.recap, r.id AS classroom_id, r.name AS classroom_name, r.course_id, r.meeting_url,
          a.status AS attendance
        FROM classroom_members m
        JOIN classrooms r ON r.id = m.classroom_id AND r.status = 'active'
@@ -715,7 +718,7 @@ export async function studentSessions(userId: number) {
     )
     .all(userId) as {
     id: number; starts_at: string; duration_minutes: number; title: string; cancelled: number; classroom_id: number; classroom_name: string;
-    course_id: number; meeting_url: string | null; attendance: string | null;
+    course_id: number; meeting_url: string | null; attendance: string | null; recap: string | null;
   }[];
 }
 
@@ -917,4 +920,399 @@ export async function tutorUpcomingSessions(courseIds: number[], limit = 5) {
     .all() as { id: number; starts_at: string; duration_minutes: number; title: string; classroom_id: number; classroom_name: string; course_title: string }[];
   const now = Date.now();
   return rows.filter((s) => Date.parse(s.starts_at) + s.duration_minutes * 60_000 >= now).slice(0, limit);
+}
+
+// ---------- Study streak and weekly goal (Duolingo style) ----------
+
+export async function studyStreak(userId: number) {
+  await connection();
+  const d = getDb();
+  const today = localToday();
+  const days = (d.prepare("SELECT day FROM study_days WHERE user_id = ? AND day >= ? ORDER BY day").all(userId, addDays(today, -400)) as { day: string }[]).map((r) => r.day);
+  const goal = (d.prepare("SELECT weekly_goal FROM users WHERE id = ?").get(userId) as { weekly_goal: number } | undefined)?.weekly_goal ?? 4;
+  const set = new Set(days);
+  const monday = mondayOf(today);
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const day = addDays(monday, i);
+    return { day, studied: set.has(day), future: day > today };
+  });
+  // Last 12 weeks, Monday first, for the activity grid.
+  const start = addDays(monday, -77);
+  const grid = Array.from({ length: 84 }, (_, i) => {
+    const day = addDays(start, i);
+    return { day, studied: set.has(day), future: day > today };
+  });
+  return { ...streakFrom(days, today), goal, week, weekDone: week.filter((w) => w.studied).length, grid, last30: days.filter((x) => x > addDays(today, -30)).length };
+}
+
+// ---------- Topic mastery (Khan Academy style) ----------
+
+export type MasteryRow = { user_id: number; topic_id: number; course_id: number; level: MasteryLevel; score: number | null };
+
+/** Mastery of every published topic for every active learner of these courses (or one learner). */
+export async function masteryRows(courseIds: number[], userId?: number): Promise<MasteryRow[]> {
+  await connection();
+  const rows = getDb()
+    .prepare(
+      `WITH qb AS (
+         SELECT a.user_id, z.topic_id, MAX(a.score * 100.0 / NULLIF(a.total, 0)) AS best
+         FROM quiz_attempts a JOIN quizzes z ON z.id = a.quiz_id
+         WHERE z.status = 'published' AND z.topic_id IS NOT NULL AND z.course_id IN ${idList(courseIds)}
+         GROUP BY a.user_id, a.quiz_id)
+       SELECT e.user_id, t.id AS topic_id, t.course_id,
+         (SELECT AVG(s.final_mark) FROM submissions s JOIN questions q ON q.id = s.question_id
+            WHERE q.topic_id = t.id AND s.user_id = e.user_id AND s.status = 'released' AND s.final_mark IS NOT NULL) AS mark,
+         (SELECT AVG(best) FROM qb WHERE qb.user_id = e.user_id AND qb.topic_id = t.id) AS quiz,
+         (SELECT COUNT(*) FROM flashcards f WHERE f.topic_id = t.id) AS cards_total,
+         (SELECT COUNT(*) FROM flashcard_reviews r JOIN flashcards f ON f.id = r.card_id WHERE f.topic_id = t.id AND r.user_id = e.user_id) AS cards_seen,
+         (SELECT COUNT(*) FROM flashcard_reviews r JOIN flashcards f ON f.id = r.card_id WHERE f.topic_id = t.id AND r.user_id = e.user_id AND r.box >= ${KNOWN_BOX}) AS cards_known,
+         (EXISTS (SELECT 1 FROM submissions s JOIN questions q ON q.id = s.question_id WHERE q.topic_id = t.id AND s.user_id = e.user_id)
+          OR EXISTS (SELECT 1 FROM study_done sd WHERE sd.topic_id = t.id AND sd.user_id = e.user_id)
+          OR EXISTS (SELECT 1 FROM qb WHERE qb.user_id = e.user_id AND qb.topic_id = t.id)) AS started
+       FROM enrolments e JOIN topics t ON t.course_id = e.course_id AND t.status = 'published'
+       JOIN users u ON u.id = e.user_id AND u.role = 'student'
+       WHERE e.status = 'active' AND e.course_id IN ${idList(courseIds)} ${userId ? "AND e.user_id = :uid" : ""}
+       ORDER BY t.course_id, t.id`,
+    )
+    .all(userId ? { uid: userId } : {}) as {
+    user_id: number; topic_id: number; course_id: number; mark: number | null; quiz: number | null;
+    cards_total: number; cards_seen: number; cards_known: number; started: number;
+  }[];
+  return rows.map((r) => ({
+    user_id: r.user_id,
+    topic_id: r.topic_id,
+    course_id: r.course_id,
+    ...masteryLevel({
+      mark: r.mark,
+      quiz: r.quiz,
+      cards: r.cards_seen > 0 && r.cards_total > 0 ? (r.cards_known / r.cards_total) * 100 : null,
+      started: Boolean(r.started) || r.cards_seen > 0,
+    }),
+  }));
+}
+
+// ---------- Flashcards (Quizlet / Anki style) ----------
+
+export type FlashcardRow = { id: number; course_id: number; topic_id: number | null; front: string; back: string; created_at: string };
+
+/** A course's cards for the tutor, with how many learners have seen and know each. */
+export async function listFlashcards(courseId: number, topicId: number | null) {
+  await connection();
+  return getDb()
+    .prepare(
+      `SELECT f.*,
+         (SELECT COUNT(*) FROM flashcard_reviews r WHERE r.card_id = f.id) AS seen,
+         (SELECT COUNT(*) FROM flashcard_reviews r WHERE r.card_id = f.id AND r.box >= ${KNOWN_BOX}) AS known
+       FROM flashcards f WHERE f.course_id = ? AND ${topicId ? "f.topic_id = ?" : "f.topic_id IS NULL"} ORDER BY f.id`,
+    )
+    .all(...(topicId ? [courseId, topicId] : [courseId])) as (FlashcardRow & { seen: number; known: number })[];
+}
+
+/** Card counts per topic of a course, for the tutor's deck list. */
+export async function flashcardCounts(courseId: number) {
+  await connection();
+  const rows = getDb().prepare("SELECT topic_id, COUNT(*) AS n FROM flashcards WHERE course_id = ? GROUP BY topic_id").all(courseId) as { topic_id: number | null; n: number }[];
+  return new Map(rows.map((r) => [r.topic_id ?? 0, r.n]));
+}
+
+/** Cards a student can study: in their active courses, on published topics or course-wide. */
+const STUDENT_CARDS = `
+  FROM flashcards f
+  JOIN enrolments e ON e.course_id = f.course_id AND e.user_id = :uid AND e.status = 'active'
+  LEFT JOIN topics t ON t.id = f.topic_id
+  LEFT JOIN flashcard_reviews r ON r.card_id = f.id AND r.user_id = :uid
+  WHERE (f.topic_id IS NULL OR t.status = 'published')`;
+
+export type Deck = { key: string; course_id: number; course_title: string; topic_id: number | null; title: string; total: number; fresh: number; due: number; known: number };
+
+/** One deck per topic (plus course-wide cards), with new, due and known counts. */
+export async function studentDecks(userId: number): Promise<Deck[]> {
+  await connection();
+  const rows = getDb()
+    .prepare(
+      `SELECT f.course_id, c.title AS course_title, f.topic_id, t.title AS topic_title, COUNT(*) AS total,
+         SUM(r.card_id IS NULL) AS fresh,
+         SUM(r.card_id IS NOT NULL AND r.due_on <= :today) AS due,
+         SUM(r.box >= ${KNOWN_BOX}) AS known
+       ${STUDENT_CARDS.replace("FROM flashcards f", "FROM flashcards f JOIN courses c ON c.id = f.course_id")}
+       GROUP BY f.course_id, f.topic_id ORDER BY f.course_id, f.topic_id IS NOT NULL, f.topic_id`,
+    )
+    .all({ uid: userId, today: localToday() }) as { course_id: number; course_title: string; topic_id: number | null; topic_title: string | null; total: number; fresh: number; due: number; known: number }[];
+  return rows.map((r) => ({
+    key: r.topic_id ? `t${r.topic_id}` : `c${r.course_id}`,
+    course_id: r.course_id,
+    course_title: r.course_title,
+    topic_id: r.topic_id,
+    title: r.topic_title ?? "General",
+    total: r.total,
+    fresh: r.fresh ?? 0,
+    due: r.due ?? 0,
+    known: r.known ?? 0,
+  }));
+}
+
+/** Only the named parameters a statement uses (node:sqlite rejects unknown ones). */
+function used<T extends Record<string, unknown>>(sql: string, params: T): Partial<T> {
+  return Object.fromEntries(Object.entries(params).filter(([k]) => new RegExp(`:${k}\\b`).test(sql))) as Partial<T>;
+}
+
+/** New cards a learner meets per study session. */
+export const NEW_CARDS_PER_SESSION = 20;
+
+/**
+ * Cards to study now for a deck key ("t12" topic, "c3" course-wide, "all"):
+ * due reviews first (longest waiting first), then new cards, then cards missed this session.
+ */
+export async function studyQueue(userId: number, deck: string) {
+  await connection();
+  const m = /^(t|c)(\d+)$/.exec(deck);
+  const filter = m ? (m[1] === "t" ? "AND f.topic_id = :ref" : "AND f.topic_id IS NULL AND f.course_id = :ref") : "";
+  const params = { uid: userId, today: localToday(), ...(m ? { ref: Number(m[2]) } : {}) };
+  const d = getDb();
+  const dueSql = `SELECT f.id, f.front, f.back, r.box, r.reviewed_at ${STUDENT_CARDS} AND r.card_id IS NOT NULL AND r.due_on <= :today ${filter} ORDER BY r.reviewed_at, f.id`;
+  const due = d
+    .prepare(dueSql)
+    .all(used(dueSql, params) as Record<string, number | string>) as { id: number; front: string; back: string; box: number; reviewed_at: string | null }[];
+  const freshSql = `SELECT f.id, f.front, f.back, 0 AS box, NULL AS reviewed_at ${STUDENT_CARDS} AND r.card_id IS NULL ${filter} ORDER BY f.id LIMIT ${NEW_CARDS_PER_SESSION}`;
+  const fresh = d
+    .prepare(freshSql)
+    .all(used(freshSql, params) as Record<string, number | string>) as { id: number; front: string; back: string; box: number; reviewed_at: string | null }[];
+  // Cards just missed ("Again", box 0) wait until after the new cards, so they don't repeat at once.
+  return { due, fresh, queue: [...due.filter((c) => c.box > 0), ...fresh, ...due.filter((c) => c.box === 0)] };
+}
+
+/** Number of cards due today across all of a learner's decks. */
+export async function cardsDueCount(userId: number) {
+  await connection();
+  return (getDb()
+    .prepare(`SELECT COUNT(*) AS n ${STUDENT_CARDS} AND r.card_id IS NOT NULL AND r.due_on <= :today`)
+    .get({ uid: userId, today: localToday() }) as { n: number }).n;
+}
+
+/** Whether a student may study this card. */
+export function studentCanStudyCard(userId: number, cardId: number): boolean {
+  return Boolean(getDb().prepare(`SELECT 1 ${STUDENT_CARDS} AND f.id = :cid`).get({ uid: userId, cid: cardId }));
+}
+
+// ---------- Private notes (Coursera style) ----------
+
+export async function getTopicNote(userId: number, topicId: number) {
+  await connection();
+  return (getDb().prepare("SELECT body, updated_at FROM topic_notes WHERE user_id = ? AND topic_id = ?").get(userId, topicId) as { body: string; updated_at: string } | undefined) ?? null;
+}
+
+export async function listMyNotes(userId: number, courseIds: number[]) {
+  await connection();
+  return getDb()
+    .prepare(
+      `SELECT n.topic_id, n.body, n.updated_at, t.title AS topic_title, c.title AS course_title
+       FROM topic_notes n JOIN topics t ON t.id = n.topic_id AND t.status = 'published' JOIN courses c ON c.id = t.course_id
+       WHERE n.user_id = ? AND t.course_id IN ${idList(courseIds)} ORDER BY n.updated_at DESC`,
+    )
+    .all(userId) as { topic_id: number; body: string; updated_at: string; topic_title: string; course_title: string }[];
+}
+
+// ---------- Homework (Google Classroom style) ----------
+
+export type HomeworkRow = {
+  id: number;
+  course_id: number;
+  course_title: string;
+  classroom_id: number | null;
+  classroom_name: string | null;
+  kind: HomeworkKind;
+  ref_id: number | null;
+  title: string;
+  instructions: string;
+  due_on: string;
+  created_at: string;
+};
+
+const HOMEWORK_SELECT = `SELECT a.*, c.title AS course_title, r.name AS classroom_name
+  FROM assignments a JOIN courses c ON c.id = a.course_id LEFT JOIN classrooms r ON r.id = a.classroom_id`;
+
+/** A learner's homework (their courses; whole course or their classroom), with done or not. */
+export async function studentHomework(userId: number): Promise<(HomeworkRow & { done: number })[]> {
+  await connection();
+  return getDb()
+    .prepare(
+      `${HOMEWORK_SELECT.replace("SELECT a.*,", `SELECT a.*, ${HOMEWORK_DONE_SQL(":uid")} AS done,`)}
+       JOIN enrolments e ON e.course_id = a.course_id AND e.user_id = :uid AND e.status = 'active'
+       WHERE (a.classroom_id IS NULL OR EXISTS (SELECT 1 FROM classroom_members m WHERE m.classroom_id = a.classroom_id AND m.user_id = :uid))
+       ORDER BY a.due_on, a.id`,
+    )
+    .all({ uid: userId }) as unknown as (HomeworkRow & { done: number })[];
+}
+
+/** Whether a student is set this homework. */
+export function studentHasHomework(userId: number, assignmentId: number): boolean {
+  return Boolean(
+    getDb()
+      .prepare(
+        `SELECT 1 FROM assignments a JOIN enrolments e ON e.course_id = a.course_id AND e.user_id = :uid AND e.status = 'active'
+         WHERE a.id = :aid AND (a.classroom_id IS NULL OR EXISTS (SELECT 1 FROM classroom_members m WHERE m.classroom_id = a.classroom_id AND m.user_id = :uid))`,
+      )
+      .get({ uid: userId, aid: assignmentId }),
+  );
+}
+
+/** A course's homework for the tutor, with who has and hasn't done each. */
+export async function tutorHomework(courseId: number) {
+  await connection();
+  const d = getDb();
+  const list = d.prepare(`${HOMEWORK_SELECT} WHERE a.course_id = ? ORDER BY a.due_on DESC, a.id DESC`).all(courseId) as unknown as HomeworkRow[];
+  const who = d.prepare(
+    `SELECT u.id, u.name, ${HOMEWORK_DONE_SQL("u.id")} AS done
+     FROM assignments a JOIN enrolments e ON e.course_id = a.course_id AND e.status = 'active' JOIN users u ON u.id = e.user_id AND u.role = 'student'
+     WHERE a.id = ? AND (a.classroom_id IS NULL OR EXISTS (SELECT 1 FROM classroom_members m WHERE m.classroom_id = a.classroom_id AND m.user_id = u.id))
+     ORDER BY u.name`,
+  );
+  return list.map((a) => {
+    const learners = who.all(a.id) as { id: number; name: string; done: number }[];
+    return { ...a, learners, doneCount: learners.filter((l) => l.done).length };
+  });
+}
+
+/** What a tutor can set as homework: published quizzes and topics, approved questions. */
+export async function homeworkChoices(courseId: number) {
+  await connection();
+  const d = getDb();
+  return {
+    quizzes: d.prepare("SELECT id, title FROM quizzes WHERE course_id = ? AND status = 'published' ORDER BY id DESC").all(courseId) as { id: number; title: string }[],
+    topics: d.prepare("SELECT id, title FROM topics WHERE course_id = ? AND status = 'published' ORDER BY id").all(courseId) as { id: number; title: string }[],
+    questions: d
+      .prepare(
+        `SELECT q.id, q.prompt, t.title AS topic_title FROM questions q JOIN topics t ON t.id = q.topic_id
+         WHERE t.course_id = ? AND t.status = 'published' AND q.status = 'approved' ORDER BY t.id, q.id`,
+      )
+      .all(courseId) as { id: number; prompt: string; topic_title: string }[],
+  };
+}
+
+// ---------- Review my mistakes ----------
+
+/** Quiz questions whose latest answer (in a quiz or a retry) was wrong. */
+export async function quizMistakes(userId: number, courseIds: number[]) {
+  await connection();
+  const d = getDb();
+  const latest = new Map<number, { chosen: number; at: string }>();
+  const attempts = d
+    .prepare(
+      `SELECT a.answers, a.created_at FROM quiz_attempts a JOIN quizzes z ON z.id = a.quiz_id
+       WHERE a.user_id = ? AND z.status = 'published' AND z.course_id IN ${idList(courseIds)} ORDER BY a.created_at, a.id`,
+    )
+    .all(userId) as { answers: string; created_at: string }[];
+  for (const a of attempts) {
+    for (const [qid, chosen] of Object.entries(JSON.parse(a.answers) as Record<string, number>)) latest.set(Number(qid), { chosen, at: a.created_at });
+  }
+  const retries = d.prepare("SELECT question_id, chosen, created_at FROM quiz_retries WHERE user_id = ? ORDER BY created_at, id").all(userId) as { question_id: number; chosen: number; created_at: string }[];
+  for (const r of retries) {
+    const prev = latest.get(r.question_id);
+    if (!prev || r.created_at >= prev.at) latest.set(r.question_id, { chosen: r.chosen, at: r.created_at });
+  }
+  if (latest.size === 0) return [];
+  const questions = d
+    .prepare(
+      `SELECT q.id, q.prompt, q.options, q.correct, q.explanation, z.title AS quiz_title, z.id AS quiz_id
+       FROM quiz_questions q JOIN quizzes z ON z.id = q.quiz_id
+       WHERE q.id IN ${idList([...latest.keys()])} AND z.status = 'published' AND z.course_id IN ${idList(courseIds)} ORDER BY z.id, q.position, q.id`,
+    )
+    .all() as { id: number; prompt: string; options: string; correct: number; explanation: string; quiz_title: string; quiz_id: number }[];
+  return questions
+    .filter((q) => latest.get(q.id)!.chosen !== q.correct)
+    .map((q) => ({ ...q, options: JSON.parse(q.options) as string[], chosen: latest.get(q.id)!.chosen }));
+}
+
+// ---------- Comment bank (Turnitin QuickMarks style) ----------
+
+export async function listComments(userId: number) {
+  await connection();
+  const rows = getDb().prepare("SELECT id, body FROM comment_bank WHERE user_id = ? ORDER BY body COLLATE NOCASE").all(userId) as { id: number; body: string }[];
+  // Plain objects: these are passed to a client component.
+  return rows.map((r) => ({ id: r.id, body: r.body }));
+}
+
+// ---------- Course search ----------
+
+export type SearchHit = { kind: "topic" | "notes" | "question" | "material" | "quiz" | "card" | "my_note"; title: string; snippet: string; href: string; context: string };
+
+/** Search what a learner can see: notes, questions, materials, quizzes, flashcards and their own notes. */
+export async function searchForStudent(userId: number, courseIds: number[], q: string): Promise<SearchHit[]> {
+  await connection();
+  const term = q.trim().slice(0, 100);
+  if (term.length < 2) return [];
+  const like = `%${term.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+  const ids = idList(courseIds);
+  const d = getDb();
+  const L = (col: string) => `${col} LIKE :like ESCAPE '\\'`;
+  const p = { like, uid: userId };
+  const snip = (text: string) => snippet(text, term);
+  const all = (sql: string) => d.prepare(sql).all(used(sql, p) as Record<string, string | number>);
+  const hits: SearchHit[] = [];
+  for (const r of all(`SELECT t.id, t.title, t.summary, c.title AS course FROM topics t JOIN courses c ON c.id = t.course_id
+      WHERE t.status = 'published' AND t.course_id IN ${ids} AND (${L("t.title")} OR ${L("t.summary")}) LIMIT 20`) as { id: number; title: string; summary: string; course: string }[])
+    hits.push({ kind: "topic", title: r.title, snippet: snip(r.summary), href: `/student/topics/${r.id}`, context: r.course });
+  for (const r of all(`SELECT s.title, s.body, t.id AS topic_id, t.title AS topic FROM subtopics s JOIN topics t ON t.id = s.topic_id
+      WHERE t.status = 'published' AND t.course_id IN ${ids} AND (${L("s.title")} OR ${L("s.body")}) LIMIT 30`) as { title: string; body: string; topic_id: number; topic: string }[])
+    hits.push({ kind: "notes", title: r.title, snippet: snip(r.body), href: `/student/topics/${r.topic_id}`, context: r.topic });
+  for (const r of all(`SELECT q.id, q.prompt, t.title AS topic FROM questions q JOIN topics t ON t.id = q.topic_id
+      WHERE t.status = 'published' AND q.status = 'approved' AND t.course_id IN ${ids} AND ${L("q.prompt")} LIMIT 20`) as { id: number; prompt: string; topic: string }[])
+    hits.push({ kind: "question", title: r.prompt.slice(0, 120), snippet: snip(r.prompt), href: `/student/questions/${r.id}`, context: r.topic });
+  for (const r of all(`SELECT m.id, m.title, m.description, c.title AS course FROM materials m JOIN courses c ON c.id = m.course_id
+      JOIN enrolments e ON e.course_id = m.course_id AND e.user_id = :uid AND e.status = 'active'
+      WHERE m.status = 'published' AND (m.classroom_id IS NULL OR EXISTS (SELECT 1 FROM classroom_members cm WHERE cm.classroom_id = m.classroom_id AND cm.user_id = :uid))
+        AND (${L("m.title")} OR ${L("m.description")}) LIMIT 20`) as { id: number; title: string; description: string; course: string }[])
+    hits.push({ kind: "material", title: r.title, snippet: snip(r.description), href: `/student/materials/${r.id}`, context: r.course });
+  for (const r of all(`SELECT z.id, z.title, z.description, c.title AS course FROM quizzes z JOIN courses c ON c.id = z.course_id
+      WHERE z.status = 'published' AND z.course_id IN ${ids} AND (${L("z.title")} OR ${L("z.description")}) LIMIT 20`) as { id: number; title: string; description: string; course: string }[])
+    hits.push({ kind: "quiz", title: r.title, snippet: snip(r.description), href: `/student/quizzes/${r.id}`, context: r.course });
+  for (const r of all(`SELECT f.front, f.back, f.topic_id, f.course_id, t.title AS topic ${STUDENT_CARDS} AND (${L("f.front")} OR ${L("f.back")}) LIMIT 20`) as { front: string; back: string; topic_id: number | null; course_id: number; topic: string | null }[])
+    hits.push({ kind: "card", title: r.front.slice(0, 120), snippet: snip(r.back), href: `/student/cards/study?deck=${r.topic_id ? `t${r.topic_id}` : `c${r.course_id}`}`, context: r.topic ?? "Flashcards" });
+  for (const r of all(`SELECT n.topic_id, n.body, t.title AS topic FROM topic_notes n JOIN topics t ON t.id = n.topic_id
+      WHERE n.user_id = :uid AND t.status = 'published' AND t.course_id IN ${ids} AND ${L("n.body")} LIMIT 20`) as { topic_id: number; body: string; topic: string }[])
+    hits.push({ kind: "my_note", title: r.topic, snippet: snip(r.body), href: `/student/topics/${r.topic_id}#my-notes`, context: "My notes" });
+  return hits;
+}
+
+/** About 200 characters of plain text around the first match. */
+function snippet(text: string, term: string): string {
+  const plain = text.replace(/[#*_>`[\]]/g, "").replace(/\s+/g, " ").trim();
+  const at = plain.toLowerCase().indexOf(term.toLowerCase());
+  const from = Math.max(0, at < 0 ? 0 : at - 80);
+  return `${from > 0 ? "…" : ""}${plain.slice(from, from + 200)}${plain.length > from + 200 ? "…" : ""}`;
+}
+
+// ---------- Marks export (gradebook) ----------
+
+/** One row per active learner of a course: work done, marks, attendance, homework and study days. */
+export async function courseGradebook(courseId: number) {
+  await connection();
+  const d = getDb();
+  const learners = d
+    .prepare(
+      `SELECT u.id, u.name, u.email,
+         (SELECT GROUP_CONCAT(r.name, '; ') FROM classroom_members m JOIN classrooms r ON r.id = m.classroom_id WHERE m.user_id = u.id AND r.course_id = :cid) AS classrooms,
+         (SELECT COUNT(*) FROM submissions s JOIN questions q ON q.id = s.question_id JOIN topics t ON t.id = q.topic_id WHERE s.user_id = u.id AND t.course_id = :cid) AS answers,
+         (SELECT AVG(s.final_mark) FROM submissions s JOIN questions q ON q.id = s.question_id JOIN topics t ON t.id = q.topic_id
+            WHERE s.user_id = u.id AND t.course_id = :cid AND s.status = 'released' AND s.final_mark IS NOT NULL) AS avg_mark,
+         (SELECT COUNT(*) FROM mock_attempts a JOIN mock_papers p ON p.id = a.paper_id WHERE a.user_id = u.id AND p.course_id = :cid AND a.submitted_at IS NOT NULL) AS mocks,
+         (SELECT AVG(best) FROM (SELECT MAX(a.score * 100.0 / NULLIF(a.total, 0)) AS best, a.user_id FROM quiz_attempts a JOIN quizzes z ON z.id = a.quiz_id
+            WHERE z.course_id = :cid GROUP BY a.user_id, a.quiz_id) WHERE user_id = u.id) AS quiz_pct,
+         (SELECT COUNT(*) FROM attendance a JOIN class_sessions s ON s.id = a.session_id JOIN classrooms r ON r.id = s.classroom_id
+            WHERE a.user_id = u.id AND r.course_id = :cid AND s.cancelled = 0) AS classes_marked,
+         (SELECT COUNT(*) FROM attendance a JOIN class_sessions s ON s.id = a.session_id JOIN classrooms r ON r.id = s.classroom_id
+            WHERE a.user_id = u.id AND r.course_id = :cid AND s.cancelled = 0 AND a.status IN ('present','late')) AS classes_attended,
+         (SELECT COUNT(*) FROM study_days sd WHERE sd.user_id = u.id AND sd.day >= date('now', '-30 days')) AS study_days_30
+       FROM enrolments e JOIN users u ON u.id = e.user_id AND u.role = 'student'
+       WHERE e.course_id = :cid AND e.status = 'active' ORDER BY u.name`,
+    )
+    .all({ cid: courseId }) as {
+    id: number; name: string; email: string; classrooms: string | null; answers: number; avg_mark: number | null; mocks: number; quiz_pct: number | null;
+    classes_marked: number; classes_attended: number; study_days_30: number;
+  }[];
+  const homework = await tutorHomework(courseId);
+  return learners.map((l) => {
+    const set = homework.filter((h) => h.learners.some((x) => x.id === l.id));
+    return { ...l, homework_set: set.length, homework_done: set.filter((h) => h.learners.find((x) => x.id === l.id)!.done).length };
+  });
 }

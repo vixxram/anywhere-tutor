@@ -32,6 +32,8 @@ export type CourseRef =
   | { sessionId: number }
   | { quizId: number }
   | { postId: number }
+  | { cardId: number }
+  | { assignmentId: number }
   | { userId: number };
 
 /** The course a record belongs to (for a student user: any of their courses). */
@@ -59,6 +61,8 @@ function courseIdsOf(ref: CourseRef): number[] {
   if ("sessionId" in ref) return one("SELECT r.course_id AS id FROM class_sessions s JOIN classrooms r ON r.id = s.classroom_id WHERE s.id = ?", ref.sessionId);
   if ("quizId" in ref) return one("SELECT course_id AS id FROM quizzes WHERE id = ?", ref.quizId);
   if ("postId" in ref) return one("SELECT course_id AS id FROM board_posts WHERE id = ?", ref.postId);
+  if ("cardId" in ref) return one("SELECT course_id AS id FROM flashcards WHERE id = ?", ref.cardId);
+  if ("assignmentId" in ref) return one("SELECT course_id AS id FROM assignments WHERE id = ?", ref.assignmentId);
   return (d.prepare("SELECT course_id AS id FROM enrolments WHERE user_id = ?").all(ref.userId) as { id: number }[]).map((r) => r.id);
 }
 
