@@ -352,6 +352,79 @@ CREATE TABLE IF NOT EXISTS payments (
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   completed_at TEXT
 );
+-- Flashcards written by the tutor, per topic (topic_id NULL: the whole course).
+CREATE TABLE IF NOT EXISTS flashcards (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  course_id INTEGER NOT NULL REFERENCES courses(id),
+  topic_id INTEGER REFERENCES topics(id) ON DELETE CASCADE,
+  front TEXT NOT NULL,
+  back TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS flashcards_course ON flashcards (course_id, topic_id);
+-- Each learner's spaced review of a card: box 0..5 (Leitner), next due day (local date).
+CREATE TABLE IF NOT EXISTS flashcard_reviews (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  card_id INTEGER NOT NULL REFERENCES flashcards(id) ON DELETE CASCADE,
+  box INTEGER NOT NULL DEFAULT 0,
+  due_on TEXT NOT NULL,
+  reps INTEGER NOT NULL DEFAULT 0,
+  lapses INTEGER NOT NULL DEFAULT 0,
+  reviewed_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, card_id)
+);
+-- One row per learner per local day they studied, for streaks and the weekly goal.
+CREATE TABLE IF NOT EXISTS study_days (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  day TEXT NOT NULL,
+  actions INTEGER NOT NULL DEFAULT 1,
+  PRIMARY KEY (user_id, day)
+);
+-- A learner's private notes on a topic. Only they can see them.
+CREATE TABLE IF NOT EXISTS topic_notes (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  topic_id INTEGER NOT NULL REFERENCES topics(id) ON DELETE CASCADE,
+  body TEXT NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, topic_id)
+);
+-- Homework set by the tutor, with a due date. kind says what "done" means:
+-- quiz (an attempt), question (an answer), topic (marked studied), task (the learner ticks it).
+CREATE TABLE IF NOT EXISTS assignments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  course_id INTEGER NOT NULL REFERENCES courses(id),
+  classroom_id INTEGER REFERENCES classrooms(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL CHECK (kind IN ('quiz','question','topic','task')),
+  ref_id INTEGER,
+  title TEXT NOT NULL,
+  instructions TEXT NOT NULL DEFAULT '',
+  due_on TEXT NOT NULL,
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS assignment_done (
+  assignment_id INTEGER NOT NULL REFERENCES assignments(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  done_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (assignment_id, user_id)
+);
+-- Retries of quiz questions a learner got wrong ("Review my mistakes").
+CREATE TABLE IF NOT EXISTS quiz_retries (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  question_id INTEGER NOT NULL REFERENCES quiz_questions(id) ON DELETE CASCADE,
+  chosen INTEGER NOT NULL,
+  correct INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS quiz_retries_user ON quiz_retries (user_id, question_id, created_at);
+-- A tutor's saved marking comments, inserted into notes with one tap.
+CREATE TABLE IF NOT EXISTS comment_bank (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  body TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 `;
 
 let db: DatabaseSync | null = null;
@@ -413,6 +486,11 @@ function migrate(d: DatabaseSync) {
   // Secret for the learner's or tutor's calendar feed (classes in their own calendar app).
   addColumn("users", "calendar_token", "calendar_token TEXT");
   d.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_calendar_token ON users (calendar_token) WHERE calendar_token IS NOT NULL");
+  // Days a week the learner aims to study (the weekly goal).
+  addColumn("users", "weekly_goal", "weekly_goal INTEGER NOT NULL DEFAULT 4");
+  // What was covered in a class, written by the tutor afterwards.
+  addColumn("class_sessions", "recap", "recap TEXT");
+  addColumn("class_sessions", "recap_at", "recap_at TEXT");
 }
 
 /**

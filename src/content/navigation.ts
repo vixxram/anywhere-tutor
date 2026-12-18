@@ -5,14 +5,22 @@ export type NavItem = { href: string; label: string; icon: string };
 export type NavGroup = { title?: string; items: NavItem[] };
 
 export const STUDENT_NAV: NavGroup[] = [
-  { items: [{ href: "/student", label: "Home", icon: "home" }] },
+  {
+    items: [
+      { href: "/student", label: "Home", icon: "home" },
+      { href: "/student/search", label: "Search", icon: "search" },
+    ],
+  },
   {
     title: "Learn",
     items: [
+      { href: "/student/homework", label: "Homework", icon: "clipboard" },
       { href: "/student/plan", label: "Study plan", icon: "target" },
       { href: "/student/classes", label: "Classes", icon: "video" },
       { href: "/student/materials", label: "Materials", icon: "folder" },
+      { href: "/student/cards", label: "Flashcards", icon: "cards" },
       { href: "/student/quizzes", label: "Quizzes", icon: "bolt" },
+      { href: "/student/mistakes", label: "My mistakes", icon: "refresh" },
       { href: "/student/mocks", label: "Mock exams", icon: "clock" },
     ],
   },
@@ -20,6 +28,7 @@ export const STUDENT_NAV: NavGroup[] = [
     title: "My course",
     items: [
       { href: "/student/progress", label: "Progress", icon: "chart" },
+      { href: "/student/notes", label: "My notes", icon: "pencil" },
       { href: "/student/board", label: "Noticeboard", icon: "megaphone" },
       { href: "/student/fees", label: "Fees", icon: "wallet" },
     ],
@@ -33,6 +42,8 @@ export const TUTOR_NAV: NavGroup[] = [
     items: [
       { href: "/tutor/topics", label: "Content", icon: "layers" },
       { href: "/tutor/materials", label: "Materials", icon: "folder" },
+      { href: "/tutor/homework", label: "Homework", icon: "clipboard" },
+      { href: "/tutor/cards", label: "Flashcards", icon: "cards" },
       { href: "/tutor/quizzes", label: "Quizzes", icon: "bolt" },
       { href: "/tutor/mocks", label: "Mock exams", icon: "clock" },
       { href: "/tutor/classrooms", label: "Classrooms", icon: "video" },

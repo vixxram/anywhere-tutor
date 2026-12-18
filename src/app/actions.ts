@@ -6,7 +6,7 @@ import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getDb, insertTopic } from "@/lib/db";
-import { getAttempt, getLibrary, getMockPaper, getQuestion, getSubmission } from "@/lib/data";
+import { getAttempt, getLibrary, getMockPaper, getQuestion, getSubmission, studentCanStudyCard, studentHasHomework } from "@/lib/data";
 import { cleanTranscript } from "@/lib/transcript";
 import { generateSchedule } from "@/lib/billing";
 import { askHelper, draftFeedback, draftOutline, importNotes, importPastPaper, importSyllabus, markAnswer, transcribeSection } from "@/lib/ai";
@@ -23,6 +23,8 @@ import { FEATURES_ON } from "@/content/features";
 import { calendarToken } from "@/lib/calendar";
 import { courseType } from "@/content/course-types";
 import type { Marking, QuestionLevel } from "@/lib/types";
+import { nextReview, recordStudyDay } from "@/lib/learning";
+import { CARD_GRADES, HOMEWORK_KINDS, LEARNING_MESSAGES, type CardGrade, type HomeworkKind } from "@/content/learning";
 
 // Every action checks who is signed in and their role. Server actions are
 // reachable by direct POST, so page-level checks are not enough.
@@ -53,6 +55,7 @@ export async function submitAnswer(fd: FormData) {
     .prepare("INSERT INTO submissions (question_id, user_id, answer) VALUES (?, ?, ?)")
     .run(questionId, user.id, answer);
   const id = Number(lastInsertRowid);
+  recordStudyDay(user.id);
   // Mark in the background so the student is not kept waiting.
   after(() => runMarking(id).catch((e) => console.error("AI marking failed", id, e)));
   redirect(`/student/submissions/${id}`);
@@ -702,6 +705,7 @@ export async function submitMockAttempt(fd: FormData) {
   const attempt = await getAttempt(attemptId, user.id);
   if (!attempt) throw new Error("Attempt not found");
   if (attempt.submitted_at) redirect(`/student/mocks/attempts/${attemptId}`);
+  recordStudyDay(user.id);
   const p = await getMockPaper(attempt.paper_id, { forTutor: true });
   if (!p) throw new Error("Paper not found");
 
@@ -1129,6 +1133,7 @@ export async function submitQuiz(fd: FormData) {
   const r = d.prepare("INSERT INTO quiz_attempts (quiz_id, user_id, answers, score, total) VALUES (?, ?, ?, ?, ?)").run(
     quizId, user.id, JSON.stringify(answers), score, questions.length,
   );
+  recordStudyDay(user.id);
   redirect(`/student/quizzes/${quizId}?attempt=${Number(r.lastInsertRowid)}`);
 }
 
@@ -1225,9 +1230,12 @@ export async function toggleTopicDone(fd: FormData) {
   const topicId = intField(fd, "topic_id");
   assertAccess(user, { topicId });
   const d = getDb();
-  if (fd.get("done") === "1") d.prepare("INSERT OR IGNORE INTO study_done (user_id, topic_id) VALUES (?, ?)").run(user.id, topicId);
-  else d.prepare("DELETE FROM study_done WHERE user_id = ? AND topic_id = ?").run(user.id, topicId);
+  if (fd.get("done") === "1") {
+    d.prepare("INSERT OR IGNORE INTO study_done (user_id, topic_id) VALUES (?, ?)").run(user.id, topicId);
+    recordStudyDay(user.id);
+  } else d.prepare("DELETE FROM study_done WHERE user_id = ? AND topic_id = ?").run(user.id, topicId);
   revalidatePath("/student/plan");
+  revalidatePath("/student/homework");
 }
 
 /** The course exam date, the default for every learner's study plan. */
@@ -1279,4 +1287,238 @@ export async function renewCalendarLink() {
   calendarToken(user.id, true);
   revalidatePath("/student/classes");
   revalidatePath("/tutor/classrooms");
+}
+
+// ---------- Flashcards ----------
+
+/** Add one card, or many pasted as "front | back" (or tab separated), one per line. */
+export async function addFlashcards(fd: FormData) {
+  const user = await requireUser("tutor");
+  const courseId = intField(fd, "course_id");
+  assertAccess(user, { courseId });
+  const topicId = Number(fd.get("topic_id") || 0) || null;
+  if (topicId) {
+    assertAccess(user, { topicId });
+    const t = getDb().prepare("SELECT course_id FROM topics WHERE id = ?").get(topicId) as { course_id: number } | undefined;
+    if (t?.course_id !== courseId) throw new Error("Topic is not in this course");
+  }
+  const cards: { front: string; back: string }[] = [];
+  const front = String(fd.get("front") ?? "").trim();
+  const back = String(fd.get("back") ?? "").trim();
+  if (front || back) {
+    if (!front || !back) throw new Error("Write both sides of the card");
+    cards.push({ front, back });
+  }
+  for (const line of String(fd.get("bulk") ?? "").split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    const parts = line.includes("\t") ? line.split("\t") : line.split("|");
+    if (parts.length < 2 || !parts[0].trim() || !parts.slice(1).join("|").trim()) throw new Error(`Each line needs a front and a back: “${line.slice(0, 60)}”`);
+    cards.push({ front: parts[0].trim(), back: parts.slice(1).join("|").trim() });
+  }
+  if (cards.length === 0) throw new Error("Add at least one card");
+  if (cards.length > 300) throw new Error("Add at most 300 cards at a time");
+  if (cards.some((c) => c.front.length > 1000 || c.back.length > 3000)) throw new Error("A card is too long");
+  const ins = getDb().prepare("INSERT INTO flashcards (course_id, topic_id, front, back) VALUES (?, ?, ?, ?)");
+  for (const c of cards) ins.run(courseId, topicId, c.front, c.back);
+  revalidatePath("/tutor/cards");
+}
+
+export async function updateFlashcard(fd: FormData) {
+  const user = await requireUser("tutor");
+  const id = intField(fd, "card_id");
+  assertAccess(user, { cardId: id });
+  const d = getDb();
+  if (fd.get("action") === "delete") d.prepare("DELETE FROM flashcards WHERE id = ?").run(id);
+  else d.prepare("UPDATE flashcards SET front = ?, back = ? WHERE id = ?").run(textField(fd, "front", 1000), textField(fd, "back", 3000), id);
+  revalidatePath("/tutor/cards");
+}
+
+/** A learner's answer to "did you know it?": schedules the card's next review. */
+export async function reviewFlashcard(fd: FormData) {
+  const user = await requireUser("student");
+  const cardId = intField(fd, "card_id");
+  const grade = String(fd.get("grade")) as CardGrade;
+  if (!CARD_GRADES.some((g) => g.id === grade)) throw new Error("Invalid grade");
+  if (!studentCanStudyCard(user.id, cardId)) throw new Error("Not found");
+  const deck = String(fd.get("deck") ?? "all");
+  if (!/^(all|[tc]\d+)$/.test(deck)) throw new Error("Invalid deck");
+  const d = getDb();
+  const prev = d.prepare("SELECT box FROM flashcard_reviews WHERE user_id = ? AND card_id = ?").get(user.id, cardId) as { box: number } | undefined;
+  const { box, dueOn } = nextReview(prev?.box ?? 0, grade);
+  d.prepare(
+    `INSERT INTO flashcard_reviews (user_id, card_id, box, due_on, reps, lapses) VALUES (?, ?, ?, ?, 1, ?)
+     ON CONFLICT (user_id, card_id) DO UPDATE SET box = excluded.box, due_on = excluded.due_on, reps = reps + 1,
+       lapses = lapses + excluded.lapses, reviewed_at = datetime('now')`,
+  ).run(user.id, cardId, box, dueOn, grade === "again" ? 1 : 0);
+  recordStudyDay(user.id);
+  redirect(`/student/cards/study?deck=${deck}`);
+}
+
+// ---------- Streak goal and private notes ----------
+
+export async function saveWeeklyGoal(fd: FormData) {
+  const user = await requireUser("student");
+  const goal = Number(fd.get("weekly_goal"));
+  if (!Number.isInteger(goal) || goal < 1 || goal > 7) throw new Error("Choose 1 to 7 days");
+  getDb().prepare("UPDATE users SET weekly_goal = ? WHERE id = ?").run(goal, user.id);
+  revalidatePath("/student");
+  revalidatePath("/student/progress");
+}
+
+export async function saveTopicNote(fd: FormData) {
+  const user = await requireUser("student");
+  const topicId = intField(fd, "topic_id");
+  assertAccess(user, { topicId });
+  const d = getDb();
+  const t = d.prepare("SELECT status FROM topics WHERE id = ?").get(topicId) as { status: string } | undefined;
+  if (t?.status !== "published") throw new Error("Not found");
+  const body = String(fd.get("body") ?? "").trim();
+  if (body.length > 50000) throw new Error("Notes are too long");
+  if (!body) d.prepare("DELETE FROM topic_notes WHERE user_id = ? AND topic_id = ?").run(user.id, topicId);
+  else {
+    d.prepare(
+      `INSERT INTO topic_notes (user_id, topic_id, body) VALUES (?, ?, ?)
+       ON CONFLICT (user_id, topic_id) DO UPDATE SET body = excluded.body, updated_at = datetime('now')`,
+    ).run(user.id, topicId, body);
+    recordStudyDay(user.id);
+  }
+  revalidatePath(`/student/topics/${topicId}`);
+  revalidatePath("/student/notes");
+}
+
+// ---------- Homework ----------
+
+export async function createHomework(fd: FormData) {
+  const user = await requireUser("tutor");
+  const courseId = intField(fd, "course_id");
+  assertAccess(user, { courseId });
+  const d = getDb();
+  const [kind, refRaw] = String(fd.get("what") ?? "").split(":");
+  if (!(kind in HOMEWORK_KINDS)) throw new Error("Choose what to set");
+  const refId = kind === "task" ? null : Number(refRaw);
+  if (refId !== null && (!Number.isInteger(refId) || refId <= 0)) throw new Error("Choose what to set");
+  // The work must be in this course and visible to learners.
+  const ref =
+    kind === "quiz" ? d.prepare("SELECT title FROM quizzes WHERE id = ? AND course_id = ? AND status = 'published'").get(refId, courseId)
+    : kind === "topic" ? d.prepare("SELECT title FROM topics WHERE id = ? AND course_id = ? AND status = 'published'").get(refId, courseId)
+    : kind === "question" ? d.prepare(
+        "SELECT substr(q.prompt, 1, 80) AS title FROM questions q JOIN topics t ON t.id = q.topic_id WHERE q.id = ? AND t.course_id = ? AND t.status = 'published' AND q.status = 'approved'",
+      ).get(refId, courseId)
+    : { title: "" };
+  if (!ref) throw new Error("That item is not published in this course");
+  const classroomId = Number(fd.get("classroom_id") || 0) || null;
+  if (classroomId) {
+    const r = d.prepare("SELECT course_id FROM classrooms WHERE id = ?").get(classroomId) as { course_id: number } | undefined;
+    if (r?.course_id !== courseId) throw new Error("Classroom is not in this course");
+  }
+  const typed = String(fd.get("title") ?? "").trim().slice(0, 200);
+  const title = typed || (ref as { title: string }).title;
+  if (!title) throw new Error("Give the task a title");
+  const dueOn = isoDateField(fd, "due_on");
+  const instructions = String(fd.get("instructions") ?? "").trim().slice(0, 5000);
+  const r = d
+    .prepare("INSERT INTO assignments (course_id, classroom_id, kind, ref_id, title, instructions, due_on, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+    .run(courseId, classroomId, kind as HomeworkKind, refId, title, instructions, dueOn, user.id);
+  notify(learnersOf(courseId, classroomId), {
+    kind: "homework", ...LEARNING_MESSAGES.homeworkSet(title, dueOn), url: "/student/homework", key: `homework:${Number(r.lastInsertRowid)}`,
+  });
+  after(() => deliverPending().catch((e) => console.error("Reminder delivery failed", e)));
+  revalidatePath("/tutor/homework");
+}
+
+export async function deleteHomework(fd: FormData) {
+  const user = await requireUser("tutor");
+  const id = intField(fd, "assignment_id");
+  assertAccess(user, { assignmentId: id });
+  getDb().prepare("DELETE FROM assignments WHERE id = ?").run(id);
+  revalidatePath("/tutor/homework");
+}
+
+/** A learner ticks homework off (or un-ticks it). Reading homework also marks the notes studied. */
+export async function markHomeworkDone(fd: FormData) {
+  const user = await requireUser("student");
+  const id = intField(fd, "assignment_id");
+  if (!studentHasHomework(user.id, id)) throw new Error("Not found");
+  const d = getDb();
+  const a = d.prepare("SELECT kind, ref_id FROM assignments WHERE id = ?").get(id) as { kind: string; ref_id: number | null };
+  if (fd.get("done") === "1") {
+    d.prepare("INSERT OR IGNORE INTO assignment_done (assignment_id, user_id) VALUES (?, ?)").run(id, user.id);
+    if (a.kind === "topic" && a.ref_id) d.prepare("INSERT OR IGNORE INTO study_done (user_id, topic_id) VALUES (?, ?)").run(user.id, a.ref_id);
+    recordStudyDay(user.id);
+  } else d.prepare("DELETE FROM assignment_done WHERE assignment_id = ? AND user_id = ?").run(id, user.id);
+  revalidatePath("/student/homework");
+  revalidatePath("/student");
+}
+
+// ---------- Review my mistakes ----------
+
+export async function retryMistakes(fd: FormData) {
+  const user = await requireUser("student");
+  const d = getDb();
+  const ids = fd.getAll("question_id").map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, 50);
+  let tried = 0;
+  let fixed = 0;
+  const ins = d.prepare("INSERT INTO quiz_retries (user_id, question_id, chosen, correct) VALUES (?, ?, ?, ?)");
+  for (const qid of ids) {
+    const v = fd.get(`q_${qid}`);
+    if (v === null || v === "") continue;
+    const q = d.prepare("SELECT q.quiz_id, q.options, q.correct, z.status FROM quiz_questions q JOIN quizzes z ON z.id = q.quiz_id WHERE q.id = ?").get(qid) as
+      | { quiz_id: number; options: string; correct: number; status: string } | undefined;
+    if (!q || q.status !== "published" || !canAccess(user, { quizId: q.quiz_id })) throw new Error("Not found");
+    const chosen = Number(v);
+    if (!Number.isInteger(chosen) || chosen < 0 || chosen >= (JSON.parse(q.options) as string[]).length) throw new Error("Invalid answer");
+    ins.run(user.id, qid, chosen, chosen === q.correct ? 1 : 0);
+    tried++;
+    if (chosen === q.correct) fixed++;
+  }
+  if (tried) recordStudyDay(user.id);
+  redirect(`/student/mistakes?tried=${tried}&fixed=${fixed}`);
+}
+
+// ---------- Comment bank ----------
+
+export async function saveComment(fd: FormData) {
+  const user = await requireUser("tutor");
+  const body = textField(fd, "body", 1000);
+  const d = getDb();
+  const n = (d.prepare("SELECT COUNT(*) AS n FROM comment_bank WHERE user_id = ?").get(user.id) as { n: number }).n;
+  if (n >= 200) throw new Error("You can keep up to 200 comments. Delete some first.");
+  d.prepare("INSERT INTO comment_bank (user_id, body) VALUES (?, ?)").run(user.id, body);
+  revalidatePath("/tutor/submissions/[id]", "page");
+}
+
+export async function deleteComment(fd: FormData) {
+  const user = await requireUser("tutor");
+  const id = intField(fd, "comment_id");
+  getDb().prepare("DELETE FROM comment_bank WHERE id = ? AND user_id = ?").run(id, user.id);
+  revalidatePath("/tutor/submissions/[id]", "page");
+}
+
+// ---------- Class recap ----------
+
+/** What was covered in class, shown to the classroom's learners; optionally set as homework too. */
+export async function saveSessionRecap(fd: FormData) {
+  const user = await requireUser("tutor");
+  const id = intField(fd, "session_id");
+  assertAccess(user, { sessionId: id });
+  const d = getDb();
+  const s = d
+    .prepare("SELECT s.recap_at, s.classroom_id, r.course_id, r.name FROM class_sessions s JOIN classrooms r ON r.id = s.classroom_id WHERE s.id = ?")
+    .get(id) as { recap_at: string | null; classroom_id: number; course_id: number; name: string };
+  const recap = String(fd.get("recap") ?? "").trim();
+  if (recap.length > 20000) throw new Error("Class notes are too long");
+  d.prepare("UPDATE class_sessions SET recap = ?, recap_at = COALESCE(recap_at, CASE WHEN ? <> '' THEN datetime('now') END) WHERE id = ?").run(recap || null, recap, id);
+  const learners = learnersOf(s.course_id, s.classroom_id);
+  if (recap && !s.recap_at) notify(learners, { kind: "class", ...LEARNING_MESSAGES.classRecap(s.name), url: "/student/classes", key: `recap:${id}` });
+  const homework = String(fd.get("homework") ?? "").trim().slice(0, 200);
+  if (homework) {
+    const dueOn = isoDateField(fd, "due_on");
+    const r = d
+      .prepare("INSERT INTO assignments (course_id, classroom_id, kind, ref_id, title, instructions, due_on, created_by) VALUES (?, ?, 'task', NULL, ?, '', ?, ?)")
+      .run(s.course_id, s.classroom_id, homework, dueOn, user.id);
+    notify(learners, { kind: "homework", ...LEARNING_MESSAGES.homeworkSet(homework, dueOn), url: "/student/homework", key: `homework:${Number(r.lastInsertRowid)}` });
+  }
+  after(() => deliverPending().catch((e) => console.error("Reminder delivery failed", e)));
+  revalidatePath(`/tutor/sessions/${id}`);
+  redirect(`/tutor/sessions/${id}?saved=recap`);
 }

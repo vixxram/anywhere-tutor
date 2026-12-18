@@ -3,7 +3,7 @@
 // Bump the version whenever the text changes: users must accept the new version.
 
 export const LEGAL_VERSIONS = {
-  privacy: "2026-12-draft-4",
+  privacy: "2026-12-draft-5",
   terms: "2026-12-draft-4",
 } as const;
 
@@ -26,7 +26,8 @@ NuLekol is operated by [legal name of the business], [registered address], Mauri
 ## 2. What we collect
 
 - **Account details:** your name, email address and a securely hashed password.
-- **Study activity:** the answers you submit, your tutor's feedback, your questions to the study helper, and your progress.
+- **Study activity:** the answers you submit, your tutor's feedback, your questions to the study helper, your quiz and flashcard results, the homework you complete, the days you study (for your study streak), and your progress.
+- **Your private notes:** notes you write on a topic. Your tutor and other students cannot see them.
 - **Enrolment and billing details:** the course you are enrolled in, your instalment schedule, payments and receipts. Online payments are handled by our payment provider, [Peach Payments]; you enter your card or wallet details on their page and we never see or store them.
 - **Class attendance:** whether you attended each live class, as recorded by your tutor or when you join a class from the platform.
 - **Contact for reminders:** if you choose, your mobile number, so we can send class, fee and course reminders by WhatsApp. Email reminders go to your account email; you can turn either off in the app at any time.

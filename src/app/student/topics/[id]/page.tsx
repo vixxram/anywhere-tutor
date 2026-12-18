@@ -2,7 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card, LevelBadge, Markdown, PageTitle } from "@/components/ui";
 import { StudyHelper } from "./study-helper";
-import { getTopic, listMaterialsForStudent } from "@/lib/data";
+import { getTopic, getTopicNote, listMaterialsForStudent, studentDecks } from "@/lib/data";
+import { SubmitButton } from "@/components/submit-button";
+import { saveTopicNote } from "@/app/actions";
+import { Icon } from "@/components/icons";
+import { formatWhen } from "@/lib/time";
 import { MaterialList } from "@/components/materials";
 import { requireUser } from "@/lib/auth";
 import { canAccess } from "@/lib/scope";
@@ -17,7 +21,8 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
   if (!data) notFound();
   const ct = courseType(data.topic.course_type);
   const { topic, subtopics, authorities, questions, recordings } = data;
-  const materials = await listMaterialsForStudent(user.id, { topicId: topic.id });
+  const [materials, note, decks] = await Promise.all([listMaterialsForStudent(user.id, { topicId: topic.id }), getTopicNote(user.id, topic.id), studentDecks(user.id)]);
+  const deck = decks.find((d) => d.topic_id === topic.id);
   return (
     <div className="space-y-8">
       <PageTitle eyebrow={topic.course} title={topic.title} back={{ href: "/student", label: data.topic.course_title }} />
@@ -79,6 +84,30 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
         </div>
 
         <aside className="space-y-6">
+          {deck && (
+            <Link href={`/student/cards/study?deck=${deck.key}`} className="block">
+              <Card className="flex items-center gap-3 hover:border-brand-200">
+                <span className="rounded-lg bg-brand-50 p-2 text-brand-700"><Icon name="cards" className="h-5 w-5" /></span>
+                <span className="flex-1 text-sm">
+                  <span className="block font-semibold">Flashcards</span>
+                  <span className="text-ink-500">{deck.total} cards · {deck.due + deck.fresh > 0 ? `${deck.due + deck.fresh} to study now` : "all done for today"}</span>
+                </span>
+                <Icon name="arrow" className="h-4 w-4 text-ink-400" />
+              </Card>
+            </Link>
+          )}
+          <Card>
+            <h2 id="my-notes" className="scroll-mt-24 font-semibold">My notes</h2>
+            <p className="mt-1 text-xs text-ink-500">Private: only you can see these.</p>
+            <form action={saveTopicNote} className="mt-3 space-y-2">
+              <input type="hidden" name="topic_id" value={topic.id} />
+              <textarea name="body" rows={6} maxLength={50000} defaultValue={note?.body ?? ""} placeholder="Key points, things to ask your tutor, memory tricks…" className="w-full rounded-lg border border-ink-200 p-2 text-sm" />
+              <div className="flex items-center gap-3">
+                <SubmitButton pending="Saving..." variant="secondary">Save notes</SubmitButton>
+                {note && <span className="text-xs text-ink-400">Saved {formatWhen(`${note.updated_at.replace(" ", "T")}Z`)}</span>}
+              </div>
+            </form>
+          </Card>
           <StudyHelper topicId={topic.id} tutorWord={ct.terms.tutor} />
           <Card>
             <h2 className="font-semibold">{ct.sourcesLabel} ({authorities.length})</h2>

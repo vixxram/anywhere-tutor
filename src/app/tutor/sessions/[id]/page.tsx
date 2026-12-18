@@ -1,11 +1,11 @@
 import { notFound } from "next/navigation";
 import { Card, PageTitle } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
-import { saveRegister } from "@/app/actions";
+import { saveRegister, saveSessionRecap } from "@/app/actions";
 import { getSession, sessionRegister } from "@/lib/data";
 import { requireUser } from "@/lib/auth";
 import { canAccess } from "@/lib/scope";
-import { formatWhen } from "@/lib/time";
+import { formatWhen, localToday } from "@/lib/time";
 import { courseType } from "@/content/course-types";
 import { BRAND } from "@/content/brand";
 
@@ -26,13 +26,15 @@ export default async function Register({ params, searchParams }: PageProps<"/tut
   if (!s) notFound();
   const rows = await sessionRegister(id);
   const ct = courseType(s.course_type);
-  const saved = (await searchParams).saved === "1";
+  const savedParam = (await searchParams).saved;
+  const saved = savedParam === "1";
 
   return (
     <div className="space-y-6">
       <PageTitle eyebrow={`${s.course_title} · ${s.classroom_name}`} title={`Register: ${formatWhen(s.starts_at)}`} back={{ href: `/tutor/classrooms/${s.classroom_id}`, label: s.classroom_name }} />
       {s.title && <p className="-mt-4 text-sm text-slate-600">{s.title}</p>}
       {saved && <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Register saved.</p>}
+      {savedParam === "recap" && <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Class notes saved and shared with the class.</p>}
       <p className="text-sm text-slate-600">
         Fees stay due whether or not a {ct.terms.learner} attends. “Joined from app” means they opened the live class link from {BRAND.name} during the class.
       </p>
@@ -66,6 +68,25 @@ export default async function Register({ params, searchParams }: PageProps<"/tut
           <SubmitButton pending="Saving...">Save register</SubmitButton>
         </form>
       )}
+      <Card>
+        <h2 className="font-semibold">Class notes</h2>
+        <p className="mt-1 text-sm text-ink-600">
+          What you covered and what to revise. {ct.terms.learners[0].toUpperCase() + ct.terms.learners.slice(1)} in this classroom see it under their past classes, and get a reminder the first time you save it.
+        </p>
+        <form action={saveSessionRecap} className="mt-3 space-y-3">
+          <input type="hidden" name="session_id" value={id} />
+          <textarea name="recap" rows={6} maxLength={20000} defaultValue={s.recap ?? ""} placeholder={"Covered today:\n- ...\nRevise before next class:\n- ..."} className="w-full rounded-lg border border-ink-200 p-2 text-sm" />
+          <div className="grid gap-3 sm:grid-cols-[1fr_180px]">
+            <label className="block text-sm font-medium">Also set homework (optional)
+              <input name="homework" maxLength={200} placeholder="e.g. Answer questions 1 to 3 on page 42" className="mt-1 w-full rounded-lg border border-ink-200 p-2 text-sm font-normal" />
+            </label>
+            <label className="block text-sm font-medium">Due
+              <input name="due_on" type="date" min={localToday()} className="mt-1 w-full rounded-lg border border-ink-200 p-2 text-sm font-normal" />
+            </label>
+          </div>
+          <SubmitButton pending="Saving...">Save class notes</SubmitButton>
+        </form>
+      </Card>
     </div>
   );
 }
