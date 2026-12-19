@@ -4,7 +4,7 @@ import { getDb } from "./db";
 import { hashPassword } from "./password";
 import { recordConsents } from "./auth";
 import { localToday } from "./time";
-import { stageForGrade, type SubjectId } from "@/content/homeschool/index";
+import { lessonsFor, stageForGrade, YEAR_PLANS, type SubjectId } from "@/content/homeschool/index";
 import { HOME_SCHOOL_RULES, SUBJECTS } from "@/content/homeschool";
 
 // Home schooling: a parent makes and runs their children's accounts, installs the
@@ -76,7 +76,7 @@ export function familyCourses(parentId: number): FamilyCourse[] {
 
 /**
  * Start a subject for a child: a course of its own, run by the parent, with every
- * lesson of the child's stage published, its quiz, written question and flashcards.
+ * lesson of the child's year plan published, its quiz, written question and flashcards.
  * Returns the course id, or the existing one if the child already has the subject.
  */
 export function installSubject(parentId: number, childId: number, childName: string, grade: number, subjectId: SubjectId): number {
@@ -102,27 +102,96 @@ export function installSubject(parentId: number, childId: number, childName: str
         .lastInsertRowid,
     );
     d.prepare("INSERT INTO enrolments (user_id, course_id) VALUES (?, ?)").run(childId, courseId);
-    const topic = d.prepare("INSERT INTO topics (course_id, slug, course, title, summary, status) VALUES (?, ?, ?, ?, ?, 'published')");
-    const sub = d.prepare("INSERT INTO subtopics (topic_id, position, title, body) VALUES (?, ?, ?, ?)");
-    const fact = d.prepare("INSERT INTO authorities (topic_id, kind, name, citation, note) VALUES (?, 'source', ?, '', ?)");
-    const question = d.prepare("INSERT INTO questions (topic_id, level, prompt, outline, status, source) VALUES (?, 'exam', ?, ?, 'approved', 'tutor')");
-    const quiz = d.prepare("INSERT INTO quizzes (course_id, topic_id, title, description, status) VALUES (?, ?, ?, ?, 'published')");
-    const quizQ = d.prepare("INSERT INTO quiz_questions (quiz_id, position, prompt, options, correct, explanation) VALUES (?, ?, ?, ?, ?, ?)");
-    const card = d.prepare("INSERT INTO flashcards (course_id, topic_id, front, back) VALUES (?, ?, ?, ?)");
-    for (const l of subject.lessons) {
-      const topicId = Number(topic.run(courseId, `hs-${courseId}-${l.id}`, name, l.title, l.summary).lastInsertRowid);
-      l.sections.forEach((s, i) => sub.run(topicId, i + 1, s.title, s.body));
-      for (const f of l.facts) fact.run(topicId, f.name, f.note);
-      question.run(topicId, l.written.prompt, l.written.outline);
-      const quizId = Number(quiz.run(courseId, topicId, `${l.title}: quick quiz`, `Grade ${l.grade} · ${l.quiz.length} questions`).lastInsertRowid);
-      l.quiz.forEach((q, i) => quizQ.run(quizId, i + 1, q.q, JSON.stringify(q.options), q.answer, q.why));
-      for (const [front, back] of l.cards) card.run(courseId, topicId, front, back);
-    }
+    addMissingLessons(courseId, grade, subjectId);
+    d.prepare("UPDATE courses SET programme_size = ? WHERE id = ?").run(PROGRAMME_SIZE, courseId);
     d.exec("COMMIT");
     return courseId;
   } catch (e) {
     d.exec("ROLLBACK");
     throw e;
+  }
+}
+
+/**
+ * Put every lesson of the year plan that a family course does not have yet into it,
+ * and keep each lesson's term and place in the year up to date. Lessons are matched
+ * by their programme id (in the topic slug), so a child's work is never touched.
+ * Returns how many lessons were added. Call inside a transaction.
+ */
+function addMissingLessons(courseId: number, grade: number, subjectId: SubjectId): number {
+  const d = getDb();
+  const name = SUBJECTS[subjectId].name;
+  const have = new Map(
+    (d.prepare("SELECT id, slug FROM topics WHERE course_id = ?").all(courseId) as { id: number; slug: string }[]).map((r) => [r.slug, r.id]),
+  );
+  const topic = d.prepare("INSERT INTO topics (course_id, slug, course, title, summary, status, term, position) VALUES (?, ?, ?, ?, ?, 'published', ?, ?)");
+  const place = d.prepare("UPDATE topics SET term = ?, position = ? WHERE id = ?");
+  const sub = d.prepare("INSERT INTO subtopics (topic_id, position, title, body) VALUES (?, ?, ?, ?)");
+  const fact = d.prepare("INSERT INTO authorities (topic_id, kind, name, citation, note) VALUES (?, 'source', ?, '', ?)");
+  const question = d.prepare("INSERT INTO questions (topic_id, level, prompt, outline, status, source) VALUES (?, 'exam', ?, ?, 'approved', 'tutor')");
+  const quiz = d.prepare("INSERT INTO quizzes (course_id, topic_id, title, description, status) VALUES (?, ?, ?, ?, 'published')");
+  const quizQ = d.prepare("INSERT INTO quiz_questions (quiz_id, position, prompt, options, correct, explanation) VALUES (?, ?, ?, ?, ?, ?)");
+  const card = d.prepare("INSERT INTO flashcards (course_id, topic_id, front, back) VALUES (?, ?, ?, ?)");
+  let added = 0;
+  for (const { lesson: l, term, position } of lessonsFor(grade, subjectId)) {
+    const slug = `hs-${courseId}-${l.id}`;
+    const found = have.get(slug);
+    if (found) {
+      place.run(term, position, found);
+      continue;
+    }
+    const topicId = Number(topic.run(courseId, slug, name, l.title, l.summary, term, position).lastInsertRowid);
+    l.sections.forEach((s, i) => sub.run(topicId, i + 1, s.title, s.body));
+    for (const f of l.facts) fact.run(topicId, f.name, f.note);
+    question.run(topicId, l.written.prompt, l.written.outline);
+    const quizId = Number(quiz.run(courseId, topicId, `${l.title}: quick quiz`, `Grade ${l.grade} · ${l.quiz.length} questions`).lastInsertRowid);
+    l.quiz.forEach((q, i) => quizQ.run(quizId, i + 1, q.q, JSON.stringify(q.options), q.answer, q.why));
+    for (const [front, back] of l.cards) card.run(courseId, topicId, front, back);
+    added++;
+  }
+  return added;
+}
+
+/** How many lessons the programme has, so syncing runs only after the programme grows. */
+const PROGRAMME_SIZE = String(
+  Object.entries(YEAR_PLANS).reduce(
+    (n, [g, plan]) => n + Object.keys(plan).reduce((m, s) => m + lessonsFor(Number(g), s as SubjectId).length, 0),
+    0,
+  ),
+);
+const synced = new Set<number>();
+
+/**
+ * Bring a child's home school courses up to the current programme: new lessons appear
+ * in the year plan when they are written, without the parent doing anything. Runs at
+ * most once per child per server start; never throws, so learning is not blocked.
+ */
+export function syncChildLessons(childId: number) {
+  if (synced.has(childId)) return;
+  synced.add(childId);
+  const d = getDb();
+  try {
+    const courses = d
+      .prepare(
+        `SELECT c.id, c.grade, c.subject FROM courses c JOIN enrolments e ON e.course_id = c.id AND e.user_id = ?
+         WHERE c.course_type = 'homeschool' AND c.status = 'active' AND c.grade IS NOT NULL AND c.subject IS NOT NULL
+           AND COALESCE(c.programme_size, '') <> ?`,
+      )
+      .all(childId, PROGRAMME_SIZE) as { id: number; grade: number; subject: SubjectId }[];
+    for (const c of courses) {
+      d.exec("BEGIN");
+      try {
+        addMissingLessons(c.id, c.grade, c.subject);
+        d.prepare("UPDATE courses SET programme_size = ? WHERE id = ?").run(PROGRAMME_SIZE, c.id);
+        d.exec("COMMIT");
+      } catch (e) {
+        d.exec("ROLLBACK");
+        throw e;
+      }
+    }
+  } catch (e) {
+    synced.delete(childId);
+    console.error("Could not sync home school lessons", e);
   }
 }
 

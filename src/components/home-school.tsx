@@ -6,7 +6,7 @@ import { HOME_SCHOOL_RULES, HOME_SCHOOL_TEXT } from "@/content/homeschool";
 
 const input = "mt-1 block w-full rounded-lg border border-ink-200 bg-white p-2 text-sm";
 
-export type StageOption = { grades: number[]; name: string; ages: string; subjects: { id: string; name: string; lessons: number }[] };
+export type StageOption = { grades: number[]; name: string; ages: string; subjects: { id: string; name: string; lessons: Record<number, number> }[] };
 
 function ageOn(birth: string): number | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birth);
@@ -17,7 +17,7 @@ function ageOn(birth: string): number | null {
 }
 
 /** Subject tick boxes for a grade's stage. */
-export function SubjectPicker({ stage, taken = [] }: { stage: StageOption | undefined; taken?: string[] }) {
+export function SubjectPicker({ stage, grade, taken = [] }: { stage: StageOption | undefined; grade: number; taken?: string[] }) {
   if (!stage) return <p className="text-sm text-ink-500">Pick a grade first.</p>;
   return (
     <fieldset>
@@ -29,7 +29,7 @@ export function SubjectPicker({ stage, taken = [] }: { stage: StageOption | unde
             <label key={s.id} className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-sm ${has ? "border-ink-100 bg-ink-50 text-ink-400" : "border-ink-200 bg-white"}`}>
               <input type="checkbox" name="subjects" value={s.id} defaultChecked={!has} disabled={has} />
               <span className="flex-1 font-medium">{s.name}</span>
-              <span className="text-xs text-ink-400">{has ? "started" : `${s.lessons} lessons`}</span>
+              <span className="text-xs text-ink-400">{has ? "started" : `${s.lessons[grade] ?? 0} lessons this year`}</span>
             </label>
           );
         })}
@@ -83,7 +83,7 @@ function ChildFields({ stages, state, action }: { stages: StageOption[]; state: 
           <p className="self-end rounded-lg bg-sun-50 p-3 text-sm text-sun-900">{HOME_SCHOOL_TEXT.underAloneAge(HOME_SCHOOL_RULES.aloneFromAge)}</p>
         )}
       </div>
-      <SubjectPicker stage={stage} />
+      <SubjectPicker stage={stage} grade={grade} />
       <SubmitButton pending="Setting up lessons...">{HOME_SCHOOL_TEXT.addChild}</SubmitButton>
     </form>
   );

@@ -59,6 +59,9 @@ export const KID_TEXT = {
   starsTitle: "My stars",
   starsIntro: "You earn a star for every quiz answer you get right, and three for every lesson you finish.",
   ideas: "Ideas to ask",
+  swipeHint: "👆 Swipe left or right to turn the page.",
+  term: (n: number) => `Term ${n}`,
+  termMonths: { 1: "January to April", 2: "May to July", 3: "August to November" } as Record<number, string>,
   ideaFor: (lesson: string) => `Can you explain "${lesson}" in a simple way?`,
   ideaExtra: ["Can you give me an easy example?", "Why is this important?"],
 };
@@ -75,6 +78,12 @@ export const HOME_SCHOOL_RULES = {
 
 export const HOME_SCHOOL_TEXT = {
   title: "Home school",
+  yearPlanLink: (g: number) => `Grade ${g} year plan`,
+  yearPlanTitle: (g: number) => `Grade ${g}: the school year`,
+  yearPlanIntro:
+    "Twelve units per subject across the three school terms, about one unit every three weeks. Each unit has lesson notes, a quiz, flashcards and a written question you check. Units marked “coming soon” are added to your child's lessons automatically once they are ready.",
+  ready: "Ready",
+  comingSoon: "Coming soon",
   landingEyebrow: "For parents",
   landingTitle: "Teach your children at home, Grade 6 to Grade 13",
   landingText:

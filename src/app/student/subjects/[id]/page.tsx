@@ -29,8 +29,15 @@ export default async function KidSubject({ params }: PageProps<"/student/subject
         <span className="absolute bottom-6 left-[34px] top-6 w-1 rounded bg-ink-100" aria-hidden />
         {s.lessons.map((l, i) => {
           const isNext = l.id === nextId;
+          const newTerm = l.term != null && l.term !== s.lessons[i - 1]?.term;
           return (
             <li key={l.id} className="relative">
+              {newTerm && (
+                <p className={`relative z-10 mb-3 ml-1 inline-flex items-baseline gap-2 rounded-full bg-white px-4 py-1.5 shadow-sm ring-1 ring-ink-100 ${i > 0 ? "mt-4" : ""}`}>
+                  <span className={`font-extrabold ${st.text}`}>{KID_TEXT.term(l.term!)}</span>
+                  <span className="text-sm text-ink-500">{KID_TEXT.termMonths[l.term!]}</span>
+                </p>
+              )}
               <Link href={`/student/topics/${l.id}`} className={`flex items-center gap-4 rounded-3xl bg-white p-4 shadow-sm ring-1 transition hover:shadow-md ${isNext ? `ring-2 ${st.ring}` : "ring-ink-100"}`}>
                 <span className={`relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-xl font-extrabold ${
                   l.done ? "bg-emerald-400 text-white" : isNext ? `bg-gradient-to-br ${st.gradient} text-white shadow-md` : "bg-ink-100 text-ink-500"}`}>

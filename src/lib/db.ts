@@ -604,6 +604,11 @@ function migrate(d: DatabaseSync) {
   addColumn("courses", "family_id", "family_id INTEGER");
   addColumn("courses", "grade", "grade INTEGER");
   addColumn("courses", "subject", "subject TEXT");
+  // Home school year plan: a lesson's term (1 to 3) and its place in the year.
+  addColumn("topics", "term", "term INTEGER");
+  addColumn("topics", "position", "position INTEGER");
+  // Which size of the programme a family course was last filled from (see syncChildLessons).
+  addColumn("courses", "programme_size", "programme_size TEXT");
   d.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_family_code ON users (family_code COLLATE NOCASE) WHERE family_code IS NOT NULL");
 }
 

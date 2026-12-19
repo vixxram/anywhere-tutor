@@ -7,8 +7,8 @@ import { addHomeSubjects, learnTogether } from "@/app/homeschool-actions";
 import { familySubmissions } from "@/lib/data";
 import { requireUser } from "@/lib/auth";
 import { managedChildren } from "@/lib/scope";
-import { ageFrom, familyCourses, mustLearnWithParent } from "@/lib/homeschool";
-import { STAGES, stageForGrade } from "@/content/homeschool/index";
+import { ageFrom, familyCourses, mustLearnWithParent, syncChildLessons } from "@/lib/homeschool";
+import { lessonsFor, STAGES, stageForGrade, YEAR_PLANS } from "@/content/homeschool/index";
 import { HOME_SCHOOL_RULES, HOME_SCHOOL_TEXT, SUBJECTS } from "@/content/homeschool";
 import { connection } from "next/server";
 
@@ -18,13 +18,15 @@ export default async function HomeSchoolPage() {
   const user = await requireUser("parent");
   await connection();
   const children = managedChildren(user.id);
+  // New lessons in the programme reach children who started before they were written.
+  for (const c of children) syncChildLessons(c.id);
   const courses = familyCourses(user.id);
   const toCheck = (await familySubmissions(user.id)).filter((s) => s.status !== "released").length;
   const stages: StageOption[] = STAGES.map((s) => ({
     grades: s.grades,
     name: s.name,
     ages: s.ages,
-    subjects: s.subjects.map((x) => ({ id: x.id, name: SUBJECTS[x.id].name, lessons: x.lessons.length })),
+    subjects: s.subjects.map((x) => ({ id: x.id, name: SUBJECTS[x.id].name, lessons: Object.fromEntries(s.grades.map((g) => [g, lessonsFor(g, x.id).length])) })),
   }));
 
   return (
@@ -73,10 +75,10 @@ export default async function HomeSchoolPage() {
               ) : (
                 <div className="flex flex-wrap gap-2">
                   {mine.map((x) => (
-                    <span key={x.id} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${SUBJECTS[x.subject]?.colour ?? "bg-ink-50"}`}>
+                    <Link key={x.id} href={`/parent/school/plan?grade=${x.grade}#${x.subject}`} className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold hover:opacity-80 ${SUBJECTS[x.subject]?.colour ?? "bg-ink-50"}`}>
                       <Icon name={SUBJECTS[x.subject]?.icon ?? "book"} className="h-3.5 w-3.5" />
                       {SUBJECTS[x.subject]?.name ?? x.title} · Grade {x.grade}
-                    </span>
+                    </Link>
                   ))}
                 </div>
               )}
@@ -85,7 +87,7 @@ export default async function HomeSchoolPage() {
                 <form action={addHomeSubjects} className="space-y-3 border-t border-ink-100 p-4">
                   <input type="hidden" name="child_id" value={c.id} />
                   <input type="hidden" name="grade" value={grade} />
-                  <SubjectPicker stage={option} taken={mine.filter((x) => x.grade === grade).map((x) => x.subject)} />
+                  <SubjectPicker stage={option} grade={grade} taken={mine.filter((x) => x.grade === grade).map((x) => x.subject)} />
                   <SubmitButton pending="Adding...">Add subjects</SubmitButton>
                 </form>
               </details>
@@ -117,14 +119,16 @@ export default async function HomeSchoolPage() {
               <p className="mt-1 font-semibold">{s.name}</p>
               <p className="mt-1 text-sm text-ink-600">{s.intro}</p>
               <p className="mt-2 text-xs text-ink-500">Leads to: {s.milestone}</p>
-              <ul className="mt-3 space-y-1 text-sm">
-                {s.subjects.map((x) => (
-                  <li key={x.id} className="flex justify-between gap-2">
-                    <span>{SUBJECTS[x.id].name}</span>
-                    <span className="text-ink-400">{x.lessons.length} lessons</span>
+              <ul className="mt-3 flex flex-wrap gap-2 text-sm">
+                {s.grades.filter((g) => YEAR_PLANS[g]).map((g) => (
+                  <li key={g}>
+                    <Link href={`/parent/school/plan?grade=${g}`} className="inline-block rounded-lg border border-ink-200 px-3 py-1.5 font-semibold text-brand-700 hover:bg-brand-50">
+                      {HOME_SCHOOL_TEXT.yearPlanLink(g)}
+                    </Link>
                   </li>
                 ))}
               </ul>
+              <p className="mt-2 text-xs text-ink-500">{s.subjects.map((x) => SUBJECTS[x.id].name).join(" · ")}</p>
             </Card>
           ))}
         </div>

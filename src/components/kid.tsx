@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { saveKidQuiz } from "@/app/homeschool-actions";
 import { toggleTopicDone } from "@/app/actions";
 import { Markdown } from "./ui";
@@ -39,8 +39,22 @@ export function KidLesson({
   const [at, setAt] = useState(0);
   const step = steps[at];
   const go = (n: number) => {
-    setAt(n);
+    setAt(Math.max(0, Math.min(steps.length - 1, n)));
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  // On tablets and phones a reading page can be turned with a swipe, like a book.
+  // Only on reading steps, so a swipe never throws away quiz answers.
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const onTouchStart = (e: React.TouchEvent) => {
+    touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const t0 = touch.current;
+    touch.current = null;
+    if (!t0 || step.kind !== "read") return;
+    const dx = e.changedTouches[0].clientX - t0.x;
+    const dy = e.changedTouches[0].clientY - t0.y;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy)) go(dx < 0 ? at + 1 : at - 1);
   };
 
   return (
@@ -54,7 +68,7 @@ export function KidLesson({
               onClick={() => go(i)}
               aria-current={i === at ? "step" : undefined}
               aria-label={`${KID_TEXT.step(i + 1, steps.length)}: ${s.title}`}
-              className={`flex h-9 min-w-9 items-center justify-center rounded-full px-2 text-sm font-bold transition ${
+              className={`flex h-11 min-w-11 items-center justify-center rounded-full px-2 text-sm font-bold transition md:h-12 md:min-w-12 md:text-base ${
                 i === at ? `bg-gradient-to-br ${style.gradient} text-white shadow-md scale-110` : i < at ? "bg-emerald-400 text-white" : "bg-white text-ink-400 ring-1 ring-ink-200"
               }`}
             >
@@ -63,12 +77,13 @@ export function KidLesson({
           </li>
         ))}
       </ol>
+      {step.kind === "read" && <p className="hidden text-sm font-semibold text-ink-400 pointer-coarse:block">{KID_TEXT.swipeHint}</p>}
 
-      <section className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-ink-100 sm:p-8">
+      <section onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-ink-100 sm:p-8 md:p-10">
         <p className={`text-xs font-bold uppercase tracking-wider ${style.text}`}>{KID_TEXT.step(at + 1, steps.length)}</p>
-        <h2 className="mt-1 text-2xl font-extrabold tracking-tight">{step.title}</h2>
+        <h2 className="mt-1 text-2xl font-extrabold tracking-tight md:text-3xl">{step.title}</h2>
         <div className="mt-4">
-          {step.kind === "read" && <div className="kid-prose text-[17px] leading-relaxed"><Markdown>{step.body}</Markdown></div>}
+          {step.kind === "read" && <div className="kid-prose text-[17px] leading-relaxed md:text-[19px]"><Markdown>{step.body}</Markdown></div>}
           {step.kind === "quiz" && quiz && <KidQuiz quizId={quiz.id} questions={quiz.questions} style={style} onDone={() => undefined} />}
           {step.kind === "cards" && <FlipCards cards={cards} style={style} />}
           {step.kind === "finish" && (
@@ -169,7 +184,7 @@ export function KidQuiz({ quizId, questions, style, onDone }: { quizId: number; 
           const state = picked === null ? OPTION_COLOURS[i % 4] : i === q.correct ? "bg-emerald-400 text-white ring-4 ring-emerald-200" : i === picked ? "bg-rose-400 text-white" : "bg-ink-50 opacity-60";
           return (
             <button key={i} type="button" data-option onClick={() => pick(i)} disabled={picked !== null}
-              className={`flex items-center gap-3 rounded-2xl px-4 py-4 text-left text-[17px] font-semibold transition ${state} ${picked === null ? "active:scale-95" : ""}`}>
+              className={`flex min-h-16 items-center gap-3 rounded-2xl px-4 py-4 text-left text-[17px] font-semibold transition md:px-5 md:py-5 md:text-lg ${state} ${picked === null ? "active:scale-95" : ""}`}>
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/80 text-sm font-extrabold text-ink-700">{LETTERS[i]}</span>
               <span>{o}</span>
             </button>
@@ -195,7 +210,7 @@ export function FlipCards({ cards, style }: { cards: { id: number; front: string
   return (
     <div>
       <p className="text-sm font-semibold text-ink-500">{KID_TEXT.cardsIntro}</p>
-      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map((c) => {
           const f = flipped[c.id];
           return (
