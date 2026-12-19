@@ -4,7 +4,7 @@
 
 import type { QuestionLevel } from "@/lib/types";
 
-export type CourseTypeId = "bar_exam" | "school" | "language" | "professional";
+export type CourseTypeId = "bar_exam" | "school" | "language" | "professional" | "homeschool";
 
 export interface CourseType {
   id: CourseTypeId;
@@ -139,9 +139,34 @@ export const COURSE_TYPES: Record<CourseTypeId, CourseType> = {
     mockDefaults: { durationMinutes: 180, answersRequired: 4, instructions: "Section A: all questions. Section B: answer the questions set. Show all workings." },
     importContext: "a professional-exam tutor's study notes. Keep every standard, rule, figure and worked example exactly as written; never change a number.",
   },
+  homeschool: {
+    id: "homeschool",
+    name: "Home school",
+    description: "Children from Grade 6 to Grade 13 taught at home by a parent, with the ready-made programme for their grade.",
+    audience: "Parents teaching their children at home",
+    terms: { learner: "child", learners: "children", tutor: "parent", topic: "lesson", topics: "lessons" },
+    levels: { recall: "Quick check", scenario: "Practice", exam: "Written answer" },
+    examGuidance: "Take your time. Show your working or explain your reasons in full sentences, then check your answer.",
+    markHint: "Mark out of 100, or leave it blank and just give feedback.",
+    gradeFormat: "e.g. 'Very good (8/10)', 'Getting there (5/10)'",
+    aiContext:
+      "You support a parent who teaches their own child at home, following the Mauritian school programme. The parent is not necessarily a trained teacher: be clear, practical and encouraging, and explain what to praise and what to practise next.",
+    accuracyRules: [
+      "Use only the lesson library below for facts, definitions, formulas and methods. Do not bring in material from outside the lesson.",
+      'Never invent a formula, figure, date or definition. If something is not covered by the library, say "not covered in the lesson" instead of guessing.',
+      "Check every calculation step by step before you rely on it.",
+      "Everything you write may be read by a child: keep it kind, simple and suitable for children.",
+    ],
+    markingFocus: "Credit method and reasoning as well as the final answer. Name the exact step where the child went wrong, and suggest one thing to practise next. Keep comments short and kind.",
+    citationCheck: false,
+    sourcesLabel: "Key facts",
+    mockDefaults: { durationMinutes: 60, answersRequired: 3, instructions: "Answer THREE questions. Show all your working." },
+    importContext: "a parent's lesson notes for their child. Keep definitions, formulas and examples exactly as written.",
+  },
 };
 
-export const COURSE_TYPE_LIST = Object.values(COURSE_TYPES);
+/** Kinds of course a tutor runs. Home school courses are made by parents, not from this list. */
+export const COURSE_TYPE_LIST = Object.values(COURSE_TYPES).filter((t) => t.id !== "homeschool");
 
 export function courseType(id: string | null | undefined): CourseType {
   return COURSE_TYPES[(id ?? "bar_exam") as CourseTypeId] ?? COURSE_TYPES.bar_exam;

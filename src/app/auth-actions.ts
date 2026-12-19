@@ -9,6 +9,7 @@ import { getDb } from "@/lib/db";
 import { generateSchedule } from "@/lib/billing";
 import { canAccess } from "@/lib/scope";
 import { linkParentToCode, studentForFamilyCode } from "@/lib/family";
+import { mustLearnWithParent } from "@/lib/homeschool";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { createSession, currentUser, destroySession, homeFor, missingConsents, recordConsents, requireUser, type Role } from "@/lib/auth";
 
@@ -37,6 +38,7 @@ export async function signup(_prev: FormState, fd: FormData): Promise<FormState>
   if (process.env.OWNER_INVITE_CODE && code === process.env.OWNER_INVITE_CODE) role = "owner";
   else if (process.env.TUTOR_INVITE_CODE && code === process.env.TUTOR_INVITE_CODE) role = "tutor";
   else if (code && studentForFamilyCode(code)) role = "parent"; // a learner's family code: a parent account
+  else if (!code && fd.get("account") === "home") role = "parent"; // a parent who home schools their children
   else {
     join = courseForCode(code ?? "");
     if (!join) return { error: "That code is not right. Students: ask your tutor for it. Parents: ask your child for their family code.", values };
@@ -144,14 +146,17 @@ export async function login(_prev: FormState, fd: FormData): Promise<FormState> 
   if (failures >= MAX_FAILURES) {
     return { error: "Too many wrong passwords. Wait 15 minutes, or use \"Forgot your password?\".", values: { email } };
   }
-  const user = d.prepare("SELECT id, role, password_hash FROM users WHERE email = ?").get(email) as
-    | { id: number; role: string; password_hash: string }
+  const user = d.prepare("SELECT id, role, password_hash, managed_by, birth_date FROM users WHERE email = ?").get(email) as
+    | { id: number; role: string; password_hash: string; managed_by: number | null; birth_date: string | null }
     | undefined;
   if (!user || !verifyPassword(password, user.password_hash)) {
     d.prepare("INSERT INTO login_failures (email) VALUES (?)").run(email);
     return { error: "Email or password is not right.", values: { email } };
   }
   d.prepare("DELETE FROM login_failures WHERE email = ?").run(email);
+  if (user.managed_by && mustLearnWithParent(user.birth_date)) {
+    return { error: "Young learners sign in with a parent: ask your parent to open your lessons with “Learn together”.", values: { email } };
+  }
   await createSession(user.id);
   redirect(homeFor(user.role as Role));
 }

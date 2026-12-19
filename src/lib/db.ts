@@ -30,7 +30,11 @@ CREATE TABLE IF NOT EXISTS users (
   calendar_token TEXT,
   weekly_goal INTEGER NOT NULL DEFAULT 4,
   -- A learner's code that a parent enters to link to their account.
-  family_code TEXT
+  family_code TEXT,
+  -- Home schooling: a child account made and run by a parent. Children sign in with a
+  -- username (stored in email, never containing @); under 8 they learn only with the parent.
+  birth_date TEXT,
+  managed_by INTEGER
 );
 CREATE TABLE IF NOT EXISTS sessions (
   token_hash TEXT PRIMARY KEY,
@@ -484,6 +488,42 @@ CREATE TABLE IF NOT EXISTS scans (
 CREATE INDEX IF NOT EXISTS scans_course ON scans (course_id, feedback_status);
 CREATE INDEX IF NOT EXISTS scans_student ON scans (student_id, created_at);
 -- A tutor's saved marking comments, inserted into notes with one tap.
+-- Home schooling: what a learner did, when, for the parent's detailed progress view.
+-- kind: lesson (opened), quiz, answer, cards, ask, done (lesson marked finished).
+CREATE TABLE IF NOT EXISTS activity_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  course_id INTEGER,
+  topic_id INTEGER REFERENCES topics(id) ON DELETE SET NULL,
+  kind TEXT NOT NULL,
+  detail TEXT NOT NULL DEFAULT '',
+  score INTEGER,
+  total INTEGER,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS activity_events_user ON activity_events (user_id, created_at);
+-- Seconds a learner spent with a lesson open and active, per local day.
+CREATE TABLE IF NOT EXISTS time_on_task (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  topic_id INTEGER NOT NULL REFERENCES topics(id) ON DELETE CASCADE,
+  day TEXT NOT NULL,
+  seconds INTEGER NOT NULL DEFAULT 0,
+  last_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, topic_id, day)
+);
+-- Every question a child asked the child-safe Ask helper and what it answered.
+-- The child's parents can read all of it. blocked: the question or answer was stopped.
+CREATE TABLE IF NOT EXISTS ask_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  course_id INTEGER,
+  question TEXT NOT NULL,
+  answer TEXT NOT NULL DEFAULT '',
+  blocked INTEGER NOT NULL DEFAULT 0,
+  reason TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS ask_log_user ON ask_log (user_id, created_at);
 CREATE TABLE IF NOT EXISTS comment_bank (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -558,6 +598,17 @@ function migrate(d: DatabaseSync) {
   addColumn("class_sessions", "recap_at", "recap_at TEXT");
   // Family view: the learner's code for linking a parent.
   addColumn("users", "family_code", "family_code TEXT");
+  // Home schooling: child accounts run by a parent, and courses that belong to a family.
+  addColumn("users", "birth_date", "birth_date TEXT");
+  addColumn("users", "managed_by", "managed_by INTEGER");
+  addColumn("courses", "family_id", "family_id INTEGER");
+  addColumn("courses", "grade", "grade INTEGER");
+  addColumn("courses", "subject", "subject TEXT");
+  // Home school year plan: a lesson's term (1 to 3) and its place in the year.
+  addColumn("topics", "term", "term INTEGER");
+  addColumn("topics", "position", "position INTEGER");
+  // Which size of the programme a family course was last filled from (see syncChildLessons).
+  addColumn("courses", "programme_size", "programme_size TEXT");
   d.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_family_code ON users (family_code COLLATE NOCASE) WHERE family_code IS NOT NULL");
 }
 

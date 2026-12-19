@@ -2,7 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card, LevelBadge, Markdown, PageTitle } from "@/components/ui";
 import { StudyHelper } from "./study-helper";
-import { getTopic, getTopicNote, listMaterialsForStudent, studentDecks } from "@/lib/data";
+import { getTopic, getTopicNote, isKidMode, kidLessonExtras, lessonExtras, listMaterialsForStudent, studentDecks } from "@/lib/data";
+import { KidLesson } from "@/components/kid";
+import { kidStyle } from "@/components/kid-tiles";
+import { KID_TEXT } from "@/content/homeschool";
+import { LessonTimer } from "@/components/lesson-timer";
+import { toggleTopicDone } from "@/app/actions";
+import { AskCard } from "@/components/ask";
 import { SubmitButton } from "@/components/submit-button";
 import { saveTopicNote } from "@/app/actions";
 import { Icon } from "@/components/icons";
@@ -21,7 +27,44 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
   if (!data) notFound();
   const ct = courseType(data.topic.course_type);
   const { topic, subtopics, authorities, questions, recordings } = data;
-  const [materials, note, decks] = await Promise.all([listMaterialsForStudent(user.id, { topicId: topic.id }), getTopicNote(user.id, topic.id), studentDecks(user.id)]);
+  const [materials, note, decks, extras] = await Promise.all([
+    listMaterialsForStudent(user.id, { topicId: topic.id }),
+    getTopicNote(user.id, topic.id),
+    studentDecks(user.id),
+    lessonExtras(user.id, topic.id),
+  ]);
+  const homeSchool = ct.id === "homeschool";
+
+  // Children who learn only at home get the lesson one step at a time.
+  if (homeSchool && (await isKidMode(user.id))) {
+    const kx = await kidLessonExtras(topic.id);
+    const st = kidStyle(kx.subject);
+    return (
+      <div className="mx-auto max-w-3xl space-y-5">
+        <LessonTimer topicId={topic.id} />
+        <Link href={`/student/subjects/${topic.course_id}`} className="text-sm font-bold text-ink-500 hover:text-ink-800">← {KID_TEXT.backToSubject}</Link>
+        <section className={`relative overflow-hidden rounded-3xl bg-gradient-to-br ${st.gradient} p-6 text-white shadow-md`}>
+          <span className="absolute -right-2 -top-4 text-[100px] leading-none opacity-25" aria-hidden>{st.emoji}</span>
+          <p className="text-sm font-bold uppercase tracking-wider text-white/85">{st.emoji} {st.name}</p>
+          <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">{topic.title}</h1>
+          <p className="mt-1 text-white/90">{topic.summary}</p>
+        </section>
+        <KidLesson
+          style={st}
+          topicId={topic.id}
+          sections={subtopics.map((x) => ({ title: x.title, body: x.body }))}
+          quiz={kx.quizId ? { id: kx.quizId, questions: kx.questions } : null}
+          cards={kx.cards}
+          questionId={kx.questionId}
+          done={extras.done}
+        />
+        <Link href="/student/ask" className="flex items-center gap-3 rounded-3xl bg-gradient-to-r from-fuchsia-500 to-violet-600 p-4 text-white shadow-md hover:opacity-95">
+          <span className="text-3xl" aria-hidden>💬</span>
+          <span><span className="block font-extrabold">{KID_TEXT.askTitle}</span><span className="text-sm text-white/90">{KID_TEXT.askBlurb}</span></span>
+        </Link>
+      </div>
+    );
+  }
   const deck = decks.find((d) => d.topic_id === topic.id);
   return (
     <div className="space-y-8">
@@ -32,6 +75,7 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
         actions={<Link href={`/student/scans/new?course=${topic.course_id}&topic=${topic.id}`} className="rounded-lg border border-ink-200 bg-white px-4 py-2 text-sm font-semibold text-ink-800 hover:bg-ink-50">Scan handwritten work</Link>}
       />
       <p className="-mt-4 max-w-3xl text-slate-600">{topic.summary}</p>
+      <LessonTimer topicId={topic.id} />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-3">
@@ -77,7 +121,22 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
             </>
           )}
 
-          <h2 className="pt-4 text-lg font-semibold">Practice questions</h2>
+          {homeSchool && (
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              {extras.quizzes.map((q) => (
+                <Link key={q.id} href={`/student/quizzes/${q.id}`} className="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800">
+                  <Icon name="bolt" className="h-4 w-4" />Take the quick quiz
+                </Link>
+              ))}
+              <form action={toggleTopicDone}>
+                <input type="hidden" name="topic_id" value={topic.id} />
+                <input type="hidden" name="done" value={extras.done ? "0" : "1"} />
+                <SubmitButton pending="Saving..." variant="secondary">{extras.done ? "Finished ✓ (undo)" : "I've finished this lesson"}</SubmitButton>
+              </form>
+            </div>
+          )}
+
+          <h2 className="pt-4 text-lg font-semibold">{homeSchool ? "Written question" : "Practice questions"}</h2>
           {questions.map((q) => (
             <Link key={q.id} href={`/student/questions/${q.id}`} className="block">
               <Card className="hover:border-indigo-300">
@@ -113,7 +172,7 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
               </div>
             </form>
           </Card>
-          <StudyHelper topicId={topic.id} tutorWord={ct.terms.tutor} />
+          {homeSchool ? <AskCard compact ideas={[KID_TEXT.ideaFor(topic.title), ...KID_TEXT.ideaExtra]} /> : <StudyHelper topicId={topic.id} tutorWord={ct.terms.tutor} />}
           <Card>
             <h2 className="font-semibold">{ct.sourcesLabel} ({authorities.length})</h2>
             <ul className="mt-3 space-y-2 text-sm">

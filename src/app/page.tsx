@@ -4,11 +4,12 @@ import { currentUser, homeFor, type Role } from "@/lib/auth";
 import { AUDIENCES, BRAND, FAQ, FEATURES, HIGHLIGHTS, HOW_IT_WORKS } from "@/content/brand";
 import { BEFORE_AFTER, FINAL_CTA, HERO, SHOWCASE, TUTOR_BENEFITS, TUTOR_PITCH } from "@/content/landing";
 import { COURSE_TYPE_LIST, type CourseTypeId } from "@/content/course-types";
+import { HOME_SCHOOL_TEXT } from "@/content/homeschool";
 import { Icon } from "@/components/icons";
 import { tutorPageFor } from "@/content/tutor-pages";
 
 // Icon for each kind of course (visual only; the wording is in course-types.ts).
-const TYPE_ICON: Record<CourseTypeId, string> = { bar_exam: "scale", school: "school", language: "globe", professional: "briefcase" };
+const TYPE_ICON: Record<CourseTypeId, string> = { bar_exam: "scale", school: "school", language: "globe", professional: "briefcase", homeschool: "home" };
 
 export default async function Home() {
   const user = await currentUser();
@@ -58,6 +59,19 @@ export default async function Home() {
               </Link>
             );
           })}
+        </div>
+      </section>
+
+      {/* Home schooling, for parents. */}
+      <section className="mx-auto mb-14 max-w-5xl">
+        <div className="flex flex-col items-start gap-4 rounded-2xl border border-brand-100 bg-brand-50/60 p-6 sm:flex-row sm:items-center sm:p-8">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-brand-700 shadow-sm"><Icon name="home" className="h-6 w-6" /></span>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">{HOME_SCHOOL_TEXT.landingEyebrow}</p>
+            <h2 className="mt-1 text-xl font-bold tracking-tight">{HOME_SCHOOL_TEXT.landingTitle}</h2>
+            <p className="mt-1 text-sm text-ink-600">{HOME_SCHOOL_TEXT.landingText}</p>
+          </div>
+          <Link href="/signup?as=home" className="shrink-0 rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">{HOME_SCHOOL_TEXT.landingCta}</Link>
         </div>
       </section>
 

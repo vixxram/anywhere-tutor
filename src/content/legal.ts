@@ -3,7 +3,7 @@
 // Bump the version whenever the text changes: users must accept the new version.
 
 export const LEGAL_VERSIONS = {
-  privacy: "2026-12-draft-8",
+  privacy: "2026-12-draft-9",
   terms: "2026-12-draft-4",
 } as const;
 
@@ -35,6 +35,7 @@ NuLekol is operated by [legal name of the business], [registered address], Mauri
 - **Noticeboard posts:** questions and replies you post on your course noticeboard.
 - **Private messages:** messages you exchange with your tutor on the platform.
 - **Family links:** if you share your family code with a parent or guardian, the link between your account and theirs. If you are a parent, your name, email and the children you follow.
+- **Home schooling:** if you are a parent who home schools, the child accounts you create: each child's name, date of birth, username and grade, the subjects you start, and your feedback on their work. For each home schooled child we also record their learning activity: which lessons they open and for how long they are active on them, quiz scores, finished lessons, flashcard reviews, and every question they ask the Ask helper with the answer shown.
 - **Technical data:** a session cookie that keeps you signed in, and basic server logs.
 
 ## 3. Why we use it
@@ -62,6 +63,8 @@ Your tutor, and our staff who run the platform. Other students cannot see your a
 Private messages with your tutor can be read by you, your tutor, our staff, and any parent or guardian linked to your account.
 
 **Parents and guardians.** A parent can only follow you if you give them your family code, and you can remove them at any time under More › Family; you are told when a parent is linked. A linked parent sees your homework, the marks your tutor has released, your quiz scores, your class attendance, your study days, your topic levels and your fees, can read and write your private messages with your tutor, and gets a weekly summary of your week. They cannot see your answers, your feedback text, your private notes or the noticeboard, and cannot change anything in your account.
+
+**Home schooled children.** A parent who home schools creates their child's account and gives consent for the child's data on the child's behalf (Data Protection Act 2017, section 30, for children under 16). Children under 8 cannot sign in alone; they learn only with their parent signed in. The parent who runs the account sees everything the child does on the platform: lessons opened and time spent, quiz scores, written answers, and every question the child asks the Ask helper with its answer. The Ask helper answers only from the child's lessons, refuses anything unsuitable for children, and alerts the parent if a question suggests the child may be upset or unsafe. The parent checks each written answer before any feedback reaches the child.
 
 Service providers who act for us: our payment provider (for online payments), our email provider, and Meta's WhatsApp Business service (only if you turn on WhatsApp reminders).
 

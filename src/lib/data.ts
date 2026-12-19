@@ -1,6 +1,7 @@
 import "server-only";
 import { connection } from "next/server";
 import { getDb } from "./db";
+import { syncChildLessons } from "./homeschool";
 import { FEATURES_ON } from "@/content/features";
 import { localToday } from "./time";
 import { addDays, HOMEWORK_DONE_SQL, KNOWN_BOX, masteryLevel, mondayOf, streakFrom } from "./learning";
@@ -21,7 +22,7 @@ export async function listTopics({ forTutor, courseIds }: { forTutor: boolean; c
   return getDb()
     .prepare(
       `SELECT t.*, c.title AS course_title, c.course_type FROM topics t JOIN courses c ON c.id = t.course_id
-       WHERE t.course_id IN ${idList(courseIds)} ${forTutor ? "" : "AND t.status = 'published'"} ORDER BY t.course_id, t.id`,
+       WHERE t.course_id IN ${idList(courseIds)} ${forTutor ? "" : "AND t.status = 'published'"} ORDER BY t.course_id, t.position IS NULL, t.position, t.id`,
     )
     .all() as unknown as (Topic & { course_title: string; course_type: string })[];
 }
@@ -258,7 +259,7 @@ export async function studentProgress(userId: number, courseIds: number[]) {
        LEFT JOIN questions q ON q.topic_id = t.id
        LEFT JOIN submissions s ON s.question_id = q.id AND s.user_id = ?
        WHERE t.status = 'published' AND t.course_id IN ${idList(courseIds)}
-       GROUP BY t.id ORDER BY t.course_id, t.id`,
+       GROUP BY t.id ORDER BY t.course_id, t.position IS NULL, t.position, t.id`,
     )
     .all(userId) as { topic_id: number; title: string; course_id: number; answered: number; released: number; avg_mark: number | null; last_answer: string | null }[];
 }
@@ -863,7 +864,7 @@ export async function studyPlanData(userId: number, courseIds: number[]) {
          (SELECT COUNT(*) FROM submissions s JOIN questions q ON q.id = s.question_id WHERE q.topic_id = t.id AND s.user_id = :uid) AS answered,
          (SELECT COUNT(*) FROM quiz_attempts a JOIN quizzes z ON z.id = a.quiz_id WHERE z.topic_id = t.id AND a.user_id = :uid) AS quizzes
        FROM topics t LEFT JOIN study_done sd ON sd.topic_id = t.id AND sd.user_id = :uid
-       WHERE t.status = 'published' AND t.course_id IN ${idList(courseIds)} ORDER BY t.course_id, t.id`,
+       WHERE t.status = 'published' AND t.course_id IN ${idList(courseIds)} ORDER BY t.course_id, t.position IS NULL, t.position, t.id`,
     )
     .all({ uid: userId }) as { id: number; course_id: number; title: string; subject: string; done_at: string | null; answered: number; quizzes: number }[];
   return { plans: new Map(plans.map((p) => [p.course_id, p])), topics };
@@ -973,7 +974,7 @@ export async function masteryRows(courseIds: number[], userId?: number): Promise
        FROM enrolments e JOIN topics t ON t.course_id = e.course_id AND t.status = 'published'
        JOIN users u ON u.id = e.user_id AND u.role = 'student'
        WHERE e.status = 'active' AND e.course_id IN ${idList(courseIds)} ${userId ? "AND e.user_id = :uid" : ""}
-       ORDER BY t.course_id, t.id`,
+       ORDER BY t.course_id, t.position IS NULL, t.position, t.id`,
     )
     .all(userId ? { uid: userId } : {}) as {
     user_id: number; topic_id: number; course_id: number; mark: number | null; quiz: number | null;
@@ -1566,4 +1567,223 @@ export async function scanQuestionChoices(courseIds: number[], { forTutor }: { f
     )
     .all()
     .map((r) => ({ id: Number(r.id), topic_id: Number(r.topic_id), prompt: String(r.prompt) })); // plain objects for client components
+}
+
+// ---------- Home schooling: detailed progress for the parent ----------
+
+export type LessonProgress = {
+  topic_id: number;
+  title: string;
+  seconds: number;
+  done: number;
+  last_opened: string | null;
+  quiz_best: number | null;
+  quiz_total: number | null;
+  quiz_tries: number;
+  answer_status: string | null;
+  answer_mark: number | null;
+};
+
+export type SubjectProgress = {
+  course_id: number;
+  title: string;
+  subject: string | null;
+  grade: number | null;
+  lessons: LessonProgress[];
+};
+
+/**
+ * Everything a parent sees about one child: per subject and lesson, time spent (active
+ * minutes from the lesson heartbeat), finished lessons, best quiz scores and tries,
+ * written answers; minutes per day for two weeks; the activity timeline and the Ask log.
+ */
+export async function childProgress(childId: number, courseIds: number[]) {
+  await connection();
+  const d = getDb();
+  const today = localToday();
+  const from14 = addDays(today, -13);
+  const courses = d
+    .prepare(`SELECT id, title, subject, grade FROM courses WHERE id IN ${idList(courseIds)} ORDER BY grade, id`)
+    .all() as { id: number; title: string; subject: string | null; grade: number | null }[];
+  const lessons = d
+    .prepare(
+      `SELECT t.id AS topic_id, t.course_id, t.title,
+         COALESCE((SELECT SUM(seconds) FROM time_on_task w WHERE w.user_id = :u AND w.topic_id = t.id), 0) AS seconds,
+         (SELECT MAX(last_at) FROM time_on_task w WHERE w.user_id = :u AND w.topic_id = t.id) AS last_opened,
+         EXISTS (SELECT 1 FROM study_done sd WHERE sd.user_id = :u AND sd.topic_id = t.id) AS done,
+         (SELECT MAX(a.score) FROM quiz_attempts a JOIN quizzes z ON z.id = a.quiz_id WHERE z.topic_id = t.id AND a.user_id = :u) AS quiz_best,
+         (SELECT MAX(a.total) FROM quiz_attempts a JOIN quizzes z ON z.id = a.quiz_id WHERE z.topic_id = t.id AND a.user_id = :u) AS quiz_total,
+         (SELECT COUNT(*) FROM quiz_attempts a JOIN quizzes z ON z.id = a.quiz_id WHERE z.topic_id = t.id AND a.user_id = :u) AS quiz_tries,
+         (SELECT s.status FROM submissions s JOIN questions q ON q.id = s.question_id WHERE q.topic_id = t.id AND s.user_id = :u ORDER BY s.id DESC LIMIT 1) AS answer_status,
+         (SELECT s.final_mark FROM submissions s JOIN questions q ON q.id = s.question_id WHERE q.topic_id = t.id AND s.user_id = :u AND s.status = 'released' ORDER BY s.id DESC LIMIT 1) AS answer_mark
+       FROM topics t WHERE t.course_id IN ${idList(courseIds)} AND t.status = 'published' ORDER BY t.course_id, t.position IS NULL, t.position, t.id`,
+    )
+    .all({ u: childId }) as (LessonProgress & { course_id: number })[];
+  const subjects: SubjectProgress[] = courses.map((c) => ({
+    course_id: c.id,
+    title: c.title,
+    subject: c.subject,
+    grade: c.grade,
+    lessons: lessons.filter((l) => l.course_id === c.id),
+  }));
+  const perDay = d
+    .prepare(
+      `SELECT w.day, SUM(w.seconds) AS seconds FROM time_on_task w JOIN topics t ON t.id = w.topic_id
+       WHERE w.user_id = ? AND w.day >= ? AND t.course_id IN ${idList(courseIds)} GROUP BY w.day`,
+    )
+    .all(childId, from14) as { day: string; seconds: number }[];
+  const days = Array.from({ length: 14 }, (_, i) => {
+    const day = addDays(from14, i);
+    return { day, seconds: perDay.find((p) => p.day === day)?.seconds ?? 0 };
+  });
+  const timeline = d
+    .prepare(
+      `SELECT e.id, e.kind, e.detail, e.score, e.total, e.created_at, t.title AS topic_title, c.subject
+       FROM activity_events e LEFT JOIN topics t ON t.id = e.topic_id LEFT JOIN courses c ON c.id = e.course_id
+       WHERE e.user_id = ? ORDER BY e.id DESC LIMIT 80`,
+    )
+    .all(childId) as { id: number; kind: string; detail: string; score: number | null; total: number | null; created_at: string; topic_title: string | null; subject: string | null }[];
+  const asks = d
+    .prepare("SELECT id, question, answer, blocked, reason, created_at FROM ask_log WHERE user_id = ? ORDER BY id DESC LIMIT 50")
+    .all(childId) as { id: number; question: string; answer: string; blocked: number; reason: string | null; created_at: string }[];
+  const now = d
+    .prepare(
+      `SELECT t.id, t.title, c.subject, w.last_at FROM time_on_task w JOIN topics t ON t.id = w.topic_id JOIN courses c ON c.id = t.course_id
+       WHERE w.user_id = ? AND w.last_at >= datetime('now', '-5 minutes') ORDER BY w.last_at DESC LIMIT 1`,
+    )
+    .get(childId) as { id: number; title: string; subject: string | null; last_at: string } | undefined;
+  const monday = mondayOf(today);
+  const weekSeconds = days.filter((x) => x.day >= monday).reduce((n, x) => n + x.seconds, 0);
+  const todaySeconds = days.find((x) => x.day === today)?.seconds ?? 0;
+  return { subjects, days, timeline, asks, now: now ?? null, weekSeconds, todaySeconds };
+}
+
+/** Written answers in a parent's home school courses, newest first, for the parent to check. */
+export async function familySubmissions(parentId: number) {
+  await connection();
+  return getDb()
+    .prepare(
+      `SELECT s.id, s.status, s.created_at, s.final_mark, u.name AS child_name, t.title AS topic_title, c.subject, q.prompt
+       FROM submissions s JOIN questions q ON q.id = s.question_id JOIN topics t ON t.id = q.topic_id
+       JOIN courses c ON c.id = t.course_id JOIN users u ON u.id = s.user_id
+       JOIN family_links f ON f.parent_id = c.family_id AND f.student_id = s.user_id
+       WHERE c.family_id = ? ORDER BY CASE WHEN s.status = 'released' THEN 1 ELSE 0 END, s.id DESC LIMIT 100`,
+    )
+    .all(parentId) as { id: number; status: string; created_at: string; final_mark: number | null; child_name: string; topic_title: string; subject: string | null; prompt: string }[];
+}
+
+/** The library for the child-safe Ask helper: every published lesson in the child's home school courses. */
+export async function childLibrary(childId: number) {
+  await connection();
+  const d = getDb();
+  const topics = d
+    .prepare(
+      `SELECT t.id, t.title, t.course, c.grade FROM topics t JOIN courses c ON c.id = t.course_id
+       JOIN enrolments e ON e.course_id = c.id AND e.user_id = ? AND e.status = 'active'
+       WHERE c.course_type = 'homeschool' AND t.status = 'published' ORDER BY c.id, t.position IS NULL, t.position, t.id`,
+    )
+    .all(childId) as { id: number; title: string; course: string; grade: number | null }[];
+  const subs = d.prepare("SELECT topic_id, title, body FROM subtopics WHERE topic_id = ? ORDER BY position");
+  const facts = d.prepare("SELECT name, note FROM authorities WHERE topic_id = ?");
+  return topics.map((t) => ({
+    ...t,
+    sections: subs.all(t.id) as { title: string; body: string }[],
+    facts: facts.all(t.id) as { name: string; note: string }[],
+  }));
+}
+
+/** Published quizzes of a lesson, and whether this learner has finished the lesson. */
+export async function lessonExtras(userId: number, topicId: number) {
+  await connection();
+  const d = getDb();
+  const quizzes = d.prepare("SELECT id, title FROM quizzes WHERE topic_id = ? AND status = 'published' ORDER BY id").all(topicId) as { id: number; title: string }[];
+  const done = Boolean(d.prepare("SELECT 1 FROM study_done WHERE user_id = ? AND topic_id = ?").get(userId, topicId));
+  return { quizzes, done };
+}
+
+/** Whether a learner is in any home school course (they then get the Ask helper). */
+export async function isHomeSchooled(userId: number): Promise<boolean> {
+  await connection();
+  return Boolean(
+    getDb()
+      .prepare("SELECT 1 FROM enrolments e JOIN courses c ON c.id = e.course_id WHERE e.user_id = ? AND e.status = 'active' AND c.course_type = 'homeschool'")
+      .get(userId),
+  );
+}
+
+// ---------- Kid view (home schooled children) ----------
+
+/** Children who learn only in home school courses get the simpler, colourful kid view. */
+export async function isKidMode(userId: number): Promise<boolean> {
+  await connection();
+  const r = getDb()
+    .prepare(
+      `SELECT SUM(CASE WHEN c.course_type = 'homeschool' THEN 1 ELSE 0 END) AS hs, COUNT(*) AS n
+       FROM enrolments e JOIN courses c ON c.id = e.course_id WHERE e.user_id = ? AND e.status = 'active'`,
+    )
+    .get(userId) as { hs: number | null; n: number };
+  return r.n > 0 && r.hs === r.n;
+}
+
+export type KidLesson = { id: number; title: string; summary: string; term: number | null; done: number; quiz_id: number | null; best: number | null; total: number | null; seconds: number };
+export type KidSubject = { course_id: number; subject: string; grade: number | null; lessons: KidLesson[]; last_at: string | null };
+
+/** A child's subjects and lessons, with what is finished, best quiz scores and stars. */
+export async function kidOverview(userId: number) {
+  await connection();
+  syncChildLessons(userId);
+  const d = getDb();
+  const courses = d
+    .prepare(
+      `SELECT c.id AS course_id, c.subject, c.grade FROM courses c JOIN enrolments e ON e.course_id = c.id AND e.user_id = ? AND e.status = 'active'
+       WHERE c.course_type = 'homeschool' ORDER BY c.id`,
+    )
+    .all(userId) as { course_id: number; subject: string; grade: number | null }[];
+  const lessonsOf = d.prepare(
+    `SELECT t.id, t.title, t.summary, t.term,
+       EXISTS (SELECT 1 FROM study_done sd WHERE sd.user_id = :u AND sd.topic_id = t.id) AS done,
+       (SELECT MIN(z.id) FROM quizzes z WHERE z.topic_id = t.id AND z.status = 'published') AS quiz_id,
+       (SELECT MAX(a.score) FROM quiz_attempts a JOIN quizzes z ON z.id = a.quiz_id WHERE z.topic_id = t.id AND a.user_id = :u) AS best,
+       (SELECT MAX(a.total) FROM quiz_attempts a JOIN quizzes z ON z.id = a.quiz_id WHERE z.topic_id = t.id AND a.user_id = :u) AS total,
+       COALESCE((SELECT SUM(w.seconds) FROM time_on_task w WHERE w.user_id = :u AND w.topic_id = t.id), 0) AS seconds
+     FROM topics t WHERE t.course_id = :c AND t.status = 'published' ORDER BY t.position IS NULL, t.position, t.id`,
+  );
+  const lastOf = d.prepare(
+    "SELECT MAX(w.last_at) AS last_at FROM time_on_task w JOIN topics t ON t.id = w.topic_id WHERE w.user_id = ? AND t.course_id = ?",
+  );
+  const subjects: KidSubject[] = courses.map((c) => ({
+    ...c,
+    lessons: lessonsOf.all({ u: userId, c: c.course_id }) as KidLesson[],
+    last_at: (lastOf.get(userId, c.course_id) as { last_at: string | null }).last_at,
+  }));
+  const all = subjects.flatMap((s) => s.lessons);
+  // Stars: one per quiz question answered right (best try), three per finished lesson.
+  const stars = all.reduce((n, l) => n + (l.best ?? 0) + (l.done ? 3 : 0), 0);
+  // Next lesson: the first unfinished one in the subject worked on most recently.
+  const ordered = [...subjects].sort((a, b) => (b.last_at ?? "").localeCompare(a.last_at ?? ""));
+  let next: { lesson: KidLesson; subject: KidSubject } | null = null;
+  for (const s of ordered) {
+    const l = s.lessons.find((x) => !x.done);
+    if (l) {
+      next = { lesson: l, subject: s };
+      break;
+    }
+  }
+  return { subjects, stars, done: all.filter((l) => l.done).length, total: all.length, next };
+}
+
+/** One lesson's quiz questions (with answers, for instant feedback) and flashcards, for the kid lesson. */
+export async function kidLessonExtras(topicId: number) {
+  await connection();
+  const d = getDb();
+  const quiz = d.prepare("SELECT id FROM quizzes WHERE topic_id = ? AND status = 'published' ORDER BY id LIMIT 1").get(topicId) as { id: number } | undefined;
+  const questions = quiz
+    ? (d.prepare("SELECT id, prompt, options, correct, explanation FROM quiz_questions WHERE quiz_id = ? ORDER BY position").all(quiz.id) as {
+        id: number; prompt: string; options: string; correct: number; explanation: string;
+      }[]).map((q) => ({ ...q, options: JSON.parse(q.options) as string[] }))
+    : [];
+  const cards = (d.prepare("SELECT id, front, back FROM flashcards WHERE topic_id = ? ORDER BY id").all(topicId) as { id: number; front: string; back: string }[]).map((c) => ({ ...c })); // plain objects for client components
+  const question = d.prepare("SELECT id FROM questions WHERE topic_id = ? AND status = 'approved' ORDER BY id LIMIT 1").get(topicId) as { id: number } | undefined;
+  const course = d.prepare("SELECT c.subject FROM topics t JOIN courses c ON c.id = t.course_id WHERE t.id = ?").get(topicId) as { subject: string | null } | undefined;
+  return { quizId: quiz?.id ?? null, questions, cards, questionId: question?.id ?? null, subject: course?.subject ?? null };
 }
