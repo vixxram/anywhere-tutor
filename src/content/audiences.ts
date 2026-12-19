@@ -468,6 +468,24 @@ export const HOME = {
   text: "Tutors run their courses here. Students study from notes, practice and mock exams with feedback their tutor checks. Parents follow every step, or teach at home with a ready-made programme.",
   chooseTitle: "Who are you?",
   chooseText: "Pick your path: each one has its own page.",
+  /** The owner asked (2026-12-19) for the top features to be highlighted on the home page. */
+  top: {
+    eyebrow: "Top features",
+    title: "What makes NuLekol different",
+    text: "The features families and tutors use most, all included.",
+    newBadge: "New",
+    jump: "See the top features",
+    items: [
+      { icon: "check", gradient: "from-brand-500 to-emerald-600", tag: "Everyone", title: "Feedback a person approves", text: "Every written answer gets a first marking, then the tutor, or the parent at home, checks it and releases it. Nothing reaches a learner unchecked.", href: "/safety", isNew: false },
+      { icon: "book", gradient: "from-sky-500 to-blue-700", tag: "Parents and tutors", title: "Ready-made syllabus, Grades 6 to 13", text: "A full school year per grade and subject, following the Mauritian stages: lessons with worked examples, common mistakes, 10-question quizzes and practice questions.", href: "/parents", isNew: true },
+      { icon: "calendar", gradient: "from-sun-500 to-orange-600", tag: "Parents", title: "Plan today", text: "Say how much time you have and get the right lessons for today: unfinished ones first, then revision, then what comes next. Every lesson shows how long it takes your child, and you.", href: "/parents", isNew: true },
+      { icon: "users", gradient: "from-rose-500 to-pink-600", tag: "Parents", title: "One family account", text: "All your children in one place, and your spouse or partner joins with a one-time code to follow every child too.", href: "/parents", isNew: true },
+      { icon: "camera", gradient: "from-violet-500 to-purple-700", tag: "Students and tutors", title: "Scanner for written work", text: "Photograph handwritten notes or answers: clean pages and one PDF, shared with the tutor, who marks it and releases the feedback.", href: "/students", isNew: false },
+      { icon: "globe", gradient: "from-indigo-500 to-blue-800", tag: "Tutors", title: "TCF Canada and TEF Canada course", text: "A ready 5-week exam course with class plans, a practice bank, speaking cards and each week's homework set in one click.", href: "/for/language-coaching", isNew: true },
+      { icon: "shield", gradient: "from-emerald-500 to-teal-700", tag: "Children", title: "A safe, colourful space for children", text: "Big buttons, stars and streaks, an Ask helper that only talks about their lessons, and under 8s learn only with a parent.", href: "/safety", isNew: false },
+      { icon: "wallet", gradient: "from-amber-500 to-yellow-600", tag: "Tutors and centres", title: "Classes, attendance and fees", text: "Class times in every student's calendar, attendance taken when they join, instalments, receipts and reminders before due dates.", href: "/tutors", isNew: false },
+    ],
+  },
   familyAccount: {
     eyebrow: "One family account",
     title: "The whole family in one place",
