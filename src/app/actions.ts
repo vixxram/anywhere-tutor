@@ -26,7 +26,8 @@ import type { Marking, QuestionLevel } from "@/lib/types";
 import { nextReview, recordStudyDay } from "@/lib/learning";
 import { CARD_GRADES, HOMEWORK_KINDS, LEARNING_MESSAGES, type CardGrade, type HomeworkKind } from "@/content/learning";
 import { FAMILY_MESSAGES } from "@/content/family";
-import { linkParentToCode } from "@/lib/family";
+import { joinHomeSchool, linkParentToCode, removePartner } from "@/lib/family";
+import { familyOwner } from "@/lib/household";
 import { logActivity } from "@/lib/homeschool";
 
 // Every action checks who is signed in and their role. Server actions are
@@ -1588,6 +1589,7 @@ export async function createFamilyCode() {
     const bytes = randomBytes(8);
     const code = Array.from(bytes, (b) => FAMILY_ALPHABET[b % FAMILY_ALPHABET.length]).join("");
     const clash = d.prepare("SELECT 1 FROM users WHERE family_code = ? COLLATE NOCASE").get(code)
+      || d.prepare("SELECT 1 FROM partner_codes WHERE code = ? COLLATE NOCASE").get(code)
       || d.prepare("SELECT 1 FROM courses WHERE signup_code = ? COLLATE NOCASE").get(code)
       || d.prepare("SELECT 1 FROM classrooms WHERE signup_code = ? COLLATE NOCASE").get(code);
     if (clash) continue;
@@ -1611,9 +1613,43 @@ export async function linkChild(fd: FormData) {
   const user = await requireUser("parent");
   const code = String(fd.get("code") ?? "").trim().slice(0, 40);
   const child = code ? linkParentToCode(user.id, user.name, code) : null;
-  if (!child) redirect("/parent/family?error=code");
+  if (!child) {
+    // Not a child's family code: maybe a partner code for a home school.
+    const joined = code ? joinHomeSchool(user.id, user.name, code) : "bad_code";
+    if (joined === "joined") {
+      revalidatePath("/parent", "layout");
+      redirect("/parent/school");
+    }
+    redirect(`/parent/family?error=${joined === "bad_code" ? "code" : joined}`);
+  }
   revalidatePath("/parent", "layout");
   redirect(`/parent?child=${child}`);
+}
+
+/** A home school owner creates (or replaces) the one-time code their partner joins with. */
+export async function createPartnerCode() {
+  const user = await requireUser("parent");
+  if (familyOwner(user.id) !== user.id) throw new Error("Only the parent who started the home school can invite a partner");
+  const d = getDb();
+  for (let i = 0; i < 5; i++) {
+    const code = Array.from(randomBytes(8), (b) => FAMILY_ALPHABET[b % FAMILY_ALPHABET.length]).join("");
+    const clash = d.prepare("SELECT 1 FROM users WHERE family_code = ? COLLATE NOCASE").get(code)
+      || d.prepare("SELECT 1 FROM partner_codes WHERE code = ? COLLATE NOCASE").get(code)
+      || d.prepare("SELECT 1 FROM courses WHERE signup_code = ? COLLATE NOCASE").get(code)
+      || d.prepare("SELECT 1 FROM classrooms WHERE signup_code = ? COLLATE NOCASE").get(code);
+    if (clash) continue;
+    d.prepare("INSERT INTO partner_codes (owner_id, code) VALUES (?, ?) ON CONFLICT(owner_id) DO UPDATE SET code = excluded.code, created_at = datetime('now')").run(user.id, code);
+    revalidatePath("/parent/school");
+    return;
+  }
+  throw new Error("Could not make a code. Try again.");
+}
+
+/** A home school owner removes their partner. */
+export async function removePartnerAction(fd: FormData) {
+  const user = await requireUser("parent");
+  removePartner(user.id, intField(fd, "partner_id"));
+  revalidatePath("/parent", "layout");
 }
 
 /** A parent stops following a child. */

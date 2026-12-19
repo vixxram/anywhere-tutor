@@ -52,7 +52,7 @@ export const AUDIENCE_PAGES: AudiencePage[] = [
     card: {
       title: "Parents",
       text: "Follow your child's tutoring week, or teach at home with a ready-made programme for Grades 6 to 13.",
-      points: ["See homework, marks and classes", "Lessons for every core subject", "You check answers before feedback"],
+      points: ["One account for all your children", "Add your spouse or partner", "You check answers before feedback"],
       cta: "For parents",
     },
     meta: {
@@ -66,7 +66,7 @@ export const AUDIENCE_PAGES: AudiencePage[] = [
       text: "Whether your child studies with a tutor or learns at home with you, NuLekol shows you what they did, what is due and how they are getting on, without asking them twice.",
       primary: { label: "Start a home school", href: "/signup?as=home" },
       secondary: { label: "Follow my child's tutoring", href: "#paths" },
-      points: ["A summary of each child's week every Monday", "Write to the tutor in one place", "Younger children learn only with you"],
+      points: ["One family account for all your children", "Add your spouse or partner", "A summary of each child's week every Monday", "Younger children learn only with you"],
     },
     paths: {
       title: "Two ways to use NuLekol as a parent",
@@ -95,6 +95,7 @@ export const AUDIENCE_PAGES: AudiencePage[] = [
             "A year plan of twelve units per subject",
             "You check written answers before your child sees feedback",
             "A bright, simple view made for children, on a tablet or phone",
+            "Add your spouse or partner with a one-time code",
           ],
           cta: { label: "Start a home school", href: "/signup?as=home" },
         },
@@ -152,6 +153,7 @@ export const AUDIENCE_PAGES: AudiencePage[] = [
     },
     faq: [
       { q: "My child already has a tutor on NuLekol. How do I follow them?", a: "Ask your child for their family code (More › Family in their account). Sign up with that code, or add it under “My children” if you already have an account." },
+      { q: "Can my spouse or partner use it too?", a: "Yes. Under Home school, create a partner code and give it to them. They sign up with it, and see every child's lessons and progress and can check answers, just like you. For a child who studies with a tutor, each parent can also link with the child's family code." },
       { q: "Which grades does the home programme cover?", a: "Grade 6 to Grade 13, in Mathematics, English, French, the sciences and History and Geography, following the Mauritian school stages. Each subject has a year plan of twelve units across the three terms." },
       { q: "Can my child use it on a tablet?", a: "Yes. The children's view is made for tablets and phones, with big buttons, a simple menu and swipe to turn pages. It works in any modern browser, with nothing to download." },
       { q: "Can I teach my child at home full time?", a: "School attendance is compulsory up to age 16 under the Education Act. Check with the Ministry of Education what applies to your family. Many parents use the programme after school and in the holidays." },
@@ -466,11 +468,22 @@ export const HOME = {
   text: "Tutors run their courses here. Students study from notes, practice and mock exams with feedback their tutor checks. Parents follow every step, or teach at home with a ready-made programme.",
   chooseTitle: "Who are you?",
   chooseText: "Pick your path: each one has its own page.",
+  familyAccount: {
+    eyebrow: "One family account",
+    title: "The whole family in one place",
+    text: "One parent account covers all your children. Add your spouse or partner so you both follow every child's progress, check their work and talk to their tutors.",
+    points: [
+      { icon: "users", title: "All your children", text: "Children you teach at home and children who study with a tutor, side by side." },
+      { icon: "home", title: "Both parents", text: "Your partner joins your home school with a one-time code. A child who has a tutor can link each parent with their family code." },
+      { icon: "chart", title: "Every child's progress", text: "Lessons, time spent, quiz scores, homework and released marks, child by child." },
+    ],
+    cta: "Create your family account",
+  },
   parentsBand: {
     eyebrow: "New for parents",
     title: "A full school year of lessons, ready for Grades 6 to 13",
     text: "Teach your children at home or support them after school with lessons, quizzes, flashcards and written questions in every core subject. You check their answers before they get any feedback.",
-    points: ["Bright, simple screens for children", "Under 8s learn only with you", "Every minute of work recorded"],
+    points: ["Bright, simple screens for children", "Under 8s learn only with you", "Every minute of work recorded", "Share it with your spouse or partner"],
     cta: "Start a home school",
     more: "More for parents",
   },
@@ -494,4 +507,40 @@ export const HOME = {
   signIn: "Sign in",
   finalTitle: "Start today",
   finalText: "Choose how you want to use NuLekol.",
+} as const;
+
+/**
+ * How the AI is kept safe. The owner asked (2026-12-19) for this to be highlighted for
+ * everyone, so this section names AI openly; the rest of the site keeps the agreed words.
+ * Every point must match what the product really does (see CLAUDE.md product rules,
+ * lib/ask-safety.ts, lib/citations.ts and the privacy policy).
+ */
+export const AI_SAFETY = {
+  eyebrow: "Safe by design",
+  title: "How we keep AI safe",
+  text: "NuLekol uses AI to save tutors and parents time, never to replace them. These rules are built into the platform, for every course and every learner.",
+  items: [
+    { icon: "check", title: "A person approves every piece of feedback", text: "AI drafts a first marking. The tutor, or the parent at home, checks it, corrects it and releases it. Nothing reaches a learner unchecked." },
+    { icon: "book", title: "Only your course material", text: "The AI answers only from the notes and library of the course. It is told never to invent facts, and anything it cannot find in the course is flagged instead of guessed." },
+    { icon: "search", title: "Every case name checked", text: "Case names in every draft are checked against the course library. Anything not found is flagged for the tutor before release." },
+    { icon: "shield", title: "Child-safe Ask", text: "Children's questions are screened before and after the AI sees them. It only talks about their lessons, refuses unsafe topics, never asks for personal details and points a worried child to a trusted adult." },
+    { icon: "users", title: "Parents see everything", text: "Parents can read every question their home schooled child asks and every answer, and children under 8 only learn with a parent signed in." },
+    { icon: "clock", title: "Daily limits", text: "Questions per day are capped for every learner, so the helper supports study rather than replacing it." },
+    { icon: "file", title: "Your data is not used for training", text: "Our AI provider, Anthropic, processes answers under commercial terms that do not allow it to train its systems on your data." },
+    { icon: "megaphone", title: "Open about it", text: "Our privacy policy explains exactly what is processed by AI, by whom, and why." },
+  ],
+  linkLabel: "Read more about safety",
+  pageLink: "/safety",
+  privacyLabel: "Read the privacy policy",
+  /** One short line per audience page, above the full list. */
+  forAudience: {
+    parents: "Your child never sees AI feedback you have not approved, and you can read every question they ask.",
+    tutors: "Every draft waits for your approval, uses only your own material, and every case name is checked.",
+    students: "Feedback you see has been checked by your tutor, and the helper answers only from your course.",
+    centres: "Every tutor approves feedback before release, and AI only uses each course's own material.",
+  } as Record<AudienceId, string>,
+  meta: {
+    title: "AI safety",
+    description: "How NuLekol keeps AI safe: a person approves every piece of feedback, AI uses only the course material, references are checked, and children's questions are screened.",
+  },
 } as const;

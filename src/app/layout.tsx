@@ -189,6 +189,7 @@ function PublicShell({ children }: { children: React.ReactNode }) {
           <div className="text-sm">
             <p className="font-semibold text-white">Legal</p>
             <ul className="mt-4 space-y-2.5">
+              <li><Link href="/safety" className="hover:text-white">AI safety</Link></li>
               <li><Link href="/legal/privacy" className="hover:text-white">Privacy policy</Link></li>
               <li><Link href="/legal/terms" className="hover:text-white">Terms and conditions</Link></li>
             </ul>

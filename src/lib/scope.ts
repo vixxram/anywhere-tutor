@@ -1,6 +1,7 @@
 import "server-only";
 import { getDb } from "./db";
 import type { User } from "./auth";
+import { familyOwner } from "./household";
 
 // Who can see which course.
 // - Owner: every course.
@@ -169,12 +170,12 @@ export function canSeeScan(user: Pick<User, "id" | "role">, scanId: number): boo
 export function managedChildren(parentId: number): { id: number; name: string; birth_date: string | null; email: string }[] {
   return getDb()
     .prepare("SELECT id, name, birth_date, email FROM users WHERE managed_by = ? AND role = 'student' ORDER BY name")
-    .all(parentId) as { id: number; name: string; birth_date: string | null; email: string }[];
+    .all(familyOwner(parentId)) as { id: number; name: string; birth_date: string | null; email: string }[];
 }
 
 /** Whether this course is a home school course run by this parent. */
 export function isFamilyCourse(parentId: number, courseId: number): boolean {
-  return Boolean(getDb().prepare("SELECT 1 FROM courses WHERE id = ? AND family_id = ?").get(courseId, parentId));
+  return Boolean(getDb().prepare("SELECT 1 FROM courses WHERE id = ? AND family_id = ?").get(courseId, familyOwner(parentId)));
 }
 
 /** Whether a parent may act as the teacher on this submission (their own home school course). */
@@ -187,6 +188,6 @@ export function parentTeachesSubmission(parentId: number, submissionId: number):
          JOIN family_links f ON f.parent_id = c.family_id AND f.student_id = s.user_id
          WHERE s.id = ? AND c.family_id = ?`,
       )
-      .get(submissionId, parentId),
+      .get(submissionId, familyOwner(parentId)),
   );
 }

@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDb } from "./db";
 import { LEGAL_VERSIONS, type LegalDoc } from "@/content/legal";
+import { familyOwner } from "./household";
 
 export type Role = "student" | "tutor" | "owner" | "parent";
 export interface User {
@@ -66,7 +67,7 @@ function sessionUser(token: string): User | null {
 export async function startLearningTogether(parentId: number, childId: number) {
   const jar = await cookies();
   const token = jar.get(COOKIE)?.value;
-  const managed = getDb().prepare("SELECT 1 FROM users WHERE id = ? AND managed_by = ? AND role = 'student'").get(childId, parentId);
+  const managed = getDb().prepare("SELECT 1 FROM users WHERE id = ? AND managed_by = ? AND role = 'student'").get(childId, familyOwner(parentId));
   if (!token || !managed || sessionUser(token)?.id !== parentId) throw new Error("Not found");
   jar.set(PARENT_COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: SESSION_DAYS * 86400 });
   await createSession(childId);

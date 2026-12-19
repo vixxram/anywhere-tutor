@@ -15,11 +15,30 @@ export const FAMILY_TEXT = {
   removeParent: "Remove",
   parentIntro: "Follow each child's week: what is due, what is done, their marks once the tutor has released them, and their classes.",
   addChild: "Add a child",
-  addChildHelp: "Ask your child for the family code shown under More › Family in their account.",
-  badCode: "That family code is not right. Ask your child to check it under More › Family.",
+  addChildHelp: "Ask your child for the family code shown under More › Family in their account. If your partner runs a home school here, you can enter their partner code instead.",
+  badCode: "That code is not right. Ask your child to check their family code under More › Family, or ask your partner for a new partner code.",
   noChildren: "No child is linked yet. Enter your child's family code to start.",
   removeChild: "Stop following",
   weeklySummaryNote: "Every Monday you get a short summary of each child's week in your reminders (and by email or WhatsApp if you turn them on).",
+};
+
+/** Two parents running one home school. */
+export const PARTNER_TEXT = {
+  title: "Your partner",
+  intro:
+    "Share your home school with your spouse or partner. With their own parent account they see every child's lessons and progress, add subjects, learn together with younger children and check written answers, just like you.",
+  makeCode: "Create a partner code",
+  newCode: "Make a new code",
+  codeHelp: (code: string) =>
+    `Give your partner the code ${code}. They sign up on NuLekol with it in the code box, or enter it under “My children” if they already have a parent account. The code works once.`,
+  noPartner: "No partner yet.",
+  remove: "Remove",
+  sharedWith: (owner: string) => `You share this home school with ${owner}. Your partner added you, and can remove you.`,
+  joinedNote: "Joined",
+  errors: {
+    own_school: "You already run a home school of your own, so you cannot join another one with this account.",
+    already: "You already share a home school.",
+  } as Record<string, string>,
 };
 
 export const MESSAGES_TEXT = {
@@ -36,6 +55,10 @@ export const FAMILY_MESSAGES = {
   parentLinked: (parent: string) => ({
     title: `${parent} can now follow your progress`,
     body: "A parent was linked to your account with your family code. If you did not expect this, remove them under More › Family.",
+  }),
+  partnerJoined: (partner: string) => ({
+    title: `${partner} joined your home school`,
+    body: "They can now see your children's lessons and progress and check their answers. You can remove them under Home school.",
   }),
   newMessage: (from: string, course: string) => ({ title: `New message from ${from}`, body: `${from} wrote to you about ${course}.` }),
   weeklySummary: (child: string, w: { studyDays: number; homeworkSet: number; homeworkDone: number; marksReleased: number; classesMarked: number; classesAttended: number }) => {

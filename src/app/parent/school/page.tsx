@@ -4,6 +4,10 @@ import { Icon } from "@/components/icons";
 import { SubmitButton } from "@/components/submit-button";
 import { AddHomeChildForm, ChildPasswordForm, SubjectPicker, type StageOption } from "@/components/home-school";
 import { addHomeSubjects, learnTogether } from "@/app/homeschool-actions";
+import { createPartnerCode, removePartnerAction } from "@/app/actions";
+import { familyOwner, familyPartners, parentName } from "@/lib/household";
+import { partnerCodeOf } from "@/lib/family";
+import { PARTNER_TEXT } from "@/content/family";
 import { familySubmissions } from "@/lib/data";
 import { requireUser } from "@/lib/auth";
 import { managedChildren } from "@/lib/scope";
@@ -21,6 +25,11 @@ export default async function HomeSchoolPage() {
   // New lessons in the programme reach children who started before they were written.
   for (const c of children) syncChildLessons(c.id);
   const courses = familyCourses(user.id);
+  const ownerId = familyOwner(user.id);
+  const isOwner = ownerId === user.id;
+  const partners = isOwner ? familyPartners(user.id) : [];
+  const partnerCode = isOwner ? partnerCodeOf(user.id) : null;
+  const ownerName = isOwner ? null : parentName(ownerId);
   const toCheck = (await familySubmissions(user.id)).filter((s) => s.status !== "released").length;
   const stages: StageOption[] = STAGES.map((s) => ({
     grades: s.grades,
@@ -107,6 +116,44 @@ export default async function HomeSchoolPage() {
         <Card>
           <p className="mb-4 text-sm text-ink-500">{HOME_SCHOOL_TEXT.addChildHelp}</p>
           <AddHomeChildForm stages={stages} />
+        </Card>
+      </section>
+
+      <section>
+        <SectionTitle title={PARTNER_TEXT.title} />
+        <Card className="space-y-4">
+          {isOwner ? (
+            <>
+              <p className="text-sm text-ink-600">{PARTNER_TEXT.intro}</p>
+              {partners.length > 0 ? (
+                <ul className="divide-y divide-ink-100 rounded-lg border border-ink-100">
+                  {partners.map((p) => (
+                    <li key={p.id} className="flex items-center gap-3 px-4 py-3 text-sm">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sun-100 font-bold text-sun-700">{p.name.slice(0, 1)}</span>
+                      <span className="flex-1 font-medium">{p.name}</span>
+                      <form action={removePartnerAction}>
+                        <input type="hidden" name="partner_id" value={p.id} />
+                        <button className="text-sm text-red-700 underline">{PARTNER_TEXT.remove}</button>
+                      </form>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-ink-500">{PARTNER_TEXT.noPartner}</p>
+              )}
+              {partnerCode && (
+                <p className="rounded-lg bg-sun-50 px-4 py-3 text-sm text-ink-800">
+                  <span className="mr-2 font-mono text-base font-bold tracking-widest">{partnerCode}</span>
+                  {PARTNER_TEXT.codeHelp(partnerCode)}
+                </p>
+              )}
+              <form action={createPartnerCode}>
+                <SubmitButton pending="Creating...">{partnerCode ? PARTNER_TEXT.newCode : PARTNER_TEXT.makeCode}</SubmitButton>
+              </form>
+            </>
+          ) : (
+            <p className="text-sm text-ink-600">{PARTNER_TEXT.sharedWith(ownerName ?? "")}</p>
+          )}
         </Card>
       </section>
 

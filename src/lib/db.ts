@@ -437,6 +437,19 @@ CREATE TABLE IF NOT EXISTS family_links (
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   PRIMARY KEY (parent_id, student_id)
 );
+-- Home schooling run by two parents: the partner shares the owner's home school (its
+-- children, courses and answers to check). A parent belongs to at most one household.
+CREATE TABLE IF NOT EXISTS family_partners (
+  partner_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+-- One-time codes an owner gives their partner to join the home school.
+CREATE TABLE IF NOT EXISTS partner_codes (
+  owner_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  code TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 -- Private messages: one conversation per learner per course, between the learner,
 -- their linked parents and the course's tutor (and the owner).
 CREATE TABLE IF NOT EXISTS messages (
