@@ -4,7 +4,7 @@ import { getDb } from "./db";
 import { hashPassword } from "./password";
 import { recordConsents } from "./auth";
 import { localToday } from "./time";
-import { lessonsFor, stageForGrade, syllabusOptions, YEAR_PLANS, type HsLesson, type SubjectId } from "@/content/homeschool/index";
+import { hasSyllabus, lessonsFor, stageForGrade, syllabusOptions, type HsLesson, type SubjectId } from "@/content/homeschool/index";
 import { HOME_SCHOOL_RULES, SUBJECTS } from "@/content/homeschool";
 import { familyOwner, familyParents } from "./household";
 
@@ -199,7 +199,7 @@ function fillLesson(courseId: number, topicId: number, l: HsLesson) {
   if (!quiz) {
     quiz = { id: Number(d.prepare("INSERT INTO quizzes (course_id, topic_id, title, description, status) VALUES (?, ?, ?, ?, 'published')").run(courseId, topicId, `${l.title}: quick quiz`, "").lastInsertRowid) };
   }
-  d.prepare("UPDATE quizzes SET title = ?, description = ? WHERE id = ?").run(`${l.title}: quick quiz`, `Grade ${l.grade} · ${l.quiz.length} questions`, quiz.id);
+  d.prepare("UPDATE quizzes SET title = ?, description = ? WHERE id = ?").run(`${l.title}: quick quiz`, `${l.grade ? `Grade ${l.grade} · ` : ""}${l.quiz.length} questions`, quiz.id);
   const qq = d.prepare("SELECT id, prompt FROM quiz_questions WHERE quiz_id = ?").all(quiz.id) as { id: number; prompt: string }[];
   l.quiz.forEach((q, i) => {
     const m = qq.find((x) => x.prompt === q.q);
@@ -238,7 +238,7 @@ export function parseSyllabusChoice(raw: FormDataEntryValue | null): { grade: nu
   if (!m) return null;
   const grade = Number(m[1]);
   const subject = m[2] as SubjectId;
-  return YEAR_PLANS[grade]?.[subject] ? { grade, subject } : null;
+  return hasSyllabus(grade, subject) ? { grade, subject } : null;
 }
 
 let syncedAll = false;
@@ -260,7 +260,7 @@ export function syncSyllabusCourses() {
       )
       .all(PROGRAMME_VERSION) as { id: number; grade: number; subject: SubjectId }[];
     for (const c of courses) {
-      if (!YEAR_PLANS[c.grade]?.[c.subject]) continue;
+      if (!hasSyllabus(c.grade, c.subject)) continue;
       d.exec("BEGIN");
       try {
         applySyllabus(c.id, c.grade, c.subject);

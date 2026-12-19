@@ -1,9 +1,11 @@
 import { SubmitButton } from "./submit-button";
-import { lessonsFor, syllabusOptions, type SubjectId } from "@/content/homeschool/index";
+import { Markdown } from "./ui";
+import { EXAM_GRADE, EXAM_PROGRAMMES, lessonsFor, syllabusOptions, type SubjectId } from "@/content/homeschool/index";
 import { SUBJECTS, SYLLABUS_TEXT } from "@/content/homeschool";
 
-/** "Grade 10 Physics (SC)" for a ready-made syllabus. */
+/** "Grade 10 Physics (SC)" for a ready-made syllabus, or the exam course's own label. */
 export function syllabusLabel(grade: number, subject: string) {
+  if (grade === EXAM_GRADE) return EXAM_PROGRAMMES[subject as SubjectId]?.label ?? subject;
   return `Grade ${grade} ${SUBJECTS[subject as SubjectId]?.name ?? subject} (${SYLLABUS_TEXT.stage(grade)})`;
 }
 
@@ -15,7 +17,7 @@ export function SyllabusSelect({ name = "syllabus", allowNone = false, className
     <select name={name} required={!allowNone} defaultValue="" className={className}>
       <option value="" disabled={!allowNone}>{allowNone ? SYLLABUS_TEXT.none : "Choose…"}</option>
       {grades.map((g) => (
-        <optgroup key={g} label={`Grade ${g} · ${SYLLABUS_TEXT.stage(g)}`}>
+        <optgroup key={g} label={g === EXAM_GRADE ? SYLLABUS_TEXT.examGroup : `Grade ${g} · ${SYLLABUS_TEXT.stage(g)}`}>
           {options.filter((o) => o.grade === g).map((o) => (
             <option key={o.subject} value={`${o.grade}:${o.subject}`}>{syllabusLabel(o.grade, o.subject)} · {o.units} lessons</option>
           ))}
@@ -32,7 +34,8 @@ export function SyllabusCard({ courseId, grade, subject, action }: {
   subject?: string | null;
   action: (fd: FormData) => Promise<void>;
 }) {
-  const following = grade && subject ? lessonsFor(grade, subject as SubjectId).length : 0;
+  const following = grade != null && subject ? lessonsFor(grade, subject as SubjectId).length : 0;
+  const guide = grade === EXAM_GRADE && subject ? (EXAM_PROGRAMMES[subject as SubjectId]?.guide ?? []) : [];
   return (
     <section className="rounded-xl border border-brand-100 bg-brand-50/50 p-5">
       <h2 className="font-semibold">{SYLLABUS_TEXT.title}</h2>
@@ -45,6 +48,22 @@ export function SyllabusCard({ courseId, grade, subject, action }: {
             <input type="hidden" name="syllabus" value={`${grade}:${subject}`} />
             <SubmitButton pending="Checking..." variant="secondary">{SYLLABUS_TEXT.refresh}</SubmitButton>
           </form>
+          {guide.length > 0 && (
+            <div className="mt-4 border-t border-brand-100 pt-4">
+              <h3 className="text-sm font-semibold">{SYLLABUS_TEXT.guideTitle}</h3>
+              <p className="mt-1 text-xs text-ink-500">{SYLLABUS_TEXT.guideIntro}</p>
+              <div className="mt-2 space-y-2">
+                {guide.map((g) => (
+                  <details key={g.title} className="rounded-lg border border-ink-100 bg-white px-4 py-2 text-sm">
+                    <summary className="cursor-pointer font-medium">{g.title}</summary>
+                    <div className="mt-2 overflow-x-auto [&_table]:w-full [&_td]:border-t [&_td]:border-ink-100 [&_td]:p-1.5 [&_td]:align-top [&_th]:p-1.5 [&_th]:text-left">
+                      <Markdown>{g.body}</Markdown>
+                    </div>
+                  </details>
+                ))}
+              </div>
+            </div>
+          )}
         </>
       ) : (
         <>
