@@ -17,6 +17,7 @@ export const SUBJECTS: Record<SubjectId, { name: string; icon: string; colour: s
   physics: { name: "Physics", icon: "bolt", colour: "bg-violet-50 text-violet-800", emoji: "⚡", kid: { gradient: "from-violet-400 to-purple-600", tint: "bg-violet-50", text: "text-violet-700", ring: "ring-violet-300" } },
   chemistry: { name: "Chemistry", icon: "flask", colour: "bg-rose-50 text-rose-800", emoji: "🧪", kid: { gradient: "from-fuchsia-400 to-pink-600", tint: "bg-fuchsia-50", text: "text-fuchsia-700", ring: "ring-fuchsia-300" } },
   biology: { name: "Biology", icon: "leaf", colour: "bg-emerald-50 text-emerald-800", emoji: "🌱", kid: { gradient: "from-lime-400 to-green-600", tint: "bg-lime-50", text: "text-green-700", ring: "ring-lime-300" } },
+  tcf_tef: { name: "TCF Canada and TEF Canada", icon: "chat", colour: "bg-sky-50 text-sky-800", emoji: "🍁", kid: { gradient: "from-red-400 to-rose-600", tint: "bg-red-50", text: "text-red-700", ring: "ring-red-300" } },
 };
 
 /** Wording for the children's view: short, warm, and kept as data for French later. */
@@ -70,8 +71,8 @@ export const KID_TEXT = {
 export const SYLLABUS_TEXT = {
   title: "Ready-made syllabus",
   intro:
-    "Start this course from the NuLekol syllabus: a full school year of lessons (12 units across the three terms), each with notes, worked examples, key facts, a quiz, flashcards and practice questions. They are published for your learners straight away, and you can edit any of them.",
-  pick: "Grade and subject",
+    "Start this course from a NuLekol syllabus: ready-made lessons, each with notes, worked examples, key facts, a quiz, flashcards and practice questions. There is a full school year for each grade and subject, and short exam courses such as TCF and TEF Canada. Lessons are published for your learners straight away, and you can edit any of them.",
+  pick: "Syllabus",
   button: "Add the syllabus",
   following: (label: string, n: number) => `This course follows the ready-made ${label} syllabus (${n} lessons).`,
   refresh: "Add any new lessons",
@@ -79,6 +80,9 @@ export const SYLLABUS_TEXT = {
   added: (added: number, updated: number) => `${added} lessons added${updated ? `, ${updated} updated` : ""}.`,
   ownerOption: "Start with a ready-made syllabus (optional)",
   none: "No, the tutor will add content",
+  examGroup: "Exam courses",
+  guideTitle: "Your class plans",
+  guideIntro: "Only you see these: a minute-by-minute plan for each class, to use alongside the lessons your learners see.",
   stage: (g: number) => (g <= 6 ? "PSAC" : g <= 9 ? "lower secondary" : g <= 11 ? "SC" : "HSC"),
 };
 

@@ -1,7 +1,7 @@
 // The shape of the ready-made home school programme. Lessons are data, so more can
 // be added (and a French version can follow) without code changes.
 
-export type SubjectId = "maths" | "english" | "french" | "science" | "history_geo" | "physics" | "chemistry" | "biology";
+export type SubjectId = "maths" | "english" | "french" | "science" | "history_geo" | "physics" | "chemistry" | "biology" | "tcf_tef";
 
 export type HsQuiz = {
   q: string;
