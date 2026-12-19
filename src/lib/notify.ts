@@ -6,7 +6,9 @@ import { formatWhen } from "./time";
 import { MESSAGES } from "@/content/messages";
 import { BRAND } from "@/content/brand";
 import { LEARNING_MESSAGES } from "@/content/learning";
-import { addDays, homeworkNotDoneDueOn } from "./learning";
+import { addDays, homeworkNotDoneDueOn, mondayOf } from "./learning";
+import { learnerWeek } from "./data";
+import { FAMILY_MESSAGES } from "@/content/family";
 import { localToday } from "./time";
 
 // Reminders and alerts. Every one is stored and shown in the app (the bell).
@@ -179,6 +181,29 @@ export function createScheduledReminders(now = new Date()) {
   // Homework due tomorrow (local time) that the learner hasn't done yet.
   for (const h of homeworkNotDoneDueOn(addDays(localToday(), 1))) {
     notify([h.user_id], { kind: "homework", ...LEARNING_MESSAGES.homeworkDue(h.title, h.due_on), url: "/student/homework", key: `homework-due:${h.id}` });
+  }
+  // Missed work moves forward: homework due yesterday and not done is on today's list; say so once.
+  for (const h of homeworkNotDoneDueOn(addDays(localToday(), -1))) {
+    notify([h.user_id], { kind: "homework", ...LEARNING_MESSAGES.homeworkCarried(h.title), url: "/student", key: `homework-carried:${h.id}` });
+  }
+
+  createWeeklyParentSummaries();
+}
+
+/** Early in each week (Monday to Wednesday), each parent gets one summary per child of the week before. */
+export function createWeeklyParentSummaries(today = localToday()) {
+  const monday = mondayOf(today);
+  if (addDays(monday, 3) <= today) return;
+  const lastWeek = addDays(monday, -7);
+  const links = getDb()
+    .prepare("SELECT f.parent_id, u.id AS student_id, u.name FROM family_links f JOIN users u ON u.id = f.student_id AND u.role = 'student'")
+    .all() as { parent_id: number; student_id: number; name: string }[];
+  for (const l of links) {
+    const first = l.name.split(" ")[0] || l.name;
+    notify([l.parent_id], {
+      kind: "family", ...FAMILY_MESSAGES.weeklySummary(first, learnerWeek(l.student_id, lastWeek)),
+      url: `/parent?child=${l.student_id}`, key: `parent-week:${l.student_id}:${lastWeek}`,
+    });
   }
 }
 

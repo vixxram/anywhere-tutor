@@ -3,7 +3,7 @@ import { Card, PageTitle, SectionTitle, StatusBadge } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { formatWhen, nowMs } from "@/lib/time";
 import { TIME_ZONE } from "@/content/brand";
-import { listCourses, listSubmissions, studentCount, tutorStats, tutorUpcomingSessions } from "@/lib/data";
+import { listCourses, listSubmissions, studentCount, tutorStats, tutorUpcomingSessions, unreadMessageCount } from "@/lib/data";
 import { requireUser } from "@/lib/auth";
 import { courseIdsFor } from "@/lib/scope";
 import { courseType } from "@/content/course-types";
@@ -11,12 +11,13 @@ import { courseType } from "@/content/course-types";
 export default async function TutorHome() {
   const user = await requireUser("tutor");
   const courseIds = courseIdsFor(user);
-  const [subs, stats, learners, courses, upcoming] = await Promise.all([
+  const [subs, stats, learners, courses, upcoming, unread] = await Promise.all([
     listSubmissions({ courseIds }),
     tutorStats(courseIds),
     studentCount(courseIds),
     listCourses(courseIds),
     tutorUpcomingSessions(courseIds),
+    unreadMessageCount(user, courseIds),
   ]);
   const open = subs.filter((s) => s.status !== "released");
   const done = subs.filter((s) => s.status === "released").slice(0, 20);
@@ -42,6 +43,14 @@ export default async function TutorHome() {
         <Stat icon="clock" label="Average minutes per script" value={avgMin} />
         <Stat icon="check" label="Drafts released without edits" value={stats.released ? `${stats.unedited ?? 0} of ${stats.released}` : "–"} />
       </div>
+
+      {unread > 0 && (
+        <Link href="/tutor/messages" className="flex items-center gap-3 rounded-xl border border-sun-200 bg-sun-50 px-5 py-3 text-sm font-semibold text-sun-700 hover:bg-sun-100">
+          <Icon name="chat" className="h-5 w-5" />
+          {unread === 1 ? "1 new message from a learner or parent" : `${unread} new messages from learners and parents`}
+          <span className="ml-auto">Read ›</span>
+        </Link>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <Queue title="To review" count={open.length} rows={open} empty="Nothing waiting. New answers appear here with a first marking ready." showCourse={multi} />

@@ -8,6 +8,7 @@ import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { generateSchedule } from "@/lib/billing";
 import { canAccess } from "@/lib/scope";
+import { linkParentToCode, studentForFamilyCode } from "@/lib/family";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { createSession, currentUser, destroySession, homeFor, missingConsents, recordConsents, requireUser, type Role } from "@/lib/auth";
 
@@ -35,9 +36,10 @@ export async function signup(_prev: FormState, fd: FormData): Promise<FormState>
   let join: CourseJoin | null = null;
   if (process.env.OWNER_INVITE_CODE && code === process.env.OWNER_INVITE_CODE) role = "owner";
   else if (process.env.TUTOR_INVITE_CODE && code === process.env.TUTOR_INVITE_CODE) role = "tutor";
+  else if (code && studentForFamilyCode(code)) role = "parent"; // a learner's family code: a parent account
   else {
     join = courseForCode(code ?? "");
-    if (!join) return { error: "That course code is not right. Ask your tutor for it.", values };
+    if (!join) return { error: "That code is not right. Students: ask your tutor for it. Parents: ask your child for their family code.", values };
   }
 
   if (d.prepare("SELECT 1 FROM users WHERE email = ?").get(email)) {
@@ -52,6 +54,7 @@ export async function signup(_prev: FormState, fd: FormData): Promise<FormState>
     );
     recordConsents(userId, ["privacy", "terms"]);
     if (role === "student" && join) enrol(userId, join);
+    if (role === "parent" && code) linkParentToCode(userId, name, code);
     d.exec("COMMIT");
   } catch (e) {
     d.exec("ROLLBACK");

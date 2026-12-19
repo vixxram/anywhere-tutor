@@ -405,10 +405,11 @@ export async function listPeople() {
     .prepare(
       `SELECT u.id, u.name, u.email, u.role, u.created_at,
          (SELECT GROUP_CONCAT(c.title, '; ') FROM enrolments e JOIN courses c ON c.id = e.course_id WHERE e.user_id = u.id) AS enrolled_in,
-         (SELECT GROUP_CONCAT(c.title, '; ') FROM courses c WHERE c.tutor_id = u.id) AS teaches
-       FROM users u ORDER BY CASE u.role WHEN 'owner' THEN 1 WHEN 'tutor' THEN 2 ELSE 3 END, u.name`,
+         (SELECT GROUP_CONCAT(c.title, '; ') FROM courses c WHERE c.tutor_id = u.id) AS teaches,
+         (SELECT GROUP_CONCAT(k.name, '; ') FROM family_links f JOIN users k ON k.id = f.student_id WHERE f.parent_id = u.id) AS children
+       FROM users u ORDER BY CASE u.role WHEN 'owner' THEN 1 WHEN 'tutor' THEN 2 WHEN 'student' THEN 3 ELSE 4 END, u.name`,
     )
-    .all() as { id: number; name: string; email: string; role: "student" | "tutor" | "owner"; created_at: string; enrolled_in: string | null; teaches: string | null }[];
+    .all() as { id: number; name: string; email: string; role: "student" | "tutor" | "owner" | "parent"; created_at: string; enrolled_in: string | null; teaches: string | null; children: string | null }[];
 }
 
 export async function listTutors() {
@@ -1315,4 +1316,160 @@ export async function courseGradebook(courseId: number) {
     const set = homework.filter((h) => h.learners.some((x) => x.id === l.id));
     return { ...l, homework_set: set.length, homework_done: set.filter((h) => h.learners.find((x) => x.id === l.id)!.done).length };
   });
+}
+
+// ---------- Private messages (learner, parents and tutor) ----------
+
+export type ConversationSummary = {
+  course_id: number;
+  course_title: string;
+  student_id: number;
+  student_name: string;
+  last_body: string | null;
+  last_at: string | null;
+  unread: number;
+};
+
+const UNREAD_SQL = `(SELECT COUNT(*) FROM messages x WHERE x.course_id = :course AND x.student_id = :student
+  AND (x.sender_id IS NULL OR x.sender_id != :me)
+  AND x.id > COALESCE((SELECT r.last_read_id FROM message_reads r WHERE r.user_id = :me AND r.course_id = :course AND r.student_id = :student), 0))`;
+
+function summarise(me: number, pairs: { course_id: number; course_title: string; student_id: number; student_name: string }[]): ConversationSummary[] {
+  const d = getDb();
+  const last = d.prepare("SELECT body, created_at FROM messages WHERE course_id = ? AND student_id = ? ORDER BY id DESC LIMIT 1");
+  const unread = d.prepare(`SELECT ${UNREAD_SQL} AS n`);
+  return pairs
+    .map((p) => {
+      const l = last.get(p.course_id, p.student_id) as { body: string; created_at: string } | undefined;
+      const u = unread.get({ me, course: p.course_id, student: p.student_id }) as { n: number };
+      return { ...p, last_body: l?.body ?? null, last_at: l?.created_at ?? null, unread: u.n };
+    })
+    .sort((a, b) => (b.last_at ?? "").localeCompare(a.last_at ?? ""));
+}
+
+/** Conversations the user can read, newest first, with their unread counts. */
+export async function conversationsFor(user: { id: number; role: string }, courseIds: number[] = []): Promise<ConversationSummary[]> {
+  await connection();
+  const d = getDb();
+  type Pair = { course_id: number; course_title: string; student_id: number; student_name: string };
+  let pairs: Pair[];
+  if (user.role === "student" || user.role === "parent") {
+    const students = user.role === "student"
+      ? [user.id]
+      : (d.prepare("SELECT student_id AS id FROM family_links WHERE parent_id = ?").all(user.id) as { id: number }[]).map((r) => r.id);
+    pairs = d
+      .prepare(
+        `SELECT c.id AS course_id, c.title AS course_title, u.id AS student_id, u.name AS student_name
+         FROM enrolments e JOIN courses c ON c.id = e.course_id JOIN users u ON u.id = e.user_id AND u.role = 'student'
+         WHERE e.user_id IN ${idList(students)} AND e.status = 'active' ORDER BY u.name, c.id`,
+      )
+      .all() as Pair[];
+  } else {
+    // Staff: only conversations that have started (a tutor starts one from a learner's name).
+    pairs = d
+      .prepare(
+        `SELECT DISTINCT m.course_id, c.title AS course_title, m.student_id, u.name AS student_name
+         FROM messages m JOIN courses c ON c.id = m.course_id JOIN users u ON u.id = m.student_id
+         JOIN enrolments e ON e.user_id = m.student_id AND e.course_id = m.course_id AND e.status = 'active'
+         WHERE m.course_id IN ${idList(courseIds)}`,
+      )
+      .all() as Pair[];
+  }
+  return summarise(user.id, pairs);
+}
+
+/** Unread messages across every conversation the user can read. */
+export async function unreadMessageCount(user: { id: number; role: string }, courseIds: number[] = []): Promise<number> {
+  return (await conversationsFor(user, courseIds)).reduce((n, c) => n + c.unread, 0);
+}
+
+export type MessageRow = { id: number; body: string; created_at: string; sender_id: number | null; sender_name: string | null; sender_role: string | null };
+
+/** The messages of one conversation, oldest first. Check access with canUseConversation first. */
+export async function conversationMessages(courseId: number, studentId: number): Promise<MessageRow[]> {
+  await connection();
+  return getDb()
+    .prepare(
+      `SELECT m.id, m.body, m.created_at, m.sender_id, u.name AS sender_name, u.role AS sender_role
+       FROM messages m LEFT JOIN users u ON u.id = m.sender_id
+       WHERE m.course_id = ? AND m.student_id = ? ORDER BY m.id LIMIT 500`,
+    )
+    .all(courseId, studentId) as MessageRow[];
+}
+
+/** Remember the newest message this reader has seen. */
+export function markConversationRead(userId: number, courseId: number, studentId: number) {
+  const d = getDb();
+  const last = d.prepare("SELECT MAX(id) AS id FROM messages WHERE course_id = ? AND student_id = ?").get(courseId, studentId) as { id: number | null };
+  if (!last.id) return;
+  d.prepare(
+    `INSERT INTO message_reads (user_id, course_id, student_id, last_read_id) VALUES (?, ?, ?, ?)
+     ON CONFLICT (user_id, course_id, student_id) DO UPDATE SET last_read_id = MAX(last_read_id, excluded.last_read_id)`,
+  ).run(userId, courseId, studentId, last.id);
+}
+
+// ---------- Family view ----------
+
+/** A learner's family code and the parents linked to them. */
+export async function familyForStudent(studentId: number) {
+  await connection();
+  const d = getDb();
+  const code = (d.prepare("SELECT family_code FROM users WHERE id = ?").get(studentId) as { family_code: string | null }).family_code;
+  const parents = d
+    .prepare("SELECT u.id, u.name, u.email, f.created_at FROM family_links f JOIN users u ON u.id = f.parent_id WHERE f.student_id = ? ORDER BY f.created_at")
+    .all(studentId) as { id: number; name: string; email: string; created_at: string }[];
+  return { code, parents };
+}
+
+/** A parent's children with their names. */
+export async function parentChildren(parentId: number) {
+  await connection();
+  return getDb()
+    .prepare("SELECT u.id, u.name, f.created_at FROM family_links f JOIN users u ON u.id = f.student_id AND u.role = 'student' WHERE f.parent_id = ? ORDER BY u.name")
+    .all(parentId) as { id: number; name: string; created_at: string }[];
+}
+
+/** One learner's week in numbers, for the parent's summary. `from` is a Monday. */
+export function learnerWeek(studentId: number, from: string) {
+  const d = getDb();
+  const to = addDays(from, 6);
+  const studyDays = (d.prepare("SELECT COUNT(*) AS n FROM study_days WHERE user_id = ? AND day BETWEEN ? AND ?").get(studentId, from, to) as { n: number }).n;
+  const hw = d
+    .prepare(
+      `SELECT ${HOMEWORK_DONE_SQL(":uid")} AS done FROM assignments a
+       JOIN enrolments e ON e.course_id = a.course_id AND e.user_id = :uid AND e.status = 'active'
+       WHERE a.due_on BETWEEN :from AND :to
+         AND (a.classroom_id IS NULL OR EXISTS (SELECT 1 FROM classroom_members m WHERE m.classroom_id = a.classroom_id AND m.user_id = :uid))`,
+    )
+    .all({ uid: studentId, from, to }) as { done: number }[];
+  const marks = d
+    .prepare("SELECT COUNT(*) AS n FROM submissions WHERE user_id = ? AND status = 'released' AND date(released_at) BETWEEN ? AND ?")
+    .get(studentId, from, to) as { n: number };
+  const classes = d
+    .prepare(
+      `SELECT COUNT(*) AS marked, SUM(CASE WHEN a.status IN ('present','late') THEN 1 ELSE 0 END) AS attended
+       FROM attendance a JOIN class_sessions s ON s.id = a.session_id
+       WHERE a.user_id = ? AND date(s.starts_at) BETWEEN ? AND ?`,
+    )
+    .get(studentId, from, to) as { marked: number; attended: number | null };
+  return {
+    studyDays,
+    homeworkSet: hw.length,
+    homeworkDone: hw.filter((h) => h.done).length,
+    marksReleased: marks.n,
+    classesMarked: classes.marked,
+    classesAttended: classes.attended ?? 0,
+  };
+}
+
+/** Active learners of these courses, one row per learner per course (to start a conversation). */
+export async function courseLearners(courseIds: number[]) {
+  await connection();
+  return getDb()
+    .prepare(
+      `SELECT c.id AS course_id, c.title AS course_title, u.id AS student_id, u.name AS student_name
+       FROM enrolments e JOIN courses c ON c.id = e.course_id JOIN users u ON u.id = e.user_id AND u.role = 'student'
+       WHERE e.course_id IN ${idList(courseIds)} AND e.status = 'active' ORDER BY c.id, u.name`,
+    )
+    .all() as { course_id: number; course_title: string; student_id: number; student_name: string }[];
 }

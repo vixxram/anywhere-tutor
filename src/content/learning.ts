@@ -32,6 +32,14 @@ export const HOMEWORK_KINDS = {
   topic: { label: "Read notes", done: "Done when the learner marks the notes studied" },
   task: { label: "Task", done: "Done when the learner ticks it off" },
 } as const;
+
+/** Missed work moves forward: wording for homework that is past its due date and not done. */
+export const CARRIED_TEXT = {
+  badge: (was: string) => `Moved to today · was due ${was}`,
+  help: "Work you didn't finish moves to today by itself, so nothing piles up. Your tutor still sees that it was late.",
+  tutorLate: "Late (still on their list)",
+  planHelp: "Topics you haven't covered yet move into the coming weeks by themselves, so the plan always starts from today.",
+};
 export type HomeworkKind = keyof typeof HOMEWORK_KINDS;
 
 export const STREAK_TEXT = {
@@ -46,5 +54,6 @@ export const STREAK_TEXT = {
 export const LEARNING_MESSAGES = {
   homeworkSet: (title: string, due: string) => ({ title: `New homework: ${title}`, body: `Your tutor set homework due ${due}.` }),
   homeworkDue: (title: string, due: string) => ({ title: `Homework due ${due}`, body: `“${title}” is due ${due}.` }),
+  homeworkCarried: (title: string) => ({ title: `Moved to today: ${title}`, body: `“${title}” wasn't finished yesterday, so it is on today's list. Your tutor can see it is late.` }),
   classRecap: (room: string) => ({ title: `Class notes for ${room}`, body: "Your tutor posted what was covered in class." }),
 };

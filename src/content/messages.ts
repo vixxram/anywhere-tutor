@@ -15,5 +15,5 @@ export const MESSAGES = {
   boardQuestion: (name: string, course: string) => ({ title: `New question from ${name}`, body: `${name} asked a question on the ${course} noticeboard.` }),
   boardReply: (name: string) => ({ title: `${name} replied to your question`, body: "Open the noticeboard to read the reply." }),
   boardNotice: (course: string) => ({ title: `New notice for ${course}`, body: "Your tutor posted a notice on the noticeboard." }),
-  emailFooter: `You get this because you are a learner or tutor on ${BRAND.name}. Change your reminder settings under “Reminders” in the app.`,
+  emailFooter: `You get this because you are a learner, parent or tutor on ${BRAND.name}. Change your reminder settings under “Reminders” in the app.`,
 } as const;
