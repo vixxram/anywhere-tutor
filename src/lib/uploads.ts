@@ -9,7 +9,7 @@ import type { SourceFile } from "./ai";
 // random; the uploaded name is only ever shown, never used in a path.
 
 export const UPLOAD_DIR = path.join(DATA_DIR, "uploads");
-const MATERIALS_DIR = path.join(UPLOAD_DIR, "materials");
+export const MATERIALS_DIR = path.join(UPLOAD_DIR, "materials");
 
 export const MAX_IMPORT_BYTES = 25 * 1024 * 1024; // the API's request cap is 32 MB including base64 overhead
 export const MAX_IMPORT_FILES = 30;

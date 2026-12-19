@@ -18,6 +18,7 @@ export const STUDENT_NAV: NavGroup[] = [
       { href: "/student/plan", label: "Study plan", icon: "target" },
       { href: "/student/classes", label: "Classes", icon: "video" },
       { href: "/student/materials", label: "Materials", icon: "folder" },
+      { href: "/student/scans", label: "Scanner", icon: "camera" },
       { href: "/student/cards", label: "Flashcards", icon: "cards" },
       { href: "/student/quizzes", label: "Quizzes", icon: "bolt" },
       { href: "/student/mistakes", label: "My mistakes", icon: "refresh" },
@@ -53,6 +54,7 @@ export const TUTOR_NAV: NavGroup[] = [
     title: "Students",
     items: [
       { href: "/tutor/students", label: "Students", icon: "users" },
+      { href: "/tutor/scans", label: "Scanner", icon: "camera" },
       { href: "/tutor/board", label: "Noticeboard", icon: "megaphone" },
       { href: "/tutor/fees", label: "Fees", icon: "wallet" },
     ],

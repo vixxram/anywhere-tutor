@@ -1316,3 +1316,97 @@ export async function courseGradebook(courseId: number) {
     return { ...l, homework_set: set.length, homework_done: set.filter((h) => h.learners.find((x) => x.id === l.id)!.done).length };
   });
 }
+
+// ---------- Scanner ----------
+
+export type ScanRow = {
+  id: number;
+  course_id: number;
+  topic_id: number | null;
+  question_id: number | null;
+  student_id: number;
+  created_by: number;
+  kind: "work" | "notes";
+  title: string;
+  message: string;
+  shared: number;
+  pages_dir: string;
+  page_count: number;
+  pdf_bytes: number;
+  feedback_status: "none" | "requested" | "drafted" | "released";
+  review: string | null;
+  review_error: string | null;
+  feedback: string | null;
+  final_mark: number | null;
+  requested_at: string | null;
+  released_at: string | null;
+  created_at: string;
+  course_title: string;
+  course_type: string;
+  topic_title: string | null;
+  question_prompt: string | null;
+  student_name: string;
+  creator_name: string;
+  creator_role: string;
+};
+
+const SCAN_SELECT = `SELECT s.*, c.title AS course_title, c.course_type, t.title AS topic_title, q.prompt AS question_prompt,
+    st.name AS student_name, cr.name AS creator_name, cr.role AS creator_role
+  FROM scans s JOIN courses c ON c.id = s.course_id
+  LEFT JOIN topics t ON t.id = s.topic_id LEFT JOIN questions q ON q.id = s.question_id
+  JOIN users st ON st.id = s.student_id JOIN users cr ON cr.id = s.created_by`;
+
+/** A learner's scans: their own, and those their tutor made for them. */
+export async function listScansForStudent(userId: number, courseIds: number[]): Promise<ScanRow[]> {
+  await connection();
+  return getDb()
+    .prepare(`${SCAN_SELECT} WHERE s.student_id = ? AND (s.created_by = ? OR s.shared = 1) AND s.course_id IN ${idList(courseIds)} ORDER BY s.id DESC`)
+    .all(userId, userId) as unknown as ScanRow[];
+}
+
+/** Scans a tutor can see: shared by learners in these courses, or made by the tutor. */
+export async function listScansForTutor(userId: number, courseIds: number[]): Promise<ScanRow[]> {
+  await connection();
+  return getDb()
+    .prepare(`${SCAN_SELECT} WHERE s.course_id IN ${idList(courseIds)} AND (s.shared = 1 OR s.created_by = ?) ORDER BY s.id DESC LIMIT 300`)
+    .all(userId) as unknown as ScanRow[];
+}
+
+/** One scan. Callers check canSeeScan first. */
+export async function getScan(id: number): Promise<ScanRow | null> {
+  await connection();
+  return (getDb().prepare(`${SCAN_SELECT} WHERE s.id = ?`).get(id) as unknown as ScanRow | undefined) ?? null;
+}
+
+/** Shared scans waiting for the tutor's feedback. */
+export async function scansAwaitingFeedback(courseIds: number[]): Promise<number> {
+  await connection();
+  const r = getDb()
+    .prepare(`SELECT COUNT(*) AS n FROM scans WHERE course_id IN ${idList(courseIds)} AND shared = 1 AND feedback_status IN ('requested','drafted')`)
+    .get() as { n: number };
+  return r.n;
+}
+
+/** Active learners of a course, for choosing who a tutor's scan is for. */
+export async function courseLearners(courseId: number) {
+  await connection();
+  return getDb()
+    .prepare(
+      `SELECT u.id, u.name FROM enrolments e JOIN users u ON u.id = e.user_id
+       WHERE e.course_id = ? AND e.status = 'active' AND u.role = 'student' ORDER BY u.name`,
+    )
+    .all(courseId)
+    .map((r) => ({ id: Number(r.id), name: String(r.name) }));
+}
+
+/** Approved questions of a course, for linking a scan of written work to one. */
+export async function scanQuestionChoices(courseIds: number[], { forTutor }: { forTutor: boolean }) {
+  await connection();
+  return getDb()
+    .prepare(
+      `SELECT q.id, q.topic_id, q.prompt FROM questions q JOIN topics t ON t.id = q.topic_id
+       WHERE t.course_id IN ${idList(courseIds)} ${forTutor ? "" : "AND t.status = 'published' AND q.status = 'approved'"} ORDER BY t.id, q.id`,
+    )
+    .all()
+    .map((r) => ({ id: Number(r.id), topic_id: Number(r.topic_id), prompt: String(r.prompt) })); // plain objects for client components
+}

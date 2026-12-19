@@ -25,7 +25,12 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
   const deck = decks.find((d) => d.topic_id === topic.id);
   return (
     <div className="space-y-8">
-      <PageTitle eyebrow={topic.course} title={topic.title} back={{ href: "/student", label: data.topic.course_title }} />
+      <PageTitle
+        eyebrow={topic.course}
+        title={topic.title}
+        back={{ href: "/student", label: data.topic.course_title }}
+        actions={<Link href={`/student/scans/new?course=${topic.course_id}&topic=${topic.id}`} className="rounded-lg border border-ink-200 bg-white px-4 py-2 text-sm font-semibold text-ink-800 hover:bg-ink-50">Scan handwritten work</Link>}
+      />
       <p className="-mt-4 max-w-3xl text-slate-600">{topic.summary}</p>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">

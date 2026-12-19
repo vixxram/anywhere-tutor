@@ -3,7 +3,7 @@ import { Card, PageTitle, SectionTitle, StatusBadge } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { formatWhen, nowMs } from "@/lib/time";
 import { TIME_ZONE } from "@/content/brand";
-import { listCourses, listSubmissions, studentCount, tutorStats, tutorUpcomingSessions } from "@/lib/data";
+import { listCourses, listSubmissions, scansAwaitingFeedback, studentCount, tutorStats, tutorUpcomingSessions } from "@/lib/data";
 import { requireUser } from "@/lib/auth";
 import { courseIdsFor } from "@/lib/scope";
 import { courseType } from "@/content/course-types";
@@ -11,12 +11,13 @@ import { courseType } from "@/content/course-types";
 export default async function TutorHome() {
   const user = await requireUser("tutor");
   const courseIds = courseIdsFor(user);
-  const [subs, stats, learners, courses, upcoming] = await Promise.all([
+  const [subs, stats, learners, courses, upcoming, scansWaiting] = await Promise.all([
     listSubmissions({ courseIds }),
     tutorStats(courseIds),
     studentCount(courseIds),
     listCourses(courseIds),
     tutorUpcomingSessions(courseIds),
+    scansAwaitingFeedback(courseIds),
   ]);
   const open = subs.filter((s) => s.status !== "released");
   const done = subs.filter((s) => s.status === "released").slice(0, 20);
@@ -42,6 +43,14 @@ export default async function TutorHome() {
         <Stat icon="clock" label="Average minutes per script" value={avgMin} />
         <Stat icon="check" label="Drafts released without edits" value={stats.released ? `${stats.unedited ?? 0} of ${stats.released}` : "–"} />
       </div>
+
+      {scansWaiting > 0 && (
+        <Link href="/tutor/scans" className="flex items-center gap-3 rounded-xl border border-sun-200 bg-sun-50 px-5 py-3 text-sm hover:bg-sun-100">
+          <Icon name="camera" className="h-5 w-5 text-sun-700" />
+          <span className="flex-1 font-medium">{scansWaiting} scanned {scansWaiting === 1 ? "piece of work is" : "pieces of work are"} waiting for your feedback</span>
+          <span className="font-semibold text-brand-700">Open →</span>
+        </Link>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <Queue title="To review" count={open.length} rows={open} empty="Nothing waiting. New answers appear here with a first marking ready." showCourse={multi} />
