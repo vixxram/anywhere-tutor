@@ -6,11 +6,11 @@ import { LearningTogetherBar } from "@/components/ask";
 import { logout } from "./auth-actions";
 import { BRAND } from "@/content/brand";
 import { Icon, Wordmark } from "@/components/icons";
-import { SideNav, MobileNav } from "@/components/app-nav";
+import { KidTabBar, SideNav, MobileNav } from "@/components/app-nav";
 import { navFor, PUBLIC_NAV, ROLE_LABEL } from "@/content/navigation";
 import { ServiceWorker } from "@/components/install-app";
 import { TUTOR_PAGES } from "@/content/tutor-pages";
-import { isHomeSchooled, unreadCount } from "@/lib/data";
+import { isHomeSchooled, isKidMode, unreadCount } from "@/lib/data";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -64,7 +64,8 @@ async function AppShell({ user, children }: { user: ShellUser; children: React.R
   const unread = await unreadCount(user.id);
   const homeSchool = user.role === "student" && (await isHomeSchooled(user.id));
   const together = user.role === "student" ? await supervisingParent() : null;
-  const groups = navFor(user.role, { homeSchool });
+  const kid = homeSchool && (await isKidMode(user.id));
+  const groups = navFor(user.role, { homeSchool, kid });
   const initial = user.name.slice(0, 1).toUpperCase();
   return (
     <div className="min-h-screen bg-ink-50">
@@ -92,7 +93,7 @@ async function AppShell({ user, children }: { user: ShellUser; children: React.R
       <div className="lg:pl-64">
         <header className="sticky top-0 z-20 border-b border-ink-100 bg-white/90 backdrop-blur print:hidden">
           <div className="relative mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-8">
-            <MobileNav groups={groups} />
+            {!kid && <MobileNav groups={groups} />}
             <Link href="/" className="lg:hidden"><Wordmark name={BRAND.name} /></Link>
             <span className="ml-auto flex items-center gap-2">
               <Link
@@ -111,7 +112,8 @@ async function AppShell({ user, children }: { user: ShellUser; children: React.R
           </div>
         </header>
         {together && <LearningTogetherBar child={user.name} />}
-        <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8">{children}</main>
+        <main className={`mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 ${kid ? "pb-28 lg:pb-8" : ""}`}>{children}</main>
+        {kid && <KidTabBar groups={groups} />}
       </div>
     </div>
   );

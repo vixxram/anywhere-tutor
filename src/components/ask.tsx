@@ -1,19 +1,26 @@
 "use client";
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { askAction, backToParent, type AskState, type HsState } from "@/app/homeschool-actions";
 import { Card, Markdown } from "./ui";
 import { Icon } from "./icons";
 import { SubmitButton } from "./submit-button";
-import { ASK_TEXT, HOME_SCHOOL_TEXT } from "@/content/homeschool";
+import { ASK_TEXT, HOME_SCHOOL_TEXT, KID_TEXT } from "@/content/homeschool";
 
 /** The child-safe Ask helper. Compact on a lesson page, full on /student/ask. */
-export function AskCard({ compact = false }: { compact?: boolean }) {
+export function AskCard({ compact = false, ideas = [] }: { compact?: boolean; ideas?: string[] }) {
   const [state, action] = useActionState<AskState, FormData>(askAction, {});
+  const [text, setText] = useState("");
+  const [seen, setSeen] = useState(state);
+  if (seen !== state) {
+    // After an answer the box empties; after an error the question stays to fix.
+    setSeen(state);
+    setText(state.error ? (state.question ?? "") : "");
+  }
   return (
-    <Card className="border-brand-100 bg-gradient-to-b from-brand-50/60 to-white">
+    <Card className="border-violet-200 bg-gradient-to-b from-violet-50 via-pink-50/60 to-white">
       <h2 className="flex items-center gap-2 font-semibold">
-        <Icon name="sparkle" className="h-5 w-5 text-brand-600" />
+        <Icon name="sparkle" className="h-5 w-5 text-violet-600" />
         {ASK_TEXT.title}
       </h2>
       <p className="mt-1 text-xs text-ink-500">{ASK_TEXT.intro}</p>
@@ -23,10 +30,28 @@ export function AskCard({ compact = false }: { compact?: boolean }) {
           required
           maxLength={500}
           rows={compact ? 3 : 4}
-          defaultValue={state.error ? state.question : ""}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
           placeholder={ASK_TEXT.placeholder}
-          className="w-full rounded-lg border border-ink-200 bg-white p-2.5 text-sm"
+          className="w-full rounded-xl border-2 border-violet-200 bg-white p-3 text-base focus:border-violet-400 focus:outline-none"
         />
+        {ideas.length > 0 && (
+          <div>
+            <p className="text-xs font-semibold text-violet-700">{KID_TEXT.ideas}</p>
+            <div className="mt-1.5 flex flex-wrap gap-2">
+              {ideas.map((idea) => (
+                <button
+                  key={idea}
+                  type="button"
+                  onClick={() => setText(idea)}
+                  className="rounded-full bg-white px-3 py-1.5 text-left text-xs font-medium text-violet-800 shadow-sm ring-1 ring-violet-200 transition hover:-translate-y-0.5 hover:bg-violet-100"
+                >
+                  💡 {idea}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <SubmitButton pending={ASK_TEXT.pending}>{ASK_TEXT.button}</SubmitButton>
       </form>
       {state.error && <p className="mt-3 text-sm text-red-700" role="alert">{state.error}</p>}

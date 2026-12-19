@@ -98,3 +98,12 @@ select:focus {
 .stat-grid > section {
   border-top-width: 1px;
 }
+
+/* Children's lesson text: bigger, friendlier, with coloured headings and roomy lists. */
+.kid-prose h1, .kid-prose h2, .kid-prose h3 { font-weight: 800; font-size: 1.2em; color: var(--color-violet-700); margin-top: 1.25rem; }
+.kid-prose li { margin-top: 0.35rem; }
+.kid-prose li::marker { color: var(--color-pink-500); font-weight: 800; }
+.kid-prose strong { color: var(--color-ink-900, inherit); background: var(--color-amber-100); border-radius: 0.25rem; padding: 0 0.2rem; }
+.kid-prose table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
+.kid-prose th, .kid-prose td { border: 1px solid var(--color-violet-100); padding: 0.4rem 0.6rem; text-align: left; }
+.kid-prose th { background: var(--color-violet-50); }

@@ -2,7 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card, LevelBadge, Markdown, PageTitle } from "@/components/ui";
 import { StudyHelper } from "./study-helper";
-import { getTopic, getTopicNote, lessonExtras, listMaterialsForStudent, studentDecks } from "@/lib/data";
+import { getTopic, getTopicNote, isKidMode, kidLessonExtras, lessonExtras, listMaterialsForStudent, studentDecks } from "@/lib/data";
+import { KidLesson } from "@/components/kid";
+import { kidStyle } from "@/components/kid-tiles";
+import { KID_TEXT } from "@/content/homeschool";
 import { LessonTimer } from "@/components/lesson-timer";
 import { toggleTopicDone } from "@/app/actions";
 import { AskCard } from "@/components/ask";
@@ -31,6 +34,37 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
     lessonExtras(user.id, topic.id),
   ]);
   const homeSchool = ct.id === "homeschool";
+
+  // Children who learn only at home get the lesson one step at a time.
+  if (homeSchool && (await isKidMode(user.id))) {
+    const kx = await kidLessonExtras(topic.id);
+    const st = kidStyle(kx.subject);
+    return (
+      <div className="mx-auto max-w-3xl space-y-5">
+        <LessonTimer topicId={topic.id} />
+        <Link href={`/student/subjects/${topic.course_id}`} className="text-sm font-bold text-ink-500 hover:text-ink-800">← {KID_TEXT.backToSubject}</Link>
+        <section className={`relative overflow-hidden rounded-3xl bg-gradient-to-br ${st.gradient} p-6 text-white shadow-md`}>
+          <span className="absolute -right-2 -top-4 text-[100px] leading-none opacity-25" aria-hidden>{st.emoji}</span>
+          <p className="text-sm font-bold uppercase tracking-wider text-white/85">{st.emoji} {st.name}</p>
+          <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">{topic.title}</h1>
+          <p className="mt-1 text-white/90">{topic.summary}</p>
+        </section>
+        <KidLesson
+          style={st}
+          topicId={topic.id}
+          sections={subtopics.map((x) => ({ title: x.title, body: x.body }))}
+          quiz={kx.quizId ? { id: kx.quizId, questions: kx.questions } : null}
+          cards={kx.cards}
+          questionId={kx.questionId}
+          done={extras.done}
+        />
+        <Link href="/student/ask" className="flex items-center gap-3 rounded-3xl bg-gradient-to-r from-fuchsia-500 to-violet-600 p-4 text-white shadow-md hover:opacity-95">
+          <span className="text-3xl" aria-hidden>💬</span>
+          <span><span className="block font-extrabold">{KID_TEXT.askTitle}</span><span className="text-sm text-white/90">{KID_TEXT.askBlurb}</span></span>
+        </Link>
+      </div>
+    );
+  }
   const deck = decks.find((d) => d.topic_id === topic.id);
   return (
     <div className="space-y-8">
@@ -138,7 +172,7 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
               </div>
             </form>
           </Card>
-          {homeSchool ? <AskCard compact /> : <StudyHelper topicId={topic.id} tutorWord={ct.terms.tutor} />}
+          {homeSchool ? <AskCard compact ideas={[KID_TEXT.ideaFor(topic.title), ...KID_TEXT.ideaExtra]} /> : <StudyHelper topicId={topic.id} tutorWord={ct.terms.tutor} />}
           <Card>
             <h2 className="font-semibold">{ct.sourcesLabel} ({authorities.length})</h2>
             <ul className="mt-3 space-y-2 text-sm">

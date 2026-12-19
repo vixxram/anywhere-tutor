@@ -1709,3 +1709,79 @@ export async function isHomeSchooled(userId: number): Promise<boolean> {
       .get(userId),
   );
 }
+
+// ---------- Kid view (home schooled children) ----------
+
+/** Children who learn only in home school courses get the simpler, colourful kid view. */
+export async function isKidMode(userId: number): Promise<boolean> {
+  await connection();
+  const r = getDb()
+    .prepare(
+      `SELECT SUM(CASE WHEN c.course_type = 'homeschool' THEN 1 ELSE 0 END) AS hs, COUNT(*) AS n
+       FROM enrolments e JOIN courses c ON c.id = e.course_id WHERE e.user_id = ? AND e.status = 'active'`,
+    )
+    .get(userId) as { hs: number | null; n: number };
+  return r.n > 0 && r.hs === r.n;
+}
+
+export type KidLesson = { id: number; title: string; summary: string; done: number; quiz_id: number | null; best: number | null; total: number | null; seconds: number };
+export type KidSubject = { course_id: number; subject: string; grade: number | null; lessons: KidLesson[]; last_at: string | null };
+
+/** A child's subjects and lessons, with what is finished, best quiz scores and stars. */
+export async function kidOverview(userId: number) {
+  await connection();
+  const d = getDb();
+  const courses = d
+    .prepare(
+      `SELECT c.id AS course_id, c.subject, c.grade FROM courses c JOIN enrolments e ON e.course_id = c.id AND e.user_id = ? AND e.status = 'active'
+       WHERE c.course_type = 'homeschool' ORDER BY c.id`,
+    )
+    .all(userId) as { course_id: number; subject: string; grade: number | null }[];
+  const lessonsOf = d.prepare(
+    `SELECT t.id, t.title, t.summary,
+       EXISTS (SELECT 1 FROM study_done sd WHERE sd.user_id = :u AND sd.topic_id = t.id) AS done,
+       (SELECT MIN(z.id) FROM quizzes z WHERE z.topic_id = t.id AND z.status = 'published') AS quiz_id,
+       (SELECT MAX(a.score) FROM quiz_attempts a JOIN quizzes z ON z.id = a.quiz_id WHERE z.topic_id = t.id AND a.user_id = :u) AS best,
+       (SELECT MAX(a.total) FROM quiz_attempts a JOIN quizzes z ON z.id = a.quiz_id WHERE z.topic_id = t.id AND a.user_id = :u) AS total,
+       COALESCE((SELECT SUM(w.seconds) FROM time_on_task w WHERE w.user_id = :u AND w.topic_id = t.id), 0) AS seconds
+     FROM topics t WHERE t.course_id = :c AND t.status = 'published' ORDER BY t.id`,
+  );
+  const lastOf = d.prepare(
+    "SELECT MAX(w.last_at) AS last_at FROM time_on_task w JOIN topics t ON t.id = w.topic_id WHERE w.user_id = ? AND t.course_id = ?",
+  );
+  const subjects: KidSubject[] = courses.map((c) => ({
+    ...c,
+    lessons: lessonsOf.all({ u: userId, c: c.course_id }) as KidLesson[],
+    last_at: (lastOf.get(userId, c.course_id) as { last_at: string | null }).last_at,
+  }));
+  const all = subjects.flatMap((s) => s.lessons);
+  // Stars: one per quiz question answered right (best try), three per finished lesson.
+  const stars = all.reduce((n, l) => n + (l.best ?? 0) + (l.done ? 3 : 0), 0);
+  // Next lesson: the first unfinished one in the subject worked on most recently.
+  const ordered = [...subjects].sort((a, b) => (b.last_at ?? "").localeCompare(a.last_at ?? ""));
+  let next: { lesson: KidLesson; subject: KidSubject } | null = null;
+  for (const s of ordered) {
+    const l = s.lessons.find((x) => !x.done);
+    if (l) {
+      next = { lesson: l, subject: s };
+      break;
+    }
+  }
+  return { subjects, stars, done: all.filter((l) => l.done).length, total: all.length, next };
+}
+
+/** One lesson's quiz questions (with answers, for instant feedback) and flashcards, for the kid lesson. */
+export async function kidLessonExtras(topicId: number) {
+  await connection();
+  const d = getDb();
+  const quiz = d.prepare("SELECT id FROM quizzes WHERE topic_id = ? AND status = 'published' ORDER BY id LIMIT 1").get(topicId) as { id: number } | undefined;
+  const questions = quiz
+    ? (d.prepare("SELECT id, prompt, options, correct, explanation FROM quiz_questions WHERE quiz_id = ? ORDER BY position").all(quiz.id) as {
+        id: number; prompt: string; options: string; correct: number; explanation: string;
+      }[]).map((q) => ({ ...q, options: JSON.parse(q.options) as string[] }))
+    : [];
+  const cards = (d.prepare("SELECT id, front, back FROM flashcards WHERE topic_id = ? ORDER BY id").all(topicId) as { id: number; front: string; back: string }[]).map((c) => ({ ...c })); // plain objects for client components
+  const question = d.prepare("SELECT id FROM questions WHERE topic_id = ? AND status = 'approved' ORDER BY id LIMIT 1").get(topicId) as { id: number } | undefined;
+  const course = d.prepare("SELECT c.subject FROM topics t JOIN courses c ON c.id = t.course_id WHERE t.id = ?").get(topicId) as { subject: string | null } | undefined;
+  return { quizId: quiz?.id ?? null, questions, cards, questionId: question?.id ?? null, subject: course?.subject ?? null };
+}

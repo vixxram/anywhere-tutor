@@ -68,3 +68,28 @@ export function MobileNav({ groups }: { groups: NavGroup[] }) {
     </details>
   );
 }
+
+/** Children's phones: the few choices as big tabs along the bottom of the screen. */
+export function KidTabBar({ groups }: { groups: NavGroup[] }) {
+  const path = usePathname();
+  const items = groups.flatMap((g) => g.items);
+  return (
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-ink-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur print:hidden lg:hidden">
+      <ul className="mx-auto flex max-w-md">
+        {items.map((it) => {
+          const on = isActive(path, it.href, it.match);
+          return (
+            <li key={it.href} className="flex-1">
+              <Link href={it.href} aria-current={on ? "page" : undefined} className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-bold ${on ? "text-brand-700" : "text-ink-500"}`}>
+                <span className={`flex h-9 w-14 items-center justify-center rounded-full transition ${on ? "bg-brand-100" : ""}`}>
+                  <Icon name={it.icon} className="h-5 w-5" />
+                </span>
+                {it.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}

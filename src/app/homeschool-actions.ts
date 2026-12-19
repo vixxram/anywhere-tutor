@@ -8,7 +8,8 @@ import { getDb } from "@/lib/db";
 import { endLearningTogether, requireUser, startLearningTogether } from "@/lib/auth";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { ageFrom, createChild, installSubject, logActivity, managesChild, mustLearnWithParent, USERNAME_RE } from "@/lib/homeschool";
-import { parentsOf, parentTeachesSubmission } from "@/lib/scope";
+import { assertAccess, parentsOf, parentTeachesSubmission } from "@/lib/scope";
+import { recordStudyDay } from "@/lib/learning";
 import { childLibrary, getLibrary, getQuestion, getSubmission } from "@/lib/data";
 import { aiConfigured, askChild, draftFeedback } from "@/lib/ai";
 import { safetyStop } from "@/lib/ask-safety";
@@ -219,4 +220,33 @@ export async function askAction(_prev: AskState, fd: FormData): Promise<AskState
     console.error("Ask failed", e);
     return { question, error: "Something went wrong. Please try again in a moment." };
   }
+}
+
+// ---------- Kid view: quiz answered one question at a time ----------
+
+/** Save a child's finished quiz from the tap-to-answer lesson view. Marked on the server. */
+export async function saveKidQuiz(quizId: number, answers: Record<string, number>): Promise<{ score: number; total: number }> {
+  const user = await requireUser("student");
+  if (!Number.isInteger(quizId) || quizId <= 0) throw new Error("Invalid quiz");
+  assertAccess(user, { quizId });
+  const d = getDb();
+  const quiz = d.prepare("SELECT course_id, topic_id, title, status FROM quizzes WHERE id = ?").get(quizId) as
+    | { course_id: number; topic_id: number | null; title: string; status: string }
+    | undefined;
+  if (quiz?.status !== "published") throw new Error("Quiz not found");
+  const questions = d.prepare("SELECT id, options, correct FROM quiz_questions WHERE quiz_id = ?").all(quizId) as { id: number; options: string; correct: number }[];
+  const clean: Record<string, number> = {};
+  let score = 0;
+  for (const q of questions) {
+    const v = answers?.[String(q.id)];
+    if (v === undefined) continue;
+    if (!Number.isInteger(v) || v < 0 || v >= (JSON.parse(q.options) as string[]).length) throw new Error("Invalid answer");
+    clean[q.id] = v;
+    if (v === q.correct) score++;
+  }
+  d.prepare("INSERT INTO quiz_attempts (quiz_id, user_id, answers, score, total) VALUES (?, ?, ?, ?, ?)").run(quizId, user.id, JSON.stringify(clean), score, questions.length);
+  recordStudyDay(user.id);
+  logActivity(user.id, { kind: "quiz", courseId: quiz.course_id, topicId: quiz.topic_id, detail: quiz.title, score, total: questions.length });
+  revalidatePath("/student");
+  return { score, total: questions.length };
 }

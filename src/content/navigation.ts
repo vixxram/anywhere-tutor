@@ -108,8 +108,21 @@ export const OWNER_NAV: NavGroup[] = [
 /** Home schooled children also get the child-safe Ask helper, next to Learn. */
 const ASK_ITEM: NavItem = { href: "/student/ask", label: "Ask", icon: "sparkle" };
 
-export function navFor(role: string, { homeSchool = false } = {}): NavGroup[] {
+/** Children who learn only at home get four big, simple choices. */
+export const KID_NAV: NavGroup[] = [
+  {
+    items: [
+      { href: "/student", label: "Home", icon: "home" },
+      { href: "/student/subjects", label: "My subjects", icon: "book", match: ["/student/topics", "/student/questions", "/student/submissions", "/student/quizzes", "/student/cards"] },
+      ASK_ITEM,
+      { href: "/student/stars", label: "My stars", icon: "star" },
+    ],
+  },
+];
+
+export function navFor(role: string, { homeSchool = false, kid = false } = {}): NavGroup[] {
   if (role === "student") {
+    if (kid) return KID_NAV;
     if (!homeSchool) return STUDENT_NAV;
     const items = [...STUDENT_NAV[0].items];
     items.splice(2, 0, ASK_ITEM);

@@ -4,15 +4,63 @@
 
 import type { SubjectId } from "./homeschool/types";
 
-export const SUBJECTS: Record<SubjectId, { name: string; icon: string; colour: string }> = {
-  maths: { name: "Mathematics", icon: "target", colour: "bg-brand-50 text-brand-800" },
-  english: { name: "English", icon: "pencil", colour: "bg-sun-100 text-sun-800" },
-  french: { name: "French", icon: "chat", colour: "bg-sky-50 text-sky-800" },
-  science: { name: "Science", icon: "bolt", colour: "bg-emerald-50 text-emerald-800" },
-  history_geo: { name: "History and Geography", icon: "map", colour: "bg-amber-50 text-amber-800" },
-  physics: { name: "Physics", icon: "bolt", colour: "bg-violet-50 text-violet-800" },
-  chemistry: { name: "Chemistry", icon: "flask", colour: "bg-rose-50 text-rose-800" },
-  biology: { name: "Biology", icon: "leaf", colour: "bg-emerald-50 text-emerald-800" },
+/**
+ * Subjects. colour: a soft chip for parents' pages. kid: the bright gradient, tint and
+ * emoji the children's view uses for the subject.
+ */
+export const SUBJECTS: Record<SubjectId, { name: string; icon: string; colour: string; emoji: string; kid: { gradient: string; tint: string; text: string; ring: string } }> = {
+  maths: { name: "Mathematics", icon: "target", colour: "bg-brand-50 text-brand-800", emoji: "🔢", kid: { gradient: "from-sky-400 to-blue-600", tint: "bg-sky-50", text: "text-sky-700", ring: "ring-sky-300" } },
+  english: { name: "English", icon: "pencil", colour: "bg-sun-100 text-sun-800", emoji: "📖", kid: { gradient: "from-amber-400 to-orange-500", tint: "bg-amber-50", text: "text-orange-700", ring: "ring-amber-300" } },
+  french: { name: "French", icon: "chat", colour: "bg-sky-50 text-sky-800", emoji: "🥐", kid: { gradient: "from-pink-400 to-rose-600", tint: "bg-pink-50", text: "text-rose-700", ring: "ring-pink-300" } },
+  science: { name: "Science", icon: "bolt", colour: "bg-emerald-50 text-emerald-800", emoji: "🔬", kid: { gradient: "from-emerald-400 to-green-600", tint: "bg-emerald-50", text: "text-emerald-700", ring: "ring-emerald-300" } },
+  history_geo: { name: "History and Geography", icon: "map", colour: "bg-amber-50 text-amber-800", emoji: "🌍", kid: { gradient: "from-yellow-400 to-amber-600", tint: "bg-yellow-50", text: "text-amber-700", ring: "ring-yellow-300" } },
+  physics: { name: "Physics", icon: "bolt", colour: "bg-violet-50 text-violet-800", emoji: "⚡", kid: { gradient: "from-violet-400 to-purple-600", tint: "bg-violet-50", text: "text-violet-700", ring: "ring-violet-300" } },
+  chemistry: { name: "Chemistry", icon: "flask", colour: "bg-rose-50 text-rose-800", emoji: "🧪", kid: { gradient: "from-fuchsia-400 to-pink-600", tint: "bg-fuchsia-50", text: "text-fuchsia-700", ring: "ring-fuchsia-300" } },
+  biology: { name: "Biology", icon: "leaf", colour: "bg-emerald-50 text-emerald-800", emoji: "🌱", kid: { gradient: "from-lime-400 to-green-600", tint: "bg-lime-50", text: "text-green-700", ring: "ring-lime-300" } },
+};
+
+/** Wording for the children's view: short, warm, and kept as data for French later. */
+export const KID_TEXT = {
+  hello: (name: string) => `Hi ${name}!`,
+  helloSub: "Ready to learn something new today?",
+  stars: "stars",
+  streak: (n: number) => (n > 1 ? `${n} days in a row` : n === 1 ? "1 day so far. Come back tomorrow!" : "Learn today to start a streak"),
+  continue: "Keep going",
+  start: "Start",
+  startLesson: "Start the lesson",
+  mySubjects: "My subjects",
+  lessonsDone: (d: number, t: number) => `${d} of ${t} done`,
+  allDone: "You finished everything here. Amazing!",
+  askTitle: "Stuck? Ask me!",
+  askBlurb: "Ask a question about your lessons.",
+  step: (n: number, t: number) => `Step ${n} of ${t}`,
+  next: "Next",
+  back: "Back",
+  quizTime: "Quiz time!",
+  quizIntro: "Tap the answer you think is right.",
+  correct: ["Yes! Well done!", "Correct, great job!", "Brilliant!", "You got it!"],
+  wrong: "Not quite. Here's why:",
+  nextQuestion: "Next question",
+  seeScore: "See my score",
+  score: (s: number, t: number) => `You got ${s} out of ${t}!`,
+  scoreGreat: "Superstar! 🌟",
+  scoreGood: "Good work! Try again to get them all.",
+  scoreTry: "Keep practising, you'll get there!",
+  tryAgain: "Try again",
+  cardsTitle: "Flip the cards",
+  cardsIntro: "Read the front, guess, then tap to flip.",
+  tapToFlip: "Tap to flip",
+  writeTitle: "Your turn to write",
+  writeIntro: "Answer in your own words. Your parent will read it and help you.",
+  writeButton: "Write my answer",
+  finish: "I finished this lesson! 🎉",
+  finished: "Lesson finished ✓",
+  backToSubject: "Back to lessons",
+  starsTitle: "My stars",
+  starsIntro: "You earn a star for every quiz answer you get right, and three for every lesson you finish.",
+  ideas: "Ideas to ask",
+  ideaFor: (lesson: string) => `Can you explain "${lesson}" in a simple way?`,
+  ideaExtra: ["Can you give me an easy example?", "Why is this important?"],
 };
 
 export const HOME_SCHOOL_RULES = {

@@ -12,12 +12,15 @@ import { buildPlan } from "@/lib/plan";
 import { CARRIED_TEXT, STREAK_TEXT } from "@/content/learning";
 import { TODAY_TEXT } from "@/content/today";
 import { requireUser } from "@/lib/auth";
+import { isKidMode } from "@/lib/data";
+import { KidHome } from "./kid-home";
 import { courseIdsFor } from "@/lib/scope";
 import { courseType } from "@/content/course-types";
 import { formatMoney } from "@/lib/billing";
 
 export default async function StudentHome() {
   const user = await requireUser("student");
+  if (await isKidMode(user.id)) return <KidHome userId={user.id} name={user.name} />;
   const courseIds = courseIdsFor(user);
   const [courses, topics, subs, mocks, progress, fees, rooms, materials, sessions, quizzes, plan] = await Promise.all([
     listCourses(courseIds),
