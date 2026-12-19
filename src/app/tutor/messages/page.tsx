@@ -1,6 +1,6 @@
 import { Card, PageTitle } from "@/components/ui";
 import { Conversation, ConversationList } from "@/components/messages";
-import { conversationMessages, conversationsFor, courseLearners, markConversationRead } from "@/lib/data";
+import { conversationMessages, conversationsFor, messageRecipients, markConversationRead } from "@/lib/data";
 import { requireUser } from "@/lib/auth";
 import { canUseConversation, courseIdsFor } from "@/lib/scope";
 import { MESSAGES_TEXT } from "@/content/family";
@@ -17,7 +17,7 @@ export default async function TutorMessages({ searchParams }: PageProps<"/tutor/
   const studentId = Number(sp.student) || toStudent;
 
   if (courseId && studentId && canUseConversation(user, courseId, studentId)) {
-    const [messages, learners] = await Promise.all([conversationMessages(courseId, studentId), courseLearners([courseId])]);
+    const [messages, learners] = await Promise.all([conversationMessages(courseId, studentId), messageRecipients([courseId])]);
     markConversationRead(user.id, courseId, studentId);
     const who = learners.find((l) => l.student_id === studentId);
     return (
@@ -29,7 +29,7 @@ export default async function TutorMessages({ searchParams }: PageProps<"/tutor/
     );
   }
 
-  const [list, learners] = await Promise.all([conversationsFor(user, courseIds), courseLearners(courseIds)]);
+  const [list, learners] = await Promise.all([conversationsFor(user, courseIds), messageRecipients(courseIds)]);
   return (
     <div className="space-y-6">
       <PageTitle eyebrow="Tutor" title="Messages" />

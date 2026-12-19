@@ -36,6 +36,7 @@ export type CourseRef =
   | { postId: number }
   | { cardId: number }
   | { assignmentId: number }
+  | { scanId: number }
   | { userId: number };
 
 /** The course a record belongs to (for a student user: any of their courses). */
@@ -65,6 +66,7 @@ function courseIdsOf(ref: CourseRef): number[] {
   if ("postId" in ref) return one("SELECT course_id AS id FROM board_posts WHERE id = ?", ref.postId);
   if ("cardId" in ref) return one("SELECT course_id AS id FROM flashcards WHERE id = ?", ref.cardId);
   if ("assignmentId" in ref) return one("SELECT course_id AS id FROM assignments WHERE id = ?", ref.assignmentId);
+  if ("scanId" in ref) return one("SELECT course_id AS id FROM scans WHERE id = ?", ref.scanId);
   return (d.prepare("SELECT course_id AS id FROM enrolments WHERE user_id = ?").all(ref.userId) as { id: number }[]).map((r) => r.id);
 }
 
@@ -141,4 +143,22 @@ export function canUseConversation(user: Pick<User, "id" | "role">, courseId: nu
   if (user.role === "student") return user.id === studentId;
   if (user.role === "parent") return isParentOf(user.id, studentId);
   return canAccess(user, { courseId });
+}
+
+/**
+ * Whether this user may open a scan. A learner: their own scans, and scans a tutor
+ * made for them, in a course they are active in. Staff: scans in their courses that
+ * the learner shared, and scans they made themselves. A learner's private scan stays
+ * private, even from the owner.
+ */
+export function canSeeScan(user: Pick<User, "id" | "role">, scanId: number): boolean {
+  const s = getDb().prepare("SELECT course_id, student_id, created_by, shared FROM scans WHERE id = ?").get(scanId) as
+    | { course_id: number; student_id: number; created_by: number; shared: number }
+    | undefined;
+  if (!s) return false;
+  if (user.role === "student") {
+    return s.student_id === user.id && (s.created_by === user.id || s.shared === 1) && courseIdsFor(user).includes(s.course_id);
+  }
+  if (!(s.shared === 1 || s.created_by === user.id)) return false;
+  return user.role === "owner" || courseIdsFor(user).includes(s.course_id);
 }

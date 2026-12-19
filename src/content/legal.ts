@@ -3,7 +3,7 @@
 // Bump the version whenever the text changes: users must accept the new version.
 
 export const LEGAL_VERSIONS = {
-  privacy: "2026-12-draft-6",
+  privacy: "2026-12-draft-8",
   terms: "2026-12-draft-4",
 } as const;
 
@@ -28,6 +28,7 @@ NuLekol is operated by [legal name of the business], [registered address], Mauri
 - **Account details:** your name, email address and a securely hashed password.
 - **Study activity:** the answers you submit, your tutor's feedback, your questions to the study helper, your quiz and flashcard results, the homework you complete, the days you study (for your study streak), and your progress.
 - **Your private notes:** notes you write on a topic. Your tutor and other students cannot see them.
+- **Scans:** photos of handwritten work and notes that you scan on the platform. A scan stays private to you until you share it with your tutor; your tutor may also scan your written work for you.
 - **Enrolment and billing details:** the course you are enrolled in, your instalment schedule, payments and receipts. Online payments are handled by our payment provider, [Peach Payments]; you enter your card or wallet details on their page and we never see or store them.
 - **Class attendance:** whether you attended each live class, as recorded by your tutor or when you join a class from the platform.
 - **Contact for reminders:** if you choose, your mobile number, so we can send class, fee and course reminders by WhatsApp. Email reminders go to your account email; you can turn either off in the app at any time.
@@ -50,7 +51,7 @@ We do not sell your data and do not use it for advertising.
 
 ## 4. Automated processing and transfers outside Mauritius
 
-To prepare a first marking, draft feedback and study-helper replies, your answers and questions are processed by automated software from our service provider **Anthropic**. Your tutor reviews all feedback before you see it. Anthropic processes this data in [the United States] under its commercial terms, which do not allow it to use the data to train its systems. Our hosting provider is [name, location].
+To prepare a first marking, draft feedback and study-helper replies, your answers, questions and the scans you ask feedback on are processed by automated software from our service provider **Anthropic**. Your tutor reviews all feedback before you see it. Anthropic processes this data in [the United States] under its commercial terms, which do not allow it to use the data to train its systems. Our hosting provider is [name, location].
 
 These are transfers of personal data outside Mauritius. By accepting this policy you consent to them, as allowed by the Data Protection Act 2017. [Lawyer to confirm the appropriate basis and safeguards.]
 

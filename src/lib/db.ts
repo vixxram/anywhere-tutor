@@ -452,6 +452,37 @@ CREATE TABLE IF NOT EXISTS message_reads (
   last_read_id INTEGER NOT NULL,
   PRIMARY KEY (user_id, course_id, student_id)
 );
+-- Scanned pages (notes or written work) shared between a learner and their tutor.
+-- student_id is the learner the scan belongs to. A learner's own scan is private
+-- until shared = 1; a tutor's scan for a learner is always visible to that learner.
+-- Feedback: the first marking (review) is for the tutor only; the learner sees only
+-- the feedback the tutor released.
+CREATE TABLE IF NOT EXISTS scans (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  course_id INTEGER NOT NULL REFERENCES courses(id),
+  topic_id INTEGER REFERENCES topics(id) ON DELETE SET NULL,
+  question_id INTEGER REFERENCES questions(id) ON DELETE SET NULL,
+  student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_by INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL DEFAULT 'work' CHECK (kind IN ('work','notes')),
+  title TEXT NOT NULL,
+  message TEXT NOT NULL DEFAULT '',
+  shared INTEGER NOT NULL DEFAULT 0,
+  pages_dir TEXT NOT NULL,
+  page_count INTEGER NOT NULL,
+  pdf_bytes INTEGER NOT NULL DEFAULT 0,
+  feedback_status TEXT NOT NULL DEFAULT 'none' CHECK (feedback_status IN ('none','requested','drafted','released')),
+  review TEXT,
+  review_error TEXT,
+  feedback TEXT,
+  final_mark INTEGER,
+  reviewed_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  requested_at TEXT,
+  released_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS scans_course ON scans (course_id, feedback_status);
+CREATE INDEX IF NOT EXISTS scans_student ON scans (student_id, created_at);
 -- A tutor's saved marking comments, inserted into notes with one tap.
 CREATE TABLE IF NOT EXISTS comment_bank (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

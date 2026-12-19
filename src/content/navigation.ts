@@ -15,7 +15,7 @@ export const STUDENT_NAV: NavGroup[] = [
         label: "Learn",
         icon: "layers",
         match: ["/student/topics", "/student/questions", "/student/submissions", "/student/homework", "/student/plan", "/student/materials",
-          "/student/cards", "/student/quizzes", "/student/mistakes", "/student/mocks", "/student/notes", "/student/search"],
+          "/student/cards", "/student/quizzes", "/student/mistakes", "/student/mocks", "/student/notes", "/student/search", "/student/scans"],
       },
       { href: "/student/classes", label: "Classes", icon: "video" },
       { href: "/student/messages", label: "Messages", icon: "chat" },
@@ -34,6 +34,7 @@ export const STUDENT_LEARN: { href: string; label: string; icon: string; blurb: 
   { href: "/student/mistakes", label: "My mistakes", icon: "refresh", blurb: "Try again what you got wrong" },
   { href: "/student/mocks", label: "Mock exams", icon: "clock", blurb: "Timed papers in exam conditions" },
   { href: "/student/materials", label: "Materials", icon: "folder", blurb: "Notes and files from your tutor" },
+  { href: "/student/scans", label: "Scanner", icon: "camera", blurb: "Scan your notes or written work" },
   { href: "/student/notes", label: "My notes", icon: "pencil", blurb: "Your own private notes" },
   { href: "/student/search", label: "Search", icon: "search", blurb: "Find anything in your courses" },
 ];
@@ -76,6 +77,7 @@ export const TUTOR_NAV: NavGroup[] = [
     items: [
       { href: "/tutor/students", label: "Students", icon: "users" },
       { href: "/tutor/messages", label: "Messages", icon: "chat" },
+      { href: "/tutor/scans", label: "Scanner", icon: "camera" },
       { href: "/tutor/board", label: "Noticeboard", icon: "megaphone" },
       { href: "/tutor/fees", label: "Fees", icon: "wallet" },
     ],
