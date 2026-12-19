@@ -29,6 +29,9 @@ export default async function Home() {
           </p>
           <h1 className="mt-7 text-4xl font-bold leading-[1.08] tracking-tight sm:text-6xl">{HOME.title}</h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-ink-300">{HOME.text}</p>
+          <Link href="#top-features" className="mt-8 inline-flex items-center gap-2 rounded-full bg-sun-400 px-5 py-2.5 text-sm font-semibold text-ink-950 hover:bg-sun-300">
+            <Icon name="star" className="h-4 w-4" /> {HOME.top.jump}
+          </Link>
           <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-ink-300">
             {HIGHLIGHTS.map((h) => (
               <li key={h} className="flex items-center gap-2"><Icon name="check" className="h-4 w-4 text-brand-300" />{h}</li>
@@ -58,6 +61,26 @@ export default async function Home() {
         </div>
         <div className="relative mx-auto max-w-5xl px-6">
           <ProductPreview />
+        </div>
+      </section>
+
+      {/* Top features, highlighted (owner's ask). */}
+      <section id="top-features" className="scroll-mt-20 py-24">
+        <SectionHeading eyebrow={HOME.top.eyebrow} title={HOME.top.title} text={HOME.top.text} />
+        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {HOME.top.items.map((f) => (
+            <Link key={f.title} href={f.href} className="group relative flex flex-col overflow-hidden rounded-2xl border border-ink-100 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+              <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${f.gradient}`} />
+              <div className="flex items-center justify-between">
+                <span className={`flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-md ${f.gradient}`}><Icon name={f.icon} className="h-6 w-6" /></span>
+                {f.isNew && <span className="rounded-full bg-sun-100 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-sun-700">{HOME.top.newBadge}</span>}
+              </div>
+              <p className="mt-5 text-xs font-semibold uppercase tracking-wide text-ink-400">{f.tag}</p>
+              <h3 className="mt-1 text-lg font-bold leading-snug">{f.title}</h3>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-500">{f.text}</p>
+              <Icon name="arrow" className="mt-4 h-4 w-4 text-ink-300 transition group-hover:translate-x-1 group-hover:text-ink-700" />
+            </Link>
+          ))}
         </div>
       </section>
 
