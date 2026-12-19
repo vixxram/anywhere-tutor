@@ -2,9 +2,9 @@ import Link from "next/link";
 import { Card, PageTitle } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { saveExamDate } from "@/app/actions";
-import { adoptReadySyllabus, createMockFromImport, createTopic, uploadNotes, uploadPastPaper, uploadSyllabus } from "@/app/actions";
+import { adoptReadySyllabus, setSyllabusHomework, createMockFromImport, createTopic, uploadNotes, uploadPastPaper, uploadSyllabus } from "@/app/actions";
 import { SyllabusCard } from "@/components/syllabus-picker";
-import { listCourses, listImports, listTopics } from "@/lib/data";
+import { listClassrooms, listCourses, listImports, listTopics } from "@/lib/data";
 import { aiConfigured } from "@/lib/ai";
 import { requireUser } from "@/lib/auth";
 import { courseIdsFor } from "@/lib/scope";
@@ -17,7 +17,7 @@ export default async function TutorTopics({ searchParams }: PageProps<"/tutor/to
   const course = pickCourse(courses, (await searchParams).course);
   if (!course) return <PageTitle eyebrow="Tutor" title="No course yet: ask the owner to create one" />;
   const ct = courseType(course.course_type);
-  const [topics, imports] = await Promise.all([listTopics({ forTutor: true, courseIds: [course.id] }), listImports([course.id])]);
+  const [topics, imports, rooms] = await Promise.all([listTopics({ forTutor: true, courseIds: [course.id] }), listImports([course.id]), listClassrooms([course.id])]);
   const processing = imports.some((i) => i.status === "processing");
   return (
     <div className="space-y-8">
@@ -32,7 +32,14 @@ export default async function TutorTopics({ searchParams }: PageProps<"/tutor/to
         <span className="text-slate-500">{ct.terms.learners[0].toUpperCase() + ct.terms.learners.slice(1)}&apos; study plans count down to this date (each can change their own).</span>
       </form>
 
-      <SyllabusCard courseId={course.id} grade={course.grade} subject={course.subject} action={adoptReadySyllabus} />
+      <SyllabusCard
+        courseId={course.id}
+        grade={course.grade}
+        subject={course.subject}
+        action={adoptReadySyllabus}
+        setHomework={setSyllabusHomework}
+        classrooms={rooms.filter((r) => r.status === "active").map((r) => ({ id: r.id, name: r.name }))}
+      />
 
       {!aiConfigured() && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Building content from uploads is not switched on yet. Ask the site owner to finish setting it up.</p>}
       <div className="grid gap-4 lg:grid-cols-3">

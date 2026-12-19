@@ -45,6 +45,7 @@ export default async function NewStudentScan({ searchParams }: PageProps<"/stude
             topics={topics.map((t) => ({ id: t.id, title: t.title }))}
             questions={questions}
             defaultTopic={topics.some((t) => t.id === topicParam) ? topicParam : undefined}
+            defaultQuestion={Number(sp.question) || undefined}
           />
         }
       />

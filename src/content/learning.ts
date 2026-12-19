@@ -57,3 +57,16 @@ export const LEARNING_MESSAGES = {
   homeworkCarried: (title: string) => ({ title: `Moved to today: ${title}`, body: `“${title}” wasn't finished yesterday, so it is on today's list. Your tutor can see it is late.` }),
   classRecap: (room: string) => ({ title: `Class notes for ${room}`, body: "Your tutor posted what was covered in class." }),
 };
+
+/** The answer box on practice questions: word counter, exam timer and the paper option. */
+export const ANSWER_BOX_TEXT = {
+  placeholder: "Write your answer here.",
+  words: (n: number) => `${n} ${n === 1 ? "word" : "words"}`,
+  timer: "Exam timer:",
+  minutes: (m: number) => `${m} min`,
+  left: (t: string) => `${t} left`,
+  stop: "Stop",
+  timesUp: "Time's up. Finish your sentence and check your work.",
+  paper: "Wrote it on paper? Scan it instead",
+  timerChoices: [10, 20, 25, 35, 60],
+};
