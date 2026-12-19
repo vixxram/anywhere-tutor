@@ -7,11 +7,11 @@ export const BRAND = {
   domain: "nulekol.com",
   meaning: "“Nu lekol” means “our school” in Mauritian Creole.",
   tagline: "Your tutor's school, online",
-  headline: "Learn with your tutor, anywhere, any time.",
+  headline: "One online school for parents, tutors and students.",
   description:
-    "NuLekol is the online school for tutors and their students. Tutors run their courses here: live classes, notes, practice, mock exams and feedback, all in one place.",
+    "NuLekol is the online school for tutors, students and parents. Tutors run their courses here, students learn from notes, practice and mock exams, and parents follow along or teach at home.",
   metaDescription:
-    "NuLekol, our school online: tutors run their courses, and students learn from notes, practice questions, mock exams and tutor-checked feedback.",
+    "NuLekol, our school online: tutors run their courses, students learn from notes, practice and mock exams with tutor-checked feedback, and parents follow every step or teach at home, Grades 6 to 13.",
 } as const;
 
 /** Short reassurance points under the hero. */
@@ -27,35 +27,20 @@ export const FEATURES = [
   { icon: "chat", title: "A study helper, any time", text: "Students ask questions between classes and get answers from their tutor's own course material." },
   { icon: "users", title: "Classrooms and groups", text: "Split a course into groups, each with its own schedule, live class link and join code." },
   { icon: "chart", title: "Progress and dashboards", text: "Students see their marks by topic. Tutors and owners see activity, results and who has gone quiet." },
+  { icon: "camera", title: "Scanner", text: "Scan handwritten notes or written work with a phone camera: clean pages, one PDF, shared with the tutor when you choose." },
+  { icon: "cards", title: "Flashcards and streaks", text: "Flashcards that come back just before you forget, a daily streak, a weekly goal and a list of mistakes to retry." },
+  { icon: "users", title: "Parents in the loop", text: "Parents follow homework, released marks, attendance and fees, read-only, and write to the tutor in one place." },
+  { icon: "home", title: "Home school programme", text: "A full year of lessons for Grades 6 to 13 in every core subject, with a bright, simple view made for children." },
 ] as const;
-
-/** How a course runs on the platform, in order. Shown on the landing page. */
-export const HOW_IT_WORKS = [
-  { title: "Tutors teach", text: "Run live classes, share notes and materials, and set practice questions and mock exams." },
-  { title: "Students learn at their own pace", text: "Read the notes, answer questions, sit mocks and ask the study helper between classes." },
-  { title: "Marking is drafted for you", text: "Each answer gets a first marking and draft feedback, based only on the course material." },
-  { title: "The tutor validates", text: "The tutor checks, corrects and approves. Students only see feedback their tutor released." },
-] as const;
-
-export const AUDIENCES = {
-  students: {
-    title: "For students",
-    text: "Join your course with the code your tutor gives you. Study the notes, practise, and follow your progress and fees in one place.",
-    cta: "Join your course",
-  },
-  tutors: {
-    title: "For tutors and lecturers",
-    text: "Bring your course to NuLekol: your notes, your questions, your marking, with the first draft done for you. Ask us for a tutor invite code to get started.",
-    cta: "Create a tutor account",
-  },
-} as const;
 
 export const FAQ = [
   { q: "How do I join a course?", a: "Your tutor gives you a course or classroom code. Sign up, type the code, and the course appears straight away." },
   { q: "Who checks my answers?", a: "Your tutor. Every piece of feedback is checked and approved by your tutor before you see it." },
   { q: "Can I use it on my phone?", a: "Yes. NuLekol works in any modern browser on phones, tablets and computers. You can also add it to your home screen from the browser, so it opens like an app, with nothing to download from an app store." },
   { q: "Can I download the course notes?", a: "Your tutor decides. Some materials are view-only online, others can be downloaded." },
+  { q: "I am a parent. What can I do on NuLekol?", a: "Follow your child's tutoring with the family code they share with you, or start a home school and teach your children with a ready-made programme for Grades 6 to 13." },
   { q: "I am a tutor. How do I start?", a: "Ask the NuLekol team for a tutor invite code, sign up with it, and we set up your course with you." },
+  { q: "We run a tuition centre. Does it work for several tutors?", a: "Yes. An owner account runs several courses, each with its own tutor and join code, with one overview of tutors, classrooms and learners who have gone quiet." },
 ] as const;
 
 /** Times for classes and reminders are entered and shown in this zone. */

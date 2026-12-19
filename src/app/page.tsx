@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser, homeFor, type Role } from "@/lib/auth";
-import { AUDIENCES, BRAND, FAQ, FEATURES, HIGHLIGHTS, HOW_IT_WORKS } from "@/content/brand";
-import { BEFORE_AFTER, FINAL_CTA, HERO, SHOWCASE, TUTOR_BENEFITS, TUTOR_PITCH } from "@/content/landing";
+import { BRAND, FAQ, FEATURES, HIGHLIGHTS } from "@/content/brand";
+import { SHOWCASE } from "@/content/landing";
+import { AUDIENCE_PAGES, HOME, audiencePage } from "@/content/audiences";
 import { COURSE_TYPE_LIST, type CourseTypeId } from "@/content/course-types";
-import { HOME_SCHOOL_TEXT } from "@/content/homeschool";
+import { SUBJECTS } from "@/content/homeschool";
 import { Icon } from "@/components/icons";
+import { ACCENT, Faq, SectionHeading, audienceHref } from "@/components/audience";
 import { tutorPageFor } from "@/content/tutor-pages";
 
 // Icon for each kind of course (visual only; the wording is in course-types.ts).
@@ -14,69 +16,79 @@ const TYPE_ICON: Record<CourseTypeId, string> = { bar_exam: "scale", school: "sc
 export default async function Home() {
   const user = await currentUser();
   if (user) redirect(homeFor(user.role as Role));
+  const parents = audiencePage("parents");
   return (
     <div className="-my-10">
-      {/* Hero: dark, centred, one clear action, the product right under it. */}
+      {/* Hero: who it is for, then one card per audience. */}
       <section className="bleed relative overflow-hidden bg-ink-950 text-white">
-        <div className="pointer-events-none absolute left-1/2 top-[-30%] h-[620px] w-[900px] -translate-x-1/2 rounded-full bg-brand-600/25 blur-[120px]" />
-        <div className="relative mx-auto max-w-4xl px-6 pb-20 pt-20 text-center sm:pt-28">
+        <div className="pointer-events-none absolute left-[-10%] top-[-30%] h-[520px] w-[620px] rounded-full bg-brand-600/30 blur-[120px]" />
+        <div className="pointer-events-none absolute right-[-10%] top-[10%] h-[420px] w-[520px] rounded-full bg-sun-500/15 blur-[120px]" />
+        <div className="relative mx-auto max-w-4xl px-6 pb-14 pt-20 text-center sm:pt-24">
           <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-sm text-ink-200">
-            <span className="h-1.5 w-1.5 rounded-full bg-sun-400" /> {HERO.pill}
+            <span className="h-1.5 w-1.5 rounded-full bg-sun-400" /> {HOME.pill}
           </p>
-          <h1 className="mt-7 text-4xl font-bold leading-[1.08] tracking-tight sm:text-6xl">{BRAND.headline}</h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-ink-300">{BRAND.description}</p>
-          <div className="mt-9 flex flex-wrap justify-center gap-3">
-            <Link href="/signup" className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-6 py-3.5 font-semibold text-white hover:bg-brand-400">
-              {HERO.studentCta} <Icon name="arrow" className="h-4 w-4" />
-            </Link>
-            <Link href="#tutors" className="rounded-lg border border-white/20 px-6 py-3.5 font-semibold text-white hover:bg-white/10">{HERO.tutorCta}</Link>
-          </div>
+          <h1 className="mt-7 text-4xl font-bold leading-[1.08] tracking-tight sm:text-6xl">{HOME.title}</h1>
+          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-ink-300">{HOME.text}</p>
           <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-ink-300">
             {HIGHLIGHTS.map((h) => (
               <li key={h} className="flex items-center gap-2"><Icon name="check" className="h-4 w-4 text-brand-300" />{h}</li>
             ))}
           </ul>
         </div>
+        <div id="who" className="relative mx-auto max-w-6xl scroll-mt-20 px-6 pb-16">
+          <p className="text-center text-sm font-semibold uppercase tracking-wide text-ink-400">{HOME.chooseTitle}</p>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {AUDIENCE_PAGES.map((p) => {
+              const a = ACCENT[p.accent];
+              return (
+                <Link key={p.id} href={audienceHref(p)} className="group flex flex-col rounded-2xl bg-white p-6 text-left text-ink-900 shadow-xl shadow-black/20 transition hover:-translate-y-0.5">
+                  <span className={`flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br text-white ${a.band}`}><Icon name={p.icon} className="h-6 w-6" /></span>
+                  <span className="mt-4 text-lg font-bold">{p.card.title}</span>
+                  <span className="mt-1 text-sm leading-relaxed text-ink-500">{p.card.text}</span>
+                  <ul className="mt-4 flex-1 space-y-1.5 border-t border-ink-100 pt-4">
+                    {p.card.points.map((pt) => (
+                      <li key={pt} className="flex items-start gap-2 text-sm text-ink-700"><Icon name="check" className={`mt-0.5 h-4 w-4 shrink-0 ${a.text}`} />{pt}</li>
+                    ))}
+                  </ul>
+                  <span className={`mt-5 inline-flex items-center gap-1.5 text-sm font-semibold ${a.text}`}>{p.card.cta} <Icon name="arrow" className="h-4 w-4 transition group-hover:translate-x-0.5" /></span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
         <div className="relative mx-auto max-w-5xl px-6">
           <ProductPreview />
         </div>
       </section>
 
-      {/* Kinds of courses, as a quiet strip. */}
-      <section className="mx-auto max-w-5xl py-14">
-        <p className="text-center text-sm font-medium text-ink-500">One platform for every kind of tutor</p>
-        <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {COURSE_TYPE_LIST.map((t) => {
-            const page = tutorPageFor(t.id);
-            return (
-              <Link key={t.id} href={page ? `/for/${page.slug}` : "#tutors"} className="group flex items-center gap-3 rounded-xl border border-ink-100 px-4 py-3 transition hover:border-brand-300 hover:bg-brand-50/40 hover:shadow-sm">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-ink-50 text-ink-700 group-hover:bg-white group-hover:text-brand-700"><Icon name={TYPE_ICON[t.id]} className="h-5 w-5" /></span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold">{page?.card.title ?? t.name}</span>
-                  <span className="block text-xs text-ink-500">{page?.card.text ?? t.audience}</span>
-                </span>
-                <Icon name="arrow" className="h-4 w-4 shrink-0 text-ink-300 transition group-hover:translate-x-0.5 group-hover:text-brand-700" />
+      {/* Parents: the home school programme, on a warm band. */}
+      <section className="bleed bg-gradient-to-br from-sun-50 via-white to-orange-50 py-20">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 lg:grid-cols-[1.1fr_1fr]">
+          <div>
+            <p className="inline-flex items-center gap-2 rounded-full bg-sun-100 px-3 py-1 text-sm font-semibold text-sun-700"><Icon name="home" className="h-4 w-4" /> {HOME.parentsBand.eyebrow}</p>
+            <h2 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">{HOME.parentsBand.title}</h2>
+            <p className="mt-4 text-lg leading-relaxed text-ink-600">{HOME.parentsBand.text}</p>
+            <ul className="mt-6 space-y-3">
+              {HOME.parentsBand.points.map((p) => (
+                <li key={p} className="flex items-start gap-3 text-ink-700">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sun-100 text-sun-700"><Icon name="check" className="h-3 w-3" /></span>
+                  {p}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/signup?as=home" className="inline-flex items-center gap-2 rounded-lg bg-sun-500 px-6 py-3.5 font-semibold text-ink-950 hover:bg-sun-400">
+                {HOME.parentsBand.cta} <Icon name="arrow" className="h-4 w-4" />
               </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Home schooling, for parents. */}
-      <section className="mx-auto mb-14 max-w-5xl">
-        <div className="flex flex-col items-start gap-4 rounded-2xl border border-brand-100 bg-brand-50/60 p-6 sm:flex-row sm:items-center sm:p-8">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-brand-700 shadow-sm"><Icon name="home" className="h-6 w-6" /></span>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">{HOME_SCHOOL_TEXT.landingEyebrow}</p>
-            <h2 className="mt-1 text-xl font-bold tracking-tight">{HOME_SCHOOL_TEXT.landingTitle}</h2>
-            <p className="mt-1 text-sm text-ink-600">{HOME_SCHOOL_TEXT.landingText}</p>
+              <Link href={audienceHref(parents)} className="rounded-lg border border-ink-200 bg-white px-6 py-3.5 font-semibold text-ink-800 hover:bg-ink-50">{HOME.parentsBand.more}</Link>
+            </div>
           </div>
-          <Link href="/signup?as=home" className="shrink-0 rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">{HOME_SCHOOL_TEXT.landingCta}</Link>
+          <KidTablet />
         </div>
       </section>
 
-      {/* Alternating showcase rows. */}
-      <section id="how" className="scroll-mt-20 space-y-24 border-t border-ink-100 py-24">
+      {/* Alternating showcase rows: tutors, students, feedback. */}
+      <section id="how" className="scroll-mt-20 space-y-24 py-24">
         {SHOWCASE.map((row, i) => (
           <div key={row.id} className="grid items-center gap-12 lg:grid-cols-2">
             <div className={i % 2 ? "lg:order-2" : ""}>
@@ -91,49 +103,61 @@ export default async function Home() {
                   </li>
                 ))}
               </ul>
+              <Link href={row.link.href} className="mt-7 inline-flex items-center gap-1.5 font-semibold text-brand-700 hover:text-brand-800">
+                {row.link.label} <Icon name="arrow" className="h-4 w-4" />
+              </Link>
             </div>
             <div className={i % 2 ? "lg:order-1" : ""}><ShowcasePanel id={row.id} /></div>
           </div>
         ))}
       </section>
 
-      {/* Why tutors choose NuLekol: the benefits, then a before-and-after week. */}
-      <section id="tutors" className="scroll-mt-20 border-t border-ink-100 py-24">
-        <div className="max-w-2xl">
-          <p className="text-sm font-semibold text-brand-700">{TUTOR_BENEFITS.eyebrow}</p>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{TUTOR_BENEFITS.title}</h2>
-          <p className="mt-4 text-lg leading-relaxed text-ink-500">{TUTOR_BENEFITS.text}</p>
-        </div>
-        <div className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {TUTOR_BENEFITS.items.map((b) => (
-            <div key={b.title}>
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-700"><Icon name={b.icon} className="h-5 w-5" /></span>
-              <h3 className="mt-4 font-semibold">{b.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-500">{b.text}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-16 overflow-hidden rounded-2xl border border-ink-100">
-          <div className="grid grid-cols-[1fr_1fr] bg-ink-50 text-sm font-semibold sm:grid-cols-[0.8fr_1fr_1fr]">
-            <p className="hidden px-5 py-3.5 sm:block">{BEFORE_AFTER.title}</p>
-            <p className="px-5 py-3.5 text-ink-500">{BEFORE_AFTER.before}</p>
-            <p className="px-5 py-3.5 text-brand-700">{BEFORE_AFTER.after}</p>
+      {/* The lesson loop: who does what. */}
+      <section className="bleed bg-brand-900 py-24 text-white">
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{HOME.loopTitle}</h2>
+            <p className="mt-4 text-lg text-brand-100/90">{HOME.loopText}</p>
           </div>
-          {BEFORE_AFTER.rows.map((r) => (
-            <div key={r.task} className="grid grid-cols-[1fr_1fr] border-t border-ink-100 text-sm sm:grid-cols-[0.8fr_1fr_1fr]">
-              <p className="col-span-2 px-5 pt-4 font-semibold sm:col-span-1 sm:py-4">{r.task}</p>
-              <p className="flex gap-2 px-5 py-3 text-ink-500 sm:py-4"><span className="mt-0.5 text-ink-300">✕</span>{r.before}</p>
-              <p className="flex gap-2 px-5 py-3 text-ink-800 sm:py-4"><Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />{r.after}</p>
-            </div>
-          ))}
+          <ol className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {HOME.loop.map((s, i) => (
+              <li key={s.title} className="relative rounded-2xl bg-white/[0.07] p-6 ring-1 ring-white/10">
+                <div className="flex items-center gap-3">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sun-400 text-sm font-bold text-ink-950">{i + 1}</span>
+                  <span className="text-xs font-semibold uppercase tracking-wide text-brand-200">{s.who}</span>
+                </div>
+                <h3 className="mt-4 text-lg font-semibold">{s.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-brand-100/80">{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* Kinds of courses. */}
+      <section className="py-24">
+        <SectionHeading eyebrow={HOME.kindsEyebrow} title={HOME.kindsTitle} />
+        <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {COURSE_TYPE_LIST.map((t) => {
+            const page = tutorPageFor(t.id);
+            const href = page ? `/for/${page.slug}` : t.id === "homeschool" ? audienceHref(parents) : "/tutors";
+            return (
+              <Link key={t.id} href={href} className="group flex flex-col gap-3 rounded-xl border border-ink-100 p-5 transition hover:border-brand-300 hover:bg-brand-50/40 hover:shadow-sm">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-ink-50 text-ink-700 group-hover:bg-white group-hover:text-brand-700"><Icon name={TYPE_ICON[t.id]} className="h-5 w-5" /></span>
+                <span>
+                  <span className="block text-sm font-semibold">{page?.card.title ?? t.name}</span>
+                  <span className="block text-xs text-ink-500">{page?.card.text ?? t.audience}</span>
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
       {/* Everything included. */}
       <section id="features" className="bleed scroll-mt-16 bg-ink-50 py-24">
         <div className="mx-auto max-w-6xl px-6">
-          <SectionHeading eyebrow="Everything included" title="A complete online school" text="From the first class to the final mock exam, tutors and students have what they need." />
+          <SectionHeading eyebrow={HOME.featuresEyebrow} title={HOME.featuresTitle} text={HOME.featuresText} />
           <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-ink-100 bg-ink-100 sm:grid-cols-2 lg:grid-cols-4">
             {FEATURES.map((f) => (
               <div key={f.title} className="bg-white p-7">
@@ -146,82 +170,61 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* How a course runs, step by step. */}
-      <section className="py-24">
-        <SectionHeading eyebrow="How it works" title="Your tutor stays in charge" text="Marking is faster for tutors, and students still get feedback from the person who teaches them." />
-        <ol className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {HOW_IT_WORKS.map((step, i) => (
-            <li key={step.title} className="border-t-2 border-ink-900 pt-5">
-              <span className="text-sm font-semibold text-brand-700">Step {i + 1}</span>
-              <h3 className="mt-2 text-lg font-semibold">{step.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-500">{step.text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* For tutors, on a dark band. */}
-      <section id="start" className="bleed scroll-mt-16 bg-brand-900 text-white">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-20 lg:grid-cols-[1.2fr_1fr]">
-          <div>
-            <p className="text-sm font-semibold text-brand-200">{AUDIENCES.tutors.title}</p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{TUTOR_PITCH.title}</h2>
-            <p className="mt-4 max-w-xl text-lg leading-relaxed text-brand-100/90">{TUTOR_PITCH.text}</p>
-            <Link href="/signup" className="mt-8 inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3.5 font-semibold text-brand-900 hover:bg-brand-50">
-              {AUDIENCES.tutors.cta} <Icon name="arrow" className="h-4 w-4" />
-            </Link>
-          </div>
-          <ul className="space-y-3">
-            {TUTOR_PITCH.points.map((p) => (
-              <li key={p} className="flex items-center gap-3 rounded-xl bg-white/[0.07] px-5 py-4 ring-1 ring-white/10">
-                <Icon name="check" className="h-5 w-5 shrink-0 text-sun-300" />{p}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* Questions: heading on the left, answers on the right. */}
+      {/* Questions. */}
       <section id="faq" className="grid scroll-mt-20 gap-10 py-24 lg:grid-cols-[1fr_2fr]">
         <div>
-          <p className="text-sm font-semibold text-brand-700">Questions</p>
-          <h2 className="mt-2 text-3xl font-bold tracking-tight">Frequently asked</h2>
-          <p className="mt-3 text-ink-500">{AUDIENCES.students.text}</p>
+          <p className="text-sm font-semibold text-brand-700">{HOME.faqEyebrow}</p>
+          <h2 className="mt-2 text-3xl font-bold tracking-tight">{HOME.faqTitle}</h2>
+          <p className="mt-3 text-ink-500">{HOME.faqText}</p>
         </div>
-        <div className="divide-y divide-ink-100 border-y border-ink-100">
-          {FAQ.map((f) => (
-            <details key={f.q} className="group py-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
-                {f.q}
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-ink-200 text-ink-500 transition group-open:rotate-45"><Icon name="plus" className="h-3.5 w-3.5" /></span>
-              </summary>
-              <p className="mt-3 pr-10 leading-relaxed text-ink-500">{f.a}</p>
-            </details>
-          ))}
-        </div>
+        <Faq items={FAQ} />
       </section>
 
-      {/* Final call to action. */}
+      {/* Final call to action: one button per audience. */}
       <section className="mb-16 rounded-2xl bg-ink-950 px-6 py-16 text-center text-white">
-        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{FINAL_CTA.title}</h2>
-        <p className="mx-auto mt-3 max-w-xl text-ink-300">{FINAL_CTA.text}</p>
+        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{HOME.finalTitle}</h2>
+        <p className="mx-auto mt-3 max-w-xl text-ink-300">{HOME.finalText}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/signup" className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-6 py-3.5 font-semibold text-white hover:bg-brand-400">
-            {AUDIENCES.students.cta} <Icon name="arrow" className="h-4 w-4" />
-          </Link>
-          <Link href="/login" className="rounded-lg border border-white/20 px-6 py-3.5 font-semibold hover:bg-white/10">Sign in</Link>
+          {AUDIENCE_PAGES.map((p) => (
+            <Link key={p.id} href={p.hero.primary.href} className={`inline-flex items-center gap-2 rounded-lg px-5 py-3 font-semibold ${ACCENT[p.accent].button}`}>
+              <Icon name={p.icon} className="h-4 w-4" /> {p.hero.primary.label}
+            </Link>
+          ))}
         </div>
+        <p className="mt-6 text-sm text-ink-400">{HOME.signedUp} <Link href="/login" className="font-semibold text-white hover:underline">{HOME.signIn}</Link></p>
       </section>
     </div>
   );
 }
 
-function SectionHeading({ eyebrow, title, text }: { eyebrow: string; title: string; text?: string }) {
+/** A tablet showing the children's home school view, drawn in HTML. */
+function KidTablet() {
+  const subjects = (["maths", "english", "french", "science"] as const).map((id) => SUBJECTS[id]);
   return (
-    <div className="mx-auto max-w-2xl text-center">
-      <p className="text-sm font-semibold text-brand-700">{eyebrow}</p>
-      <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{title}</h2>
-      {text && <p className="mt-4 text-lg text-ink-500">{text}</p>}
+    <div className="mx-auto w-full max-w-md rounded-[2rem] bg-ink-900 p-3 shadow-2xl shadow-sun-700/20" aria-hidden="true">
+      <div className="rounded-[1.5rem] bg-white p-5">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-lg font-bold">Hi Maya!</p>
+            <p className="text-xs text-ink-500">Ready to learn something new today?</p>
+          </div>
+          <span className="flex items-center gap-1 rounded-full bg-sun-100 px-3 py-1 text-sm font-bold text-sun-700"><Icon name="star" className="h-4 w-4" /> 42</span>
+        </div>
+        <div className="mt-4 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 p-4 text-white">
+          <p className="text-xs font-semibold uppercase tracking-wide text-white/80">Keep going</p>
+          <p className="mt-1 font-bold">Fractions and decimals</p>
+          <div className="mt-3 h-2 rounded-full bg-white/30"><div className="h-2 w-2/3 rounded-full bg-white" /></div>
+        </div>
+        <p className="mt-5 text-sm font-bold">My subjects</p>
+        <div className="mt-2 grid grid-cols-2 gap-2.5">
+          {subjects.map((s) => (
+            <div key={s.name} className={`rounded-xl bg-gradient-to-br p-3 text-white ${s.kid.gradient}`}>
+              <span className="text-2xl">{s.emoji}</span>
+              <p className="mt-1 text-sm font-bold">{s.name}</p>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
