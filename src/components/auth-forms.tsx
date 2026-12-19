@@ -47,7 +47,7 @@ export function SignupForm({ homeSchool = false }: { homeSchool?: boolean }) {
       <label className="block text-sm font-medium text-ink-700">Email<input name="email" type="email" required defaultValue={v.email} className={input} autoComplete="email" /></label>
       <label className="block text-sm font-medium text-ink-700">Password<input name="password" type="password" required minLength={10} className={input} autoComplete="new-password" /><span className="text-xs font-normal text-slate-500">At least 10 characters.</span></label>
       {!homeSchool && (
-        <label className="block text-sm font-medium text-ink-700">Course or family code<input name="code" defaultValue={v.code} className={input} /><span className="text-xs font-normal text-slate-500">Students: your tutor gives you this code. Parents: enter your child&apos;s family code. Tutors: enter your tutor invite code.</span></label>
+        <label className="block text-sm font-medium text-ink-700">Course or family code<input name="code" defaultValue={v.code} className={input} /><span className="text-xs font-normal text-slate-500">Students: your tutor gives you this code. Parents: enter your child&apos;s family code, or your partner&apos;s partner code. Tutors: enter your tutor invite code.</span></label>
       )}
       <ConsentBoxes docs={["privacy", "terms"]} />
       <SubmitButton pending="Creating account..." className={full}>Create account</SubmitButton>

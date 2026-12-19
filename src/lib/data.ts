@@ -7,6 +7,7 @@ import { localToday } from "./time";
 import { addDays, HOMEWORK_DONE_SQL, KNOWN_BOX, masteryLevel, mondayOf, streakFrom } from "./learning";
 import type { HomeworkKind, MasteryLevel } from "@/content/learning";
 import type { Authority, MockAttempt, MockPaper, Question, Recording, Submission, Subtopic, Topic } from "./types";
+import { familyOwner } from "./household";
 
 // node:sqlite is synchronous, so wait for a request before querying
 // (otherwise Next.js would run these queries at build time).
@@ -1669,7 +1670,7 @@ export async function familySubmissions(parentId: number) {
        JOIN family_links f ON f.parent_id = c.family_id AND f.student_id = s.user_id
        WHERE c.family_id = ? ORDER BY CASE WHEN s.status = 'released' THEN 1 ELSE 0 END, s.id DESC LIMIT 100`,
     )
-    .all(parentId) as { id: number; status: string; created_at: string; final_mark: number | null; child_name: string; topic_title: string; subject: string | null; prompt: string }[];
+    .all(familyOwner(parentId)) as { id: number; status: string; created_at: string; final_mark: number | null; child_name: string; topic_title: string; subject: string | null; prompt: string }[];
 }
 
 /** The library for the child-safe Ask helper: every published lesson in the child's home school courses. */

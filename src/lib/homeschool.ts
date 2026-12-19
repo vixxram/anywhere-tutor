@@ -6,6 +6,7 @@ import { recordConsents } from "./auth";
 import { localToday } from "./time";
 import { lessonsFor, stageForGrade, YEAR_PLANS, type SubjectId } from "@/content/homeschool/index";
 import { HOME_SCHOOL_RULES, SUBJECTS } from "@/content/homeschool";
+import { familyOwner, familyParents } from "./household";
 
 // Home schooling: a parent makes and runs their children's accounts, installs the
 // ready-made programme per subject, and follows every step of the child's work.
@@ -32,10 +33,11 @@ export const USERNAME_RE = /^[a-z0-9][a-z0-9._-]{2,39}$/;
  * limit gets no usable password.
  */
 export function createChild(
-  parentId: number,
+  parentIdIn: number,
   c: { name: string; birthDate: string; username: string; password: string | null },
 ): number {
   const d = getDb();
+  const parentId = familyOwner(parentIdIn);
   const canSignIn = !mustLearnWithParent(c.birthDate) && c.password;
   // A random password no one knows: the child can only learn through the parent's "Learn together".
   const hash = hashPassword(canSignIn ? (c.password as string) : randomBytes(24).toString("base64url"));
@@ -47,7 +49,8 @@ export function createChild(
         .run(c.username, c.name, hash, c.birthDate, parentId).lastInsertRowid,
     );
     recordConsents(id, ["privacy", "terms"]);
-    d.prepare("INSERT OR IGNORE INTO family_links (parent_id, student_id) VALUES (?, ?)").run(parentId, id);
+    // Every parent of the home school follows the child (the owner's link is what the answer checks join on).
+    for (const p of familyParents(parentId)) d.prepare("INSERT OR IGNORE INTO family_links (parent_id, student_id) VALUES (?, ?)").run(p, id);
     d.exec("COMMIT");
     return id;
   } catch (e) {
@@ -58,7 +61,7 @@ export function createChild(
 
 /** Whether this parent runs this child's account. */
 export function managesChild(parentId: number, childId: number): boolean {
-  return Boolean(getDb().prepare("SELECT 1 FROM users WHERE id = ? AND managed_by = ? AND role = 'student'").get(childId, parentId));
+  return Boolean(getDb().prepare("SELECT 1 FROM users WHERE id = ? AND managed_by = ? AND role = 'student'").get(childId, familyOwner(parentId)));
 }
 
 export type FamilyCourse = { id: number; title: string; subject: SubjectId; grade: number; student_id: number };
@@ -71,7 +74,7 @@ export function familyCourses(parentId: number): FamilyCourse[] {
        JOIN enrolments e ON e.course_id = c.id AND e.status = 'active'
        WHERE c.family_id = ? AND c.status = 'active' ORDER BY c.grade, c.subject`,
     )
-    .all(parentId) as FamilyCourse[];
+    .all(familyOwner(parentId)) as FamilyCourse[];
 }
 
 /**
@@ -79,11 +82,12 @@ export function familyCourses(parentId: number): FamilyCourse[] {
  * lesson of the child's year plan published, its quiz, written question and flashcards.
  * Returns the course id, or the existing one if the child already has the subject.
  */
-export function installSubject(parentId: number, childId: number, childName: string, grade: number, subjectId: SubjectId): number {
+export function installSubject(parentIdIn: number, childId: number, childName: string, grade: number, subjectId: SubjectId): number {
   const stage = stageForGrade(grade);
   const subject = stage?.subjects.find((s) => s.id === subjectId);
   if (!stage || !subject) throw new Error("That subject is not in the programme for this grade");
   const d = getDb();
+  const parentId = familyOwner(parentIdIn);
   const existing = d
     .prepare(
       `SELECT c.id FROM courses c JOIN enrolments e ON e.course_id = c.id AND e.user_id = ?

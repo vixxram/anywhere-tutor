@@ -7,7 +7,7 @@ import { AUDIENCE_PAGES, HOME, audiencePage } from "@/content/audiences";
 import { COURSE_TYPE_LIST, type CourseTypeId } from "@/content/course-types";
 import { SUBJECTS } from "@/content/homeschool";
 import { Icon } from "@/components/icons";
-import { ACCENT, Faq, SectionHeading, audienceHref } from "@/components/audience";
+import { ACCENT, AiSafety, Faq, SectionHeading, audienceHref } from "@/components/audience";
 import { tutorPageFor } from "@/content/tutor-pages";
 
 // Icon for each kind of course (visual only; the wording is in course-types.ts).
@@ -87,8 +87,33 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* One family account: all the children, both parents. */}
+      <section className="py-20">
+        <div className="grid items-center gap-10 rounded-3xl bg-ink-950 p-8 text-white sm:p-12 lg:grid-cols-[1fr_1.3fr]">
+          <div>
+            <p className="text-sm font-semibold text-sun-300">{HOME.familyAccount.eyebrow}</p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{HOME.familyAccount.title}</h2>
+            <p className="mt-4 text-lg leading-relaxed text-ink-300">{HOME.familyAccount.text}</p>
+            <Link href="/signup?as=home" className="mt-8 inline-flex items-center gap-2 rounded-lg bg-sun-500 px-6 py-3.5 font-semibold text-ink-950 hover:bg-sun-400">
+              {HOME.familyAccount.cta} <Icon name="arrow" className="h-4 w-4" />
+            </Link>
+          </div>
+          <div className="grid gap-3">
+            {HOME.familyAccount.points.map((p) => (
+              <div key={p.title} className="flex gap-4 rounded-2xl bg-white/[0.07] p-5 ring-1 ring-white/10">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sun-400 to-orange-500 text-ink-950"><Icon name={p.icon} className="h-5 w-5" /></span>
+                <div>
+                  <p className="font-semibold">{p.title}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-ink-300">{p.text}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Alternating showcase rows: tutors, students, feedback. */}
-      <section id="how" className="scroll-mt-20 space-y-24 py-24">
+      <section id="how" className="scroll-mt-20 space-y-24 pb-24 pt-8">
         {SHOWCASE.map((row, i) => (
           <div key={row.id} className="grid items-center gap-12 lg:grid-cols-2">
             <div className={i % 2 ? "lg:order-2" : ""}>
@@ -133,6 +158,9 @@ export default async function Home() {
           </ol>
         </div>
       </section>
+
+      {/* AI safety, for everyone. */}
+      <AiSafety />
 
       {/* Kinds of courses. */}
       <section className="py-24">

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
-import { AUDIENCE_COMMON as C, AUDIENCE_PAGES, type Accent, type AudiencePage } from "@/content/audiences";
+import { AI_SAFETY, AUDIENCE_COMMON as C, AUDIENCE_PAGES, type Accent, type AudiencePage } from "@/content/audiences";
 import { TUTOR_PAGES } from "@/content/tutor-pages";
 import { BEFORE_AFTER } from "@/content/landing";
 
@@ -205,6 +205,8 @@ export function AudiencePageView({ page }: { page: AudiencePage }) {
         </div>
       </section>
 
+      <AiSafety lead={AI_SAFETY.forAudience[page.id]} />
+
       {/* Questions. */}
       <section className="grid gap-10 py-24 lg:grid-cols-[1fr_2fr]">
         <div>
@@ -282,5 +284,37 @@ export function Faq({ items }: { items: readonly { q: string; a: string }[] }) {
         </details>
       ))}
     </div>
+  );
+}
+
+/** "How we keep AI safe": shown on the home page, every audience page and /safety. */
+export function AiSafety({ lead, link = true }: { lead?: string; link?: boolean }) {
+  return (
+    <section id="safety" className="scroll-mt-20 py-24">
+      <div className="overflow-hidden rounded-3xl border border-emerald-100 bg-gradient-to-br from-emerald-50 via-white to-sky-50 p-6 sm:p-12">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr]">
+          <div>
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-brand-700 text-white shadow-lg shadow-emerald-700/20"><Icon name="shield" className="h-7 w-7" /></span>
+            <p className="mt-6 text-sm font-semibold text-emerald-700">{AI_SAFETY.eyebrow}</p>
+            <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{AI_SAFETY.title}</h2>
+            <p className="mt-4 text-lg leading-relaxed text-ink-600">{AI_SAFETY.text}</p>
+            {lead && <p className="mt-5 rounded-xl border border-emerald-200 bg-white px-4 py-3 font-medium text-emerald-900">{lead}</p>}
+            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+              {link && <Link href={AI_SAFETY.pageLink} className="inline-flex items-center gap-1.5 text-emerald-700 hover:text-emerald-800">{AI_SAFETY.linkLabel} <Icon name="arrow" className="h-4 w-4" /></Link>}
+              <Link href="/legal/privacy" className="inline-flex items-center gap-1.5 text-ink-600 hover:text-ink-900">{AI_SAFETY.privacyLabel} <Icon name="arrow" className="h-4 w-4" /></Link>
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {AI_SAFETY.items.map((it) => (
+              <div key={it.title} className="rounded-2xl border border-ink-100 bg-white p-5 shadow-sm">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700"><Icon name={it.icon} className="h-[18px] w-[18px]" /></span>
+                <h3 className="mt-3 font-semibold">{it.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-ink-500">{it.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }

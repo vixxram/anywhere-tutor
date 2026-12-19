@@ -8,7 +8,7 @@ import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { generateSchedule } from "@/lib/billing";
 import { canAccess } from "@/lib/scope";
-import { linkParentToCode, studentForFamilyCode } from "@/lib/family";
+import { joinHomeSchool, linkParentToCode, ownerForPartnerCode, studentForFamilyCode } from "@/lib/family";
 import { mustLearnWithParent } from "@/lib/homeschool";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { createSession, currentUser, destroySession, homeFor, missingConsents, recordConsents, requireUser, type Role } from "@/lib/auth";
@@ -38,10 +38,11 @@ export async function signup(_prev: FormState, fd: FormData): Promise<FormState>
   if (process.env.OWNER_INVITE_CODE && code === process.env.OWNER_INVITE_CODE) role = "owner";
   else if (process.env.TUTOR_INVITE_CODE && code === process.env.TUTOR_INVITE_CODE) role = "tutor";
   else if (code && studentForFamilyCode(code)) role = "parent"; // a learner's family code: a parent account
+  else if (code && ownerForPartnerCode(code)) role = "parent"; // a partner code: joins a home school
   else if (!code && fd.get("account") === "home") role = "parent"; // a parent who home schools their children
   else {
     join = courseForCode(code ?? "");
-    if (!join) return { error: "That code is not right. Students: ask your tutor for it. Parents: ask your child for their family code.", values };
+    if (!join) return { error: "That code is not right. Students: ask your tutor for it. Parents: ask your child for their family code, or your partner for their partner code.", values };
   }
 
   if (d.prepare("SELECT 1 FROM users WHERE email = ?").get(email)) {
@@ -62,6 +63,8 @@ export async function signup(_prev: FormState, fd: FormData): Promise<FormState>
     d.exec("ROLLBACK");
     throw e;
   }
+  // A partner code: join that home school (its own transaction, so after the account exists).
+  if (role === "parent" && code && ownerForPartnerCode(code)) joinHomeSchool(userId, name, code);
   await createSession(userId);
   redirect(homeFor(role as Role));
 }
