@@ -1,36 +1,58 @@
 // The signed-in sidebar, per role. Kept as data so wording (and later French)
 // changes in one place. `icon` names an icon in components/icons.tsx.
 
-export type NavItem = { href: string; label: string; icon: string };
+export type NavItem = { href: string; label: string; icon: string; /** Other pages that belong under this item. */ match?: string[] };
 export type NavGroup = { title?: string; items: NavItem[] };
 
+// Kept short on purpose: Today says what to do now; everything else sits one tap away
+// under Learn or More (home schooling research: fewer options, one clear next step).
 export const STUDENT_NAV: NavGroup[] = [
   {
     items: [
-      { href: "/student", label: "Home", icon: "home" },
-      { href: "/student/search", label: "Search", icon: "search" },
-    ],
-  },
-  {
-    title: "Learn",
-    items: [
-      { href: "/student/homework", label: "Homework", icon: "clipboard" },
-      { href: "/student/plan", label: "Study plan", icon: "target" },
+      { href: "/student", label: "Today", icon: "home" },
+      {
+        href: "/student/learn",
+        label: "Learn",
+        icon: "layers",
+        match: ["/student/topics", "/student/questions", "/student/submissions", "/student/homework", "/student/plan", "/student/materials",
+          "/student/cards", "/student/quizzes", "/student/mistakes", "/student/mocks", "/student/notes", "/student/search"],
+      },
       { href: "/student/classes", label: "Classes", icon: "video" },
-      { href: "/student/materials", label: "Materials", icon: "folder" },
-      { href: "/student/cards", label: "Flashcards", icon: "cards" },
-      { href: "/student/quizzes", label: "Quizzes", icon: "bolt" },
-      { href: "/student/mistakes", label: "My mistakes", icon: "refresh" },
-      { href: "/student/mocks", label: "Mock exams", icon: "clock" },
+      { href: "/student/messages", label: "Messages", icon: "chat" },
+      { href: "/student/progress", label: "Progress", icon: "chart" },
+      { href: "/student/more", label: "More", icon: "menu", match: ["/student/board", "/student/fees", "/student/family"] },
     ],
   },
+];
+
+/** The pages behind Learn, shown as tiles on /student/learn. */
+export const STUDENT_LEARN: { href: string; label: string; icon: string; blurb: string }[] = [
+  { href: "/student/homework", label: "Homework", icon: "clipboard", blurb: "Work your tutor set, with due dates" },
+  { href: "/student/plan", label: "Study plan", icon: "target", blurb: "Your weeks until exam day" },
+  { href: "/student/cards", label: "Flashcards", icon: "cards", blurb: "Quick review, a few minutes a day" },
+  { href: "/student/quizzes", label: "Quizzes", icon: "bolt", blurb: "Short quizzes, marked at once" },
+  { href: "/student/mistakes", label: "My mistakes", icon: "refresh", blurb: "Try again what you got wrong" },
+  { href: "/student/mocks", label: "Mock exams", icon: "clock", blurb: "Timed papers in exam conditions" },
+  { href: "/student/materials", label: "Materials", icon: "folder", blurb: "Notes and files from your tutor" },
+  { href: "/student/notes", label: "My notes", icon: "pencil", blurb: "Your own private notes" },
+  { href: "/student/search", label: "Search", icon: "search", blurb: "Find anything in your courses" },
+];
+
+/** The pages behind More. */
+export const STUDENT_MORE: { href: string; label: string; icon: string; blurb: string }[] = [
+  { href: "/student/board", label: "Noticeboard", icon: "megaphone", blurb: "Notices and questions for your class" },
+  { href: "/student/fees", label: "Fees", icon: "wallet", blurb: "Instalments, payments and receipts" },
+  { href: "/student/family", label: "Family", icon: "users", blurb: "Let a parent follow your progress" },
+  { href: "/notifications", label: "Reminders", icon: "bell", blurb: "Your reminders, email and WhatsApp settings" },
+];
+
+export const PARENT_NAV: NavGroup[] = [
   {
-    title: "My course",
     items: [
-      { href: "/student/progress", label: "Progress", icon: "chart" },
-      { href: "/student/notes", label: "My notes", icon: "pencil" },
-      { href: "/student/board", label: "Noticeboard", icon: "megaphone" },
-      { href: "/student/fees", label: "Fees", icon: "wallet" },
+      { href: "/parent", label: "Home", icon: "home" },
+      { href: "/parent/messages", label: "Messages", icon: "chat" },
+      { href: "/parent/family", label: "My children", icon: "users" },
+      { href: "/notifications", label: "Reminders", icon: "bell" },
     ],
   },
 ];
@@ -53,6 +75,7 @@ export const TUTOR_NAV: NavGroup[] = [
     title: "Students",
     items: [
       { href: "/tutor/students", label: "Students", icon: "users" },
+      { href: "/tutor/messages", label: "Messages", icon: "chat" },
       { href: "/tutor/board", label: "Noticeboard", icon: "megaphone" },
       { href: "/tutor/fees", label: "Fees", icon: "wallet" },
     ],
@@ -81,10 +104,11 @@ export const OWNER_NAV: NavGroup[] = [
 export function navFor(role: string): NavGroup[] {
   if (role === "student") return STUDENT_NAV;
   if (role === "owner") return OWNER_NAV;
+  if (role === "parent") return PARENT_NAV;
   return TUTOR_NAV;
 }
 
-export const ROLE_LABEL: Record<string, string> = { student: "Student", tutor: "Tutor", owner: "Owner" };
+export const ROLE_LABEL: Record<string, string> = { student: "Student", tutor: "Tutor", owner: "Owner", parent: "Parent" };
 
 /** Public header links on the landing page (anchors on the page). */
 export const PUBLIC_NAV: NavItem[] = [

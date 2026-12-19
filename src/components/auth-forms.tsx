@@ -45,7 +45,7 @@ export function SignupForm() {
       <label className="block text-sm font-medium text-ink-700">Full name<input name="name" required defaultValue={v.name} className={input} autoComplete="name" /></label>
       <label className="block text-sm font-medium text-ink-700">Email<input name="email" type="email" required defaultValue={v.email} className={input} autoComplete="email" /></label>
       <label className="block text-sm font-medium text-ink-700">Password<input name="password" type="password" required minLength={10} className={input} autoComplete="new-password" /><span className="text-xs font-normal text-slate-500">At least 10 characters.</span></label>
-      <label className="block text-sm font-medium text-ink-700">Course code<input name="code" defaultValue={v.code} className={input} /><span className="text-xs font-normal text-slate-500">Students: your tutor gives you this code. Tutors: enter your tutor invite code.</span></label>
+      <label className="block text-sm font-medium text-ink-700">Course or family code<input name="code" defaultValue={v.code} className={input} /><span className="text-xs font-normal text-slate-500">Students: your tutor gives you this code. Parents: enter your child&apos;s family code. Tutors: enter your tutor invite code.</span></label>
       <ConsentBoxes docs={["privacy", "terms"]} />
       <SubmitButton pending="Creating account..." className={full}>Create account</SubmitButton>
       <p className="text-center text-sm text-ink-500">Already have an account? <Link href="/login" className="font-semibold text-brand-700 hover:underline">Sign in</Link></p>
@@ -65,7 +65,7 @@ export function LoginForm() {
       </p>
       <SubmitButton pending="Signing in..." className={full}>Sign in</SubmitButton>
       <p className="border-t border-ink-100 pt-4 text-center text-sm text-ink-500">
-        New student? <Link href="/signup" className="font-semibold text-brand-700 hover:underline">Create an account</Link>
+        New student or parent? <Link href="/signup" className="font-semibold text-brand-700 hover:underline">Create an account</Link>
       </p>
     </form>
   );

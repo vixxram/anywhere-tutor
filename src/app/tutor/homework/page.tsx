@@ -6,7 +6,7 @@ import { requireUser } from "@/lib/auth";
 import { courseIdsFor } from "@/lib/scope";
 import { CoursePicker, pickCourse } from "@/components/course-picker";
 import { courseType } from "@/content/course-types";
-import { HOMEWORK_KINDS } from "@/content/learning";
+import { CARRIED_TEXT, HOMEWORK_KINDS } from "@/content/learning";
 import { localToday } from "@/lib/time";
 
 export const metadata = { title: "Homework" };
@@ -28,7 +28,7 @@ export default async function TutorHomework({ searchParams }: PageProps<"/tutor/
       <CoursePicker courses={courses} current={course} path="/tutor/homework" />
       <p className="-mt-4 max-w-3xl text-sm text-ink-600">
         Set work with a due date. {ct.terms.learners[0].toUpperCase() + ct.terms.learners.slice(1)} see it on their home page, get a reminder the day before, and you see who has done it.
-        Quizzes and practice questions count as done when they do them.
+        Quizzes and practice questions count as done when they do them. Work that is not done by its due date moves to the top of their Today list, and shows here as late.
       </p>
 
       <Card>
@@ -89,7 +89,7 @@ export default async function TutorHomework({ searchParams }: PageProps<"/tutor/
               <div className="space-y-3 border-t border-ink-100 px-5 py-4 text-sm">
                 {a.instructions && <p className="whitespace-pre-wrap text-ink-700">{a.instructions}</p>}
                 <p className="text-xs text-ink-500">{HOMEWORK_KINDS[a.kind].done}.</p>
-                {missing.length > 0 && <p><span className="font-medium">{overdue ? "Missing" : "Not done yet"}:</span> {missing.map((l) => l.name).join(", ")}</p>}
+                {missing.length > 0 && <p><span className="font-medium">{overdue ? CARRIED_TEXT.tutorLate : "Not done yet"}:</span> {missing.map((l) => l.name).join(", ")}</p>}
                 {a.doneCount > 0 && <p><span className="font-medium">Done:</span> {a.learners.filter((l) => l.done).map((l) => l.name).join(", ")}</p>}
                 <form action={deleteHomework}>
                   <input type="hidden" name="assignment_id" value={a.id} />

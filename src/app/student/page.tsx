@@ -3,11 +3,14 @@ import { Card, PageTitle, ProgressBar, SectionTitle, StatusBadge } from "@/compo
 import { Icon } from "@/components/icons";
 import { JoinCourseForm } from "@/components/join-course";
 import { MasteryBadge, StreakCard } from "@/components/streak";
-import { HomeworkItem } from "@/components/homework";
-import { cardsDueCount, masteryRows, studentHomework, studyStreak, listCourses, listMaterialsForStudent, listMockPapers, listQuizzes, listSubmissions, listTopics, studentClassrooms, studentFees, studentProgress, studentSessions, studyPlanData } from "@/lib/data";
+import { homeworkHref } from "@/components/homework";
+import { cardsDueCount, conversationsFor, masteryRows, studentHomework, studyStreak, listCourses, listMaterialsForStudent, listMockPapers, listQuizzes, listSubmissions, listTopics, studentClassrooms, studentFees, studentProgress, studentSessions, studyPlanData } from "@/lib/data";
 import { InstallApp } from "@/components/install-app";
-import { BRAND } from "@/content/brand";
-import { daysUntil, formatWhen, nowMs } from "@/lib/time";
+import { BRAND, TIME_ZONE } from "@/content/brand";
+import { daysUntil, formatWhen, localToday, nowMs } from "@/lib/time";
+import { buildPlan } from "@/lib/plan";
+import { CARRIED_TEXT, STREAK_TEXT } from "@/content/learning";
+import { TODAY_TEXT } from "@/content/today";
 import { requireUser } from "@/lib/auth";
 import { courseIdsFor } from "@/lib/scope";
 import { courseType } from "@/content/course-types";
@@ -29,8 +32,8 @@ export default async function StudentHome() {
     listQuizzes({ courseIds, forTutor: false, userId: user.id }),
     studyPlanData(user.id, courseIds),
   ]);
-  const [streak, homework, cardsDue, mastery] = await Promise.all([
-    studyStreak(user.id), studentHomework(user.id), cardsDueCount(user.id), masteryRows(courseIds, user.id),
+  const [streak, homework, cardsDue, mastery, convos] = await Promise.all([
+    studyStreak(user.id), studentHomework(user.id), cardsDueCount(user.id), masteryRows(courseIds, user.id), conversationsFor(user),
   ]);
   const todo = homework.filter((h) => !h.done);
   const levelOf = new Map(mastery.map((m) => [m.topic_id, m.level]));
@@ -58,32 +61,50 @@ export default async function StudentHome() {
   const resume = topics.find((t) => t.id === recent?.topic_id) ?? topics.find((t) => !answeredByTopic.get(t.id)?.answered) ?? topics[0];
   const resumeCourse = courses.find((c) => c.id === resume?.course_id);
 
+  // ----- Today: one list of what to do now, most urgent first (home schooling research:
+  // one clear next step beats a page of options). The first item is the Start button.
+  const today = localToday();
+  const items: TodayItem[] = [];
+  for (const r of rooms) {
+    const live = liveFor(r.id);
+    if (live) items.push({ key: `live${r.id}`, icon: "video", title: TODAY_TEXT.liveNow(r.name), detail: TODAY_TEXT.liveDetail, href: `/student/classes/join/${live}`, cta: "Join", tone: "live", external: true });
+  }
+  if (nextClass && !liveFor(nextClass.classroom_id) && new Date(nextClass.starts_at).toLocaleDateString("en-CA", { timeZone: TIME_ZONE }) === today) {
+    items.push({ key: "class", icon: "video", title: TODAY_TEXT.classToday(nextClass.classroom_name), detail: formatWhen(nextClass.starts_at), href: "/student/classes", cta: "Details" });
+  }
+  for (const h of todo.filter((h) => h.due_on <= addOneDay(today))) {
+    const carried = h.due_on < today;
+    items.push({
+      key: `hw${h.id}`, icon: "clipboard", title: h.title,
+      detail: carried ? CARRIED_TEXT.badge(h.due_on) : h.due_on === today ? TODAY_TEXT.dueToday : TODAY_TEXT.dueTomorrow,
+      href: homeworkHref(h) ?? "/student/homework", cta: TODAY_TEXT.doIt, tone: carried ? "carried" : undefined,
+    });
+  }
+  const unreadMessages = convos.reduce((n, c) => n + c.unread, 0);
+  if (unreadMessages) items.push({ key: "msg", icon: "chat", title: TODAY_TEXT.messages(unreadMessages), detail: TODAY_TEXT.messagesDetail, href: "/student/messages", cta: TODAY_TEXT.read });
+  const freshFeedback = released.filter((r) => r.released_at && Date.parse(`${r.released_at.replace(" ", "T")}Z`) > now - 7 * 864e5);
+  if (freshFeedback[0]) items.push({ key: "fb", icon: "check", title: TODAY_TEXT.feedback(freshFeedback.length), detail: freshFeedback[0].prompt, href: `/student/submissions/${freshFeedback[0].id}`, cta: TODAY_TEXT.read });
+  if (cardsDue) items.push({ key: "cards", icon: "cards", title: TODAY_TEXT.cards(cardsDue), detail: TODAY_TEXT.cardsDetail, href: "/student/cards/study?deck=all", cta: TODAY_TEXT.review });
+  // This week's topic from the study plan, else carry on where they left off.
+  const planned = courses
+    .map((c) => {
+      const p = plan.plans.get(c.id);
+      return p && daysUntil(p.exam_on) >= 0 ? buildPlan(p.exam_on, p.revision_weeks, plan.topics.filter((t) => t.course_id === c.id)).weeks[0]?.topics[0] : undefined;
+    })
+    .find(Boolean);
+  if (planned) items.push({ key: "plan", icon: "target", title: TODAY_TEXT.planned(planned.title), detail: TODAY_TEXT.plannedDetail, href: `/student/topics/${planned.id}`, cta: TODAY_TEXT.study });
+  else if (resume && resumeCourse) items.push({ key: "resume", icon: "layers", title: resume.title, detail: `${recent ? TODAY_TEXT.resume : TODAY_TEXT.start} · ${resumeCourse.title}`, href: `/student/topics/${resume.id}`, cta: recent ? "Resume" : "Start" });
+  if (newQuizzes) items.push({ key: "quiz", icon: "bolt", title: TODAY_TEXT.quizzes(newQuizzes), detail: TODAY_TEXT.quizzesDetail, href: "/student/quizzes", cta: TODAY_TEXT.try });
+  const todayList = items.slice(0, 6);
+
   return (
     <div>
-      <PageTitle eyebrow={`Welcome back, ${user.name}`} title="Your learning" />
+      <PageTitle eyebrow={`Welcome back, ${user.name}`} title="Today" />
       <InstallApp appName={BRAND.name} />
 
       <div className="mt-2 grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0 space-y-10">
-          {resume && resumeCourse && (
-            <Card className="p-6">
-              <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">{recent ? "Continue learning" : "Start here"}</p>
-              <div className="mt-2 flex flex-wrap items-center gap-6">
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm text-ink-500">{resumeCourse.title}</p>
-                  <h2 className="mt-0.5 text-xl font-semibold">{resume.title}</h2>
-                  {resume.summary && <p className="mt-1 line-clamp-2 text-sm text-ink-500">{resume.summary}</p>}
-                  <p className="mt-3 text-xs text-ink-500">
-                    {answeredByTopic.get(resume.id)?.answered ? `${answeredByTopic.get(resume.id)!.answered} answered` : "Not started"}
-                    {answeredByTopic.get(resume.id)?.avg_mark != null ? ` · average ${Math.round(answeredByTopic.get(resume.id)!.avg_mark!)}/100` : ""}
-                  </p>
-                </div>
-                <Link href={`/student/topics/${resume.id}`} className="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">
-                  {recent ? "Resume" : "Start"} <Icon name="arrow" className="h-4 w-4" />
-                </Link>
-              </div>
-            </Card>
-          )}
+          <TodayCard items={todayList} more={items.length - todayList.length} streakNote={streak.studiedToday ? STREAK_TEXT.done : streak.current > 0 ? STREAK_TEXT.keep : STREAK_TEXT.none} />
 
           {courses.length === 0 && (
             <Card>
@@ -181,16 +202,6 @@ export default async function StudentHome() {
         <aside className="space-y-4">
           <StreakCard s={streak} />
 
-          {todo.length > 0 && (
-            <Card className="p-0">
-              <div className="flex items-center justify-between px-5 pt-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">Homework to do</p>
-                <Link href="/student/homework" className="text-xs font-semibold text-brand-700 hover:underline">All</Link>
-              </div>
-              <div className="divide-y divide-ink-100">{todo.slice(0, 3).map((a) => <HomeworkItem key={a.id} a={a} compact />)}</div>
-            </Card>
-          )}
-
           <Card>
             <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">Next class</p>
             {nextClass ? (
@@ -268,5 +279,53 @@ function Row({ icon, label, value, href }: { icon: string; label: string; value:
         <div className="flex items-center gap-3 px-5 py-3">{inner}</div>
       )}
     </li>
+  );
+}
+
+type TodayItem = { key: string; icon: string; title: string; detail: string; href: string; cta: string; tone?: "live" | "carried"; external?: boolean };
+
+const addOneDay = (isoDate: string) => new Date(Date.parse(`${isoDate}T00:00:00Z`) + 864e5).toISOString().slice(0, 10);
+
+/** The Today list: what to do now, with one big button for the first thing. */
+function TodayCard({ items, more, streakNote }: { items: TodayItem[]; more: number; streakNote: string }) {
+  const first = items[0];
+  return (
+    <Card className="p-0">
+      <div className="flex flex-wrap items-center gap-4 border-b border-ink-100 px-6 py-5">
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">{TODAY_TEXT.heading}</p>
+          <p className="mt-1 text-lg font-semibold">{first ? TODAY_TEXT.count(items.length + more) : TODAY_TEXT.allDone}</p>
+          <p className="text-sm text-ink-500">{first ? streakNote : TODAY_TEXT.allDoneDetail}</p>
+        </div>
+        {first ? (
+          <Link href={first.href} target={first.external ? "_blank" : undefined} className="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800">
+            {TODAY_TEXT.startButton} <Icon name="arrow" className="h-4 w-4" />
+          </Link>
+        ) : (
+          <Link href="/student/learn" className="inline-flex items-center gap-2 rounded-lg border border-ink-200 px-5 py-2.5 text-sm font-semibold text-ink-700 hover:bg-ink-50">
+            {TODAY_TEXT.explore} <Icon name="arrow" className="h-4 w-4" />
+          </Link>
+        )}
+      </div>
+      {items.length > 0 && (
+        <ol className="divide-y divide-ink-100">
+          {items.map((it, i) => (
+            <li key={it.key}>
+              <Link href={it.href} target={it.external ? "_blank" : undefined} className="flex items-center gap-4 px-6 py-3.5 hover:bg-ink-50">
+                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${it.tone === "live" ? "bg-red-100 text-red-700" : it.tone === "carried" ? "bg-sun-100 text-sun-700" : i === 0 ? "bg-brand-100 text-brand-800" : "bg-ink-50 text-ink-500"}`}>
+                  <Icon name={it.icon} className="h-[18px] w-[18px]" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="line-clamp-1 block text-sm font-medium">{it.title}</span>
+                  <span className={`line-clamp-1 block text-xs ${it.tone === "carried" ? "font-medium text-sun-700" : "text-ink-500"}`}>{it.detail}</span>
+                </span>
+                <span className="shrink-0 text-sm font-semibold text-brand-700">{it.cta} ›</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      )}
+      {more > 0 && <p className="border-t border-ink-100 px-6 py-3 text-xs text-ink-500">{TODAY_TEXT.more(more)}</p>}
+    </Card>
   );
 }

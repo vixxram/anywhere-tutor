@@ -6,14 +6,14 @@ import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getDb, insertTopic } from "@/lib/db";
-import { getAttempt, getLibrary, getMockPaper, getQuestion, getSubmission, studentCanStudyCard, studentHasHomework } from "@/lib/data";
+import { getAttempt, getLibrary, getMockPaper, getQuestion, getSubmission, markConversationRead, studentCanStudyCard, studentHasHomework } from "@/lib/data";
 import { cleanTranscript } from "@/lib/transcript";
 import { generateSchedule } from "@/lib/billing";
 import { askHelper, draftFeedback, draftOutline, importNotes, importPastPaper, importSyllabus, markAnswer, transcribeSection } from "@/lib/ai";
 import { formFiles, loadImportFiles, saveImportFiles, saveMaterialFile, viewableInBrowser } from "@/lib/uploads";
 import { checkCitations } from "@/lib/citations";
 import { requireUser } from "@/lib/auth";
-import { assertAccess, canAccess, studentCanSeePost } from "@/lib/scope";
+import { assertAccess, canAccess, canUseConversation, parentsOf, studentCanSeePost } from "@/lib/scope";
 import { deliverPending, learnersOf, normalisePhone, notify, staffOf } from "@/lib/notify";
 import { markPaid, paymentsConfigured, startCheckout } from "@/lib/payments";
 import { appUrl } from "@/lib/url";
@@ -25,6 +25,8 @@ import { courseType } from "@/content/course-types";
 import type { Marking, QuestionLevel } from "@/lib/types";
 import { nextReview, recordStudyDay } from "@/lib/learning";
 import { CARD_GRADES, HOMEWORK_KINDS, LEARNING_MESSAGES, type CardGrade, type HomeworkKind } from "@/content/learning";
+import { FAMILY_MESSAGES } from "@/content/family";
+import { linkParentToCode } from "@/lib/family";
 
 // Every action checks who is signed in and their role. Server actions are
 // reachable by direct POST, so page-level checks are not enough.
@@ -1142,6 +1144,7 @@ export async function submitQuiz(fd: FormData) {
 /** A learner's question, a tutor's notice, or a reply from anyone who can see the post. */
 export async function postToBoard(fd: FormData) {
   const user = await requireUser();
+  if (user.role === "parent") throw new Error("Not found");
   const body = textField(fd, "body", 5000);
   const d = getDb();
   const staff = user.role !== "student";
@@ -1521,4 +1524,85 @@ export async function saveSessionRecap(fd: FormData) {
   after(() => deliverPending().catch((e) => console.error("Reminder delivery failed", e)));
   revalidatePath(`/tutor/sessions/${id}`);
   redirect(`/tutor/sessions/${id}?saved=recap`);
+}
+
+// ---------- Private messages ----------
+
+/** Where each kind of reader opens a conversation. */
+function conversationUrl(role: string, courseId: number, studentId: number): string {
+  if (role === "student") return `/student/messages?course=${courseId}`;
+  if (role === "parent") return `/parent/messages?child=${studentId}&course=${courseId}`;
+  return `/tutor/messages?course=${courseId}&student=${studentId}`;
+}
+
+export async function sendMessage(fd: FormData) {
+  const user = await requireUser();
+  const courseId = intField(fd, "course_id");
+  const studentId = intField(fd, "student_id");
+  const body = textField(fd, "body", 5000);
+  if (!canUseConversation(user, courseId, studentId)) throw new Error("Not found");
+  const d = getDb();
+  d.prepare("INSERT INTO messages (course_id, student_id, sender_id, body) VALUES (?, ?, ?, ?)").run(courseId, studentId, user.id, body);
+  markConversationRead(user.id, courseId, studentId);
+
+  // Tell everyone else in the conversation. One alert per person per half hour is enough.
+  const course = d.prepare("SELECT title FROM courses WHERE id = ?").get(courseId) as { title: string };
+  const note = { kind: "message", ...FAMILY_MESSAGES.newMessage(user.name, course.title), key: `msg:${courseId}:${studentId}:${user.id}:${Math.floor(Date.now() / 1_800_000)}` };
+  const others = (ids: number[]) => ids.filter((id) => id !== user.id);
+  notify(others([studentId]), { ...note, url: conversationUrl("student", courseId, studentId) });
+  notify(others(parentsOf(studentId)), { ...note, url: conversationUrl("parent", courseId, studentId) });
+  notify(others(staffOf(courseId)), { ...note, url: conversationUrl("tutor", courseId, studentId) });
+  after(deliverPending);
+
+  revalidatePath("/", "layout");
+  redirect(`${conversationUrl(user.role, courseId, studentId)}#latest`);
+}
+
+// ---------- Family view ----------
+
+const FAMILY_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+/** A learner creates (or replaces) the code a parent uses to link to them. */
+export async function createFamilyCode() {
+  const user = await requireUser("student");
+  const d = getDb();
+  for (let i = 0; i < 5; i++) {
+    const bytes = randomBytes(8);
+    const code = Array.from(bytes, (b) => FAMILY_ALPHABET[b % FAMILY_ALPHABET.length]).join("");
+    const clash = d.prepare("SELECT 1 FROM users WHERE family_code = ? COLLATE NOCASE").get(code)
+      || d.prepare("SELECT 1 FROM courses WHERE signup_code = ? COLLATE NOCASE").get(code)
+      || d.prepare("SELECT 1 FROM classrooms WHERE signup_code = ? COLLATE NOCASE").get(code);
+    if (clash) continue;
+    d.prepare("UPDATE users SET family_code = ? WHERE id = ?").run(code, user.id);
+    revalidatePath("/student/family");
+    return;
+  }
+  throw new Error("Could not make a code. Try again.");
+}
+
+/** A learner removes a linked parent. */
+export async function unlinkParent(fd: FormData) {
+  const user = await requireUser("student");
+  const parentId = intField(fd, "parent_id");
+  getDb().prepare("DELETE FROM family_links WHERE parent_id = ? AND student_id = ?").run(parentId, user.id);
+  revalidatePath("/student/family");
+}
+
+/** A signed-in parent adds another child with the child's family code. */
+export async function linkChild(fd: FormData) {
+  const user = await requireUser("parent");
+  const code = String(fd.get("code") ?? "").trim().slice(0, 40);
+  const child = code ? linkParentToCode(user.id, user.name, code) : null;
+  if (!child) redirect("/parent/family?error=code");
+  revalidatePath("/parent", "layout");
+  redirect(`/parent?child=${child}`);
+}
+
+/** A parent stops following a child. */
+export async function unlinkChild(fd: FormData) {
+  const user = await requireUser("parent");
+  const studentId = intField(fd, "student_id");
+  getDb().prepare("DELETE FROM family_links WHERE parent_id = ? AND student_id = ?").run(user.id, studentId);
+  revalidatePath("/parent", "layout");
+  redirect("/parent/family");
 }

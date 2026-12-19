@@ -1,0 +1,50 @@
+// Wording for the family view (parents) and private messages. Kept as data so a
+// French version can follow. No mention of automated marking here (owner's rule).
+
+import { BRAND } from "./brand";
+
+export const FAMILY_TEXT = {
+  studentIntro:
+    "A parent or guardian can follow your progress with their own account. They see your homework, your marks once your tutor has released them, your class attendance, your study days and your fees. They cannot see your answers, your private notes or the noticeboard, and they cannot change anything.",
+  studentHowTo: `Give them your family code. They sign up on ${BRAND.name} with it in the code box, or add it under “My children” if they already have an account.`,
+  noCode: "You don't have a family code yet.",
+  makeCode: "Create my family code",
+  newCode: "Make a new code",
+  newCodeHelp: "A new code stops the old one working. Parents already linked stay linked until you remove them.",
+  noParents: "No parent is linked to your account.",
+  removeParent: "Remove",
+  parentIntro: "Follow each child's week: what is due, what is done, their marks once the tutor has released them, and their classes.",
+  addChild: "Add a child",
+  addChildHelp: "Ask your child for the family code shown under More › Family in their account.",
+  badCode: "That family code is not right. Ask your child to check it under More › Family.",
+  noChildren: "No child is linked yet. Enter your child's family code to start.",
+  removeChild: "Stop following",
+  weeklySummaryNote: "Every Monday you get a short summary of each child's week in your reminders (and by email or WhatsApp if you turn them on).",
+};
+
+export const MESSAGES_TEXT = {
+  studentIntro: "Write to your tutor privately. Your tutor, and any parent linked to your account, can read this conversation.",
+  parentIntro: "Write to your child's tutor. Your child can read this conversation too.",
+  tutorIntro: "Private conversations with each learner. The learner and any parent linked to their account can read them.",
+  empty: "No messages yet. Say hello or ask a question.",
+  tutorEmpty: "No conversations yet. Open one from a learner below.",
+  placeholder: "Write a message…",
+  send: "Send",
+};
+
+export const FAMILY_MESSAGES = {
+  parentLinked: (parent: string) => ({
+    title: `${parent} can now follow your progress`,
+    body: "A parent was linked to your account with your family code. If you did not expect this, remove them under More › Family.",
+  }),
+  newMessage: (from: string, course: string) => ({ title: `New message from ${from}`, body: `${from} wrote to you about ${course}.` }),
+  weeklySummary: (child: string, w: { studyDays: number; homeworkSet: number; homeworkDone: number; marksReleased: number; classesMarked: number; classesAttended: number }) => {
+    const parts = [
+      `studied on ${w.studyDays} ${w.studyDays === 1 ? "day" : "days"}`,
+      w.homeworkSet ? `did ${w.homeworkDone} of ${w.homeworkSet} homework` : null,
+      w.classesMarked ? `attended ${w.classesAttended} of ${w.classesMarked} classes` : null,
+      w.marksReleased ? `got ${w.marksReleased} new ${w.marksReleased === 1 ? "mark" : "marks"} from the tutor` : null,
+    ].filter(Boolean);
+    return { title: `${child}'s week`, body: `Last week ${child} ${parts.join(", ")}.` };
+  },
+};

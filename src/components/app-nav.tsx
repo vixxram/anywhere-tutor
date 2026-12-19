@@ -5,11 +5,16 @@ import { useEffect, useRef } from "react";
 import type { NavGroup } from "@/content/navigation";
 import { Icon } from "./icons";
 
-const ROOTS = new Set(["/student", "/tutor", "/owner"]);
+const ROOTS = new Set(["/student", "/tutor", "/owner", "/parent"]);
 
-function isActive(path: string, href: string) {
-  if (ROOTS.has(href)) return path === href;
+function under(path: string, href: string) {
   return path === href || path.startsWith(`${href}/`);
+}
+
+function isActive(path: string, href: string, match: string[] = []) {
+  if (match.some((m) => under(path, m))) return true;
+  if (ROOTS.has(href)) return path === href;
+  return under(path, href);
 }
 
 /** The grouped links of the signed-in sidebar, with the current page marked. */
@@ -22,7 +27,7 @@ export function SideNav({ groups }: { groups: NavGroup[] }) {
           {g.title && <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-ink-400">{g.title}</p>}
           <ul className="space-y-0.5">
             {g.items.map((it) => {
-              const on = isActive(path, it.href);
+              const on = isActive(path, it.href, it.match);
               return (
                 <li key={it.href}>
                   <Link

@@ -21,8 +21,16 @@ CREATE TABLE IF NOT EXISTS users (
   email TEXT NOT NULL UNIQUE COLLATE NOCASE,
   name TEXT NOT NULL,
   password_hash TEXT NOT NULL,
-  role TEXT NOT NULL CHECK (role IN ('student','tutor','owner')),
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  role TEXT NOT NULL CHECK (role IN ('student','tutor','owner','parent')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  -- Columns added later are listed here too, so a rebuild of this table keeps them.
+  phone TEXT,
+  notify_email INTEGER NOT NULL DEFAULT 1,
+  notify_whatsapp INTEGER NOT NULL DEFAULT 0,
+  calendar_token TEXT,
+  weekly_goal INTEGER NOT NULL DEFAULT 4,
+  -- A learner's code that a parent enters to link to their account.
+  family_code TEXT
 );
 CREATE TABLE IF NOT EXISTS sessions (
   token_hash TEXT PRIMARY KEY,
@@ -418,6 +426,32 @@ CREATE TABLE IF NOT EXISTS quiz_retries (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS quiz_retries_user ON quiz_retries (user_id, question_id, created_at);
+-- A parent linked to a learner (the learner shares their family code). Read-only view.
+CREATE TABLE IF NOT EXISTS family_links (
+  parent_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (parent_id, student_id)
+);
+-- Private messages: one conversation per learner per course, between the learner,
+-- their linked parents and the course's tutor (and the owner).
+CREATE TABLE IF NOT EXISTS messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  course_id INTEGER NOT NULL REFERENCES courses(id),
+  student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  sender_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  body TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS messages_thread ON messages (course_id, student_id, id);
+-- The last message each reader has seen in a conversation.
+CREATE TABLE IF NOT EXISTS message_reads (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  course_id INTEGER NOT NULL,
+  student_id INTEGER NOT NULL,
+  last_read_id INTEGER NOT NULL,
+  PRIMARY KEY (user_id, course_id, student_id)
+);
 -- A tutor's saved marking comments, inserted into notes with one tap.
 CREATE TABLE IF NOT EXISTS comment_bank (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -459,8 +493,8 @@ function migrate(d: DatabaseSync) {
   // What an import produced, shown in the imports list.
   addColumn("imports", "summary", "summary TEXT");
 
-  // Widened CHECK constraints: the owner role, and 'source' library items for non-law courses.
-  rebuildTable(d, "users", "'owner'");
+  // Widened CHECK constraints: the owner and parent roles, and 'source' library items for non-law courses.
+  rebuildTable(d, "users", "'parent'");
   rebuildTable(d, "authorities", "'source'");
 
   // Several courses, each with its own type, tutor and join code.
@@ -491,6 +525,9 @@ function migrate(d: DatabaseSync) {
   // What was covered in a class, written by the tutor afterwards.
   addColumn("class_sessions", "recap", "recap TEXT");
   addColumn("class_sessions", "recap_at", "recap_at TEXT");
+  // Family view: the learner's code for linking a parent.
+  addColumn("users", "family_code", "family_code TEXT");
+  d.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_family_code ON users (family_code COLLATE NOCASE) WHERE family_code IS NOT NULL");
 }
 
 /**
@@ -507,6 +544,10 @@ function rebuildTable(d: DatabaseSync, table: string, marker: string) {
   d.exec("BEGIN");
   try {
     d.exec(create.replace(`CREATE TABLE IF NOT EXISTS ${table} (`, `CREATE TABLE ${table}__new (`));
+    // Never drop data: every existing column must be in the new definition.
+    const kept = new Set((d.prepare(`PRAGMA table_info(${table}__new)`).all() as { name: string }[]).map((c) => c.name));
+    const lost = cols.split(", ").filter((c) => !kept.has(c));
+    if (lost.length) throw new Error(`Rebuilding ${table} would drop ${lost.join(", ")}; add them to SCHEMA`);
     d.exec(`INSERT INTO ${table}__new (${cols}) SELECT ${cols} FROM ${table}`);
     d.exec(`DROP TABLE ${table}`);
     d.exec(`ALTER TABLE ${table}__new RENAME TO ${table}`);

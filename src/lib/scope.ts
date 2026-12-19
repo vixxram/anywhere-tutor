@@ -8,6 +8,8 @@ import type { User } from "./auth";
 // - Student: courses they are actively enrolled in.
 
 export function courseIdsFor(user: Pick<User, "id" | "role">): number[] {
+  // Parents see their children's work through the family view only, never a course directly.
+  if (user.role === "parent") return [];
   const d = getDb();
   const rows =
     user.role === "owner"
@@ -106,4 +108,37 @@ export function studentCanSeePost(userId: number, postId: number): boolean {
     )
     .get(userId, postId, userId);
   return Boolean(row);
+}
+
+// ---------- Family view ----------
+
+/** The learners a parent is linked to. */
+export function childrenOf(parentId: number): { id: number; name: string }[] {
+  return getDb()
+    .prepare("SELECT u.id, u.name FROM family_links f JOIN users u ON u.id = f.student_id AND u.role = 'student' WHERE f.parent_id = ? ORDER BY u.name")
+    .all(parentId) as { id: number; name: string }[];
+}
+
+/** Whether this parent is linked to this learner. */
+export function isParentOf(parentId: number, studentId: number): boolean {
+  return Boolean(getDb().prepare("SELECT 1 FROM family_links WHERE parent_id = ? AND student_id = ?").get(parentId, studentId));
+}
+
+/** Parents linked to a learner. */
+export function parentsOf(studentId: number): number[] {
+  return (getDb().prepare("SELECT parent_id AS id FROM family_links WHERE student_id = ?").all(studentId) as { id: number }[]).map((r) => r.id);
+}
+
+/**
+ * Who may read and write a learner's private conversation with the tutor of a course:
+ * the learner (actively enrolled), their linked parents, and staff of the course.
+ */
+export function canUseConversation(user: Pick<User, "id" | "role">, courseId: number, studentId: number): boolean {
+  const enrolled = Boolean(
+    getDb().prepare("SELECT 1 FROM enrolments e JOIN users u ON u.id = e.user_id AND u.role = 'student' WHERE e.user_id = ? AND e.course_id = ? AND e.status = 'active'").get(studentId, courseId),
+  );
+  if (!enrolled) return false;
+  if (user.role === "student") return user.id === studentId;
+  if (user.role === "parent") return isParentOf(user.id, studentId);
+  return canAccess(user, { courseId });
 }
