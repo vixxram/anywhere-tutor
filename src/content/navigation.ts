@@ -52,6 +52,7 @@ export const PARENT_NAV: NavGroup[] = [
     items: [
       { href: "/parent", label: "Home", icon: "home" },
       { href: "/parent/school", label: "Home school", icon: "school", match: ["/parent/school"] },
+      { href: "/parent/today", label: "Plan today", icon: "calendar" },
       { href: "/parent/progress", label: "Progress", icon: "chart" },
       { href: "/parent/messages", label: "Messages", icon: "chat" },
       { href: "/parent/family", label: "My children", icon: "users" },

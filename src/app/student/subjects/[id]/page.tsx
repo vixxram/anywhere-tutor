@@ -4,7 +4,8 @@ import { requireUser } from "@/lib/auth";
 import { canAccess } from "@/lib/scope";
 import { kidOverview } from "@/lib/data";
 import { kidStyle } from "@/components/kid-tiles";
-import { KID_TEXT } from "@/content/homeschool";
+import { KID_TEXT, TIME_TEXT } from "@/content/homeschool";
+import { formatMinutes } from "@/content/homeschool/timing";
 
 export const metadata = { title: "Lessons" };
 
@@ -46,7 +47,10 @@ export default async function KidSubject({ params }: PageProps<"/student/subject
                 <span className="min-w-0 flex-1">
                   <span className="block text-lg font-bold">{l.title}</span>
                   <span className="line-clamp-1 text-sm text-ink-500">{l.summary}</span>
-                  {l.best != null && <span className="mt-1 block text-sm font-semibold text-amber-600">⭐ {l.best} / {l.total}</span>}
+                  <span className="mt-1 flex flex-wrap gap-x-4 text-sm font-semibold">
+                    {!l.done && <span className="text-sky-700">{TIME_TEXT.kid(formatMinutes(l.time.child))}</span>}
+                    {l.best != null && <span className="text-amber-600">⭐ {l.best} / {l.total}</span>}
+                  </span>
                 </span>
                 {isNext && <span className={`hidden rounded-full bg-gradient-to-r ${st.gradient} px-5 py-2 font-extrabold text-white sm:block`}>{KID_TEXT.start}</span>}
               </Link>

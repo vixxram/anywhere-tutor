@@ -13,7 +13,8 @@ import { requireUser } from "@/lib/auth";
 import { managedChildren } from "@/lib/scope";
 import { ageFrom, familyCourses, mustLearnWithParent, syncChildLessons } from "@/lib/homeschool";
 import { lessonsFor, STAGES, stageForGrade, YEAR_PLANS } from "@/content/homeschool/index";
-import { HOME_SCHOOL_RULES, HOME_SCHOOL_TEXT, SUBJECTS } from "@/content/homeschool";
+import { HOME_SCHOOL_RULES, HOME_SCHOOL_TEXT, SUBJECTS, TIME_TEXT, TODAY_TEXT } from "@/content/homeschool";
+import { formatMinutes, lessonTime, SCHOOL_WEEKS, sizeOf } from "@/content/homeschool/timing";
 import { connection } from "next/server";
 
 export const metadata = { title: "Home school" };
@@ -61,6 +62,12 @@ export default async function HomeSchoolPage() {
           const option = stages.find((s) => s.grades.includes(grade));
           const age = ageFrom(c.birth_date);
           const withParent = mustLearnWithParent(c.birth_date);
+          // The usual time for this grade's lessons in the child's subjects, spread over the school year.
+          const yearTimes = mine
+            .filter((x) => x.grade === grade)
+            .flatMap((x) => lessonsFor(x.grade, x.subject).map((l) => lessonTime(sizeOf(l.lesson, x.subject), { withParent })));
+          const weekChild = Math.round(yearTimes.reduce((n, t) => n + t.child, 0) / SCHOOL_WEEKS / 5) * 5;
+          const weekParent = Math.round(yearTimes.reduce((n, t) => n + t.parent, 0) / SCHOOL_WEEKS / 5) * 5;
           return (
             <Card key={c.id} className="space-y-4">
               <div className="flex flex-wrap items-start gap-4">
@@ -72,6 +79,7 @@ export default async function HomeSchoolPage() {
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
+                  <Link href={`/parent/today?child=${c.id}`} className="rounded-lg border border-sun-300 bg-sun-50 px-4 py-2 text-sm font-semibold text-sun-900 hover:bg-sun-100">{TODAY_TEXT.planLink}</Link>
                   <Link href={`/parent/progress?child=${c.id}`} className="rounded-lg border border-ink-200 bg-white px-4 py-2 text-sm font-semibold text-ink-800 hover:bg-ink-50">Progress</Link>
                   <form action={learnTogether}>
                     <input type="hidden" name="child_id" value={c.id} />
@@ -90,6 +98,12 @@ export default async function HomeSchoolPage() {
                     </Link>
                   ))}
                 </div>
+              )}
+              {weekChild > 0 && (
+                <p className="flex gap-2 rounded-lg bg-brand-50 px-4 py-3 text-sm text-brand-900">
+                  <Icon name="clock" className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{TIME_TEXT.weekly(c.name, formatMinutes(weekChild), formatMinutes(weekParent), SCHOOL_WEEKS)} {TIME_TEXT.weeklyExtra}</span>
+                </p>
               )}
               <details className="rounded-lg border border-ink-100">
                 <summary className="cursor-pointer px-4 py-2 text-sm font-semibold text-brand-700">{HOME_SCHOOL_TEXT.addSubjects}</summary>

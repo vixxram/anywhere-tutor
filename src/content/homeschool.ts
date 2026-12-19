@@ -234,3 +234,47 @@ Child-safety rules, which matter more than anything else:
 - Do not do homework for the child: for a question from a quiz or exercise, give a hint and the method, not the final answer.
 
 Style: warm, encouraging and simple. Use words a child of that age understands, short sentences, and at most about 150 words. Use Markdown only for short lists and bold key words. Answer in the language the child wrote in (English or French).`;
+
+/** Usual time per lesson, shown to parents and children. */
+export const TIME_TEXT = {
+  child: (m: string) => `About ${m}`,
+  childFor: (name: string, m: string) => `${name}: about ${m}`,
+  parent: (m: string) => `Your help: about ${m}`,
+  you: (m: string) => `you ${m}`,
+  practice: (m: string) => `Extra practice: ${m} more`,
+  kid: (m: string) => `⏱ About ${m}`,
+  column: "Usual time",
+  columnValue: (child: string, parent: string) => `${child} (you ${parent})`,
+  explain:
+    "Times are averages for working through a lesson once: reading the notes and trying the examples, the quiz, the flashcards and the written answer. Your help covers introducing the lesson, sitting with your child for part of it and checking the written answer. Children who learn with you need you for the whole lesson.",
+  yearTotal: (child: string, parent: string) => `Whole year: about ${child} for your child, about ${parent} of your help`,
+  weekly: (name: string, childWeek: string, parentWeek: string, weeks: number) =>
+    `To finish this year's lessons in ${weeks} school weeks: about ${childWeek} a week for ${name}, and about ${parentWeek} a week of your help.`,
+  weeklyExtra: "Add time for the extra practice questions and for revising before tests.",
+};
+
+/** The parent's "What should we do today?" planner. */
+export const TODAY_TEXT = {
+  nav: "Plan today",
+  title: "What should we do today?",
+  intro: "Choose how much time you have today. We suggest lessons from where your child is: lessons already started come first, then lessons with a low quiz score to revise, then the next lesson in the subjects left longest.",
+  howLong: "Time today",
+  forChild: "Plan for",
+  minutes: [20, 30, 45, 60, 90, 120, 180],
+  minutesLabel: (m: number) => (m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} h ${m % 60}` : `${m / 60} h`),
+  summary: (name: string, child: string, parent: string) => `Today: about ${child} for ${name}, about ${parent} of your time.`,
+  breakTip: "Take a 5 to 10 minute break between lessons.",
+  kind: { continue: "Finish", review: "Revise", next: "New lesson" } as Record<string, string>,
+  reasonContinue: (spent: number) => `Already started: ${spent} min spent so far.`,
+  reasonReview: (pct: number) => `Best quiz score ${pct}%. Reread the notes, flip the cards and try the quiz again.`,
+  reasonNext: (idle: number | null) =>
+    idle == null ? "The next lesson in a subject not started yet." : idle === 0 ? "The next lesson in this subject." : `The next lesson. This subject was last studied ${idle} ${idle === 1 ? "day" : "days"} ago.`,
+  part: "Only part fits today: stop at a step and finish it next time.",
+  youTime: (m: string) => `You: ${m}`,
+  nothing: "Nothing to suggest: every lesson in this child's subjects is finished. Add the next grade's subjects from Home school.",
+  tooShort: "Not enough time for a lesson today. Try 20 minutes or more, or use the time for flashcards.",
+  noSubjects: "This child has no subjects yet. Add subjects from Home school first.",
+  open: "Learn together",
+  alone: (name: string) => `${name} opens these from My subjects.`,
+  planLink: "Plan today",
+};

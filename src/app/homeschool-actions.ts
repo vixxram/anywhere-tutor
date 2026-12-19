@@ -100,7 +100,9 @@ export async function learnTogether(fd: FormData) {
   const childId = Number(fd.get("child_id"));
   if (!Number.isInteger(childId) || !managesChild(user.id, childId)) throw new Error("Not found");
   await startLearningTogether(user.id, childId);
-  redirect("/student");
+  // From the day planner: open the suggested lesson (the lesson page checks access).
+  const topicId = Number(fd.get("topic_id"));
+  redirect(Number.isInteger(topicId) && topicId > 0 ? `/student/topics/${topicId}` : "/student");
 }
 
 /** Back to the parent's account: needs the parent's password. */

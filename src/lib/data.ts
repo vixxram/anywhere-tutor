@@ -8,6 +8,7 @@ import { addDays, HOMEWORK_DONE_SQL, KNOWN_BOX, masteryLevel, mondayOf, streakFr
 import type { HomeworkKind, MasteryLevel } from "@/content/learning";
 import type { Authority, MockAttempt, MockPaper, Question, Recording, Submission, Subtopic, Topic } from "./types";
 import { familyOwner } from "./household";
+import { lessonTime, type LessonTime } from "@/content/homeschool/timing";
 
 // node:sqlite is synchronous, so wait for a request before querying
 // (otherwise Next.js would run these queries at build time).
@@ -1587,6 +1588,7 @@ export type LessonProgress = {
   quiz_tries: number;
   answer_status: string | null;
   answer_mark: number | null;
+  time: LessonTime;
 };
 
 export type SubjectProgress = {
@@ -1620,16 +1622,17 @@ export async function childProgress(childId: number, courseIds: number[]) {
          (SELECT MAX(a.total) FROM quiz_attempts a JOIN quizzes z ON z.id = a.quiz_id WHERE z.topic_id = t.id AND a.user_id = :u) AS quiz_total,
          (SELECT COUNT(*) FROM quiz_attempts a JOIN quizzes z ON z.id = a.quiz_id WHERE z.topic_id = t.id AND a.user_id = :u) AS quiz_tries,
          (SELECT s.status FROM submissions s JOIN questions q ON q.id = s.question_id WHERE q.topic_id = t.id AND s.user_id = :u ORDER BY s.id DESC LIMIT 1) AS answer_status,
-         (SELECT s.final_mark FROM submissions s JOIN questions q ON q.id = s.question_id WHERE q.topic_id = t.id AND s.user_id = :u AND s.status = 'released' ORDER BY s.id DESC LIMIT 1) AS answer_mark
+         (SELECT s.final_mark FROM submissions s JOIN questions q ON q.id = s.question_id WHERE q.topic_id = t.id AND s.user_id = :u AND s.status = 'released' ORDER BY s.id DESC LIMIT 1) AS answer_mark,
+         ${TOPIC_SIZE_SQL}
        FROM topics t WHERE t.course_id IN ${idList(courseIds)} AND t.status = 'published' ORDER BY t.course_id, t.position IS NULL, t.position, t.id`,
     )
-    .all({ u: childId }) as (LessonProgress & { course_id: number })[];
+    .all({ u: childId }) as (Omit<LessonProgress, "time"> & SizeCols & { course_id: number })[];
   const subjects: SubjectProgress[] = courses.map((c) => ({
     course_id: c.id,
     title: c.title,
     subject: c.subject,
     grade: c.grade,
-    lessons: lessons.filter((l) => l.course_id === c.id),
+    lessons: lessons.filter((l) => l.course_id === c.id).map((l) => withTime(l, c.grade, c.subject)),
   }));
   const perDay = d
     .prepare(
@@ -1730,10 +1733,24 @@ export async function isKidMode(userId: number): Promise<boolean> {
   return r.n > 0 && r.hs === r.n;
 }
 
-export type KidLesson = { id: number; title: string; summary: string; term: number | null; done: number; quiz_id: number | null; best: number | null; total: number | null; seconds: number };
+export type KidLesson = { id: number; title: string; summary: string; term: number | null; done: number; quiz_id: number | null; best: number | null; total: number | null; seconds: number; time: LessonTime };
 export type KidSubject = { course_id: number; subject: string; grade: number | null; lessons: KidLesson[]; last_at: string | null };
 
-/** A child's subjects and lessons, with what is finished, best quiz scores and stars. */
+/** Columns that measure a topic's size (alias t), for lessonTime. */
+const TOPIC_SIZE_SQL = `
+  COALESCE((SELECT SUM(LENGTH(TRIM(b.body)) - LENGTH(REPLACE(TRIM(b.body), ' ', '')) + 1) FROM subtopics b WHERE b.topic_id = t.id), 0) AS size_words,
+  (SELECT COUNT(*) FROM quiz_questions qq JOIN quizzes z ON z.id = qq.quiz_id WHERE z.topic_id = t.id AND z.status = 'published') AS size_quiz,
+  (SELECT COUNT(*) FROM flashcards f WHERE f.topic_id = t.id) AS size_cards,
+  (SELECT COUNT(*) FROM questions q WHERE q.topic_id = t.id AND q.status = 'approved') AS size_questions`;
+type SizeCols = { size_words: number; size_quiz: number; size_cards: number; size_questions: number };
+
+/** Replace the size columns with the lesson's usual time. */
+function withTime<T extends SizeCols>(row: T, grade: number | null, subject: string | null): Omit<T, keyof SizeCols> & { time: LessonTime } {
+  const { size_words, size_quiz, size_cards, size_questions, ...rest } = row;
+  return { ...rest, time: lessonTime({ words: size_words, quiz: size_quiz, cards: size_cards, questions: size_questions, grade, subject }) };
+}
+
+/** A child's subjects and lessons, with what is finished, best quiz scores, usual time and stars. */
 export async function kidOverview(userId: number) {
   await connection();
   syncChildLessons(userId);
@@ -1750,7 +1767,8 @@ export async function kidOverview(userId: number) {
        (SELECT MIN(z.id) FROM quizzes z WHERE z.topic_id = t.id AND z.status = 'published') AS quiz_id,
        (SELECT MAX(a.score) FROM quiz_attempts a JOIN quizzes z ON z.id = a.quiz_id WHERE z.topic_id = t.id AND a.user_id = :u) AS best,
        (SELECT MAX(a.total) FROM quiz_attempts a JOIN quizzes z ON z.id = a.quiz_id WHERE z.topic_id = t.id AND a.user_id = :u) AS total,
-       COALESCE((SELECT SUM(w.seconds) FROM time_on_task w WHERE w.user_id = :u AND w.topic_id = t.id), 0) AS seconds
+       COALESCE((SELECT SUM(w.seconds) FROM time_on_task w WHERE w.user_id = :u AND w.topic_id = t.id), 0) AS seconds,
+       ${TOPIC_SIZE_SQL}
      FROM topics t WHERE t.course_id = :c AND t.status = 'published' ORDER BY t.position IS NULL, t.position, t.id`,
   );
   const lastOf = d.prepare(
@@ -1758,7 +1776,7 @@ export async function kidOverview(userId: number) {
   );
   const subjects: KidSubject[] = courses.map((c) => ({
     ...c,
-    lessons: lessonsOf.all({ u: userId, c: c.course_id }) as KidLesson[],
+    lessons: (lessonsOf.all({ u: userId, c: c.course_id }) as (Omit<KidLesson, "time"> & SizeCols)[]).map((l) => withTime(l, c.grade, c.subject)),
     last_at: (lastOf.get(userId, c.course_id) as { last_at: string | null }).last_at,
   }));
   const all = subjects.flatMap((s) => s.lessons);
