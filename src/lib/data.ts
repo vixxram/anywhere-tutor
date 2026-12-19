@@ -1,7 +1,7 @@
 import "server-only";
 import { connection } from "next/server";
 import { getDb } from "./db";
-import { syncChildLessons } from "./homeschool";
+import { syncChildLessons, syncSyllabusCourses } from "./homeschool";
 import { FEATURES_ON } from "@/content/features";
 import { localToday } from "./time";
 import { addDays, HOMEWORK_DONE_SQL, KNOWN_BOX, masteryLevel, mondayOf, streakFrom } from "./learning";
@@ -20,6 +20,7 @@ export function idList(ids: number[]): string {
 
 export async function listTopics({ forTutor, courseIds }: { forTutor: boolean; courseIds: number[] }): Promise<(Topic & { course_title: string; course_type: string })[]> {
   await connection();
+  syncSyllabusCourses();
   return getDb()
     .prepare(
       `SELECT t.*, c.title AS course_title, c.course_type FROM topics t JOIN courses c ON c.id = t.course_id
@@ -41,6 +42,9 @@ export type CourseRow = {
   instalment_count: number | null;
   starts_on: string | null;
   exam_on: string | null;
+  /** Set when the course follows a ready-made syllabus. */
+  grade?: number | null;
+  subject?: string | null;
 };
 
 export async function listCourses(courseIds: number[]): Promise<CourseRow[]> {

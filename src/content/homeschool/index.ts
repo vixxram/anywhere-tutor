@@ -18,25 +18,20 @@ export function stageForGrade(grade: number): HsStage | undefined {
 /** The year plan of one grade and subject, each unit with its lesson if it is written. */
 export function yearPlan(grade: number, subject: SubjectId): (PlanUnit & { lesson: HsLesson | null })[] {
   const units = YEAR_PLANS[grade]?.[subject] ?? [];
-  const stageLessons = stageForGrade(grade)?.subjects.find((s) => s.id === subject)?.lessons ?? [];
-  const extra = YEAR_LESSONS[grade]?.[subject] ?? [];
-  return units.map((u) => ({
-    ...u,
-    lesson: extra.find((l) => l.id === u.id) ?? stageLessons.find((l) => l.id === u.id && l.grade === grade) ?? null,
-  }));
+  const lessons = YEAR_LESSONS[grade]?.[subject] ?? [];
+  return units.map((u) => ({ ...u, lesson: lessons.find((l) => l.id === u.id) ?? null }));
 }
 
-/**
- * The lessons a child in this grade gets for a subject, in year order with their term.
- * Grades without a plan fall back to every lesson of the stage.
- */
+/** The lessons of a grade and subject, in year order with their term. */
 export function lessonsFor(grade: number, subject: SubjectId): { lesson: HsLesson; term: number | null; position: number }[] {
-  const plan = yearPlan(grade, subject);
-  if (plan.length) {
-    return plan.flatMap((u, i) => (u.lesson ? [{ lesson: u.lesson, term: u.term, position: i + 1 }] : []));
-  }
-  const all = stageForGrade(grade)?.subjects.find((s) => s.id === subject)?.lessons ?? [];
-  return all.map((lesson, i) => ({ lesson, term: null, position: i + 1 }));
+  return yearPlan(grade, subject).flatMap((u, i) => (u.lesson ? [{ lesson: u.lesson, term: u.term, position: i + 1 }] : []));
+}
+
+/** Every grade and subject that has a ready-made syllabus, for pickers. */
+export function syllabusOptions(): { grade: number; subject: SubjectId; units: number }[] {
+  return Object.entries(YEAR_PLANS).flatMap(([g, plan]) =>
+    (Object.keys(plan) as SubjectId[]).map((subject) => ({ grade: Number(g), subject, units: lessonsFor(Number(g), subject).length })),
+  );
 }
 
 export { YEAR_PLANS, TERMS } from "./year-plans";

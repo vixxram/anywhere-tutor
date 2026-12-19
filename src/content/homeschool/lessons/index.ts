@@ -1,8 +1,27 @@
-// Lessons written for the full-year plans (src/content/homeschool/year-plans.ts), by
-// grade and subject. Each file exports the lessons of one grade and subject; units
-// whose lesson already sits in a stage file (grade-6.ts and so on) are not repeated.
+// The lessons of the full-year plans (src/content/homeschool/year-plans.ts): one file per
+// grade and subject, holding one lesson per unit of the plan.
 
 import type { HsLesson, SubjectId } from "../types";
+import { g6English } from "./g6-english";
+import { g6French } from "./g6-french";
+import { g6HistoryGeo } from "./g6-history-geo";
+import { g6Maths } from "./g6-maths";
+import { g6Science } from "./g6-science";
+import { g7English } from "./g7-english";
+import { g7French } from "./g7-french";
+import { g7HistoryGeo } from "./g7-history-geo";
+import { g7Maths } from "./g7-maths";
+import { g7Science } from "./g7-science";
+import { g8English } from "./g8-english";
+import { g8French } from "./g8-french";
+import { g8HistoryGeo } from "./g8-history-geo";
+import { g8Maths } from "./g8-maths";
+import { g8Science } from "./g8-science";
+import { g9English } from "./g9-english";
+import { g9French } from "./g9-french";
+import { g9HistoryGeo } from "./g9-history-geo";
+import { g9Maths } from "./g9-maths";
+import { g9Science } from "./g9-science";
 import { g10Biology } from "./g10-biology";
 import { g10Chemistry } from "./g10-chemistry";
 import { g10English } from "./g10-english";
@@ -25,26 +44,6 @@ import { g13Chemistry } from "./g13-chemistry";
 import { g13English } from "./g13-english";
 import { g13Maths } from "./g13-maths";
 import { g13Physics } from "./g13-physics";
-import { g6English } from "./g6-english";
-import { g6French } from "./g6-french";
-import { g6HistoryGeo } from "./g6-history-geo";
-import { g6Maths } from "./g6-maths";
-import { g6Science } from "./g6-science";
-import { g7English } from "./g7-english";
-import { g7French } from "./g7-french";
-import { g7HistoryGeo } from "./g7-history-geo";
-import { g7Maths } from "./g7-maths";
-import { g7Science } from "./g7-science";
-import { g8English } from "./g8-english";
-import { g8French } from "./g8-french";
-import { g8HistoryGeo } from "./g8-history-geo";
-import { g8Maths } from "./g8-maths";
-import { g8Science } from "./g8-science";
-import { g9English } from "./g9-english";
-import { g9French } from "./g9-french";
-import { g9HistoryGeo } from "./g9-history-geo";
-import { g9Maths } from "./g9-maths";
-import { g9Science } from "./g9-science";
 
 export const YEAR_LESSONS: Record<number, Partial<Record<SubjectId, HsLesson[]>>> = {
   6: { english: g6English, french: g6French, history_geo: g6HistoryGeo, maths: g6Maths, science: g6Science },

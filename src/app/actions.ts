@@ -28,7 +28,7 @@ import { CARD_GRADES, HOMEWORK_KINDS, LEARNING_MESSAGES, type CardGrade, type Ho
 import { FAMILY_MESSAGES } from "@/content/family";
 import { joinHomeSchool, linkParentToCode, removePartner } from "@/lib/family";
 import { familyOwner } from "@/lib/household";
-import { logActivity } from "@/lib/homeschool";
+import { adoptSyllabus, logActivity, parseSyllabusChoice } from "@/lib/homeschool";
 
 // Every action checks who is signed in and their role. Server actions are
 // reachable by direct POST, so page-level checks are not enough.
@@ -473,7 +473,8 @@ export async function updateTopic(fd: FormData) {
   const id = intField(fd, "topic_id");
   assertAccess(user, { topicId: id });
   getDb()
-    .prepare("UPDATE topics SET title = ?, course = ?, summary = ? WHERE id = ?")
+    // Clearing content_hash marks the lesson as edited, so syllabus updates leave it alone.
+    .prepare("UPDATE topics SET title = ?, course = ?, summary = ?, content_hash = NULL WHERE id = ?")
     .run(textField(fd, "title", 200), textField(fd, "course", 200), String(fd.get("summary") ?? "").trim().slice(0, 4000), id);
   revalidatePath(`/tutor/topics/${id}`);
 }
@@ -486,6 +487,7 @@ export async function updateSubtopic(fd: FormData) {
   getDb()
     .prepare("UPDATE subtopics SET title = ?, body = ? WHERE id = ? AND topic_id = ?")
     .run(textField(fd, "title", 300), textField(fd, "body", 50000), id, topicId);
+  getDb().prepare("UPDATE topics SET content_hash = NULL WHERE id = ?").run(topicId);
   revalidatePath(`/tutor/topics/${topicId}`);
 }
 
@@ -816,6 +818,19 @@ export async function recordInstalment(fd: FormData) {
 
 // ---------- Tutor content: write a topic by hand ----------
 
+/** A tutor starts (or tops up) a course from a ready-made syllabus. */
+export async function adoptReadySyllabus(fd: FormData) {
+  const user = await requireUser("tutor");
+  const courseId = intField(fd, "course_id");
+  assertAccess(user, { courseId });
+  const choice = parseSyllabusChoice(fd.get("syllabus"));
+  if (!choice) throw new Error("Pick a grade and subject");
+  const course = getDb().prepare("SELECT course_type FROM courses WHERE id = ?").get(courseId) as { course_type: string } | undefined;
+  if (!course || course.course_type === "homeschool") throw new Error("Not available for this course");
+  adoptSyllabus(courseId, choice.grade, choice.subject);
+  revalidatePath("/tutor/topics");
+}
+
 export async function createTopic(fd: FormData) {
   const user = await requireUser("tutor");
   const courseId = intField(fd, "course_id");
@@ -838,6 +853,7 @@ export async function addSubtopic(fd: FormData) {
   d.prepare("INSERT INTO subtopics (topic_id, position, title, body) VALUES (?, ?, ?, ?)").run(
     topicId, next, textField(fd, "title", 300), textField(fd, "body", 50000),
   );
+  d.prepare("UPDATE topics SET content_hash = NULL WHERE id = ?").run(topicId);
   revalidatePath(`/tutor/topics/${topicId}`);
 }
 
