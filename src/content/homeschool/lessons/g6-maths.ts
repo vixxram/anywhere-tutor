@@ -24,10 +24,10 @@ export const g6Maths: HsLesson[] = [
       { name: "BODMAS", note: "Brackets, Orders, Division and Multiplication, Addition and Subtraction." },
     ],
     quiz: [
-      { q: "What is the value of the 7 in 3 472 015?", options: ["7 000", "70 000", "700", "700 000"], answer: 1, why: "The 7 is in the ten thousands place, so it is worth 70 000." },
-      { q: "Round 86 549 to the nearest hundred.", options: ["86 500", "86 600", "87 000", "86 550"], answer: 0, why: "The tens digit is 4, so round down: 86 500." },
-      { q: "What is 20 − 8 ÷ 2?", options: ["6", "16", "14", "12"], answer: 1, why: "Divide first: 8 ÷ 2 = 4, then 20 − 4 = 16." },
-      { q: "A bus carries 48 pupils. How many buses are needed for 300 pupils?", options: ["6", "6.25", "7", "5"], answer: 2, why: "300 ÷ 48 = 6 remainder 12. The 12 extra pupils still need a bus, so 7 buses." },
+      { q: "What is the value of the 7 in 3 472 015?", options: ["70 000", "7 000", "700", "700 000"], answer: 0, why: "The 7 is in the ten thousands place, so it is worth 70 000." },
+      { q: "Round 86 549 to the nearest hundred.", options: ["86 600", "86 500", "87 000", "86 550"], answer: 1, why: "The tens digit is 4, so round down: 86 500." },
+      { q: "What is 20 − 8 ÷ 2?", options: ["6", "14", "16", "12"], answer: 2, why: "Divide first: 8 ÷ 2 = 4, then 20 − 4 = 16." },
+      { q: "A bus carries 48 pupils. How many buses are needed for 300 pupils?", options: ["6", "6.25", "5", "7"], answer: 3, why: "300 ÷ 48 = 6 remainder 12. The 12 extra pupils still need a bus, so 7 buses." },
     ],
     written: {
       prompt: "A shop sold 1 248 bottles of water on Saturday and 976 on Sunday. Each bottle costs Rs 18. (a) How many bottles were sold altogether? (b) How much money did the shop take? Show your working and an estimate to check.",
@@ -60,10 +60,10 @@ export const g6Maths: HsLesson[] = [
       { name: "LCM", note: "The lowest number that is a multiple of both numbers." },
     ],
     quiz: [
-      { q: "Which of these is a prime number?", options: ["21", "27", "29", "33"], answer: 2, why: "29 has only the factors 1 and 29. 21 = 3 × 7, 27 = 3 × 9, 33 = 3 × 11." },
+      { q: "Which of these is a prime number?", options: ["29", "21", "27", "33"], answer: 0, why: "29 has only the factors 1 and 29. 21 = 3 × 7, 27 = 3 × 9, 33 = 3 × 11." },
       { q: "What is the HCF of 12 and 30?", options: ["3", "6", "60", "2"], answer: 1, why: "6 is the largest number dividing both 12 and 30 exactly." },
-      { q: "What is the LCM of 3 and 8?", options: ["11", "24", "16", "48"], answer: 1, why: "3 and 8 share no factors, so their LCM is 3 × 8 = 24." },
-      { q: "Is 471 divisible by 3?", options: ["Yes, because 4 + 7 + 1 = 12", "No, because it ends in 1", "No, because it is odd", "Yes, because 471 is prime"], answer: 0, why: "The digit sum is 12, a multiple of 3, so 471 is divisible by 3 (471 = 3 × 157)." },
+      { q: "What is the LCM of 3 and 8?", options: ["11", "16", "24", "48"], answer: 2, why: "3 and 8 share no factors, so their LCM is 3 × 8 = 24." },
+      { q: "Is 471 divisible by 3?", options: ["No, because it ends in 1", "No, because it is odd", "Yes, because 471 is prime", "Yes, because 4 + 7 + 1 = 12"], answer: 3, why: "The digit sum is 12, a multiple of 3, so 471 is divisible by 3 (471 = 3 × 157)." },
     ],
     written: {
       prompt: "One bus leaves Port Louis every 12 minutes and another every 18 minutes. Both leave together at 7:00 am. When will they next leave together? Explain how you worked it out.",
@@ -96,10 +96,10 @@ export const g6Maths: HsLesson[] = [
       { name: "Dividing fractions", note: "Keep the first, change ÷ to ×, flip the second." },
     ],
     quiz: [
-      { q: "What is ⅖ of 35?", options: ["7", "14", "21", "10"], answer: 1, why: "35 ÷ 5 = 7, and 7 × 2 = 14." },
+      { q: "What is ⅖ of 35?", options: ["14", "7", "21", "10"], answer: 0, why: "35 ÷ 5 = 7, and 7 × 2 = 14." },
       { q: "What is ⅓ × ¾?", options: ["4/7", "3/12 = ¼", "1/7", "9/4"], answer: 1, why: "1 × 3 = 3 and 3 × 4 = 12, so 3/12 = ¼." },
-      { q: "What is ½ ÷ ¼?", options: ["⅛", "2", "½", "4"], answer: 1, why: "½ × 4/1 = 4/2 = 2. There are two quarters in a half." },
-      { q: "What is 4 ÷ ⅔?", options: ["6", "8/3", "2⅔", "12"], answer: 0, why: "4 × 3/2 = 12/2 = 6." },
+      { q: "What is ½ ÷ ¼?", options: ["⅛", "½", "2", "4"], answer: 2, why: "½ × 4/1 = 4/2 = 2. There are two quarters in a half." },
+      { q: "What is 4 ÷ ⅔?", options: ["8/3", "2⅔", "12", "6"], answer: 3, why: "4 × 3/2 = 12/2 = 6." },
     ],
     written: {
       prompt: "A ribbon is 4½ m long. Amira cuts it into pieces that are each ¾ m long. How many pieces does she get? Show each step.",
@@ -132,10 +132,10 @@ export const g6Maths: HsLesson[] = [
       { name: "Sharing in a ratio", note: "Add the parts, find one part, multiply for each share." },
     ],
     quiz: [
-      { q: "You buy items for Rs 23.40 and Rs 15.85. What is the total?", options: ["Rs 38.25", "Rs 39.25", "Rs 38.15", "Rs 39.15"], answer: 1, why: "23.40 + 15.85 = 39.25." },
+      { q: "You buy items for Rs 23.40 and Rs 15.85. What is the total?", options: ["Rs 39.25", "Rs 38.25", "Rs 38.15", "Rs 39.15"], answer: 0, why: "23.40 + 15.85 = 39.25." },
       { q: "Simplify the ratio 12 : 18.", options: ["6 : 9", "2 : 3", "3 : 2", "4 : 6"], answer: 1, why: "Divide both by the HCF, 6: 2 : 3." },
       { q: "Share 40 sweets in the ratio 3 : 5. How many does the larger share get?", options: ["15", "24", "25", "20"], answer: 2, why: "8 parts, one part = 5 sweets, so 5 × 5 = 25." },
-      { q: "Which is the better buy?", options: ["2 L of milk for Rs 90", "1 L of milk for Rs 48", "They cost the same per litre", "You cannot tell"], answer: 0, why: "Rs 90 ÷ 2 = Rs 45 per litre, cheaper than Rs 48." },
+      { q: "Which is the better buy?", options: ["1 L of milk for Rs 48", "They cost the same per litre", "You cannot tell", "2 L of milk for Rs 90"], answer: 3, why: "Rs 90 ÷ 2 = Rs 45 per litre, cheaper than Rs 48." },
     ],
     written: {
       prompt: "Mum gives Rs 1 400 to share between Kavi, aged 9, and his sister, aged 12, in the ratio of their ages. How much does each child get? Show your working and check your answer.",
@@ -168,10 +168,10 @@ export const g6Maths: HsLesson[] = [
       { name: "Durations", note: "Count on to the next hour, then whole hours, then the remaining minutes." },
     ],
     quiz: [
-      { q: "How many metres are in 4.2 km?", options: ["42 m", "420 m", "4 200 m", "42 000 m"], answer: 2, why: "4.2 × 1 000 = 4 200 m." },
+      { q: "How many metres are in 4.2 km?", options: ["4 200 m", "42 m", "420 m", "42 000 m"], answer: 0, why: "4.2 × 1 000 = 4 200 m." },
       { q: "Write 1 750 g in kilograms.", options: ["17.5 kg", "1.75 kg", "0.175 kg", "175 kg"], answer: 1, why: "1 750 ÷ 1 000 = 1.75 kg." },
       { q: "What is 9:20 pm on the 24-hour clock?", options: ["09:20", "19:20", "21:20", "20:20"], answer: 2, why: "9 + 12 = 21, so 21:20." },
-      { q: "A film starts at 14:35 and lasts 1 h 50 min. When does it end?", options: ["16:25", "15:85", "16:15", "16:05"], answer: 0, why: "14:35 + 1 h = 15:35, + 25 min = 16:00, + 25 min = 16:25." },
+      { q: "A film starts at 14:35 and lasts 1 h 50 min. When does it end?", options: ["15:85", "16:15", "16:05", "16:25"], answer: 3, why: "14:35 + 1 h = 15:35, + 25 min = 16:00, + 25 min = 16:25." },
     ],
     written: {
       prompt: "A recipe needs 1.2 kg of flour, 350 g of sugar and 250 g of butter. (a) What is the total mass in grams? (b) The cake goes in the oven at 15:40 and bakes for 55 minutes. When should it come out?",
@@ -204,10 +204,10 @@ export const g6Maths: HsLesson[] = [
       { name: "Angles in a quadrilateral", note: "Add up to 360°." },
     ],
     quiz: [
-      { q: "An angle of 135° is…", options: ["acute", "right", "obtuse", "reflex"], answer: 2, why: "It is between 90° and 180°." },
-      { q: "Two angles of a triangle are 50° and 70°. What is the third?", options: ["60°", "70°", "80°", "120°"], answer: 0, why: "180 − 50 − 70 = 60°." },
-      { q: "Which shape has exactly one pair of parallel sides?", options: ["Rhombus", "Trapezium", "Rectangle", "Parallelogram"], answer: 1, why: "A trapezium has exactly one pair of parallel sides." },
-      { q: "Three angles of a quadrilateral are 90°, 90° and 100°. What is the fourth?", options: ["80°", "90°", "70°", "100°"], answer: 0, why: "360 − 90 − 90 − 100 = 80°." },
+      { q: "An angle of 135° is…", options: ["obtuse", "acute", "right", "reflex"], answer: 0, why: "It is between 90° and 180°." },
+      { q: "Two angles of a triangle are 50° and 70°. What is the third?", options: ["70°", "60°", "80°", "120°"], answer: 1, why: "180 − 50 − 70 = 60°." },
+      { q: "Which shape has exactly one pair of parallel sides?", options: ["Rhombus", "Rectangle", "Trapezium", "Parallelogram"], answer: 2, why: "A trapezium has exactly one pair of parallel sides." },
+      { q: "Three angles of a quadrilateral are 90°, 90° and 100°. What is the fourth?", options: ["90°", "70°", "100°", "80°"], answer: 3, why: "360 − 90 − 90 − 100 = 80°." },
     ],
     written: {
       prompt: "An isosceles triangle has one angle of 40° between its two equal sides. Find the other two angles and explain each step.",
@@ -240,10 +240,10 @@ export const g6Maths: HsLesson[] = [
       { name: "Capacity", note: "1 000 cm³ = 1 litre." },
     ],
     quiz: [
-      { q: "How many edges does a cuboid have?", options: ["6", "8", "12", "10"], answer: 2, why: "A cuboid has 12 edges." },
+      { q: "How many edges does a cuboid have?", options: ["12", "6", "8", "10"], answer: 0, why: "A cuboid has 12 edges." },
       { q: "What is the volume of a cuboid 8 cm × 5 cm × 3 cm?", options: ["16 cm³", "120 cm³", "40 cm³", "96 cm³"], answer: 1, why: "8 × 5 × 3 = 120 cm³." },
-      { q: "A cube has volume 27 cm³. How long is each side?", options: ["9 cm", "3 cm", "13.5 cm", "6 cm"], answer: 1, why: "3 × 3 × 3 = 27." },
-      { q: "How many litres is 5 000 cm³?", options: ["50 L", "0.5 L", "5 L", "500 L"], answer: 2, why: "1 000 cm³ = 1 L, so 5 000 cm³ = 5 L." },
+      { q: "A cube has volume 27 cm³. How long is each side?", options: ["9 cm", "13.5 cm", "3 cm", "6 cm"], answer: 2, why: "3 × 3 × 3 = 27." },
+      { q: "How many litres is 5 000 cm³?", options: ["50 L", "0.5 L", "500 L", "5 L"], answer: 3, why: "1 000 cm³ = 1 L, so 5 000 cm³ = 5 L." },
     ],
     written: {
       prompt: "A fish tank is 60 cm long, 30 cm wide and 40 cm high. (a) What is its volume in cm³? (b) How many litres of water does it hold when full? (c) It is filled to 30 cm deep. How many litres is that?",
@@ -278,8 +278,8 @@ export const g6Maths: HsLesson[] = [
     quiz: [
       { q: "A pen costs Rs 15 and a book costs four times as much. What do 2 books and 3 pens cost?", options: ["Rs 165", "Rs 120", "Rs 105", "Rs 180"], answer: 0, why: "Book = Rs 60. 2 × 60 + 3 × 15 = 120 + 45 = 165." },
       { q: "What is the perimeter of a square with area 49 cm²?", options: ["14 cm", "28 cm", "49 cm", "7 cm"], answer: 1, why: "Side = 7 cm, perimeter = 4 × 7 = 28 cm." },
-      { q: "The mean of 4, 7, 9 and x is 7. What is x?", options: ["7", "8", "6", "28"], answer: 1, why: "Total must be 4 × 7 = 28. 28 − 4 − 7 − 9 = 8." },
-      { q: "20% of a class of 35 pupils wear glasses. How many do not?", options: ["7", "28", "15", "20"], answer: 1, why: "20% of 35 = 7 wear glasses, so 35 − 7 = 28 do not." },
+      { q: "The mean of 4, 7, 9 and x is 7. What is x?", options: ["7", "6", "8", "28"], answer: 2, why: "Total must be 4 × 7 = 28. 28 − 4 − 7 − 9 = 8." },
+      { q: "20% of a class of 35 pupils wear glasses. How many do not?", options: ["7", "15", "20", "28"], answer: 3, why: "20% of 35 = 7 wear glasses, so 35 − 7 = 28 do not." },
     ],
     written: {
       prompt: "A garden is a rectangle 12 m by 8 m. A path 1 m wide runs all the way round the inside edge, and the rest is grass. Find the area of the grass. Draw a diagram and show your working.",

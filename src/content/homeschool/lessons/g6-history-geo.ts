@@ -24,10 +24,10 @@ export const g6HistoryGeo: HsLesson[] = [
       { name: "Trade winds", note: "South-east winds; the east and the plateau are wetter, the west drier." },
     ],
     quiz: [
-      { q: "'It is raining in Curepipe today' describes…", options: ["climate", "weather", "a season", "a cyclone"], answer: 1, why: "It is about one day: weather." },
-      { q: "Which part of Mauritius is usually driest?", options: ["The central plateau", "The east coast", "The west coast", "The south"], answer: 2, why: "The west is sheltered from the south-east trade winds." },
-      { q: "When is the main cyclone season?", options: ["June to August", "January to March", "September to October", "Only in May"], answer: 1, why: "Cyclones are most common in summer, especially January to March." },
-      { q: "During the eye of a cyclone you should…", options: ["go outside to check damage", "stay indoors", "go to the beach", "open all windows"], answer: 1, why: "Strong winds return after the eye passes." },
+      { q: "'It is raining in Curepipe today' describes…", options: ["weather", "climate", "a season", "a cyclone"], answer: 0, why: "It is about one day: weather." },
+      { q: "Which part of Mauritius is usually driest?", options: ["The central plateau", "The west coast", "The east coast", "The south"], answer: 1, why: "The west is sheltered from the south-east trade winds." },
+      { q: "When is the main cyclone season?", options: ["June to August", "September to October", "January to March", "Only in May"], answer: 2, why: "Cyclones are most common in summer, especially January to March." },
+      { q: "During the eye of a cyclone you should…", options: ["go outside to check damage", "go to the beach", "open all windows", "stay indoors"], answer: 3, why: "Strong winds return after the eye passes." },
     ],
     written: {
       prompt: "Make a cyclone safety checklist for your family with at least eight items. Then explain why the west coast of Mauritius is drier than the central plateau.",
@@ -60,10 +60,10 @@ export const g6HistoryGeo: HsLesson[] = [
       { name: "Exclusive Economic Zone", note: "The sea area where a country controls fishing and resources." },
     ],
     quiz: [
-      { q: "What is the main town of Rodrigues?", options: ["Port Louis", "Port Mathurin", "Mahébourg", "Rose-Hill"], answer: 1, why: "Port Mathurin is Rodrigues's main town." },
+      { q: "What is the main town of Rodrigues?", options: ["Port Mathurin", "Port Louis", "Mahébourg", "Rose-Hill"], answer: 0, why: "Port Mathurin is Rodrigues's main town." },
       { q: "Rodrigues has its own…", options: ["currency", "Regional Assembly", "President", "flag of a different country"], answer: 1, why: "The Rodrigues Regional Assembly was set up in 2002." },
-      { q: "Which islands lie about 1 000 km north of Mauritius?", options: ["Agaléga", "Rodrigues", "Réunion", "Seychelles"], answer: 0, why: "Agaléga is to the north." },
-      { q: "Why is the Exclusive Economic Zone important?", options: ["It is where people vote", "Mauritius controls fishing and sea resources there", "It is a tourist hotel", "It is a mountain range"], answer: 1, why: "Countries control resources in their EEZ." },
+      { q: "Which islands lie about 1 000 km north of Mauritius?", options: ["Rodrigues", "Réunion", "Agaléga", "Seychelles"], answer: 2, why: "Agaléga is to the north." },
+      { q: "Why is the Exclusive Economic Zone important?", options: ["It is where people vote", "It is a tourist hotel", "It is a mountain range", "Mauritius controls fishing and sea resources there"], answer: 3, why: "Countries control resources in their EEZ." },
     ],
     written: {
       prompt: "Imagine you are visiting Rodrigues for a week. Write a postcard (80–100 words) to a friend in Mauritius describing three ways life there is different from life on the main island.",
@@ -96,10 +96,10 @@ export const g6HistoryGeo: HsLesson[] = [
       { name: "Aapravasi Ghat", note: "Immigration depot in Port Louis for indentured labourers; UNESCO World Heritage Site, 2006." },
     ],
     quiz: [
-      { q: "When was slavery abolished in Mauritius?", options: ["1715", "1835", "1968", "1810"], answer: 1, why: "Slavery was abolished on 1 February 1835." },
+      { q: "When was slavery abolished in Mauritius?", options: ["1835", "1715", "1968", "1810"], answer: 0, why: "Slavery was abolished on 1 February 1835." },
       { q: "What was a 'maroon'?", options: ["A sugar factory", "An enslaved person who escaped", "A ship captain", "A colour of flag"], answer: 1, why: "Maroons escaped and hid in the mountains." },
-      { q: "Where did indentured labourers arrive in Port Louis?", options: ["Le Morne", "Aapravasi Ghat", "Champ de Mars", "Caudan"], answer: 1, why: "The Aapravasi Ghat immigration depot." },
-      { q: "Most indentured labourers came from…", options: ["France", "India", "Australia", "Brazil"], answer: 1, why: "About 450 000 came, mostly from India." },
+      { q: "Where did indentured labourers arrive in Port Louis?", options: ["Le Morne", "Champ de Mars", "Aapravasi Ghat", "Caudan"], answer: 2, why: "The Aapravasi Ghat immigration depot." },
+      { q: "Most indentured labourers came from…", options: ["France", "Australia", "Brazil", "India"], answer: 3, why: "About 450 000 came, mostly from India." },
     ],
     written: {
       prompt: "Why do you think it is important that Le Morne and the Aapravasi Ghat are World Heritage Sites? Write a paragraph of 6–8 sentences using facts from this lesson.",
@@ -132,10 +132,10 @@ export const g6HistoryGeo: HsLesson[] = [
       { name: "Motto", note: "Stella Clavisque Maris Indici: Star and Key of the Indian Ocean." },
     ],
     quiz: [
-      { q: "Did Mauritius have native people when explorers arrived?", options: ["Yes, many", "No, it was uninhabited", "Yes, only in Rodrigues", "We do not know"], answer: 1, why: "Mauritius was uninhabited." },
+      { q: "Did Mauritius have native people when explorers arrived?", options: ["No, it was uninhabited", "Yes, many", "Yes, only in Rodrigues", "We do not know"], answer: 0, why: "Mauritius was uninhabited." },
       { q: "Which language do almost all Mauritians speak?", options: ["Spanish", "Kreol Morisien", "German", "Swahili"], answer: 1, why: "Kreol Morisien is spoken by nearly everyone." },
-      { q: "What does the national motto mean?", options: ["Land of sugar", "Star and Key of the Indian Ocean", "Peace and unity", "Island of the dodo"], answer: 1, why: "Stella Clavisque Maris Indici." },
-      { q: "Sega typique was listed by UNESCO in…", options: ["1968", "2014", "1835", "2002"], answer: 1, why: "It was inscribed as Intangible Cultural Heritage in 2014." },
+      { q: "What does the national motto mean?", options: ["Land of sugar", "Peace and unity", "Star and Key of the Indian Ocean", "Island of the dodo"], answer: 2, why: "Stella Clavisque Maris Indici." },
+      { q: "Sega typique was listed by UNESCO in…", options: ["1968", "1835", "2002", "2014"], answer: 3, why: "It was inscribed as Intangible Cultural Heritage in 2014." },
     ],
     written: {
       prompt: "Choose a festival celebrated by a community different from your own. Find out and write (a) what it celebrates, (b) when it happens, (c) two customs or foods, and (d) how you could take part respectfully.",
@@ -168,10 +168,10 @@ export const g6HistoryGeo: HsLesson[] = [
       { name: "Flag", note: "Red, blue, yellow and green horizontal bands." },
     ],
     quiz: [
-      { q: "At what age can Mauritians vote?", options: ["16", "18", "21", "25"], answer: 1, why: "Citizens aged 18 and over can vote." },
+      { q: "At what age can Mauritians vote?", options: ["18", "16", "21", "25"], answer: 0, why: "Citizens aged 18 and over can vote." },
       { q: "Who is the head of government?", options: ["The President", "The Prime Minister", "The Chief Justice", "The Mayor"], answer: 1, why: "The Prime Minister leads the government." },
-      { q: "What are the colours of the Mauritian flag, from top to bottom?", options: ["Blue, red, green, yellow", "Red, blue, yellow, green", "Green, yellow, blue, red", "Red, white, blue, green"], answer: 1, why: "Red, blue, yellow, green." },
-      { q: "When did Mauritius become a Republic?", options: ["1968", "1992", "1835", "2002"], answer: 1, why: "12 March 1992." },
+      { q: "What are the colours of the Mauritian flag, from top to bottom?", options: ["Blue, red, green, yellow", "Green, yellow, blue, red", "Red, blue, yellow, green", "Red, white, blue, green"], answer: 2, why: "Red, blue, yellow, green." },
+      { q: "When did Mauritius become a Republic?", options: ["1968", "1835", "2002", "1992"], answer: 3, why: "12 March 1992." },
     ],
     written: {
       prompt: "Explain to a younger child, in 6–8 simple sentences, how a law is made and who chooses the people who make it.",
@@ -205,9 +205,9 @@ export const g6HistoryGeo: HsLesson[] = [
     ],
     quiz: [
       { q: "A fisherman works in the…", options: ["primary sector", "secondary sector", "tertiary sector", "public holiday sector"], answer: 0, why: "Fishing takes raw materials from nature." },
-      { q: "A hotel receptionist works in the…", options: ["primary sector", "secondary sector", "tertiary sector", "farming sector"], answer: 2, why: "She provides a service." },
-      { q: "What is bagasse used for?", options: ["Making clothes", "Making electricity", "Building roads", "Feeding fish"], answer: 1, why: "Sugar-cane fibre is burned to produce electricity." },
-      { q: "Ebène is known for…", options: ["sugar fields", "financial services and ICT", "volcanoes", "fishing boats"], answer: 1, why: "Ebène CyberCity hosts banks and ICT firms." },
+      { q: "A hotel receptionist works in the…", options: ["primary sector", "tertiary sector", "secondary sector", "farming sector"], answer: 1, why: "She provides a service." },
+      { q: "What is bagasse used for?", options: ["Making clothes", "Building roads", "Making electricity", "Feeding fish"], answer: 2, why: "Sugar-cane fibre is burned to produce electricity." },
+      { q: "Ebène is known for…", options: ["sugar fields", "volcanoes", "fishing boats", "financial services and ICT"], answer: 3, why: "Ebène CyberCity hosts banks and ICT firms." },
     ],
     written: {
       prompt: "Ask three adults you know what their jobs are. Sort each job into the primary, secondary or tertiary sector, and explain your choice. Then write which sector you would like to work in and why.",
@@ -240,10 +240,10 @@ export const g6HistoryGeo: HsLesson[] = [
       { name: "Continent", note: "Mauritius is part of Africa." },
     ],
     quiz: [
-      { q: "Which continent does Mauritius belong to?", options: ["Asia", "Africa", "Australia", "Europe"], answer: 1, why: "Mauritius is an African country." },
+      { q: "Which continent does Mauritius belong to?", options: ["Africa", "Asia", "Australia", "Europe"], answer: 0, why: "Mauritius is an African country." },
       { q: "Which island is closest to Mauritius?", options: ["Madagascar", "Réunion", "Seychelles", "Sri Lanka"], answer: 1, why: "Réunion is about 175 km away." },
-      { q: "Where is the Indian Ocean Commission based?", options: ["Antananarivo", "Ebène", "Victoria", "Saint-Denis"], answer: 1, why: "Its headquarters is in Ebène, Mauritius." },
-      { q: "How many oceans are there?", options: ["Three", "Four", "Five", "Seven"], answer: 2, why: "Pacific, Atlantic, Indian, Southern, Arctic." },
+      { q: "Where is the Indian Ocean Commission based?", options: ["Antananarivo", "Victoria", "Ebène", "Saint-Denis"], answer: 2, why: "Its headquarters is in Ebène, Mauritius." },
+      { q: "How many oceans are there?", options: ["Three", "Four", "Seven", "Five"], answer: 3, why: "Pacific, Atlantic, Indian, Southern, Arctic." },
     ],
     written: {
       prompt: "On a blank map of the Indian Ocean (draw or print one), label Mauritius, Rodrigues, Réunion, Madagascar, Seychelles, Comoros and the coast of Africa. Then write three sentences on why Mauritius cooperates with its neighbours.",
@@ -276,10 +276,10 @@ export const g6HistoryGeo: HsLesson[] = [
       { name: "Grid references", note: "Give the horizontal (easting) number first, then the vertical." },
     ],
     quiz: [
-      { q: "Who named the island 'Mauritius'?", options: ["The French", "The Dutch", "The British", "The Portuguese"], answer: 1, why: "The Dutch named it after Prince Maurice of Nassau in 1598." },
-      { q: "When did the British take Mauritius?", options: ["1598", "1715", "1810", "1968"], answer: 2, why: "The British captured the island in 1810." },
+      { q: "Who named the island 'Mauritius'?", options: ["The Dutch", "The French", "The British", "The Portuguese"], answer: 0, why: "The Dutch named it after Prince Maurice of Nassau in 1598." },
+      { q: "When did the British take Mauritius?", options: ["1598", "1810", "1715", "1968"], answer: 1, why: "The British captured the island in 1810." },
       { q: "What is the highest mountain in Mauritius?", options: ["Le Pouce", "Pieter Both", "Piton de la Petite Rivière Noire", "Le Morne Brabant"], answer: 2, why: "It is 828 m high." },
-      { q: "In a grid reference, which number comes first?", options: ["The vertical (northing)", "The horizontal (easting)", "The larger number", "It does not matter"], answer: 1, why: "Along the corridor, then up the stairs." },
+      { q: "In a grid reference, which number comes first?", options: ["The vertical (northing)", "The larger number", "It does not matter", "The horizontal (easting)"], answer: 3, why: "Along the corridor, then up the stairs." },
     ],
     written: {
       prompt: "Make a timeline of Mauritian history from 1598 to 1992 with at least seven events. For three of them, write one sentence on why the event was important.",

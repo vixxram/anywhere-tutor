@@ -25,10 +25,10 @@ export const g6French: HsLesson[] = [
       { name: "Cet", note: "Démonstratif masculin devant une voyelle ou un h muet : cet arbre, cet hôtel." },
     ],
     quiz: [
-      { q: "Quel est le nom propre ?", options: ["ville", "Curepipe", "montagne", "école"], answer: 1, why: "Curepipe est le nom d'une ville précise : il prend une majuscule." },
+      { q: "Quel est le nom propre ?", options: ["Curepipe", "ville", "montagne", "école"], answer: 0, why: "Curepipe est le nom d'une ville précise : il prend une majuscule." },
       { q: "Complète : ___ oiseau chante.", options: ["Ce", "Cet", "Cette", "Ces"], answer: 1, why: "Oiseau est masculin et commence par une voyelle : cet." },
       { q: "Complète : J'ai perdu ___ clés.", options: ["mon", "ma", "mes", "ton"], answer: 2, why: "Clés est pluriel : mes." },
-      { q: "Quel est le genre de « la plage » ?", options: ["masculin", "féminin", "pluriel", "on ne sait pas"], answer: 1, why: "Le déterminant « la » montre que plage est féminin." },
+      { q: "Quel est le genre de « la plage » ?", options: ["masculin", "pluriel", "on ne sait pas", "féminin"], answer: 3, why: "Le déterminant « la » montre que plage est féminin." },
     ],
     written: {
       prompt: "Écris cinq phrases sur ta famille ou ta maison. Souligne les noms et entoure les déterminants. Utilise au moins un possessif (mon, ma, mes) et un démonstratif (ce, cette, ces).",
@@ -61,10 +61,10 @@ export const g6French: HsLesson[] = [
       { name: "Aller au présent", note: "vais, vas, va, allons, allez, vont." },
     ],
     quiz: [
-      { q: "Nous ___ en vacances.", options: ["sont", "sommes", "êtes", "avons"], answer: 1, why: "Être avec nous : sommes." },
-      { q: "Elles ___ au cinéma.", options: ["va", "allons", "vont", "allez"], answer: 2, why: "Aller avec elles : vont." },
-      { q: "Vous ___ un gâteau.", options: ["faisez", "faites", "fait", "font"], answer: 1, why: "Faire avec vous : faites (forme irrégulière)." },
-      { q: "Choisis : Il ___ dix ans.", options: ["à", "a", "est", "as"], answer: 1, why: "Le verbe avoir : il a dix ans." },
+      { q: "Nous ___ en vacances.", options: ["sommes", "sont", "êtes", "avons"], answer: 0, why: "Être avec nous : sommes." },
+      { q: "Elles ___ au cinéma.", options: ["va", "vont", "allons", "allez"], answer: 1, why: "Aller avec elles : vont." },
+      { q: "Vous ___ un gâteau.", options: ["faisez", "fait", "faites", "font"], answer: 2, why: "Faire avec vous : faites (forme irrégulière)." },
+      { q: "Choisis : Il ___ dix ans.", options: ["à", "est", "as", "a"], answer: 3, why: "Le verbe avoir : il a dix ans." },
     ],
     written: {
       prompt: "Raconte en six phrases au présent ce que ta famille fait le dimanche. Utilise être, avoir, aller et faire au moins une fois chacun.",
@@ -97,10 +97,10 @@ export const g6French: HsLesson[] = [
       { name: "Aller et faire au futur", note: "j'irai ; je ferai." },
     ],
     quiz: [
-      { q: "Demain, tu ___ (jouer) au football.", options: ["joues", "joueras", "jouerais", "jouais"], answer: 1, why: "Infinitif jouer + -as." },
+      { q: "Demain, tu ___ (jouer) au football.", options: ["joueras", "joues", "jouerais", "jouais"], answer: 0, why: "Infinitif jouer + -as." },
       { q: "Nous ___ (aller) à Rodrigues.", options: ["allerons", "irons", "allons", "irez"], answer: 1, why: "Aller a le radical ir- au futur : nous irons." },
-      { q: "Ils ___ (être) contents.", options: ["seront", "sont", "étaient", "êteront"], answer: 0, why: "Être au futur : ils seront." },
-      { q: "Quel mot annonce le futur ?", options: ["hier", "autrefois", "demain", "avant-hier"], answer: 2, why: "Demain parle d'un moment à venir." },
+      { q: "Ils ___ (être) contents.", options: ["sont", "étaient", "seront", "êteront"], answer: 2, why: "Être au futur : ils seront." },
+      { q: "Quel mot annonce le futur ?", options: ["hier", "autrefois", "avant-hier", "demain"], answer: 3, why: "Demain parle d'un moment à venir." },
     ],
     written: {
       prompt: "Imagine ta vie dans vingt ans. Écris un paragraphe de six à huit phrases au futur simple. Utilise au moins trois verbes irréguliers (être, avoir, aller, faire, pouvoir…).",
@@ -133,10 +133,10 @@ export const g6French: HsLesson[] = [
       { name: "Phrase complète", note: "Reprendre les mots de la question dans la réponse." },
     ],
     quiz: [
-      { q: "Que fais-tu en premier ?", options: ["J'écris les réponses", "Je lis le titre et les questions", "Je compte les lignes", "Je dessine"], answer: 1, why: "Cela t'aide à savoir quoi chercher." },
+      { q: "Que fais-tu en premier ?", options: ["Je lis le titre et les questions", "J'écris les réponses", "Je compte les lignes", "Je dessine"], answer: 0, why: "Cela t'aide à savoir quoi chercher." },
       { q: "Une question « Pourquoi ? » se répond avec…", options: ["Oui.", "parce que…", "Hier.", "À Port-Louis."], answer: 1, why: "On explique une raison avec parce que ou car." },
-      { q: "« Relève une phrase qui montre que Léo a peur. » Tu dois…", options: ["inventer une phrase", "recopier une phrase du texte", "dessiner Léo", "résumer le texte"], answer: 1, why: "Relever veut dire recopier exactement." },
-      { q: "Quelle réponse est une phrase complète ?", options: ["À la plage.", "Les enfants jouent à la plage.", "plage", "Oui"], answer: 1, why: "Elle a un sujet, un verbe et reprend la question." },
+      { q: "« Relève une phrase qui montre que Léo a peur. » Tu dois…", options: ["inventer une phrase", "dessiner Léo", "recopier une phrase du texte", "résumer le texte"], answer: 2, why: "Relever veut dire recopier exactement." },
+      { q: "Quelle réponse est une phrase complète ?", options: ["À la plage.", "plage", "Oui", "Les enfants jouent à la plage."], answer: 3, why: "Elle a un sujet, un verbe et reprend la question." },
     ],
     written: {
       prompt: "Lis un court texte (un conte ou un article d'un journal pour enfants) avec ton parent. Écris cinq questions (Qui ? Quoi ? Où ? Quand ? Pourquoi ?) puis réponds-y avec des phrases complètes.",
@@ -169,10 +169,10 @@ export const g6French: HsLesson[] = [
       { name: "Famille de mots", note: "Mots qui ont le même radical : dent, dentiste, dentifrice." },
     ],
     quiz: [
-      { q: "Un synonyme de « rapide » ?", options: ["lent", "vite", "petit", "calme"], answer: 1, why: "Vite et rapide ont un sens proche." },
+      { q: "Un synonyme de « rapide » ?", options: ["vite", "lent", "petit", "calme"], answer: 0, why: "Vite et rapide ont un sens proche." },
       { q: "Le contraire de « patient » ?", options: ["dépatient", "impatient", "malpatient", "inpatient"], answer: 1, why: "Devant p, in- devient im- : impatient." },
-      { q: "Quel mot n'est PAS de la famille de « mer » ?", options: ["marin", "maritime", "amerrir", "mère"], answer: 3, why: "Mère (la maman) n'a pas le même sens ni la même origine." },
-      { q: "Quel suffixe forme un adverbe ?", options: ["-eur", "-ment", "-ette", "-age"], answer: 1, why: "Doucement, rapidement : -ment forme des adverbes." },
+      { q: "Quel mot n'est PAS de la famille de « mer » ?", options: ["marin", "maritime", "mère", "amerrir"], answer: 2, why: "Mère (la maman) n'a pas le même sens ni la même origine." },
+      { q: "Quel suffixe forme un adverbe ?", options: ["-eur", "-ette", "-age", "-ment"], answer: 3, why: "Doucement, rapidement : -ment forme des adverbes." },
     ],
     written: {
       prompt: "Choisis deux mots (par exemple « fleur » et « jour »). Pour chacun, écris quatre mots de sa famille et utilise-en deux dans une phrase.",
@@ -205,10 +205,10 @@ export const g6French: HsLesson[] = [
       { name: "Dialogue", note: "Les paroles se mettent entre guillemets « »." },
     ],
     quiz: [
-      { q: "Quelle étape pose le problème ?", options: ["La situation initiale", "L'élément déclencheur", "La situation finale", "Le titre"], answer: 1, why: "L'élément déclencheur lance l'histoire." },
-      { q: "Quel connecteur marque une surprise ?", options: ["Enfin", "Ensuite", "Soudain", "Un jour"], answer: 2, why: "Soudain montre qu'un événement inattendu arrive." },
-      { q: "Les paroles d'un personnage s'écrivent…", options: ["en majuscules", "entre guillemets", "entre parenthèses", "à la fin du texte"], answer: 1, why: "On utilise les guillemets « »." },
-      { q: "« Depuis ce jour, Zoé n'a plus jamais eu peur. » C'est…", options: ["la situation initiale", "une péripétie", "la situation finale", "l'élément déclencheur"], answer: 2, why: "Elle montre comment l'histoire se termine." },
+      { q: "Quelle étape pose le problème ?", options: ["L'élément déclencheur", "La situation initiale", "La situation finale", "Le titre"], answer: 0, why: "L'élément déclencheur lance l'histoire." },
+      { q: "Quel connecteur marque une surprise ?", options: ["Enfin", "Soudain", "Ensuite", "Un jour"], answer: 1, why: "Soudain montre qu'un événement inattendu arrive." },
+      { q: "Les paroles d'un personnage s'écrivent…", options: ["en majuscules", "entre parenthèses", "entre guillemets", "à la fin du texte"], answer: 2, why: "On utilise les guillemets « »." },
+      { q: "« Depuis ce jour, Zoé n'a plus jamais eu peur. » C'est…", options: ["la situation initiale", "une péripétie", "l'élément déclencheur", "la situation finale"], answer: 3, why: "Elle montre comment l'histoire se termine." },
     ],
     written: {
       prompt: "Écris une histoire de 120 à 150 mots intitulée « La tortue perdue ». Suis les cinq étapes du récit et utilise au moins quatre connecteurs de temps et une phrase de dialogue.",
@@ -243,8 +243,8 @@ export const g6French: HsLesson[] = [
     quiz: [
       { q: "Elle ___ partie ___ la plage.", options: ["est / à", "et / a", "est / a", "et / à"], answer: 0, why: "Est = était ; à est une préposition." },
       { q: "Les enfants ___ contents.", options: ["son", "sont", "s'ont", "ont"], answer: 1, why: "On peut dire « étaient » : sont." },
-      { q: "___ va au marché demain.", options: ["Ont", "On", "Ond", "Onts"], answer: 1, why: "On peut dire « il va » : on." },
-      { q: "Mila ___ un chat ___ un chien.", options: ["à / est", "a / et", "a / est", "à / et"], answer: 1, why: "A = avait ; et = et puis." },
+      { q: "___ va au marché demain.", options: ["Ont", "Ond", "On", "Onts"], answer: 2, why: "On peut dire « il va » : on." },
+      { q: "Mila ___ un chat ___ un chien.", options: ["à / est", "a / est", "à / et", "a / et"], answer: 3, why: "A = avait ; et = et puis." },
     ],
     written: {
       prompt: "Écris huit phrases : deux avec a/à, deux avec et/est, deux avec son/sont, deux avec on/ont. Après chaque phrase, écris l'astuce de remplacement que tu as utilisée.",
@@ -277,10 +277,10 @@ export const g6French: HsLesson[] = [
       { name: "Relecture", note: "Vérifier majuscules, points, accords et terminaisons." },
     ],
     quiz: [
-      { q: "Accorde : des chemises ___ (blanc)", options: ["blanc", "blancs", "blanches", "blanche"], answer: 2, why: "Chemises est féminin pluriel : blanches." },
+      { q: "Accorde : des chemises ___ (blanc)", options: ["blanches", "blanc", "blancs", "blanche"], answer: 0, why: "Chemises est féminin pluriel : blanches." },
       { q: "Le pluriel de « un gâteau » ?", options: ["des gâteaus", "des gâteaux", "des gâteau", "des gâteauxs"], answer: 1, why: "Les noms en -eau prennent un x." },
-      { q: "Demain, je ___ (finir) mon livre.", options: ["finis", "finirai", "finissais", "finirais"], answer: 1, why: "Futur simple : finir + ai." },
-      { q: "Quelle phrase est correcte ?", options: ["Ils on gagné.", "Ils ont gagné.", "Il sont parti.", "Elle à faim."], answer: 1, why: "Ont = avaient (verbe avoir)." },
+      { q: "Demain, je ___ (finir) mon livre.", options: ["finis", "finissais", "finirai", "finirais"], answer: 2, why: "Futur simple : finir + ai." },
+      { q: "Quelle phrase est correcte ?", options: ["Ils on gagné.", "Il sont parti.", "Elle à faim.", "Ils ont gagné."], answer: 3, why: "Ont = avaient (verbe avoir)." },
     ],
     written: {
       prompt: "En 30 minutes : écris un message de 80 à 100 mots à ton cousin pour l'inviter à ton anniversaire. Donne la date, le lieu, l'heure et ce que vous ferez (au futur). Relis-toi avec la liste de vérification.",

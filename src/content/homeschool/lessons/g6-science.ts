@@ -24,10 +24,10 @@ export const g6Science: HsLesson[] = [
       { name: "Branching key", note: "Yes/no questions used to identify a living thing." },
     ],
     quiz: [
-      { q: "Which life process means 'getting rid of waste'?", options: ["Nutrition", "Excretion", "Sensitivity", "Respiration"], answer: 1, why: "Excretion removes waste made by the body." },
-      { q: "Which animal is an invertebrate?", options: ["Gecko", "Tilapia", "Octopus", "Bat"], answer: 2, why: "An octopus has no backbone." },
+      { q: "Which life process means 'getting rid of waste'?", options: ["Excretion", "Nutrition", "Sensitivity", "Respiration"], answer: 0, why: "Excretion removes waste made by the body." },
+      { q: "Which animal is an invertebrate?", options: ["Gecko", "Octopus", "Tilapia", "Bat"], answer: 1, why: "An octopus has no backbone." },
       { q: "The Mauritius kestrel has feathers and a backbone. It is a…", options: ["mammal", "reptile", "bird", "amphibian"], answer: 2, why: "Feathers mean it is a bird." },
-      { q: "Why is fire not a living thing?", options: ["It does not move", "It cannot reproduce or respire like an organism", "It is hot", "It is orange"], answer: 1, why: "Fire does not carry out all seven life processes." },
+      { q: "Why is fire not a living thing?", options: ["It does not move", "It is hot", "It is orange", "It cannot reproduce or respire like an organism"], answer: 3, why: "Fire does not carry out all seven life processes." },
     ],
     written: {
       prompt: "Make a branching key to identify these five animals: dodo, giant tortoise, butterfly, tenrec, frog. Draw it or write it as numbered yes/no questions.",
@@ -60,10 +60,10 @@ export const g6Science: HsLesson[] = [
       { name: "Food chain arrows", note: "Point from the food to the eater, showing energy flow." },
     ],
     quiz: [
-      { q: "In 'grass → goat → human', the producer is…", options: ["the human", "the goat", "the grass", "the Sun"], answer: 2, why: "Grass makes its own food from sunlight." },
-      { q: "An animal that eats both plants and animals is…", options: ["a herbivore", "a carnivore", "an omnivore", "a producer"], answer: 2, why: "Omnivores eat both." },
-      { q: "What do the arrows in a food chain show?", options: ["Who is bigger", "The direction energy flows", "Where animals live", "Who is faster"], answer: 1, why: "Energy flows from food to eater." },
-      { q: "Gills are an adaptation for…", options: ["flying", "breathing in water", "digging", "seeing at night"], answer: 1, why: "Gills take oxygen from water." },
+      { q: "In 'grass → goat → human', the producer is…", options: ["the grass", "the human", "the goat", "the Sun"], answer: 0, why: "Grass makes its own food from sunlight." },
+      { q: "An animal that eats both plants and animals is…", options: ["a herbivore", "an omnivore", "a carnivore", "a producer"], answer: 1, why: "Omnivores eat both." },
+      { q: "What do the arrows in a food chain show?", options: ["Who is bigger", "Where animals live", "The direction energy flows", "Who is faster"], answer: 2, why: "Energy flows from food to eater." },
+      { q: "Gills are an adaptation for…", options: ["flying", "digging", "seeing at night", "breathing in water"], answer: 3, why: "Gills take oxygen from water." },
     ],
     written: {
       prompt: "Write a food chain of four living things found on a Mauritian coral reef. Label the producer, herbivore and carnivores. Then explain what might happen if the fish in the middle of your chain were overfished.",
@@ -96,10 +96,10 @@ export const g6Science: HsLesson[] = [
       { name: "Handwashing", note: "Soap and water for 20 seconds removes most germs." },
     ],
     quiz: [
-      { q: "Which food is mainly protein?", options: ["Rice", "Lentils", "Butter", "Apple"], answer: 1, why: "Lentils (dholl) are rich in protein." },
+      { q: "Which food is mainly protein?", options: ["Lentils", "Rice", "Butter", "Apple"], answer: 0, why: "Lentils (dholl) are rich in protein." },
       { q: "What is the main job of carbohydrates?", options: ["Growth", "Energy", "Fighting germs", "Strong bones"], answer: 1, why: "Carbohydrates are the body's main energy source." },
-      { q: "Which habit best stops germs spreading?", options: ["Eating quickly", "Washing hands with soap", "Drinking fizzy drinks", "Staying up late"], answer: 1, why: "Soap removes germs from the hands." },
-      { q: "Which helps digestion?", options: ["Fibre", "Salt", "Sugar", "Fat"], answer: 0, why: "Fibre keeps food moving through the gut." },
+      { q: "Which habit best stops germs spreading?", options: ["Eating quickly", "Drinking fizzy drinks", "Washing hands with soap", "Staying up late"], answer: 2, why: "Soap removes germs from the hands." },
+      { q: "Which helps digestion?", options: ["Salt", "Sugar", "Fat", "Fibre"], answer: 3, why: "Fibre keeps food moving through the gut." },
     ],
     written: {
       prompt: "Plan a balanced lunch box for a school day. List what is in it and name the food group of each item. Explain why your lunch is balanced and which drink you chose.",
@@ -132,10 +132,10 @@ export const g6Science: HsLesson[] = [
       { name: "Precipitation", note: "Water falling from clouds as rain, hail or snow." },
     ],
     quiz: [
-      { q: "What forms when water vapour cools high in the sky?", options: ["Rivers", "Clouds", "Wind", "Salt"], answer: 1, why: "Condensation forms the droplets that make clouds." },
-      { q: "Which stage is rain?", options: ["Evaporation", "Condensation", "Precipitation", "Collection"], answer: 2, why: "Precipitation is water falling from clouds." },
-      { q: "Mare aux Vacoas is…", options: ["a mountain", "a reservoir", "a beach", "a river mouth"], answer: 1, why: "It is one of Mauritius's main reservoirs." },
-      { q: "Which saves the most water?", options: ["A bath", "A short shower", "Leaving the tap running", "Washing the car daily"], answer: 1, why: "A short shower uses far less water than a bath." },
+      { q: "What forms when water vapour cools high in the sky?", options: ["Clouds", "Rivers", "Wind", "Salt"], answer: 0, why: "Condensation forms the droplets that make clouds." },
+      { q: "Which stage is rain?", options: ["Evaporation", "Precipitation", "Condensation", "Collection"], answer: 1, why: "Precipitation is water falling from clouds." },
+      { q: "Mare aux Vacoas is…", options: ["a mountain", "a beach", "a reservoir", "a river mouth"], answer: 2, why: "It is one of Mauritius's main reservoirs." },
+      { q: "Which saves the most water?", options: ["A bath", "Leaving the tap running", "Washing the car daily", "A short shower"], answer: 3, why: "A short shower uses far less water than a bath." },
     ],
     written: {
       prompt: "Draw and label the water cycle. Then write three sentences explaining why the central plateau of Mauritius is wetter than the coast.",
@@ -168,10 +168,10 @@ export const g6Science: HsLesson[] = [
       { name: "Magnetic poles", note: "Like poles repel; opposite poles attract." },
     ],
     quiz: [
-      { q: "What unit are forces measured in?", options: ["Kilograms", "Newtons", "Metres", "Litres"], answer: 1, why: "The newton (N)." },
-      { q: "Which surface gives the most friction?", options: ["Ice", "Polished floor", "Sandpaper", "Glass"], answer: 2, why: "Sandpaper is the roughest." },
-      { q: "Two north poles are brought together. They…", options: ["attract", "repel", "do nothing", "become south poles"], answer: 1, why: "Like poles repel." },
-      { q: "Which object would a magnet pick up?", options: ["A copper coin", "An aluminium can", "A steel paper clip", "A plastic spoon"], answer: 2, why: "Steel contains iron, which is magnetic." },
+      { q: "What unit are forces measured in?", options: ["Newtons", "Kilograms", "Metres", "Litres"], answer: 0, why: "The newton (N)." },
+      { q: "Which surface gives the most friction?", options: ["Ice", "Sandpaper", "Polished floor", "Glass"], answer: 1, why: "Sandpaper is the roughest." },
+      { q: "Two north poles are brought together. They…", options: ["attract", "do nothing", "repel", "become south poles"], answer: 2, why: "Like poles repel." },
+      { q: "Which object would a magnet pick up?", options: ["A copper coin", "An aluminium can", "A plastic spoon", "A steel paper clip"], answer: 3, why: "Steel contains iron, which is magnetic." },
     ],
     written: {
       prompt: "Plan a fair test to find which shoe sole has the most grip (friction). Say what you will change, what you will measure, and what you will keep the same.",
@@ -204,10 +204,10 @@ export const g6Science: HsLesson[] = [
       { name: "Pitch", note: "Faster vibrations make a higher pitch." },
     ],
     quiz: [
-      { q: "Which is a light source?", options: ["The Moon", "A mirror", "A candle flame", "A white wall"], answer: 2, why: "A flame gives out its own light." },
+      { q: "Which is a light source?", options: ["A candle flame", "The Moon", "A mirror", "A white wall"], answer: 0, why: "A flame gives out its own light." },
       { q: "Frosted glass is…", options: ["transparent", "translucent", "opaque", "a light source"], answer: 1, why: "It lets some light through but you cannot see clearly." },
-      { q: "When is your shadow shortest?", options: ["Early morning", "Midday", "Evening", "At night"], answer: 1, why: "The Sun is highest at midday." },
-      { q: "How do you make a guitar note higher?", options: ["Loosen the string", "Use a longer string", "Tighten the string", "Pluck more gently"], answer: 2, why: "A tighter string vibrates faster, giving a higher pitch." },
+      { q: "When is your shadow shortest?", options: ["Early morning", "Evening", "Midday", "At night"], answer: 2, why: "The Sun is highest at midday." },
+      { q: "How do you make a guitar note higher?", options: ["Loosen the string", "Use a longer string", "Pluck more gently", "Tighten the string"], answer: 3, why: "A tighter string vibrates faster, giving a higher pitch." },
     ],
     written: {
       prompt: "Explain, in five or six sentences, how you hear a friend calling you from across the garden. Use the words vibrate, air, travel and ear.",
@@ -240,10 +240,10 @@ export const g6Science: HsLesson[] = [
       { name: "Phases of the Moon", note: "The changing shape we see as the Moon orbits the Earth (about 28 days)." },
     ],
     quiz: [
-      { q: "What causes day and night?", options: ["The Sun orbiting the Earth", "The Earth spinning on its axis", "The Moon blocking the Sun", "Clouds"], answer: 1, why: "The Earth turns once every 24 hours." },
-      { q: "How long does the Earth take to orbit the Sun?", options: ["24 hours", "28 days", "365¼ days", "12 hours"], answer: 2, why: "That is one year." },
-      { q: "Which planet is closest to the Sun?", options: ["Venus", "Mercury", "Mars", "Earth"], answer: 1, why: "Mercury is the first planet." },
-      { q: "In Mauritius, December is…", options: ["winter", "summer", "autumn", "spring"], answer: 1, why: "Mauritius is in the southern hemisphere, so December is summer." },
+      { q: "What causes day and night?", options: ["The Earth spinning on its axis", "The Sun orbiting the Earth", "The Moon blocking the Sun", "Clouds"], answer: 0, why: "The Earth turns once every 24 hours." },
+      { q: "How long does the Earth take to orbit the Sun?", options: ["24 hours", "365¼ days", "28 days", "12 hours"], answer: 1, why: "That is one year." },
+      { q: "Which planet is closest to the Sun?", options: ["Venus", "Mars", "Mercury", "Earth"], answer: 2, why: "Mercury is the first planet." },
+      { q: "In Mauritius, December is…", options: ["winter", "autumn", "spring", "summer"], answer: 3, why: "Mauritius is in the southern hemisphere, so December is summer." },
     ],
     written: {
       prompt: "Watch the Moon for a week (or look up photos) and draw its shape each night. Then explain in your own words why the Moon seems to change shape.",
@@ -276,10 +276,10 @@ export const g6Science: HsLesson[] = [
       { name: "Conclusion", note: "Answers the question using a pattern in the results." },
     ],
     quiz: [
-      { q: "In a test of which paper towel soaks up most water, what do you change?", options: ["The amount of water", "The type of paper towel", "The size of the towel", "The time"], answer: 1, why: "The type of towel is the independent variable." },
+      { q: "In a test of which paper towel soaks up most water, what do you change?", options: ["The type of paper towel", "The amount of water", "The size of the towel", "The time"], answer: 0, why: "The type of towel is the independent variable." },
       { q: "Why repeat a test?", options: ["To make it longer", "To make results more reliable", "To change the answer", "To use more equipment"], answer: 1, why: "Averages reduce the effect of odd results." },
-      { q: "Which graph best shows a plant's height each day?", options: ["Pie chart", "Line graph", "Pictogram", "Venn diagram"], answer: 1, why: "Line graphs show change over time." },
-      { q: "An 'anomaly' is…", options: ["the best result", "a result that does not fit the pattern", "the question", "the conclusion"], answer: 1, why: "It stands out from the others." },
+      { q: "Which graph best shows a plant's height each day?", options: ["Pie chart", "Pictogram", "Line graph", "Venn diagram"], answer: 2, why: "Line graphs show change over time." },
+      { q: "An 'anomaly' is…", options: ["the best result", "the question", "the conclusion", "a result that does not fit the pattern"], answer: 3, why: "It stands out from the others." },
     ],
     written: {
       prompt: "Ice cubes were placed in four places and timed until they melted: fridge 95 min, classroom 32 min, sunny window 14 min, outside in shade 25 min. Draw a results table, say which place was warmest, and write a conclusion.",

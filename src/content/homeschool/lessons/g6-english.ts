@@ -24,10 +24,10 @@ export const g6English: HsLesson[] = [
       { name: "Complex sentence", note: "A main clause plus a subordinate clause (because, when, although, if…)." },
     ],
     quiz: [
-      { q: "Which is a complete sentence?", options: ["After the storm.", "The children played on the beach.", "Running down the hill.", "Because it was late."], answer: 1, why: "It has a subject (the children) and a verb (played) and makes sense alone." },
-      { q: "Which word joins two main clauses in a compound sentence?", options: ["because", "although", "but", "when"], answer: 2, why: "And, but, or and so join main clauses; the others start subordinate clauses." },
-      { q: "Find the subordinate clause: 'When the bell rang, we ran outside.'", options: ["we ran outside", "When the bell rang", "the bell", "ran outside"], answer: 1, why: "'When the bell rang' cannot stand alone." },
-      { q: "Where does the comma go? 'If you finish early you may read.'", options: ["After 'If'", "After 'early'", "After 'may'", "No comma needed"], answer: 1, why: "Put a comma after a subordinate clause that comes first: 'If you finish early, you may read.'" },
+      { q: "Which is a complete sentence?", options: ["The children played on the beach.", "After the storm.", "Running down the hill.", "Because it was late."], answer: 0, why: "It has a subject (the children) and a verb (played) and makes sense alone." },
+      { q: "Which word joins two main clauses in a compound sentence?", options: ["because", "but", "although", "when"], answer: 1, why: "And, but, or and so join main clauses; the others start subordinate clauses." },
+      { q: "Find the subordinate clause: 'When the bell rang, we ran outside.'", options: ["we ran outside", "the bell", "When the bell rang", "ran outside"], answer: 2, why: "'When the bell rang' cannot stand alone." },
+      { q: "Where does the comma go? 'If you finish early you may read.'", options: ["After 'If'", "After 'may'", "No comma needed", "After 'early'"], answer: 3, why: "Put a comma after a subordinate clause that comes first: 'If you finish early, you may read.'" },
     ],
     written: {
       prompt: "Write a short paragraph (5–6 sentences) about a rainy day. Use at least one simple, one compound and one complex sentence, and underline each type.",
@@ -60,10 +60,10 @@ export const g6English: HsLesson[] = [
       { name: "Prefix and suffix", note: "A prefix is added at the start, a suffix at the end, to make new words." },
     ],
     quiz: [
-      { q: "Which is a synonym of 'tiny'?", options: ["huge", "minute", "wide", "tall"], answer: 1, why: "Minute (my-NEWT) means very small." },
+      { q: "Which is a synonym of 'tiny'?", options: ["minute", "huge", "wide", "tall"], answer: 0, why: "Minute (my-NEWT) means very small." },
       { q: "What is the antonym of 'generous'?", options: ["kind", "selfish", "rich", "happy"], answer: 1, why: "Generous means happy to give; selfish is the opposite." },
       { q: "Which prefix makes 'possible' mean 'not possible'?", options: ["un-", "dis-", "im-", "re-"], answer: 2, why: "Impossible." },
-      { q: "Which word is a noun made with a suffix?", options: ["careful", "happiness", "quickly", "unkind"], answer: 1, why: "Happy + -ness = happiness, a noun." },
+      { q: "Which word is a noun made with a suffix?", options: ["careful", "quickly", "unkind", "happiness"], answer: 3, why: "Happy + -ness = happiness, a noun." },
     ],
     written: {
       prompt: "Rewrite these sentences using better words for the underlined ones: 'It was a nice day. We went to a nice beach and ate nice food. Then we walked a lot and felt tired.'",
@@ -96,10 +96,10 @@ export const g6English: HsLesson[] = [
       { name: "Agreement", note: "Singular subject, singular verb; plural subject, plural verb." },
     ],
     quiz: [
-      { q: "Choose the past tense: 'Yesterday we ___ to Grand Baie.'", options: ["go", "goes", "went", "going"], answer: 2, why: "Go is irregular; its past tense is went." },
+      { q: "Choose the past tense: 'Yesterday we ___ to Grand Baie.'", options: ["went", "go", "goes", "going"], answer: 0, why: "Go is irregular; its past tense is went." },
       { q: "Which is correct?", options: ["The children was happy.", "The children were happy.", "The children is happy.", "The children be happy."], answer: 1, why: "Children is plural, so 'were'." },
       { q: "'Everyone ___ invited.'", options: ["are", "were", "is", "be"], answer: 2, why: "Everyone is singular." },
-      { q: "Which sentence is in the present perfect?", options: ["I ate lunch.", "I have eaten lunch.", "I will eat lunch.", "I am eating lunch."], answer: 1, why: "Have + past participle (eaten)." },
+      { q: "Which sentence is in the present perfect?", options: ["I ate lunch.", "I will eat lunch.", "I am eating lunch.", "I have eaten lunch."], answer: 3, why: "Have + past participle (eaten)." },
     ],
     written: {
       prompt: "Correct the verbs in this paragraph: 'Last Sunday my family go to the market. My mother buy vegetables and my sisters looks at the clothes. Everyone were happy.'",
@@ -132,10 +132,10 @@ export const g6English: HsLesson[] = [
       { name: "Metaphor", note: "Says one thing is another, without like or as." },
     ],
     quiz: [
-      { q: "Which is a simile?", options: ["The moon was a lantern.", "The moon shone brightly.", "The moon was like a silver coin.", "The moon rose."], answer: 2, why: "It compares using 'like'." },
-      { q: "Which sentence uses the sense of smell?", options: ["The waves crashed.", "The bread was golden.", "The kitchen smelled of cinnamon.", "The sand was hot."], answer: 2, why: "Smelled of cinnamon." },
+      { q: "Which is a simile?", options: ["The moon was like a silver coin.", "The moon was a lantern.", "The moon shone brightly.", "The moon rose."], answer: 0, why: "It compares using 'like'." },
+      { q: "Which sentence uses the sense of smell?", options: ["The waves crashed.", "The kitchen smelled of cinnamon.", "The bread was golden.", "The sand was hot."], answer: 1, why: "Smelled of cinnamon." },
       { q: "Which verb is most precise?", options: ["went", "moved", "dashed", "got"], answer: 2, why: "'Dashed' shows exactly how someone moved." },
-      { q: "'Her voice was music' is…", options: ["a simile", "a metaphor", "an antonym", "a question"], answer: 1, why: "It says her voice is music, without like or as." },
+      { q: "'Her voice was music' is…", options: ["a simile", "an antonym", "a question", "a metaphor"], answer: 3, why: "It says her voice is music, without like or as." },
     ],
     written: {
       prompt: "Describe a place in Mauritius you know well (a beach, market, garden or street) in about 120 words. Use at least three senses, one simile and one metaphor.",
@@ -168,10 +168,10 @@ export const g6English: HsLesson[] = [
       { name: "Informal tone", note: "Chatty, may use contractions; formal tone is polite and uses full forms." },
     ],
     quiz: [
-      { q: "A letter begins 'Dear Sir/Madam'. How should it end?", options: ["Love,", "Yours faithfully,", "See you,", "Yours sincerely,"], answer: 1, why: "Dear Sir/Madam goes with Yours faithfully." },
-      { q: "Which belongs in a formal letter?", options: ["Hiya!", "I'm writing to say…", "I am writing to complain about…", "Cheers,"], answer: 2, why: "Formal letters use full forms and a clear purpose." },
-      { q: "What should the first paragraph of a formal letter do?", options: ["Say goodbye", "Explain why you are writing", "Tell a joke", "List your hobbies"], answer: 1, why: "State the purpose first." },
-      { q: "Which detail is LEAST needed in a short note?", options: ["Where you are", "When you will be back", "Your favourite colour", "Who it is from"], answer: 2, why: "A note gives only what the reader needs." },
+      { q: "A letter begins 'Dear Sir/Madam'. How should it end?", options: ["Yours faithfully,", "Love,", "See you,", "Yours sincerely,"], answer: 0, why: "Dear Sir/Madam goes with Yours faithfully." },
+      { q: "Which belongs in a formal letter?", options: ["Hiya!", "I am writing to complain about…", "I'm writing to say…", "Cheers,"], answer: 1, why: "Formal letters use full forms and a clear purpose." },
+      { q: "What should the first paragraph of a formal letter do?", options: ["Say goodbye", "Tell a joke", "Explain why you are writing", "List your hobbies"], answer: 2, why: "State the purpose first." },
+      { q: "Which detail is LEAST needed in a short note?", options: ["Where you are", "When you will be back", "Who it is from", "Your favourite colour"], answer: 3, why: "A note gives only what the reader needs." },
     ],
     written: {
       prompt: "Write a formal letter to the manager of your local library asking if the library could open on Saturday afternoons. Give two reasons.",
@@ -204,10 +204,10 @@ export const g6English: HsLesson[] = [
       { name: "Onomatopoeia", note: "A word that sounds like what it means: splash, buzz." },
     ],
     quiz: [
-      { q: "Which is an example of alliteration?", options: ["The sun set.", "Busy bees buzzed by.", "It went bang.", "The sky was blue."], answer: 1, why: "Busy, bees, buzzed and by all begin with b." },
+      { q: "Which is an example of alliteration?", options: ["Busy bees buzzed by.", "The sun set.", "It went bang.", "The sky was blue."], answer: 0, why: "Busy, bees, buzzed and by all begin with b." },
       { q: "Which word is onomatopoeia?", options: ["happy", "sizzle", "mountain", "slowly"], answer: 1, why: "Sizzle sounds like the noise it describes." },
-      { q: "What is a group of lines in a poem called?", options: ["A chapter", "A stanza", "A paragraph", "A rhyme"], answer: 1, why: "Poems are organised into stanzas." },
-      { q: "The 'mood' of a poem is…", options: ["its title", "the number of lines", "the feeling it creates", "the poet's name"], answer: 2, why: "Mood is the feeling or atmosphere." },
+      { q: "What is a group of lines in a poem called?", options: ["A chapter", "A paragraph", "A stanza", "A rhyme"], answer: 2, why: "Poems are organised into stanzas." },
+      { q: "The 'mood' of a poem is…", options: ["its title", "the number of lines", "the poet's name", "the feeling it creates"], answer: 3, why: "Mood is the feeling or atmosphere." },
     ],
     written: {
       prompt: "Write a poem of two or three stanzas about the sea or the rain. Use at least one example each of rhyme, alliteration and onomatopoeia. Then write two sentences explaining the mood you wanted.",
@@ -240,10 +240,10 @@ export const g6English: HsLesson[] = [
       { name: "There / their / they're", note: "Place / belonging to them / they are." },
     ],
     quiz: [
-      { q: "What is the plural of 'lady'?", options: ["ladys", "ladies", "ladyes", "ladis"], answer: 1, why: "Consonant + y → ies." },
-      { q: "Choose: '___ going to the beach.'", options: ["Their", "There", "They're", "Thier"], answer: 2, why: "They're = they are." },
-      { q: "Which is spelled correctly?", options: ["recieve", "receive", "receeve", "receve"], answer: 1, why: "After c, e comes before i." },
-      { q: "Choose: 'The cat licked ___ paw.'", options: ["it's", "its", "its'", "it is"], answer: 1, why: "Its = belonging to it." },
+      { q: "What is the plural of 'lady'?", options: ["ladies", "ladys", "ladyes", "ladis"], answer: 0, why: "Consonant + y → ies." },
+      { q: "Choose: '___ going to the beach.'", options: ["Their", "They're", "There", "Thier"], answer: 1, why: "They're = they are." },
+      { q: "Which is spelled correctly?", options: ["recieve", "receeve", "receive", "receve"], answer: 2, why: "After c, e comes before i." },
+      { q: "Choose: 'The cat licked ___ paw.'", options: ["it's", "its'", "it is", "its"], answer: 3, why: "Its = belonging to it." },
     ],
     written: {
       prompt: "Write six sentences, each using one of these correctly: there, their, they're, your, you're, its.",
@@ -276,10 +276,10 @@ export const g6English: HsLesson[] = [
       { name: "Plan, write, check", note: "About 5 minutes planning and 5 minutes checking." },
     ],
     quiz: [
-      { q: "What should you do before reading the passage?", options: ["Write the answers", "Read the questions", "Count the words", "Check spelling"], answer: 1, why: "Then you know what to look for." },
+      { q: "What should you do before reading the passage?", options: ["Read the questions", "Write the answers", "Count the words", "Check spelling"], answer: 0, why: "Then you know what to look for." },
       { q: "'How do we know Tom was scared?' is a… question", options: ["fact-finding", "inference", "spelling", "opinion"], answer: 1, why: "You must work it out from clues such as his actions." },
       { q: "A question is worth 3 marks. How many points should you make?", options: ["1", "2", "3", "6"], answer: 2, why: "Usually one point per mark." },
-      { q: "What is the best use of the last 5 minutes?", options: ["Start a new story", "Check punctuation and spelling", "Draw a picture", "Rewrite the title"], answer: 1, why: "Checking catches easy mistakes." },
+      { q: "What is the best use of the last 5 minutes?", options: ["Start a new story", "Draw a picture", "Rewrite the title", "Check punctuation and spelling"], answer: 3, why: "Checking catches easy mistakes." },
     ],
     written: {
       prompt: "In 30 minutes, write a story called 'The Lost Key'. Spend 5 minutes on a plan first (write it down), then write about 150–200 words, then check your work.",
