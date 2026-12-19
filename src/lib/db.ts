@@ -563,7 +563,9 @@ export function getDb(): DatabaseSync {
 function migrate(d: DatabaseSync) {
   const addColumn = (table: string, column: string, ddl: string) => {
     const cols = d.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
-    if (!cols.some((c) => c.name === column)) d.exec(`ALTER TABLE ${table} ADD COLUMN ${ddl}`);
+    if (cols.some((c) => c.name === column)) return false;
+    d.exec(`ALTER TABLE ${table} ADD COLUMN ${ddl}`);
+    return true;
   };
   // Answers written inside a timed mock paper.
   addColumn("submissions", "mock_attempt_id", "mock_attempt_id INTEGER REFERENCES mock_attempts(id)");
@@ -620,8 +622,15 @@ function migrate(d: DatabaseSync) {
   // Home school year plan: a lesson's term (1 to 3) and its place in the year.
   addColumn("topics", "term", "term INTEGER");
   addColumn("topics", "position", "position INTEGER");
-  // Which size of the programme a family course was last filled from (see syncChildLessons).
+  // Which version of the ready-made syllabus a course was last filled from (see syncSyllabusCourses).
   addColumn("courses", "programme_size", "programme_size TEXT");
+  // Fingerprint of the ready-made lesson a topic holds; cleared when someone edits it by hand.
+  if (addColumn("topics", "content_hash", "content_hash TEXT")) {
+    // Home school lessons installed before fingerprints existed are unedited: let them update.
+    d.exec(
+      "UPDATE topics SET content_hash = 'legacy' WHERE slug LIKE 'hs-%' AND course_id IN (SELECT id FROM courses WHERE course_type = 'homeschool')",
+    );
+  }
   d.exec("CREATE UNIQUE INDEX IF NOT EXISTS users_family_code ON users (family_code COLLATE NOCASE) WHERE family_code IS NOT NULL");
 }
 

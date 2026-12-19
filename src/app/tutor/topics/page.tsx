@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Card, PageTitle } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { saveExamDate } from "@/app/actions";
-import { createMockFromImport, createTopic, uploadNotes, uploadPastPaper, uploadSyllabus } from "@/app/actions";
+import { adoptReadySyllabus, createMockFromImport, createTopic, uploadNotes, uploadPastPaper, uploadSyllabus } from "@/app/actions";
+import { SyllabusCard } from "@/components/syllabus-picker";
 import { listCourses, listImports, listTopics } from "@/lib/data";
 import { aiConfigured } from "@/lib/ai";
 import { requireUser } from "@/lib/auth";
@@ -30,6 +31,8 @@ export default async function TutorTopics({ searchParams }: PageProps<"/tutor/to
         <SubmitButton pending="..." variant="secondary">Save</SubmitButton>
         <span className="text-slate-500">{ct.terms.learners[0].toUpperCase() + ct.terms.learners.slice(1)}&apos; study plans count down to this date (each can change their own).</span>
       </form>
+
+      <SyllabusCard courseId={course.id} grade={course.grade} subject={course.subject} action={adoptReadySyllabus} />
 
       {!aiConfigured() && <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Building content from uploads is not switched on yet. Ask the site owner to finish setting it up.</p>}
       <div className="grid gap-4 lg:grid-cols-3">

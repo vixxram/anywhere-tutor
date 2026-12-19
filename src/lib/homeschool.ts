@@ -1,10 +1,10 @@
 import "server-only";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { getDb } from "./db";
 import { hashPassword } from "./password";
 import { recordConsents } from "./auth";
 import { localToday } from "./time";
-import { lessonsFor, stageForGrade, YEAR_PLANS, type SubjectId } from "@/content/homeschool/index";
+import { lessonsFor, stageForGrade, syllabusOptions, YEAR_PLANS, type HsLesson, type SubjectId } from "@/content/homeschool/index";
 import { HOME_SCHOOL_RULES, SUBJECTS } from "@/content/homeschool";
 import { familyOwner, familyParents } from "./household";
 
@@ -106,8 +106,8 @@ export function installSubject(parentIdIn: number, childId: number, childName: s
         .lastInsertRowid,
     );
     d.prepare("INSERT INTO enrolments (user_id, course_id) VALUES (?, ?)").run(childId, courseId);
-    addMissingLessons(courseId, grade, subjectId);
-    d.prepare("UPDATE courses SET programme_size = ? WHERE id = ?").run(PROGRAMME_SIZE, courseId);
+    applySyllabus(courseId, grade, subjectId);
+    d.prepare("UPDATE courses SET programme_size = ? WHERE id = ?").run(PROGRAMME_VERSION, courseId);
     d.exec("COMMIT");
     return courseId;
   } catch (e) {
@@ -116,77 +116,155 @@ export function installSubject(parentIdIn: number, childId: number, childName: s
   }
 }
 
+/** A fingerprint of a lesson's content, to tell when the programme has improved it. */
+function lessonHash(l: HsLesson): string {
+  return createHash("sha1").update(JSON.stringify(l)).digest("hex").slice(0, 16);
+}
+
+/** A fingerprint of the whole programme, so courses are only checked after it changes. */
+const PROGRAMME_VERSION = createHash("sha1")
+  .update(JSON.stringify(syllabusOptions().map((o) => lessonsFor(o.grade, o.subject).map((x) => lessonHash(x.lesson)))))
+  .digest("hex")
+  .slice(0, 16);
+
 /**
- * Put every lesson of the year plan that a family course does not have yet into it,
- * and keep each lesson's term and place in the year up to date. Lessons are matched
- * by their programme id (in the topic slug), so a child's work is never touched.
- * Returns how many lessons were added. Call inside a transaction.
+ * Bring a course up to its ready-made syllabus (grade and subject): add lessons it does
+ * not have yet, keep each lesson's term and place in the year up to date, and fold
+ * improved notes, quiz questions, flashcards and practice questions into lessons that
+ * nobody has edited. Lessons are matched by their programme id (in the topic slug);
+ * a learner's work is never touched, and nothing is deleted. Call inside a transaction.
  */
-function addMissingLessons(courseId: number, grade: number, subjectId: SubjectId): number {
+export function applySyllabus(courseId: number, grade: number, subjectId: SubjectId): { added: number; updated: number } {
   const d = getDb();
   const name = SUBJECTS[subjectId].name;
   const have = new Map(
-    (d.prepare("SELECT id, slug FROM topics WHERE course_id = ?").all(courseId) as { id: number; slug: string }[]).map((r) => [r.slug, r.id]),
+    (d.prepare("SELECT id, slug, content_hash FROM topics WHERE course_id = ?").all(courseId) as { id: number; slug: string; content_hash: string | null }[]).map(
+      (r) => [r.slug, r],
+    ),
   );
-  const topic = d.prepare("INSERT INTO topics (course_id, slug, course, title, summary, status, term, position) VALUES (?, ?, ?, ?, ?, 'published', ?, ?)");
+  const topic = d.prepare(
+    "INSERT INTO topics (course_id, slug, course, title, summary, status, term, position, content_hash) VALUES (?, ?, ?, ?, ?, 'published', ?, ?, ?)",
+  );
   const place = d.prepare("UPDATE topics SET term = ?, position = ? WHERE id = ?");
-  const sub = d.prepare("INSERT INTO subtopics (topic_id, position, title, body) VALUES (?, ?, ?, ?)");
-  const fact = d.prepare("INSERT INTO authorities (topic_id, kind, name, citation, note) VALUES (?, 'source', ?, '', ?)");
-  const question = d.prepare("INSERT INTO questions (topic_id, level, prompt, outline, status, source) VALUES (?, 'exam', ?, ?, 'approved', 'tutor')");
-  const quiz = d.prepare("INSERT INTO quizzes (course_id, topic_id, title, description, status) VALUES (?, ?, ?, ?, 'published')");
-  const quizQ = d.prepare("INSERT INTO quiz_questions (quiz_id, position, prompt, options, correct, explanation) VALUES (?, ?, ?, ?, ?, ?)");
-  const card = d.prepare("INSERT INTO flashcards (course_id, topic_id, front, back) VALUES (?, ?, ?, ?)");
   let added = 0;
+  let updated = 0;
   for (const { lesson: l, term, position } of lessonsFor(grade, subjectId)) {
     const slug = `hs-${courseId}-${l.id}`;
+    const hash = lessonHash(l);
     const found = have.get(slug);
-    if (found) {
-      place.run(term, position, found);
+    if (!found) {
+      const topicId = Number(topic.run(courseId, slug, name, l.title, l.summary, term, position, hash).lastInsertRowid);
+      fillLesson(courseId, topicId, l);
+      added++;
       continue;
     }
-    const topicId = Number(topic.run(courseId, slug, name, l.title, l.summary, term, position).lastInsertRowid);
-    l.sections.forEach((s, i) => sub.run(topicId, i + 1, s.title, s.body));
-    for (const f of l.facts) fact.run(topicId, f.name, f.note);
-    question.run(topicId, l.written.prompt, l.written.outline);
-    const quizId = Number(quiz.run(courseId, topicId, `${l.title}: quick quiz`, `Grade ${l.grade} · ${l.quiz.length} questions`).lastInsertRowid);
-    l.quiz.forEach((q, i) => quizQ.run(quizId, i + 1, q.q, JSON.stringify(q.options), q.answer, q.why));
-    for (const [front, back] of l.cards) card.run(courseId, topicId, front, back);
-    added++;
+    place.run(term, position, found.id);
+    // A null hash means someone edited the lesson by hand: leave it as they made it.
+    if (found.content_hash && found.content_hash !== hash) {
+      d.prepare("UPDATE topics SET title = ?, summary = ?, content_hash = ? WHERE id = ?").run(l.title, l.summary, hash, found.id);
+      fillLesson(courseId, found.id, l);
+      updated++;
+    }
   }
-  return added;
+  return { added, updated };
 }
 
-/** How many lessons the programme has, so syncing runs only after the programme grows. */
-const PROGRAMME_SIZE = String(
-  Object.entries(YEAR_PLANS).reduce(
-    (n, [g, plan]) => n + Object.keys(plan).reduce((m, s) => m + lessonsFor(Number(g), s as SubjectId).length, 0),
-    0,
-  ),
-);
-const synced = new Set<number>();
+/**
+ * Put a lesson's content into a topic. Safe to run again on a topic that already has
+ * older content: sections are matched by title, facts by name, quiz questions, written
+ * questions and flashcards by their text; matches are updated and the rest added.
+ */
+function fillLesson(courseId: number, topicId: number, l: HsLesson) {
+  const d = getDb();
+  const subs = d.prepare("SELECT id, title FROM subtopics WHERE topic_id = ?").all(topicId) as { id: number; title: string }[];
+  l.sections.forEach((s, i) => {
+    const m = subs.find((x) => x.title === s.title);
+    if (m) d.prepare("UPDATE subtopics SET position = ?, body = ? WHERE id = ?").run(i + 1, s.body, m.id);
+    else d.prepare("INSERT INTO subtopics (topic_id, position, title, body) VALUES (?, ?, ?, ?)").run(topicId, i + 1, s.title, s.body);
+  });
+  const facts = d.prepare("SELECT id, name FROM authorities WHERE topic_id = ?").all(topicId) as { id: number; name: string }[];
+  for (const f of l.facts) {
+    const m = facts.find((x) => x.name === f.name);
+    if (m) d.prepare("UPDATE authorities SET note = ? WHERE id = ?").run(f.note, m.id);
+    else d.prepare("INSERT INTO authorities (topic_id, kind, name, citation, note) VALUES (?, 'source', ?, '', ?)").run(topicId, f.name, f.note);
+  }
+  const written = [l.written, ...(l.practice ?? [])];
+  const qs = d.prepare("SELECT id, prompt FROM questions WHERE topic_id = ?").all(topicId) as { id: number; prompt: string }[];
+  for (const w of written) {
+    const m = qs.find((x) => x.prompt === w.prompt);
+    if (m) d.prepare("UPDATE questions SET outline = ? WHERE id = ?").run(w.outline, m.id);
+    else d.prepare("INSERT INTO questions (topic_id, level, prompt, outline, status, source) VALUES (?, 'exam', ?, ?, 'approved', 'tutor')").run(topicId, w.prompt, w.outline);
+  }
+  let quiz = d.prepare("SELECT id FROM quizzes WHERE topic_id = ? ORDER BY id LIMIT 1").get(topicId) as { id: number } | undefined;
+  if (!quiz) {
+    quiz = { id: Number(d.prepare("INSERT INTO quizzes (course_id, topic_id, title, description, status) VALUES (?, ?, ?, ?, 'published')").run(courseId, topicId, `${l.title}: quick quiz`, "").lastInsertRowid) };
+  }
+  d.prepare("UPDATE quizzes SET title = ?, description = ? WHERE id = ?").run(`${l.title}: quick quiz`, `Grade ${l.grade} · ${l.quiz.length} questions`, quiz.id);
+  const qq = d.prepare("SELECT id, prompt FROM quiz_questions WHERE quiz_id = ?").all(quiz.id) as { id: number; prompt: string }[];
+  l.quiz.forEach((q, i) => {
+    const m = qq.find((x) => x.prompt === q.q);
+    if (m) d.prepare("UPDATE quiz_questions SET position = ?, options = ?, correct = ?, explanation = ? WHERE id = ?").run(i + 1, JSON.stringify(q.options), q.answer, q.why, m.id);
+    else d.prepare("INSERT INTO quiz_questions (quiz_id, position, prompt, options, correct, explanation) VALUES (?, ?, ?, ?, ?, ?)").run(quiz.id, i + 1, q.q, JSON.stringify(q.options), q.answer, q.why);
+  });
+  const cards = d.prepare("SELECT id, front FROM flashcards WHERE topic_id = ?").all(topicId) as { id: number; front: string }[];
+  for (const [front, back] of l.cards) {
+    const m = cards.find((x) => x.front === front);
+    if (m) d.prepare("UPDATE flashcards SET back = ? WHERE id = ?").run(back, m.id);
+    else d.prepare("INSERT INTO flashcards (course_id, topic_id, front, back) VALUES (?, ?, ?, ?)").run(courseId, topicId, front, back);
+  }
+}
 
 /**
- * Bring a child's home school courses up to the current programme: new lessons appear
- * in the year plan when they are written, without the parent doing anything. Runs at
- * most once per child per server start; never throws, so learning is not blocked.
+ * Start a tutor's (or owner's) course from a ready-made syllabus: records the grade and
+ * subject on the course and puts in the year's lessons. Running it again adds what is new.
  */
-export function syncChildLessons(childId: number) {
-  if (synced.has(childId)) return;
-  synced.add(childId);
+export function adoptSyllabus(courseId: number, grade: number, subjectId: SubjectId) {
+  const d = getDb();
+  d.exec("BEGIN");
+  try {
+    d.prepare("UPDATE courses SET grade = ?, subject = ?, programme_size = ? WHERE id = ?").run(grade, subjectId, PROGRAMME_VERSION, courseId);
+    const r = applySyllabus(courseId, grade, subjectId);
+    d.exec("COMMIT");
+    return r;
+  } catch (e) {
+    d.exec("ROLLBACK");
+    throw e;
+  }
+}
+
+/** Parse a "grade:subject" choice from a ready-made syllabus picker. */
+export function parseSyllabusChoice(raw: FormDataEntryValue | null): { grade: number; subject: SubjectId } | null {
+  const m = /^(\d{1,2}):([a-z_]+)$/.exec(String(raw ?? ""));
+  if (!m) return null;
+  const grade = Number(m[1]);
+  const subject = m[2] as SubjectId;
+  return YEAR_PLANS[grade]?.[subject] ? { grade, subject } : null;
+}
+
+let syncedAll = false;
+
+/**
+ * After a new version of the programme is deployed, bring every course that follows a
+ * ready-made syllabus (home school or tutor) up to date. Runs once per server start;
+ * never throws, so pages still load if it fails.
+ */
+export function syncSyllabusCourses() {
+  if (syncedAll) return;
+  syncedAll = true;
   const d = getDb();
   try {
     const courses = d
       .prepare(
-        `SELECT c.id, c.grade, c.subject FROM courses c JOIN enrolments e ON e.course_id = c.id AND e.user_id = ?
-         WHERE c.course_type = 'homeschool' AND c.status = 'active' AND c.grade IS NOT NULL AND c.subject IS NOT NULL
-           AND COALESCE(c.programme_size, '') <> ?`,
+        `SELECT id, grade, subject FROM courses
+         WHERE status = 'active' AND grade IS NOT NULL AND subject IS NOT NULL AND COALESCE(programme_size, '') <> ?`,
       )
-      .all(childId, PROGRAMME_SIZE) as { id: number; grade: number; subject: SubjectId }[];
+      .all(PROGRAMME_VERSION) as { id: number; grade: number; subject: SubjectId }[];
     for (const c of courses) {
+      if (!YEAR_PLANS[c.grade]?.[c.subject]) continue;
       d.exec("BEGIN");
       try {
-        addMissingLessons(c.id, c.grade, c.subject);
-        d.prepare("UPDATE courses SET programme_size = ? WHERE id = ?").run(PROGRAMME_SIZE, c.id);
+        applySyllabus(c.id, c.grade, c.subject);
+        d.prepare("UPDATE courses SET programme_size = ? WHERE id = ?").run(PROGRAMME_VERSION, c.id);
         d.exec("COMMIT");
       } catch (e) {
         d.exec("ROLLBACK");
@@ -194,9 +272,15 @@ export function syncChildLessons(childId: number) {
       }
     }
   } catch (e) {
-    synced.delete(childId);
-    console.error("Could not sync home school lessons", e);
+    syncedAll = false;
+    console.error("Could not sync ready-made syllabus courses", e);
   }
+}
+
+/** Kept for callers that sync one child: the whole sync is cheap and runs once. */
+export function syncChildLessons(childId: number) {
+  void childId;
+  syncSyllabusCourses();
 }
 
 // ---------- Activity, for the parent's detailed progress view ----------

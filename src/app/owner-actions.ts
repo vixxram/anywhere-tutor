@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { COURSE_TYPES } from "@/content/course-types";
+import { adoptSyllabus, parseSyllabusChoice } from "@/lib/homeschool";
 
 // Owner-only: courses, course types, tutor assignment and roles.
 
@@ -38,9 +39,14 @@ export async function saveCourse(fd: FormData) {
     redirect("/owner");
   }
   const slug = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50)}-${Date.now().toString(36)}`;
-  d.prepare("INSERT INTO courses (slug, title, course_type, signup_code, tutor_id, status) VALUES (?, ?, ?, ?, ?, ?)").run(
-    slug, title, type, code, tutorId, status,
+  const syllabus = parseSyllabusChoice(fd.get("syllabus"));
+  if (fd.get("syllabus") && !syllabus) throw new Error("Choose a syllabus from the list");
+  const courseId = Number(
+    d.prepare("INSERT INTO courses (slug, title, course_type, signup_code, tutor_id, status) VALUES (?, ?, ?, ?, ?, ?)").run(
+      slug, title, type, code, tutorId, status,
+    ).lastInsertRowid,
   );
+  if (syllabus) adoptSyllabus(courseId, syllabus.grade, syllabus.subject);
   revalidatePath("/owner");
   redirect("/owner");
 }

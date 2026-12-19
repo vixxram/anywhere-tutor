@@ -66,6 +66,22 @@ export const KID_TEXT = {
   ideaExtra: ["Can you give me an easy example?", "Why is this important?"],
 };
 
+/** Wording for tutors and owners who start a course from a ready-made syllabus. */
+export const SYLLABUS_TEXT = {
+  title: "Ready-made syllabus",
+  intro:
+    "Start this course from the NuLekol syllabus: a full school year of lessons (12 units across the three terms), each with notes, worked examples, key facts, a quiz, flashcards and practice questions. They are published for your learners straight away, and you can edit any of them.",
+  pick: "Grade and subject",
+  button: "Add the syllabus",
+  following: (label: string, n: number) => `This course follows the ready-made ${label} syllabus (${n} lessons).`,
+  refresh: "Add any new lessons",
+  edited: "Lessons you edit are kept as you made them when the syllabus is updated.",
+  added: (added: number, updated: number) => `${added} lessons added${updated ? `, ${updated} updated` : ""}.`,
+  ownerOption: "Start with a ready-made syllabus (optional)",
+  none: "No, the tutor will add content",
+  stage: (g: number) => (g <= 6 ? "PSAC" : g <= 9 ? "lower secondary" : g <= 11 ? "SC" : "HSC"),
+};
+
 export const HOME_SCHOOL_RULES = {
   /** Grades the ready-made programme covers. */
   minGrade: 6,

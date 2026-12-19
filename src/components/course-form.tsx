@@ -2,6 +2,8 @@ import { SubmitButton } from "./submit-button";
 import { saveCourse } from "@/app/owner-actions";
 import { COURSE_TYPE_LIST } from "@/content/course-types";
 import type { CourseRow } from "@/lib/data";
+import { SyllabusSelect } from "./syllabus-picker";
+import { SYLLABUS_TEXT } from "@/content/homeschool";
 
 const field = "mt-1 w-full rounded-lg border border-slate-300 p-2 text-sm font-normal";
 
@@ -39,6 +41,13 @@ export function CourseForm({ course, tutors }: { course?: CourseRow; tutors: { i
           </select>
         </label>
       </div>
+      {!course && (
+        <label className="block text-sm font-medium">
+          {SYLLABUS_TEXT.ownerOption}
+          <SyllabusSelect allowNone className={field} />
+          <span className="text-xs font-normal text-slate-500">A full school year of published lessons, Grades 6 to 13. The tutor can also add one later from Course content.</span>
+        </label>
+      )}
       {course && (
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="status" value="archived" defaultChecked={course.status === "archived"} /> Archived (hidden from tutors and closed to new learners)

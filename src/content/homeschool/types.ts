@@ -27,11 +27,14 @@ export type HsLesson = {
   quiz: HsQuiz[];
   /** One written question, marked by the parent (with a first marking to help). */
   written: { prompt: string; outline: string };
+  /** More written practice questions, marked the same way. */
+  practice?: { prompt: string; outline: string }[];
   /** Flashcards: [front, back]. */
   cards: [string, string][];
 };
 
-export type HsSubject = { id: SubjectId; lessons: HsLesson[] };
+/** A subject a stage offers; its lessons, by grade, live in lessons/ (see year-plans.ts). */
+export type HsSubject = { id: SubjectId };
 
 export type HsStage = {
   id: string;
