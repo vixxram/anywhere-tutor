@@ -2,7 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card, LevelBadge, Markdown, PageTitle } from "@/components/ui";
 import { StudyHelper } from "./study-helper";
-import { getTopic, getTopicNote, listMaterialsForStudent, studentDecks } from "@/lib/data";
+import { getTopic, getTopicNote, lessonExtras, listMaterialsForStudent, studentDecks } from "@/lib/data";
+import { LessonTimer } from "@/components/lesson-timer";
+import { toggleTopicDone } from "@/app/actions";
+import { AskCard } from "@/components/ask";
 import { SubmitButton } from "@/components/submit-button";
 import { saveTopicNote } from "@/app/actions";
 import { Icon } from "@/components/icons";
@@ -21,7 +24,13 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
   if (!data) notFound();
   const ct = courseType(data.topic.course_type);
   const { topic, subtopics, authorities, questions, recordings } = data;
-  const [materials, note, decks] = await Promise.all([listMaterialsForStudent(user.id, { topicId: topic.id }), getTopicNote(user.id, topic.id), studentDecks(user.id)]);
+  const [materials, note, decks, extras] = await Promise.all([
+    listMaterialsForStudent(user.id, { topicId: topic.id }),
+    getTopicNote(user.id, topic.id),
+    studentDecks(user.id),
+    lessonExtras(user.id, topic.id),
+  ]);
+  const homeSchool = ct.id === "homeschool";
   const deck = decks.find((d) => d.topic_id === topic.id);
   return (
     <div className="space-y-8">
@@ -32,6 +41,7 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
         actions={<Link href={`/student/scans/new?course=${topic.course_id}&topic=${topic.id}`} className="rounded-lg border border-ink-200 bg-white px-4 py-2 text-sm font-semibold text-ink-800 hover:bg-ink-50">Scan handwritten work</Link>}
       />
       <p className="-mt-4 max-w-3xl text-slate-600">{topic.summary}</p>
+      <LessonTimer topicId={topic.id} />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-3">
@@ -77,7 +87,22 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
             </>
           )}
 
-          <h2 className="pt-4 text-lg font-semibold">Practice questions</h2>
+          {homeSchool && (
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              {extras.quizzes.map((q) => (
+                <Link key={q.id} href={`/student/quizzes/${q.id}`} className="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800">
+                  <Icon name="bolt" className="h-4 w-4" />Take the quick quiz
+                </Link>
+              ))}
+              <form action={toggleTopicDone}>
+                <input type="hidden" name="topic_id" value={topic.id} />
+                <input type="hidden" name="done" value={extras.done ? "0" : "1"} />
+                <SubmitButton pending="Saving..." variant="secondary">{extras.done ? "Finished ✓ (undo)" : "I've finished this lesson"}</SubmitButton>
+              </form>
+            </div>
+          )}
+
+          <h2 className="pt-4 text-lg font-semibold">{homeSchool ? "Written question" : "Practice questions"}</h2>
           {questions.map((q) => (
             <Link key={q.id} href={`/student/questions/${q.id}`} className="block">
               <Card className="hover:border-indigo-300">
@@ -113,7 +138,7 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
               </div>
             </form>
           </Card>
-          <StudyHelper topicId={topic.id} tutorWord={ct.terms.tutor} />
+          {homeSchool ? <AskCard compact /> : <StudyHelper topicId={topic.id} tutorWord={ct.terms.tutor} />}
           <Card>
             <h2 className="font-semibold">{ct.sourcesLabel} ({authorities.length})</h2>
             <ul className="mt-3 space-y-2 text-sm">

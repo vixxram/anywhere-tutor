@@ -38,6 +38,61 @@ export async function destroySession() {
   const token = jar.get(COOKIE)?.value;
   if (token) getDb().prepare("DELETE FROM sessions WHERE token_hash = ?").run(sha256(token));
   jar.delete(COOKIE);
+  // Signing out while learning together ends the parent's session on this device too.
+  const parentToken = jar.get(PARENT_COOKIE)?.value;
+  if (parentToken) getDb().prepare("DELETE FROM sessions WHERE token_hash = ?").run(sha256(parentToken));
+  jar.delete(PARENT_COOKIE);
+}
+
+// ---------- Learning together (home schooling) ----------
+// A parent opens their child's account on their own device. The parent's session is
+// kept aside in a second cookie; coming back to it needs the parent's password, so a
+// child left alone cannot reach the parent's account.
+
+const PARENT_COOKIE = "at_parent";
+
+function sessionUser(token: string): User | null {
+  return (
+    (getDb()
+      .prepare(
+        `SELECT u.id, u.email, u.name, u.role FROM sessions s JOIN users u ON u.id = s.user_id
+         WHERE s.token_hash = ? AND s.expires_at > ?`,
+      )
+      .get(sha256(token), new Date().toISOString()) as User | undefined) ?? null
+  );
+}
+
+/** Switch this device from the parent's account to a child's they run. */
+export async function startLearningTogether(parentId: number, childId: number) {
+  const jar = await cookies();
+  const token = jar.get(COOKIE)?.value;
+  const managed = getDb().prepare("SELECT 1 FROM users WHERE id = ? AND managed_by = ? AND role = 'student'").get(childId, parentId);
+  if (!token || !managed || sessionUser(token)?.id !== parentId) throw new Error("Not found");
+  jar.set(PARENT_COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: SESSION_DAYS * 86400 });
+  await createSession(childId);
+}
+
+/** The parent learning together with the signed-in child, if any. */
+export async function supervisingParent(): Promise<User | null> {
+  const token = (await cookies()).get(PARENT_COOKIE)?.value;
+  const parent = token ? sessionUser(token) : null;
+  return parent?.role === "parent" ? parent : null;
+}
+
+/** Back to the parent's own account. Returns false if the password is wrong. */
+export async function endLearningTogether(checkPassword: (hash: string) => boolean): Promise<boolean> {
+  const jar = await cookies();
+  const parentToken = jar.get(PARENT_COOKIE)?.value;
+  const parent = parentToken ? sessionUser(parentToken) : null;
+  if (!parentToken || !parent) return false;
+  const row = getDb().prepare("SELECT password_hash FROM users WHERE id = ?").get(parent.id) as { password_hash: string };
+  if (!checkPassword(row.password_hash)) return false;
+  const childToken = jar.get(COOKIE)?.value;
+  if (childToken) getDb().prepare("DELETE FROM sessions WHERE token_hash = ?").run(sha256(childToken));
+  const expires = new Date(Date.now() + SESSION_DAYS * 864e5);
+  jar.set(COOKIE, parentToken, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", expires });
+  jar.delete(PARENT_COOKIE);
+  return true;
 }
 
 /** The signed-in user, or null. Reading cookies makes the route dynamic. */

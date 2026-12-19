@@ -27,6 +27,7 @@ import { nextReview, recordStudyDay } from "@/lib/learning";
 import { CARD_GRADES, HOMEWORK_KINDS, LEARNING_MESSAGES, type CardGrade, type HomeworkKind } from "@/content/learning";
 import { FAMILY_MESSAGES } from "@/content/family";
 import { linkParentToCode } from "@/lib/family";
+import { logActivity } from "@/lib/homeschool";
 
 // Every action checks who is signed in and their role. Server actions are
 // reachable by direct POST, so page-level checks are not enough.
@@ -58,6 +59,7 @@ export async function submitAnswer(fd: FormData) {
     .run(questionId, user.id, answer);
   const id = Number(lastInsertRowid);
   recordStudyDay(user.id);
+  logActivity(user.id, { kind: "answer", topicId: q.topic_id, courseId: courseOfTopic(q.topic_id), detail: q.prompt });
   // Mark in the background so the student is not kept waiting.
   after(() => runMarking(id).catch((e) => console.error("AI marking failed", id, e)));
   redirect(`/student/submissions/${id}`);
@@ -94,6 +96,10 @@ export async function askHelperAction(_prev: HelperState, fd: FormData): Promise
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Something went wrong" };
   }
+}
+
+function courseOfTopic(topicId: number): number | null {
+  return (getDb().prepare("SELECT course_id FROM topics WHERE id = ?").get(topicId) as { course_id: number } | undefined)?.course_id ?? null;
 }
 
 // ---------- AI first marking ----------
@@ -1136,6 +1142,8 @@ export async function submitQuiz(fd: FormData) {
     quizId, user.id, JSON.stringify(answers), score, questions.length,
   );
   recordStudyDay(user.id);
+  const qz = d.prepare("SELECT course_id, topic_id, title FROM quizzes WHERE id = ?").get(quizId) as { course_id: number; topic_id: number | null; title: string };
+  logActivity(user.id, { kind: "quiz", courseId: qz.course_id, topicId: qz.topic_id, detail: qz.title, score, total: questions.length });
   redirect(`/student/quizzes/${quizId}?attempt=${Number(r.lastInsertRowid)}`);
 }
 
@@ -1234,11 +1242,16 @@ export async function toggleTopicDone(fd: FormData) {
   assertAccess(user, { topicId });
   const d = getDb();
   if (fd.get("done") === "1") {
-    d.prepare("INSERT OR IGNORE INTO study_done (user_id, topic_id) VALUES (?, ?)").run(user.id, topicId);
+    const r = d.prepare("INSERT OR IGNORE INTO study_done (user_id, topic_id) VALUES (?, ?)").run(user.id, topicId);
     recordStudyDay(user.id);
+    if (r.changes) {
+      const t = d.prepare("SELECT course_id, title FROM topics WHERE id = ?").get(topicId) as { course_id: number; title: string };
+      logActivity(user.id, { kind: "done", courseId: t.course_id, topicId, detail: t.title });
+    }
   } else d.prepare("DELETE FROM study_done WHERE user_id = ? AND topic_id = ?").run(user.id, topicId);
   revalidatePath("/student/plan");
   revalidatePath("/student/homework");
+  revalidatePath(`/student/topics/${topicId}`);
 }
 
 /** The course exam date, the default for every learner's study plan. */
@@ -1354,6 +1367,11 @@ export async function reviewFlashcard(fd: FormData) {
        lapses = lapses + excluded.lapses, reviewed_at = datetime('now')`,
   ).run(user.id, cardId, box, dueOn, grade === "again" ? 1 : 0);
   recordStudyDay(user.id);
+  // One timeline entry per flashcard session (none in the last 10 minutes), not one per card.
+  if (!d.prepare("SELECT 1 FROM activity_events WHERE user_id = ? AND kind = 'cards' AND created_at >= datetime('now', '-10 minutes')").get(user.id)) {
+    const c = d.prepare("SELECT f.course_id, f.topic_id, t.title FROM flashcards f LEFT JOIN topics t ON t.id = f.topic_id WHERE f.id = ?").get(cardId) as { course_id: number; topic_id: number | null; title: string | null };
+    logActivity(user.id, { kind: "cards", courseId: c.course_id, topicId: c.topic_id, detail: c.title ?? "Flashcards" });
+  }
   redirect(`/student/cards/study?deck=${deck}`);
 }
 

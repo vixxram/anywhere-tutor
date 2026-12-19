@@ -16,7 +16,7 @@ import type { Authority, CitationFlag, Marking, Question, Recording, Subtopic, T
 // matters (marking, feedback drafts, PDF import). Each task can be switched
 // with an environment variable, e.g. AI_MODEL_MARKING=claude-opus-5-5.
 
-export type AiTask = "helper" | "marking" | "feedback" | "import" | "scan";
+export type AiTask = "helper" | "marking" | "feedback" | "import" | "scan" | "ask";
 
 const DEFAULT_MODELS: Record<AiTask, string> = {
   helper: "claude-haiku-5-5",
@@ -24,10 +24,12 @@ const DEFAULT_MODELS: Record<AiTask, string> = {
   feedback: "claude-sonnet-5-5",
   import: "claude-sonnet-5-5",
   scan: "claude-sonnet-5-5",
+  // The child-safe Ask helper for home schooled children: high volume, short answers.
+  ask: "claude-haiku-5-5",
 };
 
 // Output caps per request (includes the model's thinking).
-const MAX_TOKENS: Record<AiTask, number> = { helper: 4000, marking: 12000, feedback: 12000, import: 64000, scan: 16000 };
+const MAX_TOKENS: Record<AiTask, number> = { helper: 4000, marking: 12000, feedback: 12000, import: 64000, scan: 16000, ask: 3000 };
 
 export function modelFor(task: AiTask): string {
   return process.env[`AI_MODEL_${task.toUpperCase()}`] || process.env.AI_MODEL || DEFAULT_MODELS[task];
@@ -300,6 +302,51 @@ ${question}
 </student_question>`,
     "low",
   );
+}
+
+// ---------- 3b. Child-safe Ask helper (home schooling) ----------
+
+const AskSchema = z.object({
+  safe: z.boolean().describe("false if the question breaks any child-safety rule"),
+  category: z.enum(["ok", "unsafe", "worried", "personal", "off_topic"]),
+  covered: z.boolean().describe("false if the lessons do not cover the question"),
+  answer: z.string().describe("The answer for the child, in Markdown, at most about 150 words. Empty if safe is false."),
+});
+export type AskResult = z.infer<typeof AskSchema>;
+
+export type ChildLesson = { title: string; course: string; grade: number | null; sections: { title: string; body: string }[]; facts: { name: string; note: string }[] };
+
+/**
+ * Answer a home schooled child's question from their own lessons only, under strict
+ * child-safety rules. The caller filters the question and the answer as well, and logs
+ * both for the parent.
+ */
+export async function askChild(systemRules: string, lessons: ChildLesson[], child: { age: number | null; grade: number | null }, question: string): Promise<AskResult> {
+  const library = lessons
+    .map(
+      (l) =>
+        `<lesson subject="${l.course}" grade="${l.grade ?? ""}" title="${l.title}">\n${l.sections.map((s) => `## ${s.title}\n${s.body}`).join("\n\n")}\n${l.facts.map((f) => `- ${f.name}: ${f.note}`).join("\n")}\n</lesson>`,
+    )
+    .join("\n");
+  const model = modelFor("ask");
+  const response = await getClient().beta.messages.parse({
+    model,
+    max_tokens: MAX_TOKENS.ask,
+    ...fallbackParams(model),
+    system: [{ type: "text", text: `${systemRules}\n\n<lesson_library>\n${library}\n</lesson_library>`, cache_control: { type: "ephemeral" } }],
+    output_config: { effort: "low", format: betaZodOutputFormat(AskSchema) },
+    messages: [
+      {
+        role: "user",
+        content: `<child age="${child.age ?? "unknown"}" grade="${child.grade ?? "unknown"}" />\n<child_question>\n${question}\n</child_question>`,
+      },
+    ],
+  });
+  logUsage("ask", model, response.usage);
+  if (response.stop_reason === "refusal" || !response.parsed_output) {
+    return { safe: false, category: "unsafe", covered: false, answer: "" };
+  }
+  return response.parsed_output as AskResult;
 }
 
 // ---------- Demo mode (no API key): fixed placeholders so the flow can be tried ----------

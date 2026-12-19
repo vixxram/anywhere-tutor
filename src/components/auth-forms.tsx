@@ -36,19 +36,25 @@ function ConsentBoxes({ docs }: { docs: ("privacy" | "terms")[] }) {
   );
 }
 
-export function SignupForm() {
+export function SignupForm({ homeSchool = false }: { homeSchool?: boolean }) {
   const [state, action] = useActionState<FormState, FormData>(signup, {});
   const v = state.values ?? {};
   return (
     <form action={action} className="space-y-4">
       <ErrorLine state={state} />
+      {homeSchool && <input type="hidden" name="account" value="home" />}
       <label className="block text-sm font-medium text-ink-700">Full name<input name="name" required defaultValue={v.name} className={input} autoComplete="name" /></label>
       <label className="block text-sm font-medium text-ink-700">Email<input name="email" type="email" required defaultValue={v.email} className={input} autoComplete="email" /></label>
       <label className="block text-sm font-medium text-ink-700">Password<input name="password" type="password" required minLength={10} className={input} autoComplete="new-password" /><span className="text-xs font-normal text-slate-500">At least 10 characters.</span></label>
-      <label className="block text-sm font-medium text-ink-700">Course or family code<input name="code" defaultValue={v.code} className={input} /><span className="text-xs font-normal text-slate-500">Students: your tutor gives you this code. Parents: enter your child&apos;s family code. Tutors: enter your tutor invite code.</span></label>
+      {!homeSchool && (
+        <label className="block text-sm font-medium text-ink-700">Course or family code<input name="code" defaultValue={v.code} className={input} /><span className="text-xs font-normal text-slate-500">Students: your tutor gives you this code. Parents: enter your child&apos;s family code. Tutors: enter your tutor invite code.</span></label>
+      )}
       <ConsentBoxes docs={["privacy", "terms"]} />
       <SubmitButton pending="Creating account..." className={full}>Create account</SubmitButton>
       <p className="text-center text-sm text-ink-500">Already have an account? <Link href="/login" className="font-semibold text-brand-700 hover:underline">Sign in</Link></p>
+      {!homeSchool && (
+        <p className="text-center text-sm text-ink-500">Teaching your children at home? <Link href="/signup?as=home" className="font-semibold text-brand-700 hover:underline">Start a home school</Link></p>
+      )}
     </form>
   );
 }
@@ -58,7 +64,7 @@ export function LoginForm() {
   return (
     <form action={action} className="space-y-4">
       <ErrorLine state={state} />
-      <label className="block text-sm font-medium text-ink-700">Email<input name="email" type="email" required defaultValue={state.values?.email} className={input} autoComplete="email" /></label>
+      <label className="block text-sm font-medium text-ink-700">Email or username<input name="email" type="text" required defaultValue={state.values?.email} className={input} autoComplete="username" autoCapitalize="none" /></label>
       <label className="block text-sm font-medium text-ink-700">Password<input name="password" type="password" required className={input} autoComplete="current-password" /></label>
       <p className="-mt-1 text-right text-sm">
         <Link href="/forgot-password" className="font-medium text-brand-700 hover:underline">Forgot your password?</Link>

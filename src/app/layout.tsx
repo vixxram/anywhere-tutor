@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Geist } from "next/font/google";
-import { currentUser } from "@/lib/auth";
+import { currentUser, supervisingParent } from "@/lib/auth";
+import { LearningTogetherBar } from "@/components/ask";
 import { logout } from "./auth-actions";
 import { BRAND } from "@/content/brand";
 import { Icon, Wordmark } from "@/components/icons";
@@ -9,7 +10,7 @@ import { SideNav, MobileNav } from "@/components/app-nav";
 import { navFor, PUBLIC_NAV, ROLE_LABEL } from "@/content/navigation";
 import { ServiceWorker } from "@/components/install-app";
 import { TUTOR_PAGES } from "@/content/tutor-pages";
-import { unreadCount } from "@/lib/data";
+import { isHomeSchooled, unreadCount } from "@/lib/data";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -61,7 +62,9 @@ type ShellUser = NonNullable<Awaited<ReturnType<typeof currentUser>>>;
 /** Signed in: a fixed sidebar of grouped links, a slim top bar, and the page on soft grey. */
 async function AppShell({ user, children }: { user: ShellUser; children: React.ReactNode }) {
   const unread = await unreadCount(user.id);
-  const groups = navFor(user.role);
+  const homeSchool = user.role === "student" && (await isHomeSchooled(user.id));
+  const together = user.role === "student" ? await supervisingParent() : null;
+  const groups = navFor(user.role, { homeSchool });
   const initial = user.name.slice(0, 1).toUpperCase();
   return (
     <div className="min-h-screen bg-ink-50">
@@ -107,6 +110,7 @@ async function AppShell({ user, children }: { user: ShellUser; children: React.R
             </span>
           </div>
         </header>
+        {together && <LearningTogetherBar child={user.name} />}
         <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8">{children}</main>
       </div>
     </div>

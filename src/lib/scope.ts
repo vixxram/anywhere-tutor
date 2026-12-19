@@ -4,7 +4,7 @@ import type { User } from "./auth";
 
 // Who can see which course.
 // - Owner: every course.
-// - Tutor: courses assigned to them, plus courses with no tutor assigned yet.
+// - Tutor: courses assigned to them, plus courses with no tutor assigned yet (never a family's home school course).
 // - Student: courses they are actively enrolled in.
 
 export function courseIdsFor(user: Pick<User, "id" | "role">): number[] {
@@ -15,7 +15,7 @@ export function courseIdsFor(user: Pick<User, "id" | "role">): number[] {
     user.role === "owner"
       ? d.prepare("SELECT id FROM courses ORDER BY id").all()
       : user.role === "tutor"
-        ? d.prepare("SELECT id FROM courses WHERE (tutor_id = ? OR tutor_id IS NULL) AND status = 'active' ORDER BY id").all(user.id)
+        ? d.prepare("SELECT id FROM courses WHERE (tutor_id = ? OR (tutor_id IS NULL AND family_id IS NULL)) AND status = 'active' ORDER BY id").all(user.id)
         : d.prepare("SELECT course_id AS id FROM enrolments WHERE user_id = ? AND status = 'active' ORDER BY course_id").all(user.id);
   return (rows as { id: number }[]).map((r) => r.id);
 }
@@ -161,4 +161,32 @@ export function canSeeScan(user: Pick<User, "id" | "role">, scanId: number): boo
   }
   if (!(s.shared === 1 || s.created_by === user.id)) return false;
   return user.role === "owner" || courseIdsFor(user).includes(s.course_id);
+}
+
+// ---------- Home schooling ----------
+
+/** The home school child accounts this parent made and runs. */
+export function managedChildren(parentId: number): { id: number; name: string; birth_date: string | null; email: string }[] {
+  return getDb()
+    .prepare("SELECT id, name, birth_date, email FROM users WHERE managed_by = ? AND role = 'student' ORDER BY name")
+    .all(parentId) as { id: number; name: string; birth_date: string | null; email: string }[];
+}
+
+/** Whether this course is a home school course run by this parent. */
+export function isFamilyCourse(parentId: number, courseId: number): boolean {
+  return Boolean(getDb().prepare("SELECT 1 FROM courses WHERE id = ? AND family_id = ?").get(courseId, parentId));
+}
+
+/** Whether a parent may act as the teacher on this submission (their own home school course). */
+export function parentTeachesSubmission(parentId: number, submissionId: number): boolean {
+  return Boolean(
+    getDb()
+      .prepare(
+        `SELECT 1 FROM submissions s JOIN questions q ON q.id = s.question_id JOIN topics t ON t.id = q.topic_id
+         JOIN courses c ON c.id = t.course_id
+         JOIN family_links f ON f.parent_id = c.family_id AND f.student_id = s.user_id
+         WHERE s.id = ? AND c.family_id = ?`,
+      )
+      .get(submissionId, parentId),
+  );
 }
