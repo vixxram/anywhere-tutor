@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getDb } from "./db";
 import { LEGAL_VERSIONS, type LegalDoc } from "@/content/legal";
 
-export type Role = "student" | "tutor" | "owner";
+export type Role = "student" | "tutor" | "owner" | "parent";
 export interface User {
   id: number;
   email: string;
@@ -54,7 +54,7 @@ export async function currentUser(): Promise<User | null> {
 }
 
 export function homeFor(role: Role): string {
-  return role === "owner" ? "/owner" : role === "tutor" ? "/tutor" : "/student";
+  return role === "owner" ? "/owner" : role === "tutor" ? "/tutor" : role === "parent" ? "/parent" : "/student";
 }
 
 /**

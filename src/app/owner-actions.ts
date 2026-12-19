@@ -53,7 +53,7 @@ export async function setRole(fd: FormData) {
   if (!Number.isInteger(userId) || userId <= 0 || userId === me.id) throw new Error("Invalid account");
   const d = getDb();
   const u = d.prepare("SELECT role FROM users WHERE id = ?").get(userId) as { role: string } | undefined;
-  if (!u || u.role === "owner") throw new Error("Account not found");
+  if (!u || u.role === "owner" || u.role === "parent") throw new Error("Account not found");
   d.prepare("UPDATE users SET role = ? WHERE id = ?").run(role, userId);
   if (role === "student") d.prepare("UPDATE courses SET tutor_id = NULL WHERE tutor_id = ?").run(userId);
   revalidatePath("/owner/people");

@@ -4,7 +4,7 @@ import { setRole } from "@/app/owner-actions";
 import { listPeople } from "@/lib/data";
 import { requireUser } from "@/lib/auth";
 
-const ROLE: Record<string, string> = { owner: "Owner", tutor: "Tutor", student: "Learner" };
+const ROLE: Record<string, string> = { owner: "Owner", tutor: "Tutor", student: "Learner", parent: "Parent" };
 
 export default async function People() {
   const me = await requireUser("owner");
@@ -25,10 +25,10 @@ export default async function People() {
               <tr key={p.id}>
                 <td className="px-5 py-2"><p className="font-medium">{p.name}</p><p className="text-xs text-slate-500">{p.email}</p></td>
                 <td className="px-3 py-2">{ROLE[p.role]}</td>
-                <td className="px-3 py-2 text-xs text-slate-600">{p.role === "student" ? p.enrolled_in ?? "–" : p.teaches ? `Teaches ${p.teaches}` : "–"}</td>
+                <td className="px-3 py-2 text-xs text-slate-600">{p.role === "student" ? p.enrolled_in ?? "–" : p.role === "parent" ? (p.children ? `Parent of ${p.children}` : "–") : p.teaches ? `Teaches ${p.teaches}` : "–"}</td>
                 <td className="px-3 py-2 text-xs text-slate-500">{p.created_at.slice(0, 10)}</td>
                 <td className="px-3 py-2">
-                  {p.role !== "owner" && p.id !== me.id && (
+                  {p.role !== "owner" && p.role !== "parent" && p.id !== me.id && (
                     <div className="flex flex-wrap items-center gap-3">
                       <form action={setRole}>
                         <input type="hidden" name="user_id" value={p.id} />

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Card, PageTitle } from "@/components/ui";
+import { CARRIED_TEXT } from "@/content/learning";
 import { SubmitButton } from "@/components/submit-button";
 import { saveStudyPlan, toggleTopicDone } from "@/app/actions";
 import { listCourses, studyPlanData } from "@/lib/data";
@@ -20,6 +21,7 @@ export default async function StudyPlan() {
   return (
     <div className="space-y-10">
       <PageTitle title="Your study plan" />
+      <p className="-mt-4 max-w-3xl text-sm text-ink-500">{CARRIED_TEXT.planHelp}</p>
       {courses.length === 0 && <p className="text-sm text-slate-600">Join a course first.</p>}
       {courses.map((c) => {
         const ct = courseType(c.course_type);

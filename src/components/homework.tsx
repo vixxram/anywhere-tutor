@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { HomeworkRow } from "@/lib/data";
 import { markHomeworkDone } from "@/app/actions";
-import { HOMEWORK_KINDS } from "@/content/learning";
+import { CARRIED_TEXT, HOMEWORK_KINDS } from "@/content/learning";
 import { daysUntil } from "@/lib/time";
 
 /** Where to go to do a piece of homework. */
@@ -13,7 +13,8 @@ export function homeworkHref(a: Pick<HomeworkRow, "kind" | "ref_id">): string | 
 export function dueLabel(dueOn: string, done: boolean): { text: string; cls: string } {
   const days = daysUntil(dueOn);
   if (done) return { text: "Done", cls: "bg-emerald-100 text-emerald-800" };
-  if (days < 0) return { text: `Missing · was due ${dueOn}`, cls: "bg-red-100 text-red-800" };
+  // Missed work moves forward: it is on today's list, not a growing pile of red.
+  if (days < 0) return { text: CARRIED_TEXT.badge(dueOn), cls: "bg-sun-100 text-sun-700" };
   if (days === 0) return { text: "Due today", cls: "bg-sun-100 text-sun-700" };
   if (days === 1) return { text: "Due tomorrow", cls: "bg-sun-100 text-sun-700" };
   return { text: `Due ${dueOn}`, cls: "bg-ink-100 text-ink-700" };

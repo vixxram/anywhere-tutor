@@ -3,7 +3,7 @@ import { Card, PageTitle, SectionTitle, StatusBadge } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { formatWhen, nowMs } from "@/lib/time";
 import { TIME_ZONE } from "@/content/brand";
-import { listCourses, listSubmissions, scansAwaitingFeedback, studentCount, tutorStats, tutorUpcomingSessions } from "@/lib/data";
+import { listCourses, listSubmissions, scansAwaitingFeedback, studentCount, tutorStats, tutorUpcomingSessions, unreadMessageCount } from "@/lib/data";
 import { requireUser } from "@/lib/auth";
 import { courseIdsFor } from "@/lib/scope";
 import { courseType } from "@/content/course-types";
@@ -11,13 +11,14 @@ import { courseType } from "@/content/course-types";
 export default async function TutorHome() {
   const user = await requireUser("tutor");
   const courseIds = courseIdsFor(user);
-  const [subs, stats, learners, courses, upcoming, scansWaiting] = await Promise.all([
+  const [subs, stats, learners, courses, upcoming, scansWaiting, unread] = await Promise.all([
     listSubmissions({ courseIds }),
     tutorStats(courseIds),
     studentCount(courseIds),
     listCourses(courseIds),
     tutorUpcomingSessions(courseIds),
     scansAwaitingFeedback(courseIds),
+    unreadMessageCount(user, courseIds),
   ]);
   const open = subs.filter((s) => s.status !== "released");
   const done = subs.filter((s) => s.status === "released").slice(0, 20);
@@ -49,6 +50,14 @@ export default async function TutorHome() {
           <Icon name="camera" className="h-5 w-5 text-sun-700" />
           <span className="flex-1 font-medium">{scansWaiting} scanned {scansWaiting === 1 ? "piece of work is" : "pieces of work are"} waiting for your feedback</span>
           <span className="font-semibold text-brand-700">Open →</span>
+        </Link>
+      )}
+
+      {unread > 0 && (
+        <Link href="/tutor/messages" className="flex items-center gap-3 rounded-xl border border-sun-200 bg-sun-50 px-5 py-3 text-sm font-semibold text-sun-700 hover:bg-sun-100">
+          <Icon name="chat" className="h-5 w-5" />
+          {unread === 1 ? "1 new message from a learner or parent" : `${unread} new messages from learners and parents`}
+          <span className="ml-auto">Read ›</span>
         </Link>
       )}
 
