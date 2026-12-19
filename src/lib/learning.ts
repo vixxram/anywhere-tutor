@@ -73,12 +73,14 @@ export function masteryLevel(e: MasteryEvidence): { level: MasteryLevel; score: 
 
 /**
  * SQL that is true when learner `uid` has done assignment `a`. Quiz and question homework
- * needs fresh work (after it was set); notes count once marked studied; anything can be ticked off.
+ * needs fresh work (after it was set; a typed answer or a scan shared with the tutor both count);
+ * notes count once marked studied; anything can be ticked off.
  */
 export const HOMEWORK_DONE_SQL = (uid: string) => `(
   CASE a.kind
     WHEN 'quiz' THEN EXISTS (SELECT 1 FROM quiz_attempts x WHERE x.quiz_id = a.ref_id AND x.user_id = ${uid} AND x.created_at >= a.created_at)
     WHEN 'question' THEN EXISTS (SELECT 1 FROM submissions x WHERE x.question_id = a.ref_id AND x.user_id = ${uid} AND x.created_at >= a.created_at)
+      OR EXISTS (SELECT 1 FROM scans x WHERE x.question_id = a.ref_id AND x.student_id = ${uid} AND x.shared = 1 AND x.created_at >= a.created_at)
     WHEN 'topic' THEN EXISTS (SELECT 1 FROM study_done x WHERE x.topic_id = a.ref_id AND x.user_id = ${uid})
     ELSE 0 END
   OR EXISTS (SELECT 1 FROM assignment_done x WHERE x.assignment_id = a.id AND x.user_id = ${uid}))`;

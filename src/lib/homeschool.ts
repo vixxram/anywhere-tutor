@@ -4,7 +4,7 @@ import { getDb } from "./db";
 import { hashPassword } from "./password";
 import { recordConsents } from "./auth";
 import { localToday } from "./time";
-import { hasSyllabus, lessonsFor, stageForGrade, syllabusOptions, type HsLesson, type SubjectId } from "@/content/homeschool/index";
+import { EXAM_GRADE, EXAM_PROGRAMMES, hasSyllabus, lessonsFor, stageForGrade, syllabusOptions, type HsLesson, type SubjectId } from "@/content/homeschool/index";
 import { HOME_SCHOOL_RULES, SUBJECTS } from "@/content/homeschool";
 import { familyOwner, familyParents } from "./household";
 
@@ -223,6 +223,9 @@ export function adoptSyllabus(courseId: number, grade: number, subjectId: Subjec
   d.exec("BEGIN");
   try {
     d.prepare("UPDATE courses SET grade = ?, subject = ?, programme_size = ? WHERE id = ?").run(grade, subjectId, PROGRAMME_VERSION, courseId);
+    // An exam course is taught as its own kind of course (e.g. language), whatever the course was made as.
+    const examType = grade === EXAM_GRADE ? EXAM_PROGRAMMES[subjectId]?.courseType : undefined;
+    if (examType) d.prepare("UPDATE courses SET course_type = ? WHERE id = ?").run(examType, courseId);
     const r = applySyllabus(courseId, grade, subjectId);
     d.exec("COMMIT");
     return r;

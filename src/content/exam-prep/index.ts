@@ -3,7 +3,7 @@
 // ready-made syllabus machinery as the school year plans.
 
 import type { HsLesson, SubjectId } from "../homeschool/types";
-import { TCF_TEF_GUIDE, tcfTefLessons } from "./tcf-tef";
+import { TCF_TEF_GUIDE, tcfTefLessons, type GuideEntry } from "./tcf-tef";
 
 /** The grade stored on a course that follows an exam course rather than a school year. */
 export const EXAM_GRADE = 0;
@@ -11,11 +11,15 @@ export const EXAM_GRADE = 0;
 export type ExamProgramme = {
   /** Shown in the syllabus picker. */
   label: string;
+  /** The kind of course it is taught as (wording and AI instructions); set on adoption. */
+  courseType: "language" | "professional" | "school";
   lessons: HsLesson[];
   /** Class plans shown only to the tutor. */
-  guide: { title: string; body: string }[];
+  guide: GuideEntry[];
 };
 
 export const EXAM_PROGRAMMES: Partial<Record<SubjectId, ExamProgramme>> = {
-  tcf_tef: { label: "TCF Canada and TEF Canada: 5-week exam course", lessons: tcfTefLessons, guide: TCF_TEF_GUIDE },
+  tcf_tef: { label: "TCF Canada and TEF Canada: 5-week exam course", courseType: "language", lessons: tcfTefLessons, guide: TCF_TEF_GUIDE },
 };
+
+export type { GuideEntry } from "./tcf-tef";

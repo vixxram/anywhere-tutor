@@ -82,6 +82,12 @@ export const SYLLABUS_TEXT = {
   none: "No, the tutor will add content",
   examGroup: "Exam courses",
   guideTitle: "Your class plans",
+  homeworkTitle: "Set this week's homework",
+  homeworkWhat: "Sets the week's notes, quiz and writing task (typed, or on paper and scanned), plus:",
+  homeworkDue: "Due",
+  homeworkFor: "For",
+  homeworkEveryone: "Everyone in the course",
+  homeworkButton: "Set homework",
   guideIntro: "Only you see these: a minute-by-minute plan for each class, to use alongside the lessons your learners see.",
   stage: (g: number) => (g <= 6 ? "PSAC" : g <= 9 ? "lower secondary" : g <= 11 ? "SC" : "HSC"),
 };

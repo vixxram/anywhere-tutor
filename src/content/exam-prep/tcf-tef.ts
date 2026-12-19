@@ -6,7 +6,7 @@ import type { HsLesson } from "../homeschool/types";
 // Exam facts checked in December 2026 against the IRCC equivalency charts and the
 // test owners' pages; re-check before each cohort.
 
-export const tcfTefLessons: HsLesson[] = [
+const weeks: HsLesson[] = [
   {
     id: "tcf-tef-w1",
     grade: 0,
@@ -400,11 +400,107 @@ export const tcfTefLessons: HsLesson[] = [
   },
 ];
 
+/** A practice bank of exam-style tasks, to set as homework or use in class. */
+const bank: HsLesson = {
+  id: "tcf-tef-bank",
+  grade: 0,
+  title: "Exam practice bank: writing tasks",
+  summary: "Twenty exam-style writing tasks (TCF Tasks 1 to 3 and TEF Sections A and B), each marked out of 20 with the matching NCLC level.",
+  sections: [
+    {
+      title: "How to use this bank",
+      body:
+        "Each practice question below is one exam task. Do it **in the real time limit**, by typing it or on paper (then use **Scan handwritten work** and choose the question). Your tutor checks every piece of feedback before you see it.\n\n| Task | Words | Time |\n|---|---|---|\n| TCF Task 1: message | 60 to 120 | about 10 min |\n| TCF Task 2: experience | 120 to 150 | about 20 min |\n| TCF Task 3: two texts + your view | 120 to 180 | about 25 min |\n| TEF Section A: continue a news story | at least 80 | 25 min |\n| TEF Section B: defend your view | at least 200 | 35 min |",
+    },
+    {
+      title: "How your writing is marked",
+      body:
+        "Your tutor marks each task out of **20**, the scale TCF uses for writing and speaking:\n\n| Criterion | 0 to 1 | 2 to 3 | 4 to 5 |\n|---|---|---|---|\n| Task done | Off topic or far too short | Main points, word count just met | Every part done, right register |\n| Organisation | No plan | Clear order, a few connectors | Clear paragraphs, varied connectors |\n| Vocabulary | Very basic, repeated | Enough for the task | Precise and varied |\n| Grammar | Errors block meaning | Errors, meaning clear | Few errors, some complex sentences |\n\n**About 10 out of 20 is NCLC 7; about 14 is NCLC 9.** This is a teaching guide, not the official grid, but it tells you how far you are from your target.",
+    },
+    {
+      title: "Speaking topics to practise aloud",
+      body:
+        "Use these for TCF Task 3 or TEF Section B. Speak for 4 minutes with the five-step plan, recording yourself.\n\n- *Le télétravail est-il l'avenir du travail ?*\n- *Faut-il rendre les transports en commun gratuits ?*\n- *Les enfants devraient-ils apprendre à coder à l'école ?*\n- *Vaut-il mieux vivre en ville ou à la campagne ?*\n- *Les réseaux sociaux sont-ils un danger pour la démocratie ?*\n- *Faut-il limiter le nombre de touristes dans les lieux célèbres ?*\n- *Le bénévolat devrait-il être obligatoire pour les jeunes ?*\n- *Peut-on être heureux sans voiture ?*",
+    },
+  ],
+  facts: [
+    { name: "Marking out of 20", note: "Task done, organisation, vocabulary, grammar: 0 to 5 each. About 10/20 is NCLC 7 and about 14/20 is NCLC 9 (TCF writing and speaking scale)." },
+    { name: "Task lengths", note: "TCF Task 1: 60 to 120 words; Task 2: 120 to 150; Task 3: 120 to 180. TEF Section A: at least 80 words in 25 min; Section B: at least 200 words in 35 min." },
+    { name: "Five-step opinion plan", note: "Position, argument 1 with example, argument 2, nuance, conclusion." },
+  ],
+  quiz: [
+    { q: "Which task asks you to sum up two texts that disagree?", options: ["TCF Task 1", "TCF Task 2", "TCF Task 3", "TEF Section A"], answer: 2, why: "TCF Task 3 gives two opposing documents to sum up before your view." },
+    { q: "Which task asks you to continue a news story?", options: ["TEF Section A", "TEF Section B", "TCF Task 2", "TCF Task 3"], answer: 0, why: "TEF Section A: continue a fait divers, at least 80 words." },
+    { q: "Which task is a short message of 60 to 120 words?", options: ["TCF Task 1", "TCF Task 3", "TEF Section B", "TEF Section A"], answer: 0, why: "TCF Task 1 is the short message." },
+    { q: "Which task needs at least 200 words?", options: ["TCF Task 2", "TCF Task 3", "TEF Section A", "TEF Section B"], answer: 3, why: "TEF Section B: defend your view in at least 200 words." },
+    { q: "On the marking guide, about which mark matches NCLC 7?", options: ["6 out of 20", "10 out of 20", "16 out of 20", "20 out of 20"], answer: 1, why: "About 10/20 matches NCLC 7." },
+    { q: "Your text has good ideas but many verb errors. Which criterion loses marks?", options: ["Task done", "Organisation", "Vocabulary", "Grammar"], answer: 3, why: "Verb and agreement errors count under grammar." },
+    { q: "You wrote 95 words for TCF Task 3. What is the problem?", options: ["Nothing", "Too short: Task 3 needs 120 to 180 words", "Too long", "Wrong register"], answer: 1, why: "Task 3 needs 120 to 180 words." },
+    { q: "TCF Task 2 asks you to tell…", options: ["an experience", "the end of a news story", "both sides of two texts", "a formal complaint only"], answer: 0, why: "Task 2 is an article or blog post about an experience." },
+    { q: "How can you hand in a task you wrote on paper?", options: ["You can't", "Scan it with your phone and choose the question", "Read it aloud in class", "Post it"], answer: 1, why: "Use Scan handwritten work and pick the question it answers." },
+    { q: "How long do you have for TEF Section B?", options: ["10 minutes", "25 minutes", "35 minutes", "60 minutes"], answer: 2, why: "Section B lasts 35 minutes." },
+  ],
+  written: {
+    prompt: "TCF Task 1 (60 to 120 words): A colleague is leaving the company. Write a message to your team to invite them to a farewell lunch: say when, where, and ask each person to contribute to a gift.",
+    outline: "60 to 120 words. Neutral or friendly register used consistently. Says the reason, date, time and place. Asks for a contribution and gives a way to reply. Greeting and closing.",
+  },
+  practice: [
+    { prompt: "TCF Task 1 (60 to 120 words): You had a party last Saturday and your neighbour complained about the noise. Write to apologise and suggest how to avoid it next time.", outline: "60 to 120 words. Polite register (vous). Apology, explanation, at least one concrete solution, a friendly closing. Conditional or future correct (je ferai attention, nous pourrions)." },
+    { prompt: "TCF Task 1 (60 to 120 words): Write to a friend to recommend a restaurant you discovered. Say where it is, what you ate, and why they should go.", outline: "60 to 120 words. Informal (tu). Place, dishes, price or atmosphere, a recommendation. Passé composé for what you ate. Adjectives agree." },
+    { prompt: "TCF Task 1 (60 to 120 words): Write to your language school to ask to move to an evening class. Explain why and ask what is possible.", outline: "60 to 120 words. Formal (Madame, Monsieur, Cordialement). Reason, request, at least two questions, polite conditional (pourriez-vous, je souhaiterais)." },
+    { prompt: "TCF Task 2 (120 to 150 words): Write a blog post about the best day of your last holiday.", outline: "120 to 150 words. Title. When and where. Events in order (passé composé) with background (imparfait). Feelings. A recommendation or lesson at the end." },
+    { prompt: "TCF Task 2 (120 to 150 words): For your company newsletter, write about a person (teacher, manager, colleague) who influenced you.", outline: "120 to 150 words. Who the person is, a concrete memory, what you learned, why it still matters. Past tenses correct. Connectors." },
+    { prompt: "TCF Task 2 (120 to 150 words): On a forum about moving house, tell your experience of moving to a new home or city.", outline: "120 to 150 words. When and why you moved, two or three difficulties or surprises, how you adapted, advice for readers." },
+    { prompt: "TCF Task 2 (120 to 150 words): Describe a festival or cultural event you attended, for a travel website.", outline: "120 to 150 words. What, where, when; description with imparfait; what you did with passé composé; your opinion and a recommendation." },
+    { prompt: "TCF Task 3 (120 to 180 words). Document 1: « Rendre les transports en commun gratuits réduirait les embouteillages et aiderait les familles modestes. » Document 2: « La gratuité coûte cher aux villes et n'attire pas les automobilistes : il vaut mieux améliorer le service. » Sum up both views, then give yours.", outline: "Part 1 (about 40 to 60 words): both views in own words, named (selon le premier…, le second…). Part 2 (about 80 to 120 words): position, two reasons, example, nuance. No copied sentences." },
+    { prompt: "TCF Task 3 (120 to 180 words). Document 1: « Les devoirs à la maison aident les enfants à retenir ce qu'ils ont appris. » Document 2: « Les devoirs creusent les inégalités, car tous les parents ne peuvent pas aider. » Sum up both views, then give yours.", outline: "Part 1 sums up both views in own words. Part 2 gives a clear position with two reasons, an example and a nuance. 120 to 180 words. At least four connectors." },
+    { prompt: "TCF Task 3 (120 to 180 words). Document 1: « Acheter en ligne fait gagner du temps et de l'argent. » Document 2: « Les achats en ligne font disparaître les petits commerces de quartier. » Sum up both views, then give yours.", outline: "Part 1 sums up both views in own words. Part 2: position, two reasons, example, nuance (cela dit / pourtant). 120 to 180 words." },
+    { prompt: "TCF Task 3 (120 to 180 words). Document 1: « La semaine de quatre jours rend les salariés plus heureux et plus efficaces. » Document 2: « Travailler quatre jours, c'est des journées plus longues et plus de stress. » Sum up both views, then give yours.", outline: "Part 1 sums up both views in own words. Part 2: position, two reasons, example, nuance. 120 to 180 words. Correct agreement and verb forms." },
+    { prompt: "TEF Section A (at least 80 words): Continue this story. « Mardi soir, un jeune cuisinier de Mahébourg a remporté un concours national avec une recette de sa grand-mère. »", outline: "At least 80 words. Keeps names, place and past tense. Events in order. A quote from the winner or a witness. A result (prize, plans). Passé composé and imparfait used correctly." },
+    { prompt: "TEF Section A (at least 80 words): Continue this story. « Hier, une coupure d'électricité a plongé tout le quartier de Rose-Hill dans le noir pendant six heures. »", outline: "At least 80 words. What residents did, a quote, the cause or the company's explanation, the result. Past tenses correct." },
+    { prompt: "TEF Section A (at least 80 words): Continue this story. « Ce week-end, un adolescent a rapporté au commissariat un portefeuille contenant 20 000 roupies. »", outline: "At least 80 words. How he found it, a quote, how the owner was found, the owner's reaction, a result. Past tenses correct." },
+    { prompt: "TEF Section A (at least 80 words): Continue this story. « Lundi matin, un bus scolaire est tombé en panne au milieu d'un pont, bloquant la circulation pendant deux heures. »", outline: "At least 80 words. What happened next in order, a quote from a driver or parent, how it was solved, a consequence. Past tenses correct." },
+    { prompt: "TEF Section B (at least 200 words): « Le télétravail devrait devenir un droit pour tous les salariés. » Give and defend your point of view.", outline: "At least 200 words. Introduction with position. Three argument paragraphs with examples. A paragraph answering the other side (certes… mais…). Conclusion. Formal register. At least four connectors." },
+    { prompt: "TEF Section B (at least 200 words): « Les écrans devraient être interdits aux enfants de moins de six ans. » Give and defend your point of view.", outline: "At least 200 words. Clear position, three arguments with examples, answer to the other side, conclusion. Connectors and agreement correct." },
+    { prompt: "TEF Section B (at least 200 words): « Avec les traducteurs automatiques, apprendre une langue étrangère ne sert plus à rien. » Give and defend your point of view.", outline: "At least 200 words. Clear position, three arguments with examples (work, culture, travel), answer to the other side, conclusion." },
+    { prompt: "TEF Section B (at least 200 words): « Le tourisme fait plus de mal que de bien aux petites îles. » Give and defend your point of view.", outline: "At least 200 words. Position, three arguments with examples (economy, environment, culture), a concession answered, conclusion. Formal register." },
+  ],
+  cards: [
+    ["TCF Task 1", "Message, 60 to 120 words"],
+    ["TCF Task 2", "Experience, 120 to 150 words"],
+    ["TCF Task 3", "Two texts + your view, 120 to 180 words"],
+    ["TEF Section A", "Continue a news story, 80+ words, 25 min"],
+    ["TEF Section B", "Defend your view, 200+ words, 35 min"],
+    ["About 10/20 =", "NCLC 7"],
+    ["About 14/20 =", "NCLC 9"],
+    ["Wrote it on paper?", "Scan it and choose the question"],
+  ],
+};
+
+/** Added to every task's marking notes, so first marking and the tutor use one scale. */
+const MARKING =
+  " Mark out of 20, as TCF does for writing: task done, organisation, vocabulary, grammar, 0 to 5 each. About 10/20 is NCLC 7 and about 14/20 is NCLC 9. Quote each error with its corrected form.";
+
+const withMarking = (l: HsLesson): HsLesson => ({
+  ...l,
+  written: { ...l.written, outline: l.written.outline + MARKING },
+  practice: l.practice?.map((q) => ({ ...q, outline: q.outline + MARKING })),
+});
+
+export const tcfTefLessons: HsLesson[] = [...weeks, bank].map(withMarking);
+
 /**
  * The tutor's class plan for each week: shown only to the tutor on the course content
  * page. Every class follows the same six blocks; only the content changes.
  */
-export const TCF_TEF_GUIDE: { title: string; body: string }[] = [
+export type GuideEntry = {
+  title: string;
+  body: string;
+  /** The homework the tutor can set in one click after this class: the week's lesson (notes, quiz, writing task) and these tasks. */
+  homework?: { lesson: string; tasks: string[] };
+};
+
+export const TCF_TEF_GUIDE: GuideEntry[] = [
   {
     title: "How every 2-hour class runs",
     body:
@@ -414,25 +510,35 @@ export const TCF_TEF_GUIDE: { title: string; body: string }[] = [
     title: "Week 1 class plan",
     body:
       "**Prepare:** 10 listening + 10 reading questions at mixed levels from an official sample test; printed speaking cards.\n\n| Time | Activity |\n|---|---|\n| 0:00 to 0:10 | Each learner says in French their name, job, why Canada and exam date. Note level by ear. |\n| 0:10 to 0:40 | Level check: 10 listening + 10 reading, timed. Score together; 7+ in each is a good sign for NCLC 7. |\n| 0:40 to 1:15 | Tour of both exams with the tables in the lesson. Learners write a 60-word message in 10 minutes (writing sample). |\n| 1:15 to 1:20 | Break |\n| 1:20 to 1:50 | TCF track: 2-minute interviews on job, family, town, hobbies, plans. TEF track: 6 questions each about an advert. |\n| 1:50 to 2:00 | Each learner writes target levels and exam date. Set homework. |\n\n**After class:** mark each writing sample, note each learner's 3 biggest errors, confirm which exam each will sit.",
+    homework: { lesson: "tcf-tef-w1", tasks: ["Record 1-minute answers on the five themes about yourself and send them to your tutor in Messages", "Listen to French news audio for 20 minutes a day"] },
   },
   {
     title: "Week 2 class plan",
     body:
       "| Time | Activity |\n|---|---|\n| 0:00 to 0:10 | Warm-up: Week 1 quiz and question words. |\n| 0:10 to 0:40 | Listening: 10 questions, teach the 5-step method, then 5 more using it. |\n| 0:40 to 1:15 | TCF track: Task 1 message. TEF track: Section A news story. Model, shared plan, 15 minutes timed writing. |\n| 1:15 to 1:20 | Break |\n| 1:20 to 1:50 | Reading: 10 questions in 15 minutes, then a speaking round (interview or advert questions). |\n| 1:50 to 2:00 | Errors of the day; homework: two timed short writing tasks submitted as answers. |\n\n**Teach on the board:** passé composé versus imparfait, and être verbs with agreement.",
+    homework: { lesson: "tcf-tef-w2", tasks: ["20 listening and 20 reading questions, timed, from the practice tests your tutor shares in Materials", "15 minutes of French news a day, with a 3-line summary"] },
   },
   {
     title: "Week 3 class plan",
     body:
       "| Time | Activity |\n|---|---|\n| 0:00 to 0:10 | Warm-up: 10 connectors; learners say what each does. |\n| 0:10 to 0:40 | Reading: 10 opinion-text questions (who thinks what, and why). |\n| 0:40 to 1:15 | TCF track: Task 2 model, then Task 3 plan together. TEF track: Section B model and plan together. |\n| 1:15 to 1:20 | Break (TEF track: skip it and start writing at 1:15) |\n| 1:20 to 1:50 | Timed writing: TCF Task 3 in 25 min, or TEF Section B in 35 min. |\n| 1:50 to 2:00 | Swap texts and check with the 6-point self-check. Homework: a full timed writing paper. |\n\n**Watch for:** copying from the documents (TCF Task 3), and TEF texts that stop short of 200 words.",
+    homework: { lesson: "tcf-tef-w3", tasks: ["One full writing paper in 60 minutes (TCF 3 tasks or TEF 2 sections), typed or scanned", "Rewrite your weakest text using your tutor's feedback"] },
   },
   {
     title: "Week 4 class plan",
     body:
       "**Prepare:** examiner cards: situation, 5 answers to give, 3 objections to raise. Rotate topics: work, housing, transport, health, environment, technology, education, travel, shopping, family, volunteering, moving abroad.\n\n| Time | Activity |\n|---|---|\n| 0:00 to 0:10 | Warm-up: phrases that buy time. |\n| 0:10 to 0:40 | Listening: 10 questions on longer recordings (interviews, radio). |\n| 0:40 to 1:15 | Role play. TCF Task 2 (2 min prep, then questions) or TEF Section A (advert, about 10 questions). Play the examiner once in front of the class, then pairs. |\n| 1:15 to 1:20 | Break |\n| 1:20 to 1:50 | Opinion. TCF Task 3 (4 min 30) or TEF Section B (convince, partner objects). Swap roles. |\n| 1:50 to 2:00 | Errors of the day; homework: record a full speaking test and send it. |\n\n**Learner freezes?** Give the first words of the plan on a card; build up from 1 minute to 2 to 3.",
+    homework: { lesson: "tcf-tef-w4", tasks: ["Record a full speaking test at home and send it to your tutor in Messages", "Sit the listening and reading mock your tutor shares in Materials, timed, in one sitting, before the next class"] },
+  },
+  {
+    title: "Speaking cards to print",
+    body:
+      "Print one card per pair. The learner playing the examiner reads the situation, gives the answers and raises the objections.\n\n**Role plays (TCF Task 2, TEF Section A): the learner asks, the examiner answers**\n\n| Situation | Examiner's answers |\n|---|---|\n| Joining a gym | 2 000 roupies a month; open 6:00 to 22:00; free first session; 6-month contract; classes: yoga, boxing, cycling |\n| Renting a flat seen in an advert | 2 bedrooms, furnished; 18 000 roupies a month plus electricity; free from 1 March; 2 months' deposit; no pets |\n| Evening French classes | Tuesday and Thursday 18:30 to 20:00; 10 weeks; 12 learners maximum; book included; level test first |\n| Renting a car for a weekend | 3 500 roupies a day; insurance included; licence held 2 years; deliver to the airport for 500 roupies |\n| Volunteering at an animal shelter | Saturday mornings; from age 18; short training; walk dogs, clean, help at adoption days |\n| Cooking class from an advert | World cuisine, one country a week; 1 500 roupies for 4 sessions; ingredients included; Grand-Baie |\n\n**Opinion and persuasion (TCF Task 3, TEF Section B): the examiner raises these objections**\n\n| Topic | Objections to raise |\n|---|---|\n| Remote working for everyone | Isolation; harder to manage teams; not every job can |\n| Free public transport | Who pays?; buses already full; drivers won't switch |\n| Banning cars from city centres | Elderly people; deliveries; shops lose customers |\n| Coding at primary school | Children need basics first; not enough teachers; screen time |\n| Living in the city or the countryside | Jobs are in the city; fewer services in the country; cost of housing |\n| Convince a friend to join a cooking class | Too expensive; no time; I can't cook |\n| Convince a friend to start volunteering | Too tired after work; it changes nothing; I don't know anyone |\n| Convince a friend to go on a hiking weekend | Too tiring; bad weather; I'd rather rest |",
   },
   {
     title: "Week 5 class plan",
     body:
       "**Before class:** learners sit the listening and reading mock at home, timed, in one sitting.\n\n| Time | Activity |\n|---|---|\n| 0:00 to 1:00 | Full writing paper under exam conditions. |\n| 1:00 to 1:05 | Break |\n| 1:05 to 1:45 | Examine each learner individually (TCF 12 min, TEF 15 min) while others self-mark writing and practise in pairs. More than 3 learners: examine half now, the rest in a short extra slot or by recording. |\n| 1:45 to 2:00 | Predicted level per skill; go through the exam-day plan in the lesson. |\n\n**Within 48 hours:** return every script with a mark out of 20 and 3 errors to fix, plus a note on the speaking test. Quick marking guide (out of 20, not the official grid): task done, organisation, vocabulary, grammar, 0 to 5 each; 10 is about NCLC 7, 14 about NCLC 9. Below target in a skill: recommend moving the exam date or extra sessions on that skill.",
+    homework: { lesson: "tcf-tef-w5", tasks: ["Follow the last-three-days plan in the Week 5 lesson", "Fix the 3 errors your tutor marked on your mock"] },
   },
 ];

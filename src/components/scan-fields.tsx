@@ -30,7 +30,7 @@ function KindPicker({ kind, setKind }: { kind: ScanKind; setKind: (k: ScanKind) 
   );
 }
 
-function TopicQuestion({ terms, topics, questions, kind, defaultTopic, required }: { terms: Terms; topics: Opt[]; questions: Q[]; kind: ScanKind; defaultTopic?: number; required?: boolean }) {
+function TopicQuestion({ terms, topics, questions, kind, defaultTopic, defaultQuestion, required }: { terms: Terms; topics: Opt[]; questions: Q[]; kind: ScanKind; defaultTopic?: number; defaultQuestion?: number; required?: boolean }) {
   const [topic, setTopic] = useState(defaultTopic ? String(defaultTopic) : "");
   const qs = questions.filter((q) => String(q.topic_id) === topic);
   return (
@@ -45,7 +45,7 @@ function TopicQuestion({ terms, topics, questions, kind, defaultTopic, required 
       {kind === "work" && (
         <label className={label}>
           Practice question it answers (optional)
-          <select name="question_id" defaultValue="" key={topic} disabled={qs.length === 0} className={field}>
+          <select name="question_id" defaultValue={qs.some((q) => q.id === defaultQuestion) ? String(defaultQuestion) : ""} key={topic} disabled={qs.length === 0} className={field}>
             <option value="">{qs.length ? "None" : `No questions for this ${terms.topic}`}</option>
             {qs.map((q) => <option key={q.id} value={q.id}>{q.prompt.slice(0, 110)}{q.prompt.length > 110 ? "..." : ""}</option>)}
           </select>
@@ -55,10 +55,11 @@ function TopicQuestion({ terms, topics, questions, kind, defaultTopic, required 
   );
 }
 
-export function LearnerScanFields({ courseId, terms, topics, questions, defaultTopic }: { courseId: number; terms: Terms; topics: Opt[]; questions: Q[]; defaultTopic?: number }) {
+export function LearnerScanFields({ courseId, terms, topics, questions, defaultTopic, defaultQuestion }: { courseId: number; terms: Terms; topics: Opt[]; questions: Q[]; defaultTopic?: number; defaultQuestion?: number }) {
   const [kind, setKind] = useState<ScanKind>("work");
   const [share, setShare] = useState(true);
-  const [feedback, setFeedback] = useState(false);
+  // Coming from a practice question: the learner is handing in work, so ask for feedback by default.
+  const [feedback, setFeedback] = useState(Boolean(defaultQuestion));
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <input type="hidden" name="course_id" value={courseId} />
@@ -67,7 +68,7 @@ export function LearnerScanFields({ courseId, terms, topics, questions, defaultT
         Title
         <input name="title" maxLength={200} placeholder="e.g. Question 2 answer, or Notes on bail" className={field} />
       </label>
-      <TopicQuestion terms={terms} topics={topics} questions={questions} kind={kind} defaultTopic={defaultTopic} required={feedback} />
+      <TopicQuestion terms={terms} topics={topics} questions={questions} kind={kind} defaultTopic={defaultTopic} defaultQuestion={defaultQuestion} required={feedback} />
       <label className={`${label} sm:col-span-2`}>
         Note for your {terms.tutor} (optional)
         <textarea name="message" rows={2} maxLength={2000} placeholder="e.g. I wasn't sure about the second issue." className={field} />

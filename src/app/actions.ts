@@ -29,6 +29,7 @@ import { FAMILY_MESSAGES } from "@/content/family";
 import { joinHomeSchool, linkParentToCode, removePartner } from "@/lib/family";
 import { familyOwner } from "@/lib/household";
 import { adoptSyllabus, logActivity, parseSyllabusChoice } from "@/lib/homeschool";
+import { EXAM_GRADE, EXAM_PROGRAMMES, type SubjectId } from "@/content/homeschool/index";
 
 // Every action checks who is signed in and their role. Server actions are
 // reachable by direct POST, so page-level checks are not enough.
@@ -1462,6 +1463,67 @@ export async function createHomework(fd: FormData) {
   });
   after(() => deliverPending().catch((e) => console.error("Reminder delivery failed", e)));
   revalidatePath("/tutor/homework");
+}
+
+/**
+ * One click after class: set a ready-made exam course's homework for the week (the
+ * week's notes, quiz and writing task, plus its tasks), due on the date the tutor picks.
+ * Items already set for the same group are not set twice.
+ */
+export async function setSyllabusHomework(fd: FormData) {
+  const user = await requireUser("tutor");
+  const courseId = intField(fd, "course_id");
+  assertAccess(user, { courseId });
+  const d = getDb();
+  const course = d.prepare("SELECT grade, subject FROM courses WHERE id = ?").get(courseId) as { grade: number | null; subject: string | null } | undefined;
+  if (!course || course.grade !== EXAM_GRADE || !course.subject) throw new Error("This course does not follow an exam course");
+  const lessonId = String(fd.get("lesson") ?? "");
+  const entry = EXAM_PROGRAMMES[course.subject as SubjectId]?.guide.find((g) => g.homework?.lesson === lessonId);
+  if (!entry?.homework) throw new Error("Choose a week");
+  const classroomId = Number(fd.get("classroom_id") || 0) || null;
+  if (classroomId) {
+    const r = d.prepare("SELECT course_id FROM classrooms WHERE id = ?").get(classroomId) as { course_id: number } | undefined;
+    if (r?.course_id !== courseId) throw new Error("Classroom is not in this course");
+  }
+  const dueOn = isoDateField(fd, "due_on");
+  const topic = d
+    .prepare("SELECT id, title FROM topics WHERE course_id = ? AND slug = ? AND status = 'published'")
+    .get(courseId, `hs-${courseId}-${lessonId}`) as { id: number; title: string } | undefined;
+  const items: { kind: HomeworkKind; refId: number | null; title: string }[] = [];
+  if (topic) {
+    items.push({ kind: "topic", refId: topic.id, title: `Read: ${topic.title}` });
+    const quiz = d.prepare("SELECT id, title FROM quizzes WHERE topic_id = ? AND status = 'published' ORDER BY id LIMIT 1").get(topic.id) as { id: number; title: string } | undefined;
+    if (quiz) items.push({ kind: "quiz", refId: quiz.id, title: quiz.title });
+    const q = d.prepare("SELECT id, prompt FROM questions WHERE topic_id = ? AND status = 'approved' ORDER BY id LIMIT 1").get(topic.id) as { id: number; prompt: string } | undefined;
+    if (q) items.push({ kind: "question", refId: q.id, title: `Writing task: ${q.prompt.slice(0, 120)}` });
+  }
+  for (const t of entry.homework.tasks) items.push({ kind: "task", refId: null, title: t.slice(0, 200) });
+  const exists = d.prepare(
+    "SELECT 1 FROM assignments WHERE course_id = ? AND classroom_id IS ? AND kind = ? AND ref_id IS ? AND title = ? AND due_on >= date('now')",
+  );
+  const ins = d.prepare("INSERT INTO assignments (course_id, classroom_id, kind, ref_id, title, instructions, due_on, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+  let added = 0;
+  d.exec("BEGIN");
+  try {
+    for (const it of items) {
+      if (exists.get(courseId, classroomId, it.kind, it.refId, it.title)) continue;
+      ins.run(courseId, classroomId, it.kind, it.refId, it.title, "", dueOn, user.id);
+      added++;
+    }
+    d.exec("COMMIT");
+  } catch (e) {
+    d.exec("ROLLBACK");
+    throw e;
+  }
+  if (added) {
+    const title = topic ? topic.title : entry.title;
+    notify(learnersOf(courseId, classroomId), {
+      kind: "homework", ...LEARNING_MESSAGES.homeworkSet(title, dueOn), url: "/student/homework", key: `homework-week:${courseId}:${classroomId ?? 0}:${lessonId}:${dueOn}`,
+    });
+    after(() => deliverPending().catch((e) => console.error("Reminder delivery failed", e)));
+  }
+  revalidatePath("/tutor/homework");
+  revalidatePath("/tutor/topics");
 }
 
 export async function deleteHomework(fd: FormData) {

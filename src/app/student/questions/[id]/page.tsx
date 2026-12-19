@@ -6,6 +6,9 @@ import { getQuestion, getTopic } from "@/lib/data";
 import { requireUser } from "@/lib/auth";
 import { canAccess } from "@/lib/scope";
 import { courseType } from "@/content/course-types";
+import { AnswerBox } from "@/components/answer-box";
+import { ANSWER_BOX_TEXT } from "@/content/learning";
+import Link from "next/link";
 
 export default async function QuestionPage({ params }: PageProps<"/student/questions/[id]">) {
   const { id } = await params;
@@ -29,17 +32,14 @@ export default async function QuestionPage({ params }: PageProps<"/student/quest
       </Card>
       <form action={submitAnswer} className="space-y-3">
         <input type="hidden" name="question_id" value={q.id} />
-        <textarea
-          name="answer"
-          required
-          rows={16}
-          className="w-full rounded-xl border border-slate-300 bg-white p-4 text-sm leading-relaxed"
-          placeholder="Write your answer here."
-        />
+        <AnswerBox />
         <div className="flex items-center gap-3">
           <SubmitButton pending="Submitting...">Submit to your {ct.terms.tutor}</SubmitButton>
           <span className="text-xs text-slate-500">Your {ct.terms.tutor} reviews every answer before you get feedback.</span>
         </div>
+        <Link href={`/student/scans/new?course=${t?.topic.course_id ?? ""}&topic=${q.topic_id}&question=${q.id}`} className="inline-block text-sm font-medium text-brand-700 underline">
+          {ANSWER_BOX_TEXT.paper}
+        </Link>
       </form>
     </div>
   );

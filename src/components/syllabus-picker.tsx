@@ -28,11 +28,14 @@ export function SyllabusSelect({ name = "syllabus", allowNone = false, className
 }
 
 /** On a tutor's course content page: start from, or top up, a ready-made syllabus. */
-export function SyllabusCard({ courseId, grade, subject, action }: {
+export function SyllabusCard({ courseId, grade, subject, action, setHomework, classrooms = [] }: {
   courseId: number;
   grade?: number | null;
   subject?: string | null;
   action: (fd: FormData) => Promise<void>;
+  /** For exam courses: sets a week's homework in one click. */
+  setHomework?: (fd: FormData) => Promise<void>;
+  classrooms?: { id: number; name: string }[];
 }) {
   const following = grade != null && subject ? lessonsFor(grade, subject as SubjectId).length : 0;
   const guide = grade === EXAM_GRADE && subject ? (EXAM_PROGRAMMES[subject as SubjectId]?.guide ?? []) : [];
@@ -56,6 +59,29 @@ export function SyllabusCard({ courseId, grade, subject, action }: {
                 {guide.map((g) => (
                   <details key={g.title} className="rounded-lg border border-ink-100 bg-white px-4 py-2 text-sm">
                     <summary className="cursor-pointer font-medium">{g.title}</summary>
+                    {g.homework && setHomework && (
+                      <form action={setHomework} className="mt-3 rounded-lg bg-brand-50/60 p-3">
+                        <input type="hidden" name="course_id" value={courseId} />
+                        <input type="hidden" name="lesson" value={g.homework.lesson} />
+                        <p className="font-medium">{SYLLABUS_TEXT.homeworkTitle}</p>
+                        <p className="mt-0.5 text-xs text-ink-600">{SYLLABUS_TEXT.homeworkWhat}</p>
+                        <ul className="mt-1 list-disc pl-5 text-xs text-ink-600">{g.homework.tasks.map((t) => <li key={t}>{t}</li>)}</ul>
+                        <div className="mt-2 flex flex-wrap items-end gap-3">
+                          <label className="text-xs font-medium">{SYLLABUS_TEXT.homeworkDue}
+                            <input name="due_on" type="date" required className="mt-1 block rounded-lg border border-ink-200 bg-white p-1.5 text-sm font-normal" />
+                          </label>
+                          {classrooms.length > 0 && (
+                            <label className="text-xs font-medium">{SYLLABUS_TEXT.homeworkFor}
+                              <select name="classroom_id" defaultValue="" className="mt-1 block rounded-lg border border-ink-200 bg-white p-1.5 text-sm font-normal">
+                                <option value="">{SYLLABUS_TEXT.homeworkEveryone}</option>
+                                {classrooms.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                              </select>
+                            </label>
+                          )}
+                          <SubmitButton pending="Setting...">{SYLLABUS_TEXT.homeworkButton}</SubmitButton>
+                        </div>
+                      </form>
+                    )}
                     <div className="mt-2 overflow-x-auto [&_table]:w-full [&_td]:border-t [&_td]:border-ink-100 [&_td]:p-1.5 [&_td]:align-top [&_th]:p-1.5 [&_th]:text-left">
                       <Markdown>{g.body}</Markdown>
                     </div>
