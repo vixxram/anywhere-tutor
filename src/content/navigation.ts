@@ -137,8 +137,9 @@ export const ROLE_LABEL: Record<string, string> = { student: "Student", tutor: "
 
 /** Public header links on the landing page (anchors on the page). */
 export const PUBLIC_NAV: NavItem[] = [
+  { href: "/parents", label: "Parents", icon: "home" },
+  { href: "/tutors", label: "Tutors", icon: "briefcase" },
+  { href: "/students", label: "Students", icon: "pencil" },
+  { href: "/tuition-centres", label: "Tuition centres", icon: "school" },
   { href: "/#features", label: "Features", icon: "layers" },
-  { href: "/#how", label: "How it works", icon: "target" },
-  { href: "/#tutors", label: "For tutors", icon: "briefcase" },
-  { href: "/#faq", label: "Questions", icon: "chat" },
 ];

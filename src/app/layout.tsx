@@ -10,6 +10,7 @@ import { KidTabBar, SideNav, MobileNav } from "@/components/app-nav";
 import { navFor, PUBLIC_NAV, ROLE_LABEL } from "@/content/navigation";
 import { ServiceWorker } from "@/components/install-app";
 import { TUTOR_PAGES } from "@/content/tutor-pages";
+import { AUDIENCE_PAGES } from "@/content/audiences";
 import { isHomeSchooled, isKidMode, unreadCount } from "@/lib/data";
 import "./globals.css";
 
@@ -127,35 +128,58 @@ function PublicShell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-30 border-b border-ink-100 bg-white/90 backdrop-blur print:hidden">
         <nav className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-6 text-sm">
           <Link href="/"><Wordmark name={BRAND.name} /></Link>
-          <span className="hidden items-center gap-6 md:flex">
+          <span className="hidden items-center gap-5 md:flex">
             {PUBLIC_NAV.map((l) => (
               <Link key={l.href} href={l.href} className="font-medium text-ink-600 hover:text-ink-900">{l.label}</Link>
             ))}
           </span>
           <span className="ml-auto flex items-center gap-2">
             <Link href="/login" className="rounded-lg px-3 py-2 font-semibold text-ink-700 hover:bg-ink-50">Sign in</Link>
-            <Link href="/signup" className="rounded-lg bg-brand-700 px-4 py-2 font-semibold text-white hover:bg-brand-800">Get started</Link>
+            <Link href="/signup" className="hidden rounded-lg bg-brand-700 px-4 py-2 font-semibold text-white hover:bg-brand-800 sm:inline-block">Get started</Link>
+            {/* Phones: the same links in a drop-down. */}
+            <details className="group relative md:hidden">
+              <summary className="flex cursor-pointer list-none items-center rounded-lg p-2 text-ink-700 hover:bg-ink-50" aria-label="Menu">
+                <Icon name="menu" className="h-5 w-5" />
+              </summary>
+              <div className="absolute right-0 top-12 w-60 rounded-xl border border-ink-100 bg-white p-2 shadow-xl">
+                {PUBLIC_NAV.map((l) => (
+                  <Link key={l.href} href={l.href} className="flex items-center gap-3 rounded-lg px-3 py-2.5 font-medium text-ink-700 hover:bg-ink-50">
+                    <Icon name={l.icon} className="h-4 w-4 text-ink-400" />{l.label}
+                  </Link>
+                ))}
+                <Link href="/signup" className="mt-1 block rounded-lg bg-brand-700 px-3 py-2.5 text-center font-semibold text-white hover:bg-brand-800">Get started</Link>
+              </div>
+            </details>
           </span>
         </nav>
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">{children}</main>
       <footer className="bg-ink-950 text-ink-300 print:hidden">
-        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-6">
           <div className="lg:col-span-2">
             <Link href="/"><Wordmark name={BRAND.name} dark /></Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed">{BRAND.description}</p>
             <p className="mt-3 text-sm italic text-ink-400">{BRAND.meaning}</p>
           </div>
           <div className="text-sm">
+            <p className="font-semibold text-white">Who it&apos;s for</p>
+            <ul className="mt-4 space-y-2.5">
+              {AUDIENCE_PAGES.map((p) => (
+                <li key={p.id}><Link href={`/${p.slug}`} className="hover:text-white">{p.card.title}</Link></li>
+              ))}
+            </ul>
+          </div>
+          <div className="text-sm">
             <p className="font-semibold text-white">Platform</p>
             <ul className="mt-4 space-y-2.5">
               <li><Link href="/signup" className="hover:text-white">Join a course</Link></li>
+              <li><Link href="/signup?as=home" className="hover:text-white">Start a home school</Link></li>
               <li><Link href="/login" className="hover:text-white">Sign in</Link></li>
               <li><Link href="/forgot-password" className="hover:text-white">Forgot password</Link></li>
             </ul>
           </div>
           <div className="text-sm">
-            <p className="font-semibold text-white">For tutors</p>
+            <p className="font-semibold text-white">For your subject</p>
             <ul className="mt-4 space-y-2.5">
               {TUTOR_PAGES.map((p) => (
                 <li key={p.slug}><Link href={`/for/${p.slug}`} className="hover:text-white">{p.card.title}</Link></li>
