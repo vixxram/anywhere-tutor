@@ -83,3 +83,21 @@ export function Wordmark({ name, className = "", dark = false }: { name: string;
     </span>
   );
 }
+
+/** A thin line in the four colours of the Mauritian flag, side by side. */
+export function FlagLine({ colours, className = "h-1" }: { colours: readonly string[]; className?: string }) {
+  return (
+    <div className={`flex w-full ${className}`} aria-hidden="true">
+      {colours.map((c) => <span key={c} className="flex-1" style={{ backgroundColor: c }} />)}
+    </div>
+  );
+}
+
+/** A small Mauritian flag: four horizontal bands. */
+export function MiniFlag({ colours, label }: { colours: readonly string[]; label: string }) {
+  return (
+    <span role="img" aria-label={label} className="inline-flex h-4 w-6 flex-col overflow-hidden rounded-[3px] ring-1 ring-white/20">
+      {colours.map((c) => <span key={c} className="flex-1" style={{ backgroundColor: c }} />)}
+    </span>
+  );
+}

@@ -14,6 +14,13 @@ export const BRAND = {
     "NuLekol, our school online: tutors run their courses, students learn from notes, practice and mock exams with tutor-checked feedback, and parents follow every step or teach at home, Grades 6 to 13.",
 } as const;
 
+/** The Mauritian flag (red, blue, yellow, green, top to bottom), for the flag line on the public site. */
+export const MAURITIUS_FLAG = {
+  colours: ["#EA2839", "#1A206D", "#FFD500", "#00A551"],
+  line: "Proudly made in Mauritius",
+  label: "Flag of Mauritius",
+} as const;
+
 /** Short reassurance points under the hero. */
 export const HIGHLIGHTS = ["Feedback checked by your tutor", "Works on any phone", "Made in Mauritius"] as const;
 

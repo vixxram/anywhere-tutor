@@ -4,8 +4,8 @@ import { Geist } from "next/font/google";
 import { currentUser, supervisingParent } from "@/lib/auth";
 import { LearningTogetherBar } from "@/components/ask";
 import { logout } from "./auth-actions";
-import { BRAND } from "@/content/brand";
-import { Icon, Wordmark } from "@/components/icons";
+import { BRAND, MAURITIUS_FLAG } from "@/content/brand";
+import { FlagLine, Icon, MiniFlag, Wordmark } from "@/components/icons";
 import { KidTabBar, SideNav, MobileNav } from "@/components/app-nav";
 import { navFor, PUBLIC_NAV, ROLE_LABEL } from "@/content/navigation";
 import { ServiceWorker } from "@/components/install-app";
@@ -126,6 +126,7 @@ function PublicShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col overflow-x-clip">
       <header className="sticky top-0 z-30 border-b border-ink-100 bg-white/90 backdrop-blur print:hidden">
+        <FlagLine colours={MAURITIUS_FLAG.colours} />
         <nav className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-6 text-sm">
           <Link href="/"><Wordmark name={BRAND.name} /></Link>
           <span className="hidden items-center gap-5 md:flex">
@@ -195,7 +196,13 @@ function PublicShell({ children }: { children: React.ReactNode }) {
             </ul>
           </div>
         </div>
-        <div className="border-t border-white/10 py-5 text-center text-xs text-ink-400">© {new Date().getFullYear()} {BRAND.name} · {BRAND.domain}</div>
+        <div className="border-t border-white/10">
+          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-6 py-5 text-xs text-ink-400 sm:flex-row">
+            <span>© {new Date().getFullYear()} {BRAND.name} · {BRAND.domain}</span>
+            <span className="flex items-center gap-2 font-medium text-ink-300"><MiniFlag colours={MAURITIUS_FLAG.colours} label={MAURITIUS_FLAG.label} />{MAURITIUS_FLAG.line}</span>
+          </div>
+        </div>
+        <FlagLine colours={MAURITIUS_FLAG.colours} className="h-1.5" />
       </footer>
     </div>
   );
