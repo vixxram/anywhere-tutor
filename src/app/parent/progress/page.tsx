@@ -5,7 +5,9 @@ import { childProgress } from "@/lib/data";
 import { requireUser } from "@/lib/auth";
 import { courseIdsFor, managedChildren } from "@/lib/scope";
 import { connection } from "next/server";
-import { ACTIVITY_LABEL, PROGRESS_TEXT, SUBJECTS } from "@/content/homeschool";
+import { ACTIVITY_LABEL, PROGRESS_TEXT, SUBJECTS, TIME_TEXT } from "@/content/homeschool";
+import { formatMinutes } from "@/content/homeschool/timing";
+import { mustLearnWithParent } from "@/lib/homeschool";
 import type { SubjectId } from "@/content/homeschool/types";
 import { formatWhen } from "@/lib/time";
 
@@ -38,6 +40,7 @@ export default async function ParentProgress({ searchParams }: PageProps<"/paren
   }
   const asked = Number((await searchParams).child);
   const child = children.find((c) => c.id === asked) ?? children[0];
+  const withParent = mustLearnWithParent(child.birth_date);
   const p = await childProgress(child.id, courseIdsFor({ id: child.id, role: "student" }));
   const allLessons = p.subjects.flatMap((s) => s.lessons);
   const done = allLessons.filter((l) => l.done).length;
@@ -116,14 +119,15 @@ export default async function ParentProgress({ searchParams }: PageProps<"/paren
                 <span className="text-sm text-ink-500">{sDone} of {s.lessons.length} finished · {minutes(s.lessons.reduce((n, l) => n + l.seconds, 0))}</span>
               </div>
               <div className="overflow-x-auto border-t border-ink-100">
-                <table className="w-full min-w-[560px] text-left text-sm">
+                <table className="w-full min-w-[680px] text-left text-sm">
                   <thead className="bg-ink-50 text-xs uppercase tracking-wide text-ink-400">
-                    <tr><th className="px-5 py-2 font-semibold">Lesson</th><th className="px-3 py-2 font-semibold">Time</th><th className="px-3 py-2 font-semibold">Quiz</th><th className="px-3 py-2 font-semibold">Written</th><th className="px-3 py-2 font-semibold">Last opened</th></tr>
+                    <tr><th className="px-5 py-2 font-semibold">Lesson</th><th className="px-3 py-2 font-semibold">{TIME_TEXT.column}</th><th className="px-3 py-2 font-semibold">Time</th><th className="px-3 py-2 font-semibold">Quiz</th><th className="px-3 py-2 font-semibold">Written</th><th className="px-3 py-2 font-semibold">Last opened</th></tr>
                   </thead>
                   <tbody className="divide-y divide-ink-100">
                     {s.lessons.map((l) => (
                       <tr key={l.topic_id}>
                         <td className="px-5 py-2"><span className={l.done ? "font-medium" : ""}>{l.done ? "✓ " : ""}{l.title}</span></td>
+                        <td className="px-3 py-2 text-ink-500">{TIME_TEXT.columnValue(formatMinutes(l.time.child), formatMinutes(withParent ? l.time.child : l.time.parent))}</td>
                         <td className="px-3 py-2 text-ink-600">{minutes(l.seconds)}</td>
                         <td className="px-3 py-2 text-ink-600">{l.quiz_best != null ? `${l.quiz_best}/${l.quiz_total} (${l.quiz_tries} ${l.quiz_tries === 1 ? "try" : "tries"})` : "–"}</td>
                         <td className="px-3 py-2 text-ink-600">{l.answer_status === "released" ? (l.answer_mark != null ? `${l.answer_mark}/100` : "Checked") : l.answer_status ? <Link href="/parent/school/review" className="font-semibold text-sun-700 underline">To check</Link> : "–"}</td>
