@@ -236,7 +236,7 @@ export default async function Home() {
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{HOME.finalTitle}</h2>
         <p className="mx-auto mt-3 max-w-xl text-ink-300">{HOME.finalText}</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          {AUDIENCE_PAGES.map((p) => (
+          {AUDIENCE_PAGES.filter((p) => p.id !== "centres").map((p) => (
             <Link key={p.id} href={p.hero.primary.href} className={`inline-flex items-center gap-2 rounded-lg px-5 py-3 font-semibold ${ACCENT[p.accent].button}`}>
               <Icon name={p.icon} className="h-4 w-4" /> {p.hero.primary.label}
             </Link>
