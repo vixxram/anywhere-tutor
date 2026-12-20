@@ -359,13 +359,13 @@ export const TUTOR_PAGES: TutorPage[] = [
     meta: {
       title: "For professional exam lecturers",
       description:
-        "Run your ACCA, CIMA, CFA or other professional exam programme on NuLekol: exam-standard questions, timed mocks, a first marking you approve, progress for working candidates, and an owner view for colleges.",
+        "Run your ACCA, CIMA, CFA or other professional exam programme on NuLekol: exam-standard questions, timed mocks, a first marking you approve, progress for working candidates, and a centre view for colleges.",
     },
     hero: {
       eyebrow: "For lecturers of ACCA, CIMA, CFA and other professional exams",
       title: "Exam-standard preparation for candidates who study around a job",
       text: "Your candidates work full time and study in the evenings. NuLekol gives them every lecture link, note and mock in one place on their phone, and gives you marked scripts to approve instead of a weekend of marking.",
-      points: ["Exam-standard questions and timed mocks", "A first marking against the requirement", "An owner view across lecturers and classes"],
+      points: ["Exam-standard questions and timed mocks", "A first marking against the requirement", "A centre view across lecturers and classes"],
     },
     reality: {
       title: "Professional exams are unforgiving, and so is the calendar",
@@ -402,7 +402,7 @@ export const TUTOR_PAGES: TutorPage[] = [
         {
           icon: "layers",
           title: "Run a whole programme",
-          text: "For colleges and training centres: several courses, each with its own lecturer and join code, and an owner view of performance across lecturers and classrooms.",
+          text: "For colleges and training centres: several courses, each with its own lecturer and join code, and a centre view of performance across lecturers and classrooms.",
           points: ["A classroom for each intake or study mode", "Fee plans with monthly instalments and receipts", "Lecturers see only the courses they teach"],
         },
       ],
@@ -423,7 +423,7 @@ export const TUTOR_PAGES: TutorPage[] = [
         { before: "Mocks marked over the weekend", after: "A first marking on every script, ready for you to approve" },
         { before: "Question banks in shared drives", after: "Questions by topic and level, set as practice or timed mocks" },
         { before: "Candidates who quietly drop off", after: "A clear list of who has gone quiet, by classroom" },
-        { before: "Asking each lecturer for updates", after: "An owner view of tutors, classrooms and results" },
+        { before: "Asking each lecturer for updates", after: "A centre view of tutors, classrooms and results" },
         { before: "Fees tracked in a spreadsheet", after: "Instalment schedules, receipts and due-date reminders" },
       ],
     },
@@ -441,7 +441,7 @@ export const TUTOR_PAGES: TutorPage[] = [
     faq: [
       { q: "Which professional exams does it suit?", a: "Any written professional exam, such as ACCA, CIMA or CFA. You set the topics, questions and mock format to match the paper you teach." },
       { q: "How is a mock marked?", a: "A first marking credits valid points and correct workings, notes where the requirement was not answered, and comments on time management. You check, adjust and approve it." },
-      { q: "Can several lecturers work on one platform?", a: "Yes. Each course has its own lecturer, and an owner sees performance across lecturers, classrooms and candidates." },
+      { q: "Can several lecturers work on one platform?", a: "Yes. Each course has its own lecturer, and the centre manager sees performance across lecturers, classrooms and candidates." },
       { q: "Will it use standards from the wrong year?", a: "Drafts use only the standards, rules and figures in your own course material, so you stay in control of what is current." },
       { q: "Can candidates study on the move?", a: "Yes. NuLekol works in any modern browser and can be added to the phone's home screen like an app." },
     ],

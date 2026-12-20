@@ -33,7 +33,7 @@ export const FEATURES = [
   { icon: "check", title: "Feedback your tutor approves", text: "Every answer gets a first marking, then the tutor checks and corrects it. Nothing reaches a student unchecked." },
   { icon: "chat", title: "A study helper, any time", text: "Students ask questions between classes and get answers from their tutor's own course material." },
   { icon: "users", title: "Classrooms and groups", text: "Split a course into groups, each with its own schedule, live class link and join code." },
-  { icon: "chart", title: "Progress and dashboards", text: "Students see their marks by topic. Tutors and owners see activity, results and who has gone quiet." },
+  { icon: "chart", title: "Progress and dashboards", text: "Students see their marks by topic. Tutors and centre managers see activity, results and who has gone quiet." },
   { icon: "camera", title: "Scanner", text: "Scan handwritten notes or written work with a phone camera: clean pages, one PDF, shared with the tutor when you choose." },
   { icon: "cards", title: "Flashcards and streaks", text: "Flashcards that come back just before you forget, a daily streak, a weekly goal and a list of mistakes to retry." },
   { icon: "users", title: "Parents in the loop", text: "Parents follow homework, released marks, attendance and fees, read-only, and write to the tutor in one place." },
@@ -47,7 +47,7 @@ export const FAQ = [
   { q: "Can I download the course notes?", a: "Your tutor decides. Some materials are view-only online, others can be downloaded." },
   { q: "I am a parent. What can I do on NuLekol?", a: "Follow your child's tutoring with the family code they share with you, or start a home school and teach your children with a ready-made programme for Grades 6 to 13." },
   { q: "I am a tutor. How do I start?", a: "Ask the NuLekol team for a tutor invite code, sign up with it, and we set up your course with you." },
-  { q: "We run a tuition centre. Does it work for several tutors?", a: "Yes. An owner account runs several courses, each with its own tutor and join code, with one overview of tutors, classrooms and learners who have gone quiet." },
+  { q: "We run a tuition centre. Does it work for several tutors?", a: "Yes. A centre manager runs several courses, each with its own tutor and join code, with one overview of tutors, classrooms and learners who have gone quiet." },
 ] as const;
 
 /** Times for classes and reminders are entered and shown in this zone. */
