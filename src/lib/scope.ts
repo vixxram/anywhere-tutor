@@ -2,6 +2,7 @@ import "server-only";
 import { getDb } from "./db";
 import type { User } from "./auth";
 import { familyOwner } from "./household";
+import { isVisFrenchCoach, visFrenchOn } from "./vis-roster";
 
 // Who can see which course.
 // - Owner: every course.
@@ -190,4 +191,12 @@ export function parentTeachesSubmission(parentId: number, submissionId: number):
       )
       .get(submissionId, familyOwner(parentId)),
   );
+}
+
+// ---------- VIS French calls ----------
+
+/** Who may see the VIS French calls list: the owner, and the tutor accounts named in VIS_FRENCH_COACH_EMAIL. */
+export function canSeeVisFrench(user: Pick<User, "email" | "role">): boolean {
+  if (!visFrenchOn()) return false;
+  return user.role === "owner" || (user.role === "tutor" && isVisFrenchCoach(user.email));
 }

@@ -3,7 +3,7 @@
 // Bump the version whenever the text changes: users must accept the new version.
 
 export const LEGAL_VERSIONS = {
-  privacy: "2026-12-draft-10",
+  privacy: "2026-12-draft-11",
   terms: "2026-12-draft-4",
 } as const;
 
@@ -65,6 +65,8 @@ Private messages with your tutor can be read by you, your tutor, our staff, and 
 **Parents and guardians.** A parent can only follow you if you give them your family code, and you can remove them at any time under More › Family; you are told when a parent is linked. A linked parent sees your homework, the marks your tutor has released, your quiz scores, your class attendance, your study days, your topic levels and your fees, can read and write your private messages with your tutor, and gets a weekly summary of your week. They cannot see your answers, your feedback text, your private notes or the noticeboard, and cannot change anything in your account.
 
 **Home schooled children.** A parent who home schools creates their child's account and gives consent for the child's data on the child's behalf (Data Protection Act 2017, section 30, for children under 16). Children under 8 cannot sign in alone; they learn only with their parent signed in. The parent who runs the account sees everything the child does on the platform: lessons opened and time spent, quiz scores, written answers, and every question the child asks the Ask helper with its answer. The Ask helper answers only from the child's lessons, refuses anything unsuitable for children, and alerts the parent if a question suggests the child may be upset or unsafe. The parent checks each written answer before any feedback reaches the child. The parent can invite their spouse or partner with a one-time partner code; the partner then sees and does everything the parent can for the home schooled children, until the parent removes them.
+
+**VIS French calls.** If you have paid for the French calls run with **Vikesh Immigration Services** (VIS), the tutors of those calls and the owner of the platform can see your name, phone number, email address and the date you paid on NuLekol. VIS supplies this list live from its own client portal each time the page is opened. NuLekol does not keep it.
 
 Service providers who act for us: our payment provider (for online payments), our email provider, and Meta's WhatsApp Business service (only if you turn on WhatsApp reminders).
 

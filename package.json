@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "reset-link": "node scripts/reset-link.mjs",
+    "test:vis": "node --test scripts/vis-french.test.mjs",
     "set-role": "node scripts/set-role.mjs"
   },
   "dependencies": {

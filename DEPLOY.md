@@ -25,6 +25,13 @@ Set these in hPanel → Websites → the site → Node.js → Environment variab
 | `TUTOR_INVITE_CODE` | Code the tutor types at sign-up to get a tutor account. |
 | `STUDENT_SIGNUP_CODE` | Code students type at sign-up. Always set it in production, or anyone can sign up. |
 | `HELPER_DAILY_LIMIT` | Optional, study-helper questions per student per day (default 30). |
+| `VIS_FRENCH_ROSTER_URL` | Optional, for the VIS French calls page: the VIS portal's endpoint (use its `https` address). |
+| `VIS_FRENCH_ROSTER_KEY` | Optional, same page: the secret shared with the VIS portal. Set it only in hPanel. |
+| `VIS_FRENCH_COACH_EMAIL` | Optional, same page: the email of the coach's tutor account on NuLekol (comma-separated if more than one). |
+
+The VIS French calls page (`/tutor/vis-french`) exists only when all three `VIS_FRENCH_` variables
+are set. Create the coach's tutor account before setting `VIS_FRENCH_COACH_EMAIL`: sign-up does not
+verify email addresses, so anyone with the tutor code could otherwise register that address first.
 
 Never set `SEED_DEMO_USERS` in production.
 
