@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Card, PageTitle } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { aiSpendByModel, listClassrooms, listPeople, ownerCourseOverview, ownerPerformance } from "@/lib/data";
-import { courseIdsFor } from "@/lib/scope";
+import { canSeeVisFrench, courseIdsFor } from "@/lib/scope";
+import { VisFrenchLink } from "@/components/vis-french";
 import { requireUser } from "@/lib/auth";
 import { courseType } from "@/content/course-types";
 import { formatMoney } from "@/lib/billing";
@@ -56,6 +57,8 @@ export default async function OwnerHome() {
           )}
         </section>
       )}
+
+      {canSeeVisFrench(user) && <VisFrenchLink />}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Stat icon="wallet" label="Fees received" value={formatMoney(sum("received_cents"))} note={`${formatMoney(sum("outstanding_cents"))} still to come`} />

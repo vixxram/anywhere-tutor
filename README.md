@@ -116,6 +116,10 @@ Online payment portal (card/mobile money), the .mu domain, password reset by ema
 - **Payments:** `src/lib/payments.ts`, Peach Payments Hosted Checkout. The return page and webhook never trust the payload; they ask Peach for the checkout status. Open payments are re-checked every 15 minutes. Every paid instalment (online or by hand) gets a receipt at `/receipts/[id]`.
 - **Install as an app:** `src/app/manifest.ts`, icons in `public/icons`, `public/sw.js` (offline page only; pages are never cached).
 
+## VIS French calls
+
+`/tutor/vis-french` shows the coach and the owner who has paid for each monthly batch of French calls run with Vikesh Immigration Services. The list is read live from the VIS portal on each page load (`src/lib/vis-roster.ts`) and is never stored, cached, logged or sent to the AI. It is off unless the three `VIS_FRENCH_` variables are set (see DEPLOY.md). After `npm run build`, `npm run test:vis` checks access, every kind of answer from the portal and that the key never reaches the browser, against a mock portal.
+
 ## Classrooms, materials and photo uploads
 
 - **Classrooms** (`/tutor/classrooms`): groups inside a course, each with a schedule, a live class link and its own join code. Signing up (or joining) with a classroom code enrols the student in the course and puts them in that classroom. A student is in at most one classroom per course.

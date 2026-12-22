@@ -5,7 +5,8 @@ import { formatWhen, nowMs } from "@/lib/time";
 import { TIME_ZONE } from "@/content/brand";
 import { listCourses, listSubmissions, scansAwaitingFeedback, studentCount, tutorStats, tutorUpcomingSessions, unreadMessageCount } from "@/lib/data";
 import { requireUser } from "@/lib/auth";
-import { courseIdsFor } from "@/lib/scope";
+import { canSeeVisFrench, courseIdsFor } from "@/lib/scope";
+import { VisFrenchLink } from "@/components/vis-french";
 import { courseType } from "@/content/course-types";
 
 export default async function TutorHome() {
@@ -44,6 +45,8 @@ export default async function TutorHome() {
         <Stat icon="clock" label="Average minutes per script" value={avgMin} />
         <Stat icon="check" label="Drafts released without edits" value={stats.released ? `${stats.unedited ?? 0} of ${stats.released}` : "–"} />
       </div>
+
+      {canSeeVisFrench(user) && <VisFrenchLink />}
 
       {scansWaiting > 0 && (
         <Link href="/tutor/scans" className="flex items-center gap-3 rounded-xl border border-sun-200 bg-sun-50 px-5 py-3 text-sm hover:bg-sun-100">
