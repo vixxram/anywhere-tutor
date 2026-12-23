@@ -51,7 +51,7 @@ export const AUDIENCE_PAGES: AudiencePage[] = [
     nav: "Parents",
     card: {
       title: "Parents",
-      text: "Follow your child's tutoring week, or teach at home with a ready-made programme for Grades 6 to 13.",
+      text: "Daily practice for ages 3 to 18, a view of your child's tutoring week, or a full programme to teach at home.",
       points: ["One account for all your children", "Add your spouse or partner", "You check answers before feedback"],
       cta: "For parents",
     },
@@ -69,9 +69,22 @@ export const AUDIENCE_PAGES: AudiencePage[] = [
       points: ["One family account for all your children", "Add your spouse or partner", "A summary of each child's week every Monday", "Younger children learn only with you"],
     },
     paths: {
-      title: "Two ways to use NuLekol as a parent",
-      text: "Pick the one that fits your family. You can use both from the same parent account.",
+      title: "Three ways to use NuLekol as a parent",
+      text: "Pick what fits your family. You can use all of them from the same parent account.",
       items: [
+        {
+          icon: "target",
+          title: "My child needs daily practice",
+          text: "Daily Steps: short sheets in Maths, English and French that start at your child's real level.",
+          points: [
+            "Pre-primary to Grade 13, ages 3 to 18",
+            "A level check finds where to start",
+            "The whole school year planned, week by week",
+            "Questions and stories read aloud",
+            "On screen or printed, marked for you",
+          ],
+          cta: { label: "See Daily Steps", href: "/steps" },
+        },
         {
           icon: "users",
           title: "My child has a tutor",
@@ -476,6 +489,7 @@ export const HOME = {
     newBadge: "New",
     jump: "See the top features",
     items: [
+      { icon: "target", gradient: "from-fuchsia-500 to-rose-600", tag: "Parents, age 3 to 18", title: "Daily Steps", text: "Short daily sheets in Maths, English and French at your child's real level, read aloud. A short check finds where to start, and the whole school year is planned.", href: "/steps", isNew: true },
       { icon: "check", gradient: "from-brand-500 to-emerald-600", tag: "Everyone", title: "Feedback a person approves", text: "Every written answer gets a first marking, then the tutor, or the parent at home, checks it and releases it. Nothing reaches a learner unchecked.", href: "/safety", isNew: false },
       { icon: "book", gradient: "from-sky-500 to-blue-700", tag: "Parents and tutors", title: "Ready-made syllabus, Grades 6 to 13", text: "A full school year per grade and subject, following the Mauritian stages: lessons with worked examples, common mistakes, 10-question quizzes and practice questions.", href: "/parents", isNew: true },
       { icon: "calendar", gradient: "from-sun-500 to-orange-600", tag: "Parents", title: "Plan today", text: "Say how much time you have and get the right lessons for today: unfinished ones first, then revision, then what comes next. Every lesson shows how long it takes your child, and you.", href: "/parents", isNew: true },

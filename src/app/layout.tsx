@@ -11,7 +11,7 @@ import { navFor, PUBLIC_NAV, ROLE_LABEL } from "@/content/navigation";
 import { ServiceWorker } from "@/components/install-app";
 import { TUTOR_PAGES } from "@/content/tutor-pages";
 import { AUDIENCE_PAGES } from "@/content/audiences";
-import { isHomeSchooled, isKidMode, unreadCount } from "@/lib/data";
+import { hasSteps, isHomeSchooled, isKidMode, unreadCount } from "@/lib/data";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -65,8 +65,9 @@ async function AppShell({ user, children }: { user: ShellUser; children: React.R
   const unread = await unreadCount(user.id);
   const homeSchool = user.role === "student" && (await isHomeSchooled(user.id));
   const together = user.role === "student" ? await supervisingParent() : null;
-  const kid = homeSchool && (await isKidMode(user.id));
-  const groups = navFor(user.role, { homeSchool, kid });
+  const steps = user.role === "student" && hasSteps(user.id);
+  const kid = (homeSchool || steps) && (await isKidMode(user.id));
+  const groups = navFor(user.role, { homeSchool, kid, steps });
   const initial = user.name.slice(0, 1).toUpperCase();
   return (
     <div className="min-h-screen bg-ink-50">
@@ -174,6 +175,7 @@ function PublicShell({ children }: { children: React.ReactNode }) {
             <p className="font-semibold text-white">Platform</p>
             <ul className="mt-4 space-y-2.5">
               <li><Link href="/signup" className="hover:text-white">Join a course</Link></li>
+              <li><Link href="/steps" className="hover:text-white">Daily Steps for children</Link></li>
               <li><Link href="/signup?as=home" className="hover:text-white">Start a home school</Link></li>
               <li><Link href="/login" className="hover:text-white">Sign in</Link></li>
               <li><Link href="/forgot-password" className="hover:text-white">Forgot password</Link></li>

@@ -288,7 +288,7 @@ export function syncChildLessons(childId: number) {
 
 // ---------- Activity, for the parent's detailed progress view ----------
 
-export type ActivityKind = "lesson" | "quiz" | "answer" | "cards" | "ask" | "done";
+export type ActivityKind = "lesson" | "quiz" | "answer" | "cards" | "ask" | "done" | "steps";
 
 /** Record one thing a learner did. Never throws: progress tracking must not break learning. */
 export function logActivity(

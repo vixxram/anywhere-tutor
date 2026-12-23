@@ -16,6 +16,7 @@ import { safetyStop } from "@/lib/ask-safety";
 import { deliverPending, notify } from "@/lib/notify";
 import { stageForGrade, type SubjectId } from "@/content/homeschool/index";
 import { ASK_SYSTEM, ASK_TEXT, HOME_SCHOOL_MESSAGES, HOME_SCHOOL_RULES } from "@/content/homeschool";
+import { isStepsSubject } from "@/content/steps/levels";
 import type { Marking } from "@/lib/types";
 
 // Home schooling: the parent runs their children's accounts and checks their work;
@@ -102,6 +103,9 @@ export async function learnTogether(fd: FormData) {
   await startLearningTogether(user.id, childId);
   // From the day planner: open the suggested lesson (the lesson page checks access).
   const topicId = Number(fd.get("topic_id"));
+  // From Daily Steps: open today's sheets, or one subject.
+  const steps = fd.get("steps");
+  if (steps !== null) redirect(isStepsSubject(steps) ? `/student/steps/${steps}` : "/student/steps");
   redirect(Number.isInteger(topicId) && topicId > 0 ? `/student/topics/${topicId}` : "/student");
 }
 

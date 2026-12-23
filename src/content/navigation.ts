@@ -51,6 +51,7 @@ export const PARENT_NAV: NavGroup[] = [
   {
     items: [
       { href: "/parent", label: "Home", icon: "home" },
+      { href: "/parent/steps", label: "Daily Steps", icon: "target" },
       { href: "/parent/school", label: "Home school", icon: "school", match: ["/parent/school"] },
       { href: "/parent/today", label: "Plan today", icon: "calendar" },
       { href: "/parent/progress", label: "Progress", icon: "chart" },
@@ -109,6 +110,9 @@ export const OWNER_NAV: NavGroup[] = [
 /** Home schooled children also get the child-safe Ask helper, next to Learn. */
 const ASK_ITEM: NavItem = { href: "/student/ask", label: "Ask", icon: "sparkle" };
 
+/** Children with a Daily Steps plan get it as their second choice. */
+const STEPS_ITEM: NavItem = { href: "/student/steps", label: "Daily Steps", icon: "target" };
+
 /** Children who learn only at home get four big, simple choices. */
 export const KID_NAV: NavGroup[] = [
   {
@@ -121,12 +125,18 @@ export const KID_NAV: NavGroup[] = [
   },
 ];
 
-export function navFor(role: string, { homeSchool = false, kid = false } = {}): NavGroup[] {
+export function navFor(role: string, { homeSchool = false, kid = false, steps = false } = {}): NavGroup[] {
   if (role === "student") {
-    if (kid) return KID_NAV;
-    if (!homeSchool) return STUDENT_NAV;
+    // Without home school lessons there is nothing behind My subjects or Ask.
+    if (kid) {
+      const items = KID_NAV[0].items.filter((i) => homeSchool || (i !== ASK_ITEM && i.href !== "/student/subjects"));
+      if (steps) items.splice(1, 0, STEPS_ITEM);
+      return [{ items }];
+    }
+    if (!homeSchool && !steps) return STUDENT_NAV;
     const items = [...STUDENT_NAV[0].items];
-    items.splice(2, 0, ASK_ITEM);
+    if (homeSchool) items.splice(2, 0, ASK_ITEM);
+    if (steps) items.splice(1, 0, STEPS_ITEM);
     return [{ items }];
   }
   if (role === "owner") return OWNER_NAV;

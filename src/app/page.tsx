@@ -67,7 +67,7 @@ export default async function Home() {
       {/* Top features, highlighted (owner's ask). */}
       <section id="top-features" className="scroll-mt-20 py-24">
         <SectionHeading eyebrow={HOME.top.eyebrow} title={HOME.top.title} text={HOME.top.text} />
-        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {HOME.top.items.map((f) => (
             <Link key={f.title} href={f.href} className="group relative flex flex-col overflow-hidden rounded-2xl border border-ink-100 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
               <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${f.gradient}`} />

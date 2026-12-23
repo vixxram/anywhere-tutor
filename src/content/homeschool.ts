@@ -134,6 +134,10 @@ export const HOME_SCHOOL_TEXT = {
   childSignInAlone: "Signs in alone",
   childWithParent: "Learns with you",
   noChildren: "No children yet. Add your first child to start.",
+  belowProgramme: (g: number) => `Full lessons in every subject begin at Grade ${g}. Until then, Daily Steps covers Maths, English and French.`,
+  stepsOpen: "Open Daily Steps: Maths, English and French sheets",
+  stepsStart: "Start Daily Steps: short daily sheets in Maths, English and French",
+  stepsYounger: (g: number) => `Child below Grade ${g}? Start with Daily Steps.`,
   legalNote:
     "Home education in Mauritius: school attendance is compulsory up to age 16 under the Education Act. Check with the Ministry of Education what applies to your family before you teach at home full time.",
 };
@@ -165,6 +169,7 @@ export const ACTIVITY_LABEL: Record<string, string> = {
   cards: "Reviewed a flashcard",
   ask: "Asked a question",
   done: "Finished lesson",
+  steps: "Daily Steps sheet",
 };
 
 // ---------- The child-safe Ask helper ----------
