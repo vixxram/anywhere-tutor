@@ -8,6 +8,14 @@ const nextConfig: NextConfig = {
     // child processes use, so run the Tailwind loader in worker threads instead.
     turbopackPluginRuntimeStrategy: "workerThreads",
   },
+  // Prof Lakaz was first published at /steps; keep the old addresses working.
+  async redirects() {
+    return [
+      { source: "/steps", destination: "/prof-lakaz", permanent: true },
+      { source: "/parent/steps/:path*", destination: "/parent/prof-lakaz/:path*", permanent: true },
+      { source: "/student/steps/:path*", destination: "/student/prof-lakaz/:path*", permanent: true },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

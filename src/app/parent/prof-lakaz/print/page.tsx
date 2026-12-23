@@ -17,7 +17,7 @@ export const metadata = { title: T.title };
 const on = "bg-brand-700 text-white", off = "border border-ink-200 bg-white text-ink-700 hover:bg-ink-50";
 
 /** The child's next sheet (or five) on paper, or a sample of any step. */
-export default async function PrintSteps({ searchParams }: PageProps<"/parent/steps/print">) {
+export default async function PrintSteps({ searchParams }: PageProps<"/parent/prof-lakaz/print">) {
   const p = await searchParams;
   const { kids, child } = await pickChild(p.child);
   const tracks = child ? stepsTracks(child.id).filter((t) => t.status !== "paused") : [];

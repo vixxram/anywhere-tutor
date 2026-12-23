@@ -11,7 +11,7 @@ import { finishedSheet } from "@/lib/steps";
 export const metadata = { title: "Finished sheet" };
 
 /** Every question of a finished sheet, with what the child answered first. */
-export default async function FinishedSheet({ params }: PageProps<"/parent/steps/sheet/[id]">) {
+export default async function FinishedSheet({ params }: PageProps<"/parent/prof-lakaz/sheet/[id]">) {
   const user = await requireUser("parent");
   const id = Number((await params).id);
   const s = Number.isInteger(id) ? await finishedSheet(id) : null;
@@ -19,7 +19,7 @@ export default async function FinishedSheet({ params }: PageProps<"/parent/steps
   const mins = Math.max(1, Math.round(s.seconds / 60));
   return (
     <div className="mx-auto max-w-3xl">
-      <PageTitle back={{ href: `/parent/steps?child=${s.childId}`, label: "Prof Lakaz" }} eyebrow={`${STEPS_NAMES[s.sheet.subject]} · ${LEVELS[s.sheet.level].name} · ${KIND_TEXT[s.sheet.kind].name}`} title={s.sheet.title || KIND_TEXT.placement.name} />
+      <PageTitle back={{ href: `/parent/prof-lakaz?child=${s.childId}`, label: "Prof Lakaz" }} eyebrow={`${STEPS_NAMES[s.sheet.subject]} · ${LEVELS[s.sheet.level].name} · ${KIND_TEXT[s.sheet.kind].name}`} title={s.sheet.title || KIND_TEXT.placement.name} />
       <p className="mb-5 font-semibold">{s.score} of {s.total} right first time · about {mins} {mins === 1 ? "minute" : "minutes"}{s.sheet.target ? ` · aim: ${Math.ceil(s.sheet.target / 60)}` : ""}</p>
       {!s.rows.some((r) => r.given !== null) && <p className="mb-5 text-sm text-ink-600">Done on paper. The questions below are the ones made for the screen.</p>}
       <ol className="space-y-3">

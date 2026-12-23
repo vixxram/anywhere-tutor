@@ -34,7 +34,7 @@ export default async function ParentHome({ searchParams }: PageProps<"/parent">)
           <p className="mb-3 mt-1 text-sm text-ink-500">{FAMILY_TEXT.addChildHelp}</p>
           <AddChildForm />
         </Card>
-        <StepsLink text={PARENT_STEPS.homeNew} href="/parent/steps" />
+        <StepsLink text={PARENT_STEPS.homeNew} href="/parent/prof-lakaz" />
       </div>
     );
   }
@@ -89,7 +89,7 @@ export default async function ParentHome({ searchParams }: PageProps<"/parent">)
         </nav>
       )}
 
-      {managesChild(user.id, child.id) && <StepsLink text={hasSteps(child.id) ? PARENT_STEPS.homeOpen(child.name) : PARENT_STEPS.homeStart(child.name)} href={`/parent/steps?child=${child.id}`} />}
+      {managesChild(user.id, child.id) && <StepsLink text={hasSteps(child.id) ? PARENT_STEPS.homeOpen(child.name) : PARENT_STEPS.homeStart(child.name)} href={`/parent/prof-lakaz?child=${child.id}`} />}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat icon="flame" label="Study days this week" value={`${streak.weekDone} of ${streak.goal}`} note={streak.current > 1 ? `${streak.current}-day streak` : `${streak.last30} days in the last 30`} />

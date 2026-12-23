@@ -105,7 +105,7 @@ export async function learnTogether(fd: FormData) {
   const topicId = Number(fd.get("topic_id"));
   // From Prof Lakaz: open today's sheets, or one subject.
   const steps = fd.get("steps");
-  if (steps !== null) redirect(isStepsSubject(steps) ? `/student/steps/${steps}` : "/student/steps");
+  if (steps !== null) redirect(isStepsSubject(steps) ? `/student/prof-lakaz/${steps}` : "/student/prof-lakaz");
   redirect(Number.isInteger(topicId) && topicId > 0 ? `/student/topics/${topicId}` : "/student");
 }
 

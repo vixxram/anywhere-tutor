@@ -8,7 +8,7 @@ import { pickChild } from "../child";
 
 export const metadata = { title: T.title };
 
-export default async function StepsSyllabus({ searchParams }: PageProps<"/parent/steps/syllabus">) {
+export default async function StepsSyllabus({ searchParams }: PageProps<"/parent/prof-lakaz/syllabus">) {
   const p = await searchParams;
   const { kids, child } = await pickChild(p.child);
   const subject = isStepsSubject(p.subject) ? p.subject : "maths";
@@ -21,9 +21,9 @@ export default async function StepsSyllabus({ searchParams }: PageProps<"/parent
       <StepsTabs kids={kids} child={child?.id ?? null} at="syllabus" />
       <p className="mb-5 max-w-3xl text-ink-600">{T.intro}</p>
       <SyllabusView
-        level={level} subject={subject} base={(l, s) => `/parent/steps/syllabus?subject=${s}&level=${l}${c}`}
+        level={level} subject={subject} base={(l, s) => `/parent/prof-lakaz/syllabus?subject=${s}&level=${l}${c}`}
         here={track?.status === "active" && track.level === level ? pathOf(subject)[track.step].units[0] : undefined}
-        sample={(step) => `/parent/steps/print?subject=${subject}&level=${level}&step=${step}${c}`}
+        sample={(step) => `/parent/prof-lakaz/print?subject=${subject}&level=${level}&step=${step}${c}`}
       />
     </div>
   );

@@ -15,7 +15,7 @@ export function TodaySheets({ t }: { t: StepsToday }) {
         const placing = s.status === "placing";
         const done = !placing && s.todo === 0;
         return (
-          <Link key={s.subject} href={`/student/steps/${s.subject}`} className={`flex items-center gap-4 rounded-3xl p-5 ring-2 transition hover:shadow-md sm:p-6 ${done ? "bg-white ring-ink-100" : `${look.tint} ${look.ring}`}`}>
+          <Link key={s.subject} href={`/student/prof-lakaz/${s.subject}`} className={`flex items-center gap-4 rounded-3xl p-5 ring-2 transition hover:shadow-md sm:p-6 ${done ? "bg-white ring-ink-100" : `${look.tint} ${look.ring}`}`}>
             <span className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${look.gradient} text-3xl shadow`} aria-hidden>{done && s.doneToday ? "✅" : look.emoji}</span>
             <span className="min-w-0 flex-1">
               <span className={`block text-sm font-bold ${look.text}`}>{STEPS_NAMES[s.subject]} · {placing ? KIND_TEXT.placement.name : LEVELS[s.level].name}</span>

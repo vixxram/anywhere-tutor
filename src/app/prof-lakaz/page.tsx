@@ -11,7 +11,7 @@ import type { StepsSubject } from "@/content/steps/types";
 import type { SheetKind } from "@/content/steps/engine";
 import { currentUser } from "@/lib/auth";
 
-export const metadata: Metadata = { title: "Prof Lakaz", description: T.meta, alternates: { canonical: "/steps" } };
+export const metadata: Metadata = { title: "Prof Lakaz", description: T.meta, alternates: { canonical: "/prof-lakaz" } };
 
 const item = (level: number, subject: StepsSubject, kind: SheetKind, unit: number, seed: number): DemoItem => ({
   subject, level, levelName: LEVELS[level].name,
@@ -23,12 +23,12 @@ const DEMOS: DemoItem[][] = [
 ];
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "long" });
 
-export default async function StepsLanding({ searchParams }: PageProps<"/steps">) {
+export default async function StepsLanding({ searchParams }: PageProps<"/prof-lakaz">) {
   const p = await searchParams;
   const user = await currentUser();
   const subject = isStepsSubject(p.subject) ? p.subject : "maths";
   const level = p.level !== undefined && isLevel(Number(p.level)) ? Number(p.level) : 4;
-  const start = user?.role === "parent" ? "/parent/steps" : "/signup?as=home";
+  const start = user?.role === "parent" ? "/parent/prof-lakaz" : "/signup?as=home";
   const cta = <Link href={start} className="inline-flex min-h-12 items-center rounded-lg bg-sun-400 px-6 py-3.5 font-semibold text-ink-950 hover:bg-sun-300">{T.cta}</Link>;
   return (
     <div className="-my-10">
@@ -81,7 +81,7 @@ export default async function StepsLanding({ searchParams }: PageProps<"/steps">
       <section id="syllabus" className="scroll-mt-20 border-t border-ink-100 py-14">
         <h2 className="text-2xl font-bold">{T.syllabusTitle}</h2>
         <p className="mb-5 mt-1 text-ink-600">{T.syllabusIntro}</p>
-        <SyllabusView level={level} subject={subject} base={(l, s) => `/steps?subject=${s}&level=${l}`} />
+        <SyllabusView level={level} subject={subject} base={(l, s) => `/prof-lakaz?subject=${s}&level=${l}`} />
       </section>
 
       <section className="border-t border-ink-100 py-14">
