@@ -6,7 +6,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { learnTogether } from "@/app/homeschool-actions";
 import { requireUser } from "@/lib/auth";
 import { managedChildren } from "@/lib/scope";
-import { kidOverview } from "@/lib/data";
+import { hasSteps, kidOverview } from "@/lib/data";
 import { mustLearnWithParent } from "@/lib/homeschool";
 import { planDay } from "@/lib/day-plan";
 import { formatMinutes } from "@/content/homeschool/timing";
@@ -75,7 +75,7 @@ export default async function PlanToday({ searchParams }: PageProps<"/parent/tod
       </Card>
 
       {overview.subjects.length === 0 ? (
-        <p className="text-sm text-ink-500">{TODAY_TEXT.noSubjects} <Link href="/parent/school" className="font-semibold text-brand-700 underline">Home school</Link></p>
+        <p className="text-sm text-ink-500">{TODAY_TEXT.noSubjects} <Link href="/parent/school" className="font-semibold text-brand-700 underline">Home school</Link>{hasSteps(child.id) && <> · <Link href={`/parent/steps?child=${child.id}`} className="font-semibold text-brand-700 underline">Daily Steps</Link></>}</p>
       ) : allDone ? (
         <p className="text-sm text-ink-500">{TODAY_TEXT.nothing}</p>
       ) : items.length === 0 ? (

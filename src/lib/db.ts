@@ -543,6 +543,48 @@ CREATE TABLE IF NOT EXISTS comment_bank (
   body TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+-- Daily Steps: a child's plan (one per child), run by the parent who manages the child.
+CREATE TABLE IF NOT EXISTS steps_plans (
+  child_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  grade INTEGER NOT NULL, -- level index for the child's school grade (content/steps/levels.ts)
+  pace TEXT NOT NULL DEFAULT 'standard',
+  starts_on TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+-- Where the child is in each subject. status: placing (level check to do), active, paused.
+-- placement: the rounds of the level check so far, as JSON.
+CREATE TABLE IF NOT EXISTS steps_tracks (
+  child_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  subject TEXT NOT NULL,
+  level INTEGER NOT NULL,
+  step INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'placing',
+  start_level INTEGER,
+  start_step INTEGER,
+  placement TEXT NOT NULL DEFAULT '[]',
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (child_id, subject)
+);
+-- One worksheet. The questions are made again from the seed. answers: first try, JSON.
+CREATE TABLE IF NOT EXISTS steps_sheets (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  child_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  subject TEXT NOT NULL,
+  level INTEGER NOT NULL,
+  step INTEGER NOT NULL,
+  kind TEXT NOT NULL,
+  seed INTEGER NOT NULL,
+  answers TEXT,
+  score INTEGER,
+  total INTEGER,
+  seconds INTEGER,
+  passed INTEGER,
+  reason TEXT,
+  day TEXT, -- local day it was finished
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  finished_at TEXT
+);
+CREATE INDEX IF NOT EXISTS steps_sheets_child ON steps_sheets (child_id, subject, finished_at);
 `;
 
 let db: DatabaseSync | null = null;

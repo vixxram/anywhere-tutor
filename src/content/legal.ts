@@ -3,7 +3,7 @@
 // Bump the version whenever the text changes: users must accept the new version.
 
 export const LEGAL_VERSIONS = {
-  privacy: "2026-12-draft-11",
+  privacy: "2026-12-draft-12",
   terms: "2026-12-draft-4",
 } as const;
 
@@ -36,6 +36,7 @@ NuLekol is operated by [legal name of the business], [registered address], Mauri
 - **Private messages:** messages you exchange with your tutor on the platform.
 - **Family links:** if you share your family code with a parent or guardian, the link between your account and theirs. If you are a parent, your name, email and the children you follow.
 - **Home schooling:** if you are a parent who home schools, the partner you invite to share it, and the child accounts you create: each child's name, date of birth, username and grade, the subjects you start, and your feedback on their work. For each home schooled child we also record their learning activity: which lessons they open and for how long they are active on them, quiz scores, finished lessons, flashcard reviews, and every question they ask the Ask helper with the answer shown.
+- **Daily Steps:** if a parent starts a Daily Steps plan for their child, the child's grade, the days a week chosen, the level check results, and each finished sheet: the answers, the score and the time taken. The parent who runs the account sees all of it. When a child records their own reading, the recording stays in the browser on their device; it is never sent to us. Text is read aloud by the voices of the device or browser, which may be provided by its maker.
 - **Technical data:** a session cookie that keeps you signed in, and basic server logs.
 
 ## 3. Why we use it

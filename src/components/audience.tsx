@@ -95,7 +95,7 @@ export function AudiencePageView({ page }: { page: AudiencePage }) {
       {page.paths && (
         <section id="paths" className="scroll-mt-20 py-24">
           <SectionHeading eyebrow={page.nav} title={page.paths.title} text={page.paths.text} accent={page.accent} />
-          <div className="mt-14 grid gap-6 lg:grid-cols-2">
+          <div className={`mt-14 grid gap-6 ${page.paths.items.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-2"}`}>
             {page.paths.items.map((p) => (
               <div key={p.title} className="flex flex-col rounded-2xl border border-ink-100 bg-white p-7 shadow-sm sm:p-8">
                 <span className={`flex h-12 w-12 items-center justify-center rounded-xl ${a.chip}`}><Icon name={p.icon} className="h-6 w-6" /></span>

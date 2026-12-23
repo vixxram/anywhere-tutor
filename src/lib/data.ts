@@ -1640,9 +1640,13 @@ export async function childProgress(childId: number, courseIds: number[]) {
        WHERE w.user_id = ? AND w.day >= ? AND t.course_id IN ${idList(courseIds)} GROUP BY w.day`,
     )
     .all(childId, from14) as { day: string; seconds: number }[];
+  // Time on Daily Steps sheets counts too.
+  const stepsDay = d
+    .prepare("SELECT day, SUM(seconds) AS seconds FROM steps_sheets WHERE child_id = ? AND finished_at IS NOT NULL AND day >= ? GROUP BY day")
+    .all(childId, from14) as { day: string; seconds: number }[];
   const days = Array.from({ length: 14 }, (_, i) => {
     const day = addDays(from14, i);
-    return { day, seconds: perDay.find((p) => p.day === day)?.seconds ?? 0 };
+    return { day, seconds: (perDay.find((p) => p.day === day)?.seconds ?? 0) + (stepsDay.find((p) => p.day === day)?.seconds ?? 0) };
   });
   const timeline = d
     .prepare(
@@ -1721,7 +1725,12 @@ export async function isHomeSchooled(userId: number): Promise<boolean> {
 
 // ---------- Kid view (home schooled children) ----------
 
-/** Children who learn only in home school courses get the simpler, colourful kid view. */
+/** Whether a child has a Daily Steps plan (see lib/steps.ts). */
+export function hasSteps(userId: number): boolean {
+  return Boolean(getDb().prepare("SELECT 1 FROM steps_plans WHERE child_id = ?").get(userId));
+}
+
+/** Children who learn only in home school courses or Daily Steps get the simpler, colourful kid view. */
 export async function isKidMode(userId: number): Promise<boolean> {
   await connection();
   const r = getDb()
@@ -1730,7 +1739,7 @@ export async function isKidMode(userId: number): Promise<boolean> {
        FROM enrolments e JOIN courses c ON c.id = e.course_id WHERE e.user_id = ? AND e.status = 'active'`,
     )
     .get(userId) as { hs: number | null; n: number };
-  return r.n > 0 && r.hs === r.n;
+  return r.n > 0 ? r.hs === r.n : hasSteps(userId);
 }
 
 export type KidLesson = { id: number; title: string; summary: string; term: number | null; done: number; quiz_id: number | null; best: number | null; total: number | null; seconds: number; time: LessonTime };

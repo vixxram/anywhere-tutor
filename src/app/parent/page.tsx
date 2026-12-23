@@ -4,10 +4,12 @@ import { Icon } from "@/components/icons";
 import { AddChildForm } from "@/components/family";
 import { dueLabel } from "@/components/homework";
 import {
-  conversationsFor, listCourses, listQuizzes, listSubmissions, masteryRows, parentChildren, studentFees, studentHomework, studentSessions, studyStreak,
+  conversationsFor, hasSteps, listCourses, listQuizzes, listSubmissions, masteryRows, parentChildren, studentFees, studentHomework, studentSessions, studyStreak,
 } from "@/lib/data";
 import { requireUser } from "@/lib/auth";
 import { courseIdsFor } from "@/lib/scope";
+import { managesChild } from "@/lib/homeschool";
+import { PARENT_STEPS } from "@/content/steps/parent-text";
 import { FAMILY_TEXT } from "@/content/family";
 import { HOMEWORK_KINDS, MASTERY } from "@/content/learning";
 import { formatMoney } from "@/lib/billing";
@@ -32,6 +34,7 @@ export default async function ParentHome({ searchParams }: PageProps<"/parent">)
           <p className="mb-3 mt-1 text-sm text-ink-500">{FAMILY_TEXT.addChildHelp}</p>
           <AddChildForm />
         </Card>
+        <StepsLink text={PARENT_STEPS.homeNew} href="/parent/steps" />
       </div>
     );
   }
@@ -85,6 +88,8 @@ export default async function ParentHome({ searchParams }: PageProps<"/parent">)
           ))}
         </nav>
       )}
+
+      {managesChild(user.id, child.id) && <StepsLink text={hasSteps(child.id) ? PARENT_STEPS.homeOpen(child.name) : PARENT_STEPS.homeStart(child.name)} href={`/parent/steps?child=${child.id}`} />}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat icon="flame" label="Study days this week" value={`${streak.weekDone} of ${streak.goal}`} note={streak.current > 1 ? `${streak.current}-day streak` : `${streak.last30} days in the last 30`} />
@@ -205,5 +210,15 @@ function Stat({ icon, label, value, note, warn = false }: { icon: string; label:
       <p className="mt-1 text-2xl font-bold">{value}</p>
       <p className={`text-xs ${warn ? "font-semibold text-sun-700" : "text-ink-500"}`}>{note}</p>
     </Card>
+  );
+}
+
+function StepsLink({ text, href }: { text: string; href: string }) {
+  return (
+    <Link href={href} className="flex items-center gap-4 rounded-xl border border-brand-200 bg-brand-50 p-5 hover:bg-brand-100">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-700 text-white"><Icon name="target" className="h-5 w-5" /></span>
+      <span className="min-w-0 flex-1"><span className="block font-semibold">{PARENT_STEPS.title}</span><span className="text-sm text-ink-600">{text}</span></span>
+      <Icon name="arrow" className="h-5 w-5 text-brand-700" />
+    </Link>
   );
 }
