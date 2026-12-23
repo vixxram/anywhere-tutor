@@ -11,7 +11,7 @@ import type { StepsSubject } from "@/content/steps/types";
 import type { SheetKind } from "@/content/steps/engine";
 import { currentUser } from "@/lib/auth";
 
-export const metadata: Metadata = { title: "Daily Steps", description: T.meta, alternates: { canonical: "/steps" } };
+export const metadata: Metadata = { title: "Prof Lakaz", description: T.meta, alternates: { canonical: "/steps" } };
 
 const item = (level: number, subject: StepsSubject, kind: SheetKind, unit: number, seed: number): DemoItem => ({
   subject, level, levelName: LEVELS[level].name,

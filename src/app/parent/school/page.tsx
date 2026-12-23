@@ -61,7 +61,7 @@ export default async function HomeSchoolPage() {
         {children.map((c) => {
           const mine = courses.filter((x) => x.student_id === c.id);
           const steps = plans.get(c.id);
-          // Children on Daily Steps only: their own grade, and no lessons to offer below the programme.
+          // Children on Prof Lakaz only: their own grade, and no lessons to offer below the programme.
           const below = !mine.length && steps ? steps.grade - 1 < HOME_SCHOOL_RULES.minGrade : false;
           const grade = mine.length ? Math.max(...mine.map((x) => x.grade)) : steps ? Math.max(HOME_SCHOOL_RULES.minGrade, steps.grade - 1) : HOME_SCHOOL_RULES.minGrade;
           const stage = stageForGrade(grade);

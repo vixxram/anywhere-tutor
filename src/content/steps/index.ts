@@ -1,4 +1,4 @@
-// The whole Daily Steps syllabus: 3 subjects, 15 levels, 12 units a level.
+// The whole Prof Lakaz syllabus: 3 subjects, 15 levels, 12 units a level.
 // Large: import it on the server only, never from a client component.
 import type { LanguageUnit, MathsUnit, StepsSubject } from "./types";
 import * as me from "./maths/levels-early";

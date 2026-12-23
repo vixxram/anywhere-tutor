@@ -1,10 +1,10 @@
-// Wording for the parent's Daily Steps pages and the public page. Kept as data for later translation.
+// Wording for the parent's Prof Lakaz pages and the public page. Kept as data for later translation.
 
 export const PARENT_STEPS = {
-  title: "Daily Steps",
+  title: "Prof Lakaz",
   intro: "Short daily sheets in Maths, English and French that start at your child's real level and climb one small step at a time.",
   tabs: { today: "Today", calendar: "Year calendar", syllabus: "Syllabus", print: "Print sheets", guide: "How it works" },
-  addTitle: "Start a child on Daily Steps",
+  addTitle: "Start a child on Prof Lakaz",
   addIntro: "Pre-primary to Grade 13. It takes two minutes, then a short level check finds the starting point.",
   planFor: (n: string) => `Plan for ${n}`,
   newChild: "Add another child",
@@ -55,7 +55,7 @@ export const PRINT_TEXT = {
 };
 
 export const GUIDE = {
-  title: "How Daily Steps works",
+  title: "How Prof Lakaz works",
   lead: "You do not need to be a teacher. You need a quiet table, the same time every day, and 15 minutes to an hour depending on the grade.",
   day: [
     { t: "Same time, same place", d: "Straight after a snack works well. A habit beats a long session at the weekend." },
@@ -85,7 +85,7 @@ export const GUIDE = {
   },
   hours: { t: "Hours a week", d: "Usual time for all three subjects, corrections included. A sheet takes 5 minutes in Pre-primary and up to 25 minutes in Grade 13.", level: "Level" },
   audio: { t: "Sound", d: ["Tap Listen to hear any question, and the turtle to hear it slowly.", "Spelling and sentence sheets are dictations: your child hears, then writes.", "In reading sheets, each sentence lights up as it is read. Your child can then record their own reading and play it back. The recording stays on your device.", "The voices come from your phone, tablet or computer. If French sounds wrong, add a French voice in the device settings under Text to speech."] },
-  limits: { t: "Good to know", d: ["Daily Steps builds Maths, English and French skills. It does not replace school, science or the other subjects.", "Grades 6 to 13 also have full lessons in science, history and more in Home school.", "Units follow the usual order of the Mauritian grades, but this is not an official Ministry programme."] },
+  limits: { t: "Good to know", d: ["Prof Lakaz builds Maths, English and French skills. It does not replace school, science or the other subjects.", "Grades 6 to 13 also have full lessons in science, history and more in Home school.", "Units follow the usual order of the Mauritian grades, but this is not an official Ministry programme."] },
   why: {
     t: "Why it is built this way",
     d: [
@@ -100,7 +100,7 @@ export const STEPS_PUBLIC = {
   meta: "Daily worksheets in Maths, English and French, Pre-primary to Grade 13. A level check finds where your child should start, and the whole year is planned for you.",
   tag: "For parents, Pre-primary to Grade 13",
   title: "A little every day. One small step at a time.",
-  lead: "Daily Steps gives your child short sheets in Maths, English and French at exactly their level. You guide. The plan, the marking and the voice are ready.",
+  lead: "Prof Lakaz gives your child short sheets in Maths, English and French at exactly their level. You guide. The plan, the marking and the voice are ready.",
   cta: "Start with your child", signIn: "Sign in",
   tryTitle: "Try a few questions", tryIntro: "Turn your sound on.", tryAgain: "Try other questions", tryDone: (s: number, t: number) => `${s} of ${t}. That is how a sheet feels.`,
   steps: [

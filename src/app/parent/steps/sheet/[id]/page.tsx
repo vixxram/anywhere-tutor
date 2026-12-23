@@ -19,7 +19,7 @@ export default async function FinishedSheet({ params }: PageProps<"/parent/steps
   const mins = Math.max(1, Math.round(s.seconds / 60));
   return (
     <div className="mx-auto max-w-3xl">
-      <PageTitle back={{ href: `/parent/steps?child=${s.childId}`, label: "Daily Steps" }} eyebrow={`${STEPS_NAMES[s.sheet.subject]} · ${LEVELS[s.sheet.level].name} · ${KIND_TEXT[s.sheet.kind].name}`} title={s.sheet.title || KIND_TEXT.placement.name} />
+      <PageTitle back={{ href: `/parent/steps?child=${s.childId}`, label: "Prof Lakaz" }} eyebrow={`${STEPS_NAMES[s.sheet.subject]} · ${LEVELS[s.sheet.level].name} · ${KIND_TEXT[s.sheet.kind].name}`} title={s.sheet.title || KIND_TEXT.placement.name} />
       <p className="mb-5 font-semibold">{s.score} of {s.total} right first time · about {mins} {mins === 1 ? "minute" : "minutes"}{s.sheet.target ? ` · aim: ${Math.ceil(s.sheet.target / 60)}` : ""}</p>
       {!s.rows.some((r) => r.given !== null) && <p className="mb-5 text-sm text-ink-600">Done on paper. The questions below are the ones made for the screen.</p>}
       <ol className="space-y-3">

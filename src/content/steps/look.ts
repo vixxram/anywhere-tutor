@@ -1,4 +1,4 @@
-// Names and colours of the three Daily Steps subjects. Safe to use in the browser.
+// Names and colours of the three Prof Lakaz subjects. Safe to use in the browser.
 import type { StepsSubject } from "./types";
 
 export const STEPS_NAMES: Record<StepsSubject, string> = { maths: "Maths", english: "English", french: "French" };

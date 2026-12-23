@@ -543,7 +543,7 @@ CREATE TABLE IF NOT EXISTS comment_bank (
   body TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
--- Daily Steps: a child's plan (one per child), run by the parent who manages the child.
+-- Prof Lakaz: a child's plan (one per child), run by the parent who manages the child.
 CREATE TABLE IF NOT EXISTS steps_plans (
   child_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   grade INTEGER NOT NULL, -- level index for the child's school grade (content/steps/levels.ts)

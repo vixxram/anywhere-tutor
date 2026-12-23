@@ -1,4 +1,4 @@
-// The 15 levels of Daily Steps and how long a sheet usually takes at each. Safe to use in the browser.
+// The 15 levels of Prof Lakaz and how long a sheet usually takes at each. Safe to use in the browser.
 import type { StepsSubject } from "./types";
 
 export type LevelInfo = { i: number; id: string; name: string; ages: string };

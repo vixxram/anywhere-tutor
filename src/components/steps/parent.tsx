@@ -9,7 +9,7 @@ import type { StepsSubject } from "@/content/steps/types";
 
 const pill = (on: boolean) => `inline-flex min-h-10 items-center rounded-full px-4 text-sm font-semibold ${on ? "bg-brand-700 text-white" : "border border-ink-200 bg-white text-ink-700 hover:bg-ink-50"}`;
 
-/** Children along the top, then the Daily Steps pages. */
+/** Children along the top, then the Prof Lakaz pages. */
 export function StepsTabs({ kids, child, at }: { kids: { id: number; name: string }[]; child: number | null; at: keyof typeof T.tabs }) {
   const path = { today: "/parent/steps", calendar: "/parent/steps/calendar", syllabus: "/parent/steps/syllabus", print: "/parent/steps/print", guide: "/parent/steps/guide" };
   const q = child ? `?child=${child}` : "";

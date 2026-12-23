@@ -1,7 +1,7 @@
-// Wording for Daily Steps. Kept apart from the pages so it can be translated.
+// Wording for Prof Lakaz. Kept apart from the pages so it can be translated.
 import type { SheetKind } from "./engine";
 
-export const STEPS_NAME = "Daily Steps";
+export const STEPS_NAME = "Prof Lakaz";
 
 /** What each kind of sheet is, for the child and for the parent. */
 export const KIND_TEXT: Record<SheetKind, { name: string; child: string; parent: string; emoji: string }> = {
@@ -70,9 +70,9 @@ export const PLAYER = {
   yourAnswer: "Your answer", back: "Back", passage: "The text",
 };
 
-/** The child's Daily Steps home. */
+/** The child's Prof Lakaz home. */
 export const CHILD_TEXT = {
-  title: "My Daily Steps",
+  title: "My Prof Lakaz",
   todo: (n: number) => (n === 1 ? "1 sheet to do today" : `${n} sheets to do today`),
   allDone: "All done for today. Well done!", allDoneSub: "You can rest, or do one more if you like.",
   rest: "Nothing planned today. One extra sheet is always welcome.",
@@ -83,6 +83,6 @@ export const CHILD_TEXT = {
   days: ["M", "T", "W", "T", "F", "S", "S"],
   dayNames: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
   sheets: (n: number) => (n === 1 ? "1 sheet finished" : `${n} sheets finished`),
-  card: "Daily Steps",
+  card: "Prof Lakaz",
   starsIntro: "You earn three stars for every sheet that moves you up, and one for every sheet you try.",
 };
