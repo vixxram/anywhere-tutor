@@ -11,7 +11,7 @@ import { finishSheet, moveTrack, openSheet, recheck, startPlan, type SheetResult
 import { isLevel, isPace, isStepsSubject, type PaceId } from "@/content/steps/levels";
 import type { StepsSubject } from "@/content/steps/types";
 
-// Daily Steps. The parent sets up and steers the plan; the child does the sheets.
+// Prof Lakaz. The parent sets up and steers the plan; the child does the sheets.
 
 export type StepsState = { error?: string };
 

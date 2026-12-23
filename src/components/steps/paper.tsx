@@ -29,7 +29,7 @@ export function PaperSheet({ sheet, name, first }: { sheet: Sheet; name: string;
   return (
     <article lang={sheet.lang} className={`rounded-xl bg-white p-6 ring-1 ring-ink-100 print:p-0 print:ring-0 ${first ? "" : "print:break-before-page"}`}>
       <header lang="en" className="mb-3 border-b-4 border-ink-900 pb-3">
-        <p className="text-sm font-semibold">NuLekol Daily Steps · {STEPS_NAMES[sheet.subject]} · {LEVELS[sheet.level].name} · {KIND_TEXT[sheet.kind].name}</p>
+        <p className="text-sm font-semibold">NuLekol Prof Lakaz · {STEPS_NAMES[sheet.subject]} · {LEVELS[sheet.level].name} · {KIND_TEXT[sheet.kind].name}</p>
         <h2 className="text-xl font-bold">{sheet.title}</h2>
         <p className="mt-2 flex flex-wrap gap-x-6 text-sm"><span>{T.name}: {name || "____________"}</span><span>{T.date}: ____________</span><span>{T.start}: ______</span><span>{T.finish}: ______</span><span>{T.score}: ____ / {sheet.questions.length}</span></p>
       </header>

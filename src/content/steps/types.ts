@@ -1,4 +1,4 @@
-// Daily Steps: short daily worksheets that climb in small steps. Shared types for the
+// Prof Lakaz: short daily worksheets that climb in small steps. Shared types for the
 // syllabus (content) and the engine that turns it into worksheets.
 
 export type StepsSubject = "maths" | "english" | "french";

@@ -1640,7 +1640,7 @@ export async function childProgress(childId: number, courseIds: number[]) {
        WHERE w.user_id = ? AND w.day >= ? AND t.course_id IN ${idList(courseIds)} GROUP BY w.day`,
     )
     .all(childId, from14) as { day: string; seconds: number }[];
-  // Time on Daily Steps sheets counts too.
+  // Time on Prof Lakaz sheets counts too.
   const stepsDay = d
     .prepare("SELECT day, SUM(seconds) AS seconds FROM steps_sheets WHERE child_id = ? AND finished_at IS NOT NULL AND day >= ? GROUP BY day")
     .all(childId, from14) as { day: string; seconds: number }[];
@@ -1725,12 +1725,12 @@ export async function isHomeSchooled(userId: number): Promise<boolean> {
 
 // ---------- Kid view (home schooled children) ----------
 
-/** Whether a child has a Daily Steps plan (see lib/steps.ts). */
+/** Whether a child has a Prof Lakaz plan (see lib/steps.ts). */
 export function hasSteps(userId: number): boolean {
   return Boolean(getDb().prepare("SELECT 1 FROM steps_plans WHERE child_id = ?").get(userId));
 }
 
-/** Children who learn only in home school courses or Daily Steps get the simpler, colourful kid view. */
+/** Children who learn only in home school courses or Prof Lakaz get the simpler, colourful kid view. */
 export async function isKidMode(userId: number): Promise<boolean> {
   await connection();
   const r = getDb()

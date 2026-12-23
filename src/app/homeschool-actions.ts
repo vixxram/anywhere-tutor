@@ -103,7 +103,7 @@ export async function learnTogether(fd: FormData) {
   await startLearningTogether(user.id, childId);
   // From the day planner: open the suggested lesson (the lesson page checks access).
   const topicId = Number(fd.get("topic_id"));
-  // From Daily Steps: open today's sheets, or one subject.
+  // From Prof Lakaz: open today's sheets, or one subject.
   const steps = fd.get("steps");
   if (steps !== null) redirect(isStepsSubject(steps) ? `/student/steps/${steps}` : "/student/steps");
   redirect(Number.isInteger(topicId) && topicId > 0 ? `/student/topics/${topicId}` : "/student");

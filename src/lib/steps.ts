@@ -13,7 +13,7 @@ import { isRight } from "@/content/steps/mark";
 import { STEPS_NAMES } from "@/content/steps/look";
 import type { StepsSubject } from "@/content/steps/types";
 
-// Daily Steps: short daily worksheets run by the parent. All marking is done here by
+// Prof Lakaz: short daily worksheets run by the parent. All marking is done here by
 // code: a sheet is made again from its seed and marked against its own answers.
 
 export type StepsPlan = { child_id: number; grade: number; pace: PaceId; starts_on: string };

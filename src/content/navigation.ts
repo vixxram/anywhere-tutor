@@ -51,7 +51,7 @@ export const PARENT_NAV: NavGroup[] = [
   {
     items: [
       { href: "/parent", label: "Home", icon: "home" },
-      { href: "/parent/steps", label: "Daily Steps", icon: "target" },
+      { href: "/parent/steps", label: "Prof Lakaz", icon: "target" },
       { href: "/parent/school", label: "Home school", icon: "school", match: ["/parent/school"] },
       { href: "/parent/today", label: "Plan today", icon: "calendar" },
       { href: "/parent/progress", label: "Progress", icon: "chart" },
@@ -110,8 +110,8 @@ export const OWNER_NAV: NavGroup[] = [
 /** Home schooled children also get the child-safe Ask helper, next to Learn. */
 const ASK_ITEM: NavItem = { href: "/student/ask", label: "Ask", icon: "sparkle" };
 
-/** Children with a Daily Steps plan get it as their second choice. */
-const STEPS_ITEM: NavItem = { href: "/student/steps", label: "Daily Steps", icon: "target" };
+/** Children with a Prof Lakaz plan get it as their second choice. */
+const STEPS_ITEM: NavItem = { href: "/student/steps", label: "Prof Lakaz", icon: "target" };
 
 /** Children who learn only at home get four big, simple choices. */
 export const KID_NAV: NavGroup[] = [

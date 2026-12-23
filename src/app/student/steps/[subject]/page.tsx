@@ -8,7 +8,7 @@ import { openSheet } from "@/lib/steps";
 
 export async function generateMetadata({ params }: PageProps<"/student/steps/[subject]">) {
   const { subject } = await params;
-  return { title: isStepsSubject(subject) ? STEPS_NAMES[subject] : "Daily Steps" };
+  return { title: isStepsSubject(subject) ? STEPS_NAMES[subject] : "Prof Lakaz" };
 }
 
 /** One worksheet at a time: the child's present step in this subject, or their level check. */
