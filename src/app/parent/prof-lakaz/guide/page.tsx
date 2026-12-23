@@ -7,7 +7,7 @@ export const metadata = { title: G.title };
 
 const List = ({ items }: { items: string[] }) => <ul className="list-disc space-y-2 pl-5">{items.map((x) => <li key={x}>{x}</li>)}</ul>;
 
-export default async function StepsGuide({ searchParams }: PageProps<"/parent/steps/guide">) {
+export default async function StepsGuide({ searchParams }: PageProps<"/parent/prof-lakaz/guide">) {
   const { kids, child } = await pickChild((await searchParams).child);
   return (
     <div>

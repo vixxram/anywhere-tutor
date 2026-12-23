@@ -11,7 +11,7 @@ const pill = (on: boolean) => `inline-flex min-h-10 items-center rounded-full px
 
 /** Children along the top, then the Prof Lakaz pages. */
 export function StepsTabs({ kids, child, at }: { kids: { id: number; name: string }[]; child: number | null; at: keyof typeof T.tabs }) {
-  const path = { today: "/parent/steps", calendar: "/parent/steps/calendar", syllabus: "/parent/steps/syllabus", print: "/parent/steps/print", guide: "/parent/steps/guide" };
+  const path = { today: "/parent/prof-lakaz", calendar: "/parent/prof-lakaz/calendar", syllabus: "/parent/prof-lakaz/syllabus", print: "/parent/prof-lakaz/print", guide: "/parent/prof-lakaz/guide" };
   const q = child ? `?child=${child}` : "";
   return (
     <div className="mb-6 space-y-3 print:hidden">

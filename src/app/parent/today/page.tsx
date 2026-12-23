@@ -75,7 +75,7 @@ export default async function PlanToday({ searchParams }: PageProps<"/parent/tod
       </Card>
 
       {overview.subjects.length === 0 ? (
-        <p className="text-sm text-ink-500">{TODAY_TEXT.noSubjects} <Link href="/parent/school" className="font-semibold text-brand-700 underline">Home school</Link>{hasSteps(child.id) && <> · <Link href={`/parent/steps?child=${child.id}`} className="font-semibold text-brand-700 underline">Prof Lakaz</Link></>}</p>
+        <p className="text-sm text-ink-500">{TODAY_TEXT.noSubjects} <Link href="/parent/school" className="font-semibold text-brand-700 underline">Home school</Link>{hasSteps(child.id) && <> · <Link href={`/parent/prof-lakaz?child=${child.id}`} className="font-semibold text-brand-700 underline">Prof Lakaz</Link></>}</p>
       ) : allDone ? (
         <p className="text-sm text-ink-500">{TODAY_TEXT.nothing}</p>
       ) : items.length === 0 ? (

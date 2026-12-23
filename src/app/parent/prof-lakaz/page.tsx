@@ -18,14 +18,14 @@ export const metadata = { title: T.title };
 
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short" });
 
-export default async function ParentSteps({ searchParams }: PageProps<"/parent/steps">) {
+export default async function ParentSteps({ searchParams }: PageProps<"/parent/prof-lakaz">) {
   const params = await searchParams;
   const { kids, child } = await pickChild(params.child);
   if (!child) {
     return (
       <div className="mx-auto max-w-3xl">
         <PageTitle title={T.title} />
-        <p className="-mt-4 mb-6 text-ink-600">{T.intro} <Link href="/parent/steps/guide" className="font-semibold text-brand-700 underline">{T.tabs.guide}</Link></p>
+        <p className="-mt-4 mb-6 text-ink-600">{T.intro} <Link href="/parent/prof-lakaz/guide" className="font-semibold text-brand-700 underline">{T.tabs.guide}</Link></p>
         <Card>
           <h2 className="text-lg font-bold">{T.addTitle}</h2>
           <p className="mb-5 text-sm text-ink-600">{T.addIntro}</p>
@@ -106,7 +106,7 @@ export default async function ParentSteps({ searchParams }: PageProps<"/parent/s
 
         {live.filter((s) => s.stuck).map((s) => {
           const last = recent.find((r) => r.subject === s.subject);
-          return <p key={s.subject} className="rounded-xl border border-sun-300 bg-sun-50 p-4 text-sun-900">{T.stuck(STEPS_NAMES[s.subject])} {last && <Link href={`/parent/steps/sheet/${last.id}`} className="font-semibold underline">{T.stuckLink}</Link>}</p>;
+          return <p key={s.subject} className="rounded-xl border border-sun-300 bg-sun-50 p-4 text-sun-900">{T.stuck(STEPS_NAMES[s.subject])} {last && <Link href={`/parent/prof-lakaz/sheet/${last.id}`} className="font-semibold underline">{T.stuckLink}</Link>}</p>;
         })}
 
         {live.some((s) => s.status === "active") && (
@@ -163,7 +163,7 @@ export default async function ParentSteps({ searchParams }: PageProps<"/parent/s
               <ul className="divide-y divide-ink-100">
                 {recent.map((r) => (
                   <li key={r.id}>
-                    <Link href={`/parent/steps/sheet/${r.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 text-sm hover:bg-ink-50">
+                    <Link href={`/parent/prof-lakaz/sheet/${r.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 text-sm hover:bg-ink-50">
                       <span className="w-14 text-ink-500">{day(r.day)}</span>
                       <span className="min-w-0 flex-1 basis-48"><span className="font-semibold">{STEPS_NAMES[r.subject]}</span> · {LEVELS[r.level].name} · {r.title}{r.kind === "placement" ? "" : `, ${KIND_TEXT[r.kind].name}`}</span>
                       <span className="tabular-nums">{r.score} of {r.total}{r.paper ? ` (${T.paper})` : ""}</span>

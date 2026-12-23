@@ -189,7 +189,7 @@ function Run({ id, sheet, round, levelName, onNext }: OpenSheet & { levelName: s
 
   const head = (
     <header className="flex items-center gap-3">
-      <Link href="/student/steps" onClick={voice.stop} aria-label={PLAYER.back} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-xl font-bold ring-1 ring-ink-200">✕</Link>
+      <Link href="/student/prof-lakaz" onClick={voice.stop} aria-label={PLAYER.back} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-xl font-bold ring-1 ring-ink-200">✕</Link>
       <div className="min-w-0 flex-1">
         <p className={`truncate text-sm font-bold ${look.text}`}>{look.emoji} {STEPS_NAMES[sheet.subject]} · {placing ? KIND_TEXT.placement.name : levelName}</p>
         {(phase === "ask" || phase === "fix") && (
@@ -311,7 +311,7 @@ function Run({ id, sheet, round, levelName, onNext }: OpenSheet & { levelName: s
         </section>
         {!placing && result.next && <p className="text-center font-semibold text-ink-600">{PLAYER.nextUp}: {result.next}</p>}
         <button type="button" onClick={onNext} className="block w-full rounded-full bg-brand-700 px-8 py-5 text-xl font-extrabold text-white shadow">{placing && result.reason === "placing" ? PLAYER.next : PLAYER.another} →</button>
-        <Link href="/student/steps" className="block w-full rounded-full bg-white px-8 py-4 text-center text-lg font-bold ring-2 ring-ink-200">{PLAYER.home}</Link>
+        <Link href="/student/prof-lakaz" className="block w-full rounded-full bg-white px-8 py-4 text-center text-lg font-bold ring-2 ring-ink-200">{PLAYER.home}</Link>
       </div>
     );
   }

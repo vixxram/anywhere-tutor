@@ -12,7 +12,7 @@ export const metadata = { title: T.title };
 
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short" });
 
-export default async function StepsCalendar({ searchParams }: PageProps<"/parent/steps/calendar">) {
+export default async function StepsCalendar({ searchParams }: PageProps<"/parent/prof-lakaz/calendar">) {
   const { kids, child } = await pickChild((await searchParams).child);
   const cal = child ? await yearCalendar(child.id) : null;
   const rows = cal?.rows ?? [];

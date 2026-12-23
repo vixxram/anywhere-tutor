@@ -83,7 +83,7 @@ export const AUDIENCE_PAGES: AudiencePage[] = [
             "Questions and stories read aloud",
             "On screen or printed, marked for you",
           ],
-          cta: { label: "See Prof Lakaz", href: "/steps" },
+          cta: { label: "See Prof Lakaz", href: "/prof-lakaz" },
         },
         {
           icon: "users",
@@ -489,7 +489,7 @@ export const HOME = {
     newBadge: "New",
     jump: "See the top features",
     items: [
-      { icon: "target", gradient: "from-fuchsia-500 to-rose-600", tag: "Parents, age 3 to 18", title: "Prof Lakaz", text: "Short daily sheets in Maths, English and French at your child's real level, read aloud. A short check finds where to start, and the whole school year is planned.", href: "/steps", isNew: true },
+      { icon: "target", gradient: "from-fuchsia-500 to-rose-600", tag: "Parents, age 3 to 18", title: "Prof Lakaz", text: "Short daily sheets in Maths, English and French at your child's real level, read aloud. A short check finds where to start, and the whole school year is planned.", href: "/prof-lakaz", isNew: true },
       { icon: "check", gradient: "from-brand-500 to-emerald-600", tag: "Everyone", title: "Feedback a person approves", text: "Every written answer gets a first marking, then the tutor, or the parent at home, checks it and releases it. Nothing reaches a learner unchecked.", href: "/safety", isNew: false },
       { icon: "book", gradient: "from-sky-500 to-blue-700", tag: "Parents and tutors", title: "Ready-made syllabus, Grades 6 to 13", text: "A full school year per grade and subject, following the Mauritian stages: lessons with worked examples, common mistakes, 10-question quizzes and practice questions.", href: "/parents", isNew: true },
       { icon: "calendar", gradient: "from-sun-500 to-orange-600", tag: "Parents", title: "Plan today", text: "Say how much time you have and get the right lessons for today: unfinished ones first, then revision, then what comes next. Every lesson shows how long it takes your child, and you.", href: "/parents", isNew: true },

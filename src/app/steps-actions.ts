@@ -67,7 +67,7 @@ export async function addStepsChild(_prev: StepsState, fd: FormData): Promise<St
   const childId = createChild(user.id, { name, birthDate: birth_date, username, password: alone && password ? password : null });
   startPlan(childId, { grade, pace, subjects });
   revalidatePath("/parent", "layout");
-  redirect(`/parent/steps?child=${childId}&new=1`);
+  redirect(`/parent/prof-lakaz?child=${childId}&new=1`);
 }
 
 /** Start or change the plan of a child the parent already runs: grade, pace, subjects. */
@@ -80,7 +80,7 @@ export async function saveStepsPlan(_prev: StepsState, fd: FormData): Promise<St
   if (!subjects.length) return { error: "Pick at least one subject" };
   startPlan(childId, { ...parsed.data, subjects });
   revalidatePath("/parent", "layout");
-  redirect(`/parent/steps?child=${childId}`);
+  redirect(`/parent/prof-lakaz?child=${childId}`);
 }
 
 /** Put the child at the start of a unit the parent picked. */
@@ -92,7 +92,7 @@ export async function moveSteps(fd: FormData) {
   if (!isLevel(level) || !Number.isInteger(unit) || unit < 0 || unit > 11) throw new Error("Pick a unit from the list");
   moveTrack(childId, subjectOf(fd), level, unit);
   revalidatePath("/parent", "layout");
-  redirect(`/parent/steps?child=${childId}`);
+  redirect(`/parent/prof-lakaz?child=${childId}`);
 }
 
 export async function recheckSteps(fd: FormData) {
@@ -100,7 +100,7 @@ export async function recheckSteps(fd: FormData) {
   const childId = childOf(user.id, fd);
   recheck(childId, subjectOf(fd));
   revalidatePath("/parent", "layout");
-  redirect(`/parent/steps?child=${childId}`);
+  redirect(`/parent/prof-lakaz?child=${childId}`);
 }
 
 /** A sheet done on paper: the parent marks it with the answer page and types the score. */
@@ -113,10 +113,10 @@ export async function recordPaperSheet(fd: FormData) {
   if (!Number.isInteger(score) || score < 0 || score > 100 || !Number.isFinite(minutes) || minutes < 0 || minutes > 180) throw new Error("Check the score and the minutes");
   const open = openSheet(childId, subject);
   // The form names the sheet that was printed, so the score cannot land on another one.
-  if (!open || open.sheet.kind === "placement" || open.id !== Number(fd.get("sheet_id"))) redirect(`/parent/steps?child=${childId}`);
+  if (!open || open.sheet.kind === "placement" || open.id !== Number(fd.get("sheet_id"))) redirect(`/parent/prof-lakaz?child=${childId}`);
   finishSheet(childId, open.id, null, minutes * 60, score);
   revalidatePath("/parent", "layout");
-  redirect(`/parent/steps?child=${childId}`);
+  redirect(`/parent/prof-lakaz?child=${childId}`);
 }
 
 const AnswersSchema = z.object({ id: z.number().int().positive(), answers: z.array(z.string().max(500)).max(40), seconds: z.number().min(0).max(86400) });

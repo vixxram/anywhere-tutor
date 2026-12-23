@@ -111,7 +111,7 @@ export default async function HomeSchoolPage() {
                   <span>{TIME_TEXT.weekly(c.name, formatMinutes(weekChild), formatMinutes(weekParent), SCHOOL_WEEKS)} {TIME_TEXT.weeklyExtra}</span>
                 </p>
               )}
-              <Link href={`/parent/steps?child=${c.id}`} className="flex items-center gap-2 rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 text-sm font-semibold text-brand-900 hover:bg-brand-100">
+              <Link href={`/parent/prof-lakaz?child=${c.id}`} className="flex items-center gap-2 rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 text-sm font-semibold text-brand-900 hover:bg-brand-100">
                 <Icon name="target" className="h-4 w-4" /> {steps ? HOME_SCHOOL_TEXT.stepsOpen : HOME_SCHOOL_TEXT.stepsStart}
                 <Icon name="arrow" className="ml-auto h-4 w-4" />
               </Link>
@@ -139,7 +139,7 @@ export default async function HomeSchoolPage() {
         <SectionTitle title={HOME_SCHOOL_TEXT.addChild} />
         <Card>
           <p className="mb-4 text-sm text-ink-500">{HOME_SCHOOL_TEXT.addChildHelp}</p>
-          <p className="mb-4 text-sm"><Link href="/parent/steps" className="font-semibold text-brand-700 underline">{HOME_SCHOOL_TEXT.stepsYounger(HOME_SCHOOL_RULES.minGrade)}</Link></p>
+          <p className="mb-4 text-sm"><Link href="/parent/prof-lakaz" className="font-semibold text-brand-700 underline">{HOME_SCHOOL_TEXT.stepsYounger(HOME_SCHOOL_RULES.minGrade)}</Link></p>
           <AddHomeChildForm stages={stages} />
         </Card>
       </section>

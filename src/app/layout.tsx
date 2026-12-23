@@ -175,7 +175,7 @@ function PublicShell({ children }: { children: React.ReactNode }) {
             <p className="font-semibold text-white">Platform</p>
             <ul className="mt-4 space-y-2.5">
               <li><Link href="/signup" className="hover:text-white">Join a course</Link></li>
-              <li><Link href="/steps" className="hover:text-white">Prof Lakaz for children</Link></li>
+              <li><Link href="/prof-lakaz" className="hover:text-white">Prof Lakaz for children</Link></li>
               <li><Link href="/signup?as=home" className="hover:text-white">Start a home school</Link></li>
               <li><Link href="/login" className="hover:text-white">Sign in</Link></li>
               <li><Link href="/forgot-password" className="hover:text-white">Forgot password</Link></li>
