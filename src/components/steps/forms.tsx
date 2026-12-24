@@ -2,7 +2,7 @@
 import { startTransition, useActionState, useState } from "react";
 import { addStepsChild, saveStepsPlan, type StepsState } from "@/app/steps-actions";
 import { Button } from "@/components/ui";
-import { hours, LEVELS, levelForAge, PACES, STEPS_SUBJECTS, weekMinutes, type PaceId } from "@/content/steps/levels";
+import { hours, LEVELS, levelForAge, PACES, SCHOOL_SUBJECTS, STEPS_SUBJECTS, weekMinutes, type PaceId } from "@/content/steps/levels";
 import { STEPS_LOOK, STEPS_NAMES } from "@/content/steps/look";
 import { PARENT_STEPS as T } from "@/content/steps/parent-text";
 import { HOME_SCHOOL_RULES } from "@/content/homeschool";
@@ -19,7 +19,7 @@ function ageOn(birth: string): number | null {
 }
 
 /** Grade, days a week and subjects, with the hours it comes to. */
-function PlanFields({ grade, setGrade, pace: p0 = "standard", subjects: s0 = STEPS_SUBJECTS }: { grade: number; setGrade: (g: number) => void; pace?: PaceId; subjects?: StepsSubject[] }) {
+function PlanFields({ grade, setGrade, pace: p0 = "standard", subjects: s0 = SCHOOL_SUBJECTS }: { grade: number; setGrade: (g: number) => void; pace?: PaceId; subjects?: StepsSubject[] }) {
   const [pace, setPace] = useState<PaceId>(p0);
   const [subjects, setSubjects] = useState<StepsSubject[]>(s0);
   const min = weekMinutes(pace, subjects.map((subject) => ({ subject, level: grade })));
@@ -40,6 +40,7 @@ function PlanFields({ grade, setGrade, pace: p0 = "standard", subjects: s0 = STE
             </label>
           ))}
         </div>
+        <p className="mt-2 text-sm text-ink-600">{T.abacusHelp}</p>
       </fieldset>
       <fieldset>
         <legend className="text-sm font-medium">{T.paceLabel}</legend>
@@ -119,12 +120,12 @@ export function PlanForm({ childId, grade: g0, pace, subjects, label }: { childI
 }
 
 /** Pick a unit by its title. Titles come from the server for the level shown. */
-export function UnitPicker({ titles, level: l0, unit: u0 }: { titles: string[][]; level: number; unit: number }) {
+export function UnitPicker({ titles, levels, level: l0, unit: u0 }: { titles: string[][]; /** Names of the levels of this subject. */ levels: string[]; level: number; unit: number }) {
   const [level, setLevel] = useState(l0);
   return (
     <>
       <select name="level" aria-label="Level" value={level} onChange={(e) => setLevel(Number(e.target.value))} className="rounded-lg border border-ink-200 bg-white p-2 text-sm">
-        {LEVELS.map((l) => <option key={l.i} value={l.i}>{l.name}</option>)}
+        {levels.map((name, i) => <option key={i} value={i}>{name}</option>)}
       </select>
       <select key={level} name="unit" aria-label="Unit" defaultValue={level === l0 ? u0 : 0} className="min-w-0 max-w-full flex-1 rounded-lg border border-ink-200 bg-white p-2 text-sm">
         {titles[level].map((t, i) => <option key={i} value={i}>{i + 1}. {t}</option>)}

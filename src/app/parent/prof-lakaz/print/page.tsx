@@ -26,7 +26,7 @@ export default async function PrintSteps({ searchParams }: PageProps<"/parent/pr
   const subject = isStepsSubject(p.subject) ? p.subject : (tracks[0]?.subject ?? "maths");
   const path = pathOf(subject);
   const level = Number(p.level), step = Number(p.step);
-  const sample = p.level !== undefined && isLevel(level) && Number.isInteger(step) && step >= 0 && step < path.length;
+  const sample = p.level !== undefined && isLevel(level, subject) && Number.isInteger(step) && step >= 0 && step < path.length;
   const many = p.n === "5";
   let sheets: Sheet[] = [];
   let openId = 0;
@@ -42,7 +42,7 @@ export default async function PrintSteps({ searchParams }: PageProps<"/parent/pr
   }
   // Activity pack: hands-on pages for the unit the child is on, for the younger children.
   const track = tracks.find((t) => t.subject === subject);
-  const canPack = !sample && Boolean(track && track.status === "active" && track.level < PACK_BELOW);
+  const canPack = !sample && Boolean(track && track.status === "active" && subject !== "abacus" && track.level < PACK_BELOW);
   const packing = canPack && p.pack !== undefined;
   const version = Number.isInteger(Number(p.pack)) ? Math.max(1, Math.min(99, Number(p.pack))) : 1;
   let pack: Pack | null = null;
@@ -69,7 +69,7 @@ export default async function PrintSteps({ searchParams }: PageProps<"/parent/pr
               {canPack && <Link href={`?subject=${subject}&pack=1${c}`} className={`inline-flex min-h-10 items-center rounded-full px-4 ${packing ? on : off}`}><span aria-hidden>✂️</span>&nbsp;{P.tab}</Link>}
               {packing && <Link href={`?subject=${subject}&pack=${version + 1}${c}`} className={`inline-flex min-h-10 items-center rounded-full px-4 ${off}`}>{P.another}</Link>}
             </div>
-            {!canPack && track && track.level >= PACK_BELOW && <p className="mb-4 text-sm text-ink-500">{P.older}</p>}
+            {!canPack && track && subject !== "abacus" && track.level >= PACK_BELOW && <p className="mb-4 text-sm text-ink-500">{P.older}</p>}
             {packing && pack && !pack.pages.length && <Card><p>{P.none}</p></Card>}
             {!packing && !sheets.length && <Card><p>{T.needsCheck}</p></Card>}
             {!packing && sheets.length > 0 && child && (

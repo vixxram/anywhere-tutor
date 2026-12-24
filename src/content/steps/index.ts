@@ -1,4 +1,4 @@
-// The whole Prof Lakaz syllabus: 3 subjects, 15 levels, 12 units a level.
+// The whole Prof Lakaz syllabus: 3 school subjects of 15 levels and the abacus course of 4, 12 units a level.
 // Large: import it on the server only, never from a client component.
 import type { LanguageUnit, MathsUnit, StepsSubject } from "./types";
 import * as me from "./maths/levels-early";
@@ -9,6 +9,7 @@ import * as es from "./english/senior";
 import * as fe from "./french/early";
 import * as fm from "./french/middle";
 import * as fs from "./french/senior";
+import { ABACUS } from "./abacus/levels";
 
 export const MATHS: MathsUnit[][] = [me.PP1, me.PP2, me.G1, me.G2, me.G3, me.G4, me.G5, me.G6, ms.G7, ms.G8, ms.G9, ms.G10, ms.G11, ms.G12, ms.G13];
 export const LANGUAGES: Record<"english" | "french", LanguageUnit[][]> = {
@@ -16,14 +17,18 @@ export const LANGUAGES: Record<"english" | "french", LanguageUnit[][]> = {
   french: [fe.PP1, fe.PP2, fe.G1, fe.G2, fe.G3, fe.G4, fe.G5, fm.G6, fm.G7, fm.G8, fm.G9, fs.G10, fs.G11, fs.G12, fs.G13],
 };
 
+/** Subjects made of skills with question makers (maths, abacus), and their units. */
+export const skillUnits = (s: StepsSubject): MathsUnit[][] | null => (s === "maths" ? MATHS : s === "abacus" ? ABACUS : null);
+
 export type UnitInfo = { title: string; tip: string; /** What the unit teaches, in short lines. */ points: string[] };
 
 /** A unit as shown to parents. */
 export function unitInfo(level: number, subject: StepsSubject, unit: number): UnitInfo {
-  if (subject === "maths") {
-    const u = MATHS[level][unit];
+  const skills = skillUnits(subject);
+  if (skills) {
+    const u = skills[level][unit];
     return { title: u.t, tip: u.tip, points: u.s.map((s) => `${s.t}: ${s.e}`) };
   }
-  const u = LANGUAGES[subject][level][unit];
+  const u = LANGUAGES[subject as "english" | "french"][level][unit];
   return { title: u.t, tip: u.tip, points: [`Words: ${u.w.map((w) => w.split("=")[0]).join(", ")}`, u.rule, `Reading: ${u.r.t}`] };
 }

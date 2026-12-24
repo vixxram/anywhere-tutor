@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { StepsPlayer } from "@/components/steps/player";
-import { LEVELS, isStepsSubject } from "@/content/steps/levels";
+import { levelName, isStepsSubject } from "@/content/steps/levels";
 import { STEPS_NAMES } from "@/content/steps/look";
 import { requireUser } from "@/lib/auth";
 import { openSheet } from "@/lib/steps";
@@ -19,5 +19,5 @@ export default async function StepsSheetPage({ params }: PageProps<"/student/pro
   await connection();
   const open = openSheet(user.id, subject);
   if (!open) redirect("/student/prof-lakaz");
-  return <div className="mx-auto max-w-3xl"><StepsPlayer open={open} levelName={LEVELS[open.sheet.level].name} /></div>;
+  return <div className="mx-auto max-w-3xl"><StepsPlayer open={open} levelName={levelName(open.sheet.subject, open.sheet.level)} /></div>;
 }

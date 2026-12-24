@@ -13,7 +13,7 @@ export default async function StepsSyllabus({ searchParams }: PageProps<"/parent
   const { kids, child } = await pickChild(p.child);
   const subject = isStepsSubject(p.subject) ? p.subject : "maths";
   const track = child ? stepsTracks(child.id).find((t) => t.subject === subject) : undefined;
-  const level = p.level !== undefined && isLevel(Number(p.level)) ? Number(p.level) : (track?.level ?? 2);
+  const level = p.level !== undefined && isLevel(Number(p.level), subject) ? Number(p.level) : (track?.level ?? (subject === "abacus" ? 0 : 2));
   const c = child ? `&child=${child.id}` : "";
   return (
     <div>

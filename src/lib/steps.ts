@@ -7,7 +7,7 @@ import { logActivity } from "./homeschool";
 import { localToday } from "./time";
 import { addDays, isSchoolWeek, mondayOf, schoolWeeks, weekday, YEAR_PLAN, YEAR_WEEKS, type SchoolWeek } from "@/content/steps/calendar";
 import { afterSheet, blockOf, buildPlacement, buildSheet, firstStepOf, nextPlacement, pathOf, stepTitle, type Block, type Outcome, type Sheet, type SheetKind } from "@/content/steps/engine";
-import { LAST_LEVEL, LEVELS, PACES, perWeek, STEPS_SUBJECTS, type PaceId } from "@/content/steps/levels";
+import { lastLevel, levelName, PACES, perWeek, startLevel, STEPS_SUBJECTS, type PaceId } from "@/content/steps/levels";
 import { unitInfo } from "@/content/steps/index";
 import { isRight } from "@/content/steps/mark";
 import { STEPS_NAMES } from "@/content/steps/look";
@@ -49,7 +49,7 @@ export function startPlan(childId: number, p: { grade: number; pace: PaceId; sub
   for (const s of STEPS_SUBJECTS) {
     const has = trackOf(childId, s);
     if (p.subjects.includes(s)) {
-      if (!has) d.prepare("INSERT INTO steps_tracks (child_id, subject, level) VALUES (?, ?, ?)").run(childId, s, Math.max(0, p.grade - 1));
+      if (!has) d.prepare("INSERT INTO steps_tracks (child_id, subject, level) VALUES (?, ?, ?)").run(childId, s, startLevel(s, p.grade));
       else if (has.status === "paused") setStatus(childId, s, has.start_level === null ? "placing" : "active");
     } else if (has && has.status !== "paused") setStatus(childId, s, "paused");
   }
@@ -131,7 +131,7 @@ export function finishSheet(childId: number, id: number, given: string[] | null,
   try {
     if (placing) {
       const blocks = [...t.blocks, blockOf(row.subject, row.level, right ?? [])];
-      const next = nextPlacement(blocks);
+      const next = nextPlacement(blocks, row.subject);
       save.run(answers, score, total, time, null, "check" in next ? "placing" : "placed", localToday(), id);
       if ("check" in next) move.run(next.check, 0, "placing", JSON.stringify(blocks), null, null, childId, row.subject);
       else {
@@ -140,7 +140,7 @@ export function finishSheet(childId: number, id: number, given: string[] | null,
       }
       const level = "check" in next ? next.check : next.level;
       result = {
-        score, total, passed: true, reason: "check" in next ? "placing" : "placed", stars: 1, level: LEVELS[level].name,
+        score, total, passed: true, reason: "check" in next ? "placing" : "placed", stars: 1, level: levelName(row.subject, level),
         next: "check" in next ? "" : unitInfo(next.level, row.subject, next.unit).title,
       };
     } else {
@@ -157,7 +157,7 @@ export function finishSheet(childId: number, id: number, given: string[] | null,
       const o = afterSheet(row, given ? sheet.target : null, sheet.pass, score, total, time, { tries, lastPerfect });
       save.run(answers, score, total, time, o.passed ? 1 : 0, o.reason, localToday(), id);
       move.run(o.level, o.step, "active", JSON.stringify(t.blocks), null, null, childId, row.subject);
-      result = { score, total, passed: o.passed, reason: o.reason, stars: o.passed ? 3 : 1, level: LEVELS[o.level].name, next: stepTitle(o.level, row.subject, o.step) };
+      result = { score, total, passed: o.passed, reason: o.reason, stars: o.passed ? 3 : 1, level: levelName(row.subject, Math.min(o.level, lastLevel(row.subject))), next: stepTitle(o.level, row.subject, o.step) };
     }
     d.exec("COMMIT");
   } catch (e) {
@@ -256,11 +256,11 @@ export async function yearCalendar(childId: number): Promise<{ plan: StepsPlan; 
         // A lighter or stronger pace moves through the plan more slowly or quickly.
         const speed = perWeek(plan.pace, t.subject) / perWeek("standard", t.subject);
         const at = pathOf(t.subject)[t.step].week + Math.floor(i * speed);
-        const level = Math.min(LAST_LEVEL, t.level + Math.floor(at / YEAR_WEEKS));
-        const end = t.level + Math.floor(at / YEAR_WEEKS) > LAST_LEVEL;
+        const level = Math.min(lastLevel(t.subject), t.level + Math.floor(at / YEAR_WEEKS));
+        const end = t.level + Math.floor(at / YEAR_WEEKS) > lastLevel(t.subject);
         return {
           subject: t.subject, level, done: done.filter((x) => x.subject === t.subject && mondayOf(x.day) === w.monday).length,
-          ...(end ? { kind: "review" as const, label: "Exam practice" } : weekLabel(level, t.subject, at % YEAR_WEEKS)),
+          ...(end ? { kind: "review" as const, label: t.subject === "abacus" ? "Speed practice" : "Exam practice" } : weekLabel(level, t.subject, at % YEAR_WEEKS)),
         };
       }),
     });

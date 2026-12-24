@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { hours, LEVELS, PACES, STEPS_SUBJECTS, weekMinutes, type PaceId } from "@/content/steps/levels";
+import { hours, levelsOf, PACES, perWeek, sheetMinutes, STEPS_SUBJECTS, weekMinutes, type PaceId } from "@/content/steps/levels";
 import { STEPS_LOOK, STEPS_NAMES } from "@/content/steps/look";
 import { GUIDE, PARENT_STEPS as T, SYLLABUS_STEPS as S } from "@/content/steps/parent-text";
 import { termOfWeek, YEAR_PLAN } from "@/content/steps/calendar";
@@ -32,7 +32,7 @@ export function StepsTabs({ kids, child, at }: { kids: { id: number; name: strin
 /** Usual weekly hours for each group of levels and pace. */
 export function HoursTable() {
   const rows: [string, number][] = [["Pre-primary", 1], ["Grades 1 and 2", 2], ["Grade 3", 4], ["Grades 4 to 6", 6], ["Grades 7 to 9", 9], ["Grades 10 to 13", 12]];
-  const all = (level: number) => STEPS_SUBJECTS.map((subject) => ({ subject, level }));
+  const all = (level: number) => STEPS_SUBJECTS.filter((s) => s !== "abacus").map((subject) => ({ subject, level }));
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-md text-left text-sm">
@@ -49,6 +49,10 @@ export function HoursTable() {
               {(Object.keys(PACES) as PaceId[]).map((p) => <td key={p} className="whitespace-nowrap py-2.5 pr-4 tabular-nums">{hours(weekMinutes(p, all(level)))}</td>)}
             </tr>
           ))}
+          <tr>
+            <th scope="row" className="py-2.5 pr-4 font-medium">{GUIDE.hours.abacus}</th>
+            {(Object.keys(PACES) as PaceId[]).map((p) => <td key={p} className="whitespace-nowrap py-2.5 pr-4 tabular-nums">+ {hours(perWeek(p, "abacus") * sheetMinutes(0, "abacus"))}</td>)}
+          </tr>
         </tbody>
       </table>
     </div>
@@ -63,16 +67,17 @@ export function SyllabusView({ level, subject, base, here, sample }: {
   return (
     <div className="space-y-5">
       <nav aria-label="Subject" className="flex flex-wrap gap-2">
-        {STEPS_SUBJECTS.map((s) => <Link key={s} href={base(level, s)} scroll={false} aria-current={s === subject ? "true" : undefined} className={pill(s === subject)}>{STEPS_LOOK[s].emoji}&nbsp;{STEPS_NAMES[s]}</Link>)}
+        {STEPS_SUBJECTS.map((s) => <Link key={s} href={base((s === "abacus") === (subject === "abacus") ? level : -1, s)} scroll={false} aria-current={s === subject ? "true" : undefined} className={pill(s === subject)}>{STEPS_LOOK[s].emoji}&nbsp;{STEPS_NAMES[s]}</Link>)}
       </nav>
       <nav aria-label={S.level} className="flex flex-wrap gap-1.5">
-        {LEVELS.map((l) => (
+        {levelsOf(subject).map((l) => (
           <Link key={l.i} href={base(l.i, subject)} scroll={false} aria-label={l.name} aria-current={l.i === level ? "true" : undefined} className={`flex h-10 min-w-10 items-center justify-center rounded-lg px-2.5 text-sm font-semibold ${l.i === level ? "bg-ink-900 text-white" : "bg-ink-50 text-ink-700 ring-1 ring-ink-200 hover:bg-ink-100"}`}>
-            {l.i < 2 ? `Pre ${l.i + 1}` : l.i - 1}
+            {subject === "abacus" ? l.name : l.i < 2 ? `Pre ${l.i + 1}` : l.i - 1}
           </Link>
         ))}
       </nav>
-      <p className="text-lg font-bold">{LEVELS[level].name} {STEPS_NAMES[subject]} <span className="text-sm font-medium text-ink-500">· age {LEVELS[level].ages}</span></p>
+      <p className="text-lg font-bold">{STEPS_NAMES[subject]} {levelsOf(subject)[level].name} <span className="text-sm font-medium text-ink-500">· age {levelsOf(subject)[level].ages}</span></p>
+      {subject === "abacus" && <p className="max-w-3xl text-sm text-ink-600">{S.abacus[level]}</p>}
       <ol className="space-y-3">
         {Array.from({ length: 12 }, (_, u) => {
           const info = unitInfo(level, subject, u);

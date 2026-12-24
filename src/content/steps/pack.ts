@@ -120,5 +120,6 @@ function languagePack(subject: "english" | "french", level: number, unit: number
 /** The pack for one unit. The same seed gives the same pack, so a reprint matches. */
 export function buildPack(level: number, subject: StepsSubject, unit: number, seed: number): Pack {
   const r = rng(seed);
+  if (subject === "abacus") throw new Error("The abacus has no activity pack");
   return subject === "maths" ? mathsPack(level, unit, r) : languagePack(subject, level, unit, r);
 }

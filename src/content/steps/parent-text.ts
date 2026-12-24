@@ -10,6 +10,12 @@ export const PARENT_STEPS = {
   newChild: "Add another child",
   gradeLabel: "School grade now", paceLabel: "How many days a week?", subjectsLabel: "Subjects",
   weekly: (h: string) => `About ${h} a week.`,
+  abacusHelp: "Abacus is mental maths with beads: 10 minutes a day, from age 5. It has its own 4 levels, and a short starting check finds the right one whatever the school grade.",
+  abacus: {
+    badge: "New", title: "Abacus mental maths",
+    text: (n: string) => `Ten minutes a day on an abacus on the screen, then in the head. ${n} begins with a short starting check that finds the right level.`,
+    button: "Add Abacus",
+  },
   usernameHelp: "Leave blank and we make one.",
   passwordHelp: "Leave blank if you will always open it for your child.",
   under8: "Children under 8 learn with you beside them: you open their sheets from your account.",
@@ -44,6 +50,13 @@ export const CALENDAR_TEXT = {
 export const SYLLABUS_STEPS = {
   title: "Syllabus", intro: "Twelve units a level, two weeks each, with a review after every two units and a check at the end of each term.",
   level: "Level", unit: (n: number) => `Unit ${n}`, weeks: (a: number, b: number) => `Weeks ${a} and ${b}`, term: (n: number) => `Term ${n}`, tip: "At home", sample: "See a sample sheet", here: "Your child is here",
+  /** What each abacus level covers. */
+  abacus: [
+    "Beads and small friends. Reading and showing numbers, adding and taking away on the beads, the pairs that make 5, and the first sums pictured in the head.",
+    "Big friends. The pairs that make 10, both rules together, two- and three-digit sums, and one-digit sums in the head.",
+    "Bigger sums and times. Sums up to thousands, long rows, multiplying on the abacus, and two-digit sums in the head.",
+    "Divide, decimals and speed. Dividing, decimals, ten-row sums, and fast flashed and spoken sums in the head.",
+  ],
 };
 
 export const PRINT_TEXT = {
@@ -92,6 +105,7 @@ export const GUIDE = {
       "If nearly all are right, it tries the next level up. If few are right, it goes one level down. It stops when it finds where things begin to be hard, usually after two or three short rounds.",
       "The start is placed just before that point, so the first weeks feel easy. That is on purpose: easy sheets build speed, confidence and the habit.",
       "Maths, English and French are checked apart. A child can be in Grade 5 Maths and Grade 3 French at the same time.",
+      "The Abacus starting check always begins at Level 1, whatever the grade: 6 questions on the beads, about 10 minutes. A child who has never used an abacus starts at the first unit. A child who has learnt it elsewhere is moved up, level by level, until the questions become hard.",
       "You can move your child to any unit yourself at any time.",
     ],
   },
@@ -104,7 +118,20 @@ export const GUIDE = {
       "Two perfect sheets in a row skip the extra practice.",
     ],
   },
-  hours: { t: "Hours a week", d: "Usual time for all three subjects, corrections included. A sheet takes 5 minutes in Pre-primary and up to 25 minutes in Grade 13.", level: "Level" },
+  hours: { t: "Hours a week", d: "Usual time for all three subjects, corrections included. A sheet takes 5 minutes in Pre-primary and up to 25 minutes in Grade 13.", level: "Level", abacus: "Abacus, if you add it" },
+  abacus: {
+    t: "Abacus mental maths",
+    d: [
+      "The abacus used is the Japanese one, also called a soroban: on each rod, one bead above the bar is worth 5 and four beads below are worth 1 each. A bead counts when it touches the bar.",
+      "Your child first works on the abacus on the screen, tapping beads to move them. Step by step the abacus is taken away: numbers flash or are spoken, and your child moves the beads in their head.",
+      "The course has 4 levels of 12 units. Level 1: the beads and the small friends (pairs that make 5). Level 2: the big friends (pairs that make 10), then two- and three-digit sums. Level 3: long sums and multiplying. Level 4: dividing, decimals and speed.",
+      "Ten minutes a day works better than one long session a week. Abacus schools ask for the same: a short drill every day between classes.",
+      "A real abacus beside the tablet helps, above all in Levels 1 and 2. Look for one with 1 bead above and 4 below on each rod (13 rods or more). Thumb pushes lower beads up, first finger does everything else.",
+      "It is normal for children to move their fingers in the air during the sums in the head. Do not stop them: that is the method.",
+      "Every sheet can be printed. On paper, your child draws the beads or works on a real abacus, and you read the flashed numbers aloud.",
+      "Abacus is an extra beside Maths, not instead of it. You can add or remove it at any time under Change the plan.",
+    ],
+  },
   ways: {
     t: "Screen and paper",
     d: [
@@ -120,13 +147,14 @@ export const GUIDE = {
     d: [
       { x: "Starting at the right level and working alone for 30 minutes a day, six days a week, raised maths scores strongly in a controlled trial in Bangladesh.", href: "https://www.journals.uchicago.edu/doi/full/10.1086/725909", l: "Study in Economic Development and Cultural Change" },
       { x: "Timed practice helps once a child already gets the answers right, not before.", href: "https://www.psychologicalscience.org/news/2025-april-pspi-math.html", l: "Review by the Association for Psychological Science" },
+      { x: "Abacus: in a three-year trial with 183 children aged 5 to 7 in India, three hours a week of abacus and mental abacus gave clearly better calculation and place value than extra ordinary maths. Gains in school marks were smaller, and it did not make children brighter in general. Children who found it hard to picture the beads gained less.", href: "https://www.bps.org.uk/research-digest/teaching-children-ancient-mental-abacus-technique-boosted-their-maths-abilities", l: "British Psychological Society summary of the study in Child Development" },
       { x: "Term dates come from the official 2027 school calendar.", href: "https://education.govmu.org/Pages/schoolcal.aspx", l: "Ministry of Education" },
     ],
   },
 };
 
 export const STEPS_PUBLIC = {
-  meta: "Daily worksheets in Maths, English and French, Pre-primary to Grade 13. A level check finds where your child should start, and the whole year is planned for you.",
+  meta: "Daily worksheets in Maths, English and French, Pre-primary to Grade 13, and abacus mental maths. A level check finds where your child should start, and the whole year is planned for you.",
   tag: "For parents, Pre-primary to Grade 13",
   title: "A little every day. One small step at a time.",
   lead: "Prof Lakaz gives your child short sheets in Maths, English and French at exactly their level. You guide. The plan, the marking and the voice are ready.",
@@ -138,9 +166,28 @@ export const STEPS_PUBLIC = {
     { icon: "play", t: "Listen, answer, fix", d: "Questions are read aloud in English and French. Mistakes come back until they are right." },
     { icon: "chart", t: "See every step", d: "You see each sheet, each mistake and the time spent. You decide the pace." },
   ],
-  hoursTitle: "A realistic week", hoursIntro: "Usual time a week for Maths, English and French together.",
-  syllabusTitle: "The whole syllabus, open to read", syllabusIntro: "15 levels, 12 units a level in each subject. Pick one.",
-  facts: [{ n: "15", l: "levels, age 3 to 18" }, { n: "540", l: "units of two weeks" }, { n: "36", l: "school weeks planned" }],
+  abacus: {
+    tag: "New in Prof Lakaz", title: "Abacus mental maths",
+    lead: "Children learn to add, take away, multiply and divide on an abacus, then do it in their head by picturing the beads. Ten minutes a day, from age 5, on a tablet, a phone or paper.",
+    levels: [
+      { t: "Level 1", age: "From age 5", d: "The beads, numbers to 99, and the small friends that make 5." },
+      { t: "Level 2", age: "From age 6", d: "The big friends that make 10, sums to 999, first sums in the head." },
+      { t: "Level 3", age: "From age 7", d: "Long sums, thousands, multiplying, two-digit sums in the head." },
+      { t: "Level 4", age: "From age 8", d: "Dividing, decimals, ten-row sums and fast sums in the head." },
+    ],
+    points: [
+      { t: "A real abacus on the screen", d: "Tap a bead and it slides. The number is read from the beads, as on a wooden abacus." },
+      { t: "Flashing and spoken numbers", d: "Numbers appear one at a time, or are read aloud, and your child works them out by picturing the beads." },
+      { t: "Every move explained", d: "Each mistake shows the rule to use, such as \"add 5, take away 1\"." },
+    ],
+    checkTag: "Starting check", checkTitle: "Where should my child start?",
+    checkLead: "Every child begins with a short check: 6 questions a round, about 10 minutes. A beginner starts at the first bead. A child who has learnt abacus before is moved up until the questions become hard. Try four of its questions here.",
+    checkDone: (s: number, t: number) => `${s} of ${t}. The real check uses answers like these to pick the level and the unit to start from.`,
+    syllabus: "See the abacus syllabus",
+  },
+  hoursTitle: "A realistic week", hoursIntro: "Usual time a week for Maths, English and French together. Abacus adds about 10 minutes a day.",
+  syllabusTitle: "The whole syllabus, open to read", syllabusIntro: "15 levels, 12 units a level in Maths, English and French, and 4 levels of Abacus. Pick one.",
+  facts: [{ n: "15", l: "levels, age 3 to 18" }, { n: "588", l: "units of two weeks" }, { n: "36", l: "school weeks planned" }],
   faqTitle: "Questions parents ask",
   faq: [
     { q: "My child is behind. Is that a problem?", a: "No. Your child starts where the work is easy, even if that is two grades below, and moves up as each step becomes solid." },
@@ -148,6 +195,9 @@ export const STEPS_PUBLIC = {
     { q: "Do I need to speak French well?", a: "No. The app reads the French aloud, and the notes for you are in English." },
     { q: "Can we work on paper?", a: "Yes. Print any sheet with its answer page, then type in the score. Children below Grade 6 also get printable activity packs with tracing, matching, a board game and cut-out cards." },
     { q: "Is it made for tablets?", a: "Yes. From Grade 6, sheets include matching and card-sorting activities made for a touch screen, in colour, with sound." },
+    { q: "What is the Abacus course?", a: "Mental maths the abacus way. Your child learns to calculate on an abacus with one bead above the bar and four below, then pictures the beads to calculate in their head. It has 4 levels and takes about 10 minutes a day." },
+    { q: "My child already learns abacus elsewhere. Where do they start?", a: "The starting check finds out. It begins at Level 1 and moves up a level each time nearly all the answers are right, so your child does not repeat what they know. You can also pick the unit yourself." },
+    { q: "Do we need to buy an abacus?", a: "No. The abacus is on the screen. A real one beside the tablet helps young children, and is useful for the printed sheets." },
     { q: "Can a young child use it alone?", a: "Children under 8 learn with you beside them, from your account. Older children can have their own sign-in." },
     { q: "Does it replace school?", a: "No. It builds strong Maths, English and French beside school. It is not an official Ministry programme." },
   ],

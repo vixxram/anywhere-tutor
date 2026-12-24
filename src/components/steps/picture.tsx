@@ -1,9 +1,12 @@
 import type { Pic } from "@/content/steps/types";
+import { AbacusFrame, digitsOf } from "./abacus-frame";
 
 /** The picture that goes with a question, drawn here. Works on screen and on paper. */
 export function Picture({ pic, small = false }: { pic: Pic; small?: boolean }) {
   const e = small ? "text-2xl" : "text-4xl sm:text-5xl";
   switch (pic.k) {
+    case "abacus":
+      return <AbacusFrame digits={digitsOf(pic.n, pic.rods)} small={small} />;
     case "count":
       return (
         <div role="img" aria-label="Things to count" className={`mx-auto flex max-w-md flex-wrap justify-center gap-2 ${e}`}>

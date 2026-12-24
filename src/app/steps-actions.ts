@@ -7,7 +7,7 @@ import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { ageFrom, createChild, managesChild, mustLearnWithParent, USERNAME_RE } from "@/lib/homeschool";
-import { finishSheet, moveTrack, openSheet, recheck, startPlan, type SheetResult } from "@/lib/steps";
+import { finishSheet, moveTrack, openSheet, recheck, startPlan, stepsPlan, stepsTracks, type SheetResult } from "@/lib/steps";
 import { isLevel, isPace, isStepsSubject, type PaceId } from "@/content/steps/levels";
 import type { StepsSubject } from "@/content/steps/types";
 
@@ -83,14 +83,28 @@ export async function saveStepsPlan(_prev: StepsState, fd: FormData): Promise<St
   redirect(`/parent/prof-lakaz?child=${childId}`);
 }
 
+/** Add one more subject to a child's plan, keeping the grade, the pace and the other subjects. */
+export async function addStepsSubject(fd: FormData) {
+  const user = await requireUser("parent");
+  const childId = childOf(user.id, fd);
+  const subject = subjectOf(fd);
+  const plan = await stepsPlan(childId);
+  if (!plan) throw new Error("Make a plan first");
+  const live = stepsTracks(childId).filter((t) => t.status !== "paused").map((t) => t.subject);
+  startPlan(childId, { grade: plan.grade, pace: plan.pace, subjects: [...new Set([...live, subject])] });
+  revalidatePath("/parent", "layout");
+  redirect(`/parent/prof-lakaz?child=${childId}`);
+}
+
 /** Put the child at the start of a unit the parent picked. */
 export async function moveSteps(fd: FormData) {
   const user = await requireUser("parent");
   const childId = childOf(user.id, fd);
   const level = Number(fd.get("level"));
   const unit = Number(fd.get("unit"));
-  if (!isLevel(level) || !Number.isInteger(unit) || unit < 0 || unit > 11) throw new Error("Pick a unit from the list");
-  moveTrack(childId, subjectOf(fd), level, unit);
+  const subject = subjectOf(fd);
+  if (!isLevel(level, subject) || !Number.isInteger(unit) || unit < 0 || unit > 11) throw new Error("Pick a unit from the list");
+  moveTrack(childId, subject, level, unit);
   revalidatePath("/parent", "layout");
   redirect(`/parent/prof-lakaz?child=${childId}`);
 }

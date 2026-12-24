@@ -1,4 +1,4 @@
-import { LEVELS } from "@/content/steps/levels";
+import { levelName } from "@/content/steps/levels";
 import { STEPS_NAMES } from "@/content/steps/look";
 import { PACK_TEXT as T } from "@/content/steps/parent-text";
 import { isPicture } from "@/content/steps/mark";
@@ -119,7 +119,7 @@ export function PackView({ pack, subject, level, name }: { pack: Pack; subject: 
       {pack.pages.map((p, i) => (
         <article key={i} className={`rounded-xl bg-white p-6 ring-1 ring-ink-100 print:p-0 print:ring-0 ${i ? "print:break-before-page" : ""}`}>
           <header className="mb-4 border-b-4 border-ink-900 pb-3">
-            <p className="text-sm font-semibold">NuLekol Prof Lakaz · {T.header} · {STEPS_NAMES[subject]} · {LEVELS[level].name} · {pack.title}</p>
+            <p className="text-sm font-semibold">NuLekol Prof Lakaz · {T.header} · {STEPS_NAMES[subject]} · {levelName(subject, level)} · {pack.title}</p>
             <h3 className="text-2xl font-extrabold">{title(p).t}{name ? <span className="float-right text-base font-semibold">{name}</span> : null}</h3>
             <p className="mt-1 text-sm">{title(p).d}</p>
           </header>
