@@ -20,6 +20,16 @@ function PaperQuestion({ q, n }: { q: Question; n: number }) {
       {q.kind === "tiles" && <p className="mt-1 flex flex-wrap items-center gap-2">{q.tiles!.map((t, i) => <span key={i} className="rounded border border-ink-300 px-2 py-0.5">{t}</span>)}</p>}
       {q.kind === "tiles" && <p className="mt-4 border-b-2 border-ink-300">&nbsp;</p>}
       {q.kind === "type" && <p className="mt-2 text-right">{line}</p>}
+      {q.kind === "match" && (
+        <div className="mt-2 grid grid-cols-2 gap-x-16 gap-y-2">
+          {q.pairs!.map(([l], i) => [<p key={`l${i}`} className="border-b border-dotted border-ink-300 pb-1 text-right">{l} <span aria-hidden>●</span></p>, <p key={`r${i}`} className="border-b border-dotted border-ink-300 pb-1"><span aria-hidden>●</span> {q.options![i]}</p>])}
+        </div>
+      )}
+      {q.kind === "sort" && (
+        <ul className="mt-2 space-y-1">
+          {q.cards!.map((c, i) => <li key={i} className="flex flex-wrap justify-between gap-x-6 border-b border-dotted border-ink-300 pb-1"><span>{c.t}</span><span className="whitespace-nowrap"><span aria-hidden>◯</span> {q.bins![0]} &nbsp; <span aria-hidden>◯</span> {q.bins![1]}</span></li>)}
+        </ul>
+      )}
     </li>
   );
 }
@@ -46,7 +56,7 @@ export function PaperSheet({ sheet, name, first }: { sheet: Sheet; name: string;
           {sheet.passage.text.split(/\s\/{1,2}\s/).map((l, i) => <p key={i} className="leading-relaxed">{l}</p>)}
         </div>
       )}
-      <ol className={sheet.questions.every((q) => !q.pic && q.p.length < 60 && (q.options ?? []).join("").length < 45 && q.kind !== "tiles") ? "gap-x-8 sm:columns-2" : ""}>
+      <ol className={sheet.questions.every((q) => !q.pic && q.p.length < 60 && (q.options ?? []).join("").length < 45 && q.kind !== "tiles" && q.kind !== "match" && q.kind !== "sort") ? "gap-x-8 sm:columns-2" : ""}>
         {sheet.questions.map((q, i) => <PaperQuestion key={i} q={q} n={i + 1} />)}
       </ol>
     </article>
@@ -63,7 +73,7 @@ export function AnswerPage({ sheets }: { sheets: Sheet[] }) {
           <p className="font-semibold">{si + 1}. {STEPS_NAMES[s.subject]}: {s.title} ({KIND_TEXT[s.kind].name})</p>
           <ol className="mt-1 gap-x-8 sm:columns-2">
             {s.questions.map((q, i) => (
-              <li key={i} lang={s.lang}>{i + 1}. <b>{q.a}</b>{q.hear && <span className="text-ink-600"> · <span lang="en">{T.readAloud}</span>: &ldquo;{q.hear.text}&rdquo;</span>}</li>
+              <li key={i} lang={s.lang} className="break-inside-avoid">{i + 1}. <b className="whitespace-pre-line">{q.kind === "match" || q.kind === "sort" ? `\n${q.a}` : q.a}</b>{q.hear && <span className="text-ink-600"> · <span lang="en">{T.readAloud}</span>: &ldquo;{q.hear.text}&rdquo;</span>}</li>
             ))}
           </ol>
         </div>

@@ -23,20 +23,23 @@ export default async function FinishedSheet({ params }: PageProps<"/parent/prof-
       <p className="mb-5 font-semibold">{s.score} of {s.total} right first time · about {mins} {mins === 1 ? "minute" : "minutes"}{s.sheet.target ? ` · aim: ${Math.ceil(s.sheet.target / 60)}` : ""}</p>
       {!s.rows.some((r) => r.given !== null) && <p className="mb-5 text-sm text-ink-600">Done on paper. The questions below are the ones made for the screen.</p>}
       <ol className="space-y-3">
-        {s.rows.map(({ q, given, right }, i) => (
+        {s.rows.map(({ q, given, right }, i) => {
+          const activity = q.kind === "match" || q.kind === "sort";
+          return (
           <li key={i}>
             <Card className={right === false ? "border-sun-300 bg-sun-50" : ""}>
               <p className="text-sm text-ink-600">{i + 1}. {q.p}{q.hear ? ` "${q.hear.text}"` : ""}</p>
               {q.pic && <div className="my-2 w-fit"><Picture pic={q.pic} small /></div>}
               {q.show && <p className="text-lg font-semibold">{q.show}</p>}
               <p className="mt-1 text-sm">
-                {right === false && <span className="mr-4">Answered: <b>{given || "I don't know yet"}</b></span>}
-                <span className={right === false ? "" : "text-emerald-800"}>{right ? "✓ " : ""}{right === false ? "Right answer: " : ""}<b>{q.a}</b></span>
+                {right === false && <span className={activity ? "mb-2 block" : "mr-4"}>Answered: <b className="whitespace-pre-line">{activity && given ? `\n${given}` : given || "I don't know yet"}</b></span>}
+                <span className={right === false ? "" : "text-emerald-800"}>{right ? "✓ " : ""}{right === false ? "Right answer: " : ""}<b className="whitespace-pre-line">{activity ? `\n${q.a}` : q.a}</b></span>
               </p>
               {right === false && <p className="mt-1 text-sm text-ink-600">{q.how}</p>}
             </Card>
           </li>
-        ))}
+          );
+        })}
       </ol>
     </div>
   );

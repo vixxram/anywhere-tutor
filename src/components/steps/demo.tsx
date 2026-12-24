@@ -45,7 +45,7 @@ export function StepsDemo({ sets }: { sets: DemoItem[][] }) {
       <div aria-live="polite">
         {given !== null && (
           <div className={`mt-5 flex flex-wrap items-center gap-3 rounded-2xl p-4 ${right ? "bg-emerald-700 text-white" : "bg-amber-100"}`}>
-            <p className="min-w-0 flex-1 basis-40 font-bold">{right ? PLAYER.right[at % 5] : `${PLAYER.wrong} ${PLAYER.rightIs}: ${item.q.a}`}</p>
+            <p className="min-w-0 flex-1 basis-40 font-bold">{right ? PLAYER.right[at % 5] : item.q.kind === "match" || item.q.kind === "sort" ? PLAYER.wrong : `${PLAYER.wrong} ${PLAYER.rightIs}: ${item.q.a}`}</p>
             <button type="button" onClick={() => { voice.stop(); setGiven(null); setAt(at + 1); }} className={`min-h-11 rounded-full px-6 font-bold ${right ? "bg-white text-emerald-800" : "bg-brand-700 text-white"}`}>{PLAYER.next} →</button>
           </div>
         )}

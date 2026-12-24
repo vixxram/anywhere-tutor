@@ -3,8 +3,8 @@
 import { LANGUAGES, MATHS } from "./index";
 import { STEPS_SUBJECTS, sheetMinutes } from "./levels";
 import { YEAR_PLAN } from "./calendar";
-import { KIND_TEXT, PROMPTS } from "./text";
-import { isPicture } from "./mark";
+import { KIND_TEXT, MATHS_ACTIVITY, PROMPTS } from "./text";
+import { isPicture, matchAnswer, sortAnswer } from "./mark";
 import { rng, type Lang, type LanguageUnit, type MathsSkill, type Question, type Rng, type StepsSubject } from "./types";
 
 export type SheetKind = "learn" | "practise" | "speed" | "mix" | "words" | "grammar" | "reading" | "spell" | "build" | "unitcheck" | "review" | "check" | "placement";
@@ -87,6 +87,68 @@ function draw(makers: (() => Question)[], n: number, seen = new Set<string>()): 
   return out;
 }
 
+// ---------- Tablet activities (Grade 6 and up) ----------
+
+/** From this level, sheets are made for a tablet: some questions become matching and sorting activities. */
+export const ACTIVITY_FROM = 7;
+const plainNumber = (s: string) => /^-?\d+(\.\d+)?$/.test(s);
+const leftOf = (q: Question) => q.show ?? q.p;
+const flat = (s: string) => s.toLowerCase().replace(/\s+/g, "");
+
+/**
+ * Questions that can share one activity. Those with something shown (a sum, an expression) must
+ * share their instruction; the others carry the whole question in their words.
+ */
+function group(makers: (() => Question)[], n: number, ok: (q: Question) => boolean, apart: boolean): Question[] | null {
+  const sets = new Map<string, Question[]>();
+  for (let i = 0; i < n * 6; i++) {
+    const q = makers[i % makers.length]();
+    if ((q.kind !== "choice" && q.kind !== "type") || q.pic || q.hear || leftOf(q).length > 64 || !ok(q)) continue;
+    const key = q.show ? `s|${q.p}` : "p";
+    const set = sets.get(key) ?? [];
+    const answers = (x: Question) => [x.a, ...(x.alt ?? [])].map(flat);
+    if (set.some((x) => leftOf(x) === leftOf(q) || (apart && answers(x).some((a) => answers(q).includes(a))))) continue;
+    sets.set(key, [...set, q]);
+  }
+  const best = [...sets.values()].sort((a, b) => b.length - a.length)[0];
+  return best && best.length >= 3 ? best.slice(0, n) : null;
+}
+
+function mathsMatch(makers: (() => Question)[], r: Rng): Question | null {
+  const g = group(makers, 4, (q) => q.a.length <= 36, true);
+  if (!g) return null;
+  const pairs = g.map((q): [string, string] => [leftOf(q), q.a]);
+  return { p: g[0].show ? MATHS_ACTIVITY.matchSame(g[0].p) : MATHS_ACTIVITY.match, kind: "match", pairs, options: r.shuffle(pairs.map((x) => x[1])), a: matchAnswer(pairs), how: MATHS_ACTIVITY.matchHow };
+}
+
+function mathsSort(makers: (() => Question)[], r: Rng): Question | null {
+  const g = group(makers, 4, (q) => (q.kind === "choice" ? q.a.length <= 36 : plainNumber(q.a)), false);
+  if (!g) return null;
+  const bins = r.shuffle(g.length === 4 ? [0, 1, 0, 1] : [0, 1, r.int(0, 1)]) as (0 | 1)[];
+  const cards = g.map((q, i) => {
+    let shown = q.a;
+    if (bins[i] === 1) {
+      if (q.kind === "choice") shown = r.pick(q.options!.filter((o) => o !== q.a));
+      else {
+        const a = Number(q.a);
+        const near = r.shuffle([1, -1, 2, 10]).map((d) => String(Number((a + d).toFixed(6)))).filter((x) => !(a >= 0 && Number(x) < 0) && !(q.alt ?? []).includes(x));
+        shown = near[0];
+      }
+    }
+    // "7 × 5² = ?" becomes "7 × 5² = 175"; a question in words keeps its words.
+    const t = q.show && q.show.split("?").length === 2 ? q.show.replace("?", shown) : `${leftOf(q)}  ➜  ${shown}`;
+    return { t, bin: bins[i] };
+  });
+  return { p: g[0].show ? MATHS_ACTIVITY.sortSame(g[0].p) : MATHS_ACTIVITY.sort, kind: "sort", cards, bins: MATHS_ACTIVITY.bins, a: sortAnswer(cards, MATHS_ACTIVITY.bins), how: MATHS_ACTIVITY.sortHow };
+}
+
+/** Open with a matching activity and close with a sorting one, in place of three plain questions. */
+function withActivities(questions: Question[], makers: (() => Question)[], r: Rng): Question[] {
+  const match = mathsMatch(makers, r), sort = mathsSort(makers, r);
+  const keep = Math.max(3, questions.length - (match ? 1 : 0) - (sort ? 1 : 0) - (match && sort ? 1 : 0));
+  return [...(match ? [match] : []), ...questions.slice(0, keep), ...(sort ? [sort] : [])];
+}
+
 function mathsSheet(level: number, step: Step, r: Rng): Pick<Sheet, "title" | "intro" | "passage" | "questions" | "target"> {
   const units = MATHS[level];
   const b = band(level);
@@ -96,7 +158,8 @@ function mathsSheet(level: number, step: Step, r: Rng): Pick<Sheet, "title" | "i
   if (step.kind === "review" || step.kind === "check") {
     const makers = r.shuffle(skillsOf(step.units)).map(of);
     const title = step.units.map((u) => units[u].t).join(" · ");
-    return { title, intro: none, passage: null, questions: r.shuffle(draw(makers, SIZES[step.kind][b])), target: null };
+    const questions = r.shuffle(draw(makers, SIZES[step.kind][b]));
+    return { title, intro: none, passage: null, questions: step.kind === "review" && level >= ACTIVITY_FROM ? withActivities(questions, makers, r) : questions, target: null };
   }
   const u = step.units[0];
   const skill = units[u].s[step.skill ?? 0];
@@ -108,10 +171,11 @@ function mathsSheet(level: number, step: Step, r: Rng): Pick<Sheet, "title" | "i
     const before = skillsOf(Array.from({ length: u }, (_, i) => i)).concat(step.skill ? units[u].s[0] : [], u < 2 && level > 0 ? skillsOf([8, 9, 10, 11], level - 1) : []);
     const old = before.length ? r.shuffle(before.slice(-12)).slice(0, 4).map(of) : [of(skill)];
     const questions = r.shuffle([...draw([of(skill)], Math.ceil(n / 2), seen), ...draw(old, Math.floor(n / 2), seen)]);
-    return { title: skill.t, intro: none, passage: null, questions, target: null };
+    return { title: skill.t, intro: none, passage: null, questions: level >= ACTIVITY_FROM ? withActivities(questions, [of(skill), ...old], r) : questions, target: null };
   }
   const examples = kind === "learn" ? draw([of(skill)], 2, seen).filter((q) => q.kind !== "trace") : [];
-  const questions = draw([of(skill)], n, seen);
+  const plain = draw([of(skill)], n, seen);
+  const questions = kind === "practise" && level >= ACTIVITY_FROM ? withActivities(plain, [of(skill)], r) : plain;
   return {
     title: skill.t,
     intro: { text: kind === "speed" ? "" : skill.e, examples, words: [] },
@@ -207,13 +271,30 @@ function language(subject: "english" | "french", level: number, unit: number, r:
     for (let t = 0; t < 5 && mixed.join(" ") === s; t++) mixed = r.shuffle(tiles);
     return { p: T.buildSentence, kind: "tiles", tiles: mixed, join: " ", a: s, how: s, hear: { text: s, lang }, lang };
   };
-  return { u, words, lang, hearPick, meaning, wordFor, grammar, reading, gapFromText, spell, build };
+  /** Tablet activity: join four words to their meanings. */
+  const match = (ws: Word[]): Question | null => {
+    const four = ws.filter((w, i) => ws.findIndex((x) => x.m === w.m || x.w === w.w) === i).slice(0, 4);
+    if (four.length < 3) return null;
+    const pairs = four.map((w): [string, string] => [w.w, w.m]);
+    return { p: T.matchWords, kind: "match", pairs, options: r.shuffle(pairs.map((x) => x[1])), a: matchAnswer(pairs), how: T.matchHow, lang: mLang };
+  };
+  /** Tablet activity: is this the right meaning? Each card is a word with its own meaning or another word's. */
+  const sort = (ws: Word[]): Question | null => {
+    const use = ws.filter((w, i) => ws.findIndex((x) => x.m === w.m || x.w === w.w) === i).slice(0, 4);
+    if (use.length < 3) return null;
+    const bins = r.shuffle(use.length === 4 ? [0, 1, 0, 1] : [0, 1, r.int(0, 1)]) as (0 | 1)[];
+    const cards = use.map((w, k) => ({ t: `${w.w} = ${bins[k] ? others(w, 1)[0].m : w.m}`, bin: bins[k] }));
+    return { p: T.sortWords, kind: "sort", cards, bins: T.bins, a: sortAnswer(cards, T.bins), how: T.matchHow, lang };
+  };
+  return { u, words, lang, hearPick, meaning, wordFor, grammar, reading, gapFromText, spell, build, match, sort };
 }
 
 const cycle = <T,>(list: T[], n: number, f: (x: T, i: number) => Question) => Array.from({ length: Math.min(n, list.length) }, (_, i) => f(list[i], i));
 
 function languageSheet(subject: "english" | "french", level: number, step: Step, r: Rng): Pick<Sheet, "title" | "intro" | "passage" | "questions" | "target"> {
   const small = level < 2;
+  const active = level >= ACTIVITY_FROM;
+  const some = (q: Question | null) => (q ? [q] : []);
   const none = { text: "", examples: [], words: [] as Word[] };
   const mk = step.units.map((u) => language(subject, level, u, r));
   const L = mk[0];
@@ -236,16 +317,27 @@ function languageSheet(subject: "english" | "french", level: number, step: Step,
   switch (step.kind) {
     case "words": {
       const ws = r.shuffle(L.words);
+      if (active) {
+        // Match four words and judge the other four, with single questions in between.
+        const qs = [...some(L.match(ws.slice(0, 4))), ...cycle(ws.slice(4), 4, (w, i) => wordQ(L, w, i)), ...some(L.sort(ws.slice(4))), ...cycle(ws, 2, (w, i) => wordQ(L, w, i + 1))];
+        return { ...base, intro: { ...none, words: L.words }, questions: qs };
+      }
       const qs = cycle(ws, small ? 6 : 8, (w, i) => wordQ(L, w, i));
       // Two of them again, asked another way.
       if (!small) qs.push(...cycle(ws, 2, (w, i) => wordQ(L, w, i + 1)));
       return { ...base, intro: { ...none, words: L.words }, questions: qs };
     }
     case "grammar": {
-      const qs = r.shuffle(range(L.u.g.length)).slice(0, 8).map((i) => L.grammar(i));
+      const order = r.shuffle(range(L.u.g.length)).slice(0, 8);
+      const old = step.units[0] > 0 ? language(subject, level, step.units[0] - 1, r) : L;
+      if (active) {
+        // Last unit's words come back as two activities instead of single questions.
+        const ow = r.shuffle(old.words);
+        return { ...base, intro: { ...none, text: L.u.rule }, questions: [...order.map((i) => L.grammar(i)), ...some(old.match(ow.slice(0, 4))), ...some(old.sort(ow.slice(4)))] };
+      }
+      const qs = order.map((i) => L.grammar(i));
       // A few words from the unit before, so nothing is forgotten.
       if (!small) {
-        const old = step.units[0] > 0 ? language(subject, level, step.units[0] - 1, r) : L;
         qs.push(...cycle(r.shuffle(old.words), 10 - qs.length, (w, i) => wordQ(old, w, i + 1)));
       }
       return { ...base, intro: { ...none, text: L.u.rule }, questions: qs };
@@ -253,7 +345,8 @@ function languageSheet(subject: "english" | "french", level: number, step: Step,
     case "reading": {
       const qs = range(L.u.r.q.length).map((i) => L.reading(i));
       if (!small) qs.push(...fromText(6 - qs.length));
-      qs.push(...cycle(r.shuffle(L.words), small ? 3 : Math.max(0, 7 - qs.length), (w, i) => wordQ(L, w, i + 1)));
+      if (active) qs.push(...some(L.match(r.shuffle(L.words))));
+      else qs.push(...cycle(r.shuffle(L.words), small ? 3 : Math.max(0, 7 - qs.length), (w, i) => wordQ(L, w, i + 1)));
       return { ...base, passage: passageOf(L), questions: qs };
     }
     case "spell": {
@@ -286,7 +379,8 @@ function languageSheet(subject: "english" | "french", level: number, step: Step,
       return { ...base, passage: passageOf(L), questions: [...range(L.u.r.q.length).slice(0, 2).map((i) => L.reading(i)), ...r.shuffle(qs)] };
     }
     default: { // review, check
-      const per = step.kind === "check" ? 4 : small ? 4 : 6;
+      const review = active && step.kind === "review";
+      const per = step.kind === "check" ? 4 : small ? 4 : review ? 5 : 6;
       const qs = mk.flatMap((l) => {
         const w = r.shuffle(l.words), g = r.shuffle(range(l.u.g.length));
         if (small) return [l.hearPick(w[0]), l.hearPick(w[1]), l.grammar(g[0]), l.grammar(g[1])];
@@ -294,7 +388,9 @@ function languageSheet(subject: "english" | "french", level: number, step: Step,
         const lean = step.kind === "check" ? 0 : step.n;
         return [wordQ(l, w[0], 0), wordQ(l, w[1], 1), l.grammar(g[0]), l.spell(w[2]), lean === 2 ? l.grammar(g[1]) : lean === 3 ? l.spell(w[3]) : wordQ(l, w[4], 2), lean === 2 ? l.build() : l.grammar(g[2])].slice(0, per);
       });
-      return { ...base, title: mk.map((l) => l.u.t).join(" · "), questions: r.shuffle(qs) };
+      // On a tablet: more of the words come back as a matching and a sorting activity.
+      const extra = review ? [...some(mk[0].match(r.shuffle(mk[0].words))), ...some(mk[1].sort(r.shuffle(mk[1].words)))] : [];
+      return { ...base, title: mk.map((l) => l.u.t).join(" · "), questions: [...r.shuffle(qs), ...extra] };
     }
   }
 }

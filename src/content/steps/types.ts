@@ -22,12 +22,21 @@ export type Question = {
   /** Something shown big: a sum, a word, a sentence with a gap. */
   show?: string;
   pic?: Pic;
-  /** choice: tap an answer. type: key it in. tiles: put pieces in order. trace: draw over a figure or letter. */
-  kind: "choice" | "type" | "tiles" | "trace";
+  /**
+   * choice: tap an answer. type: key it in. tiles: put pieces in order. trace: draw over a figure or letter.
+   * match: join each thing on the left to its partner. sort: send each card to the right or the wrong pile.
+   * The last two are the tablet activities of Grade 6 and up.
+   */
+  kind: "choice" | "type" | "tiles" | "trace" | "match" | "sort";
   options?: string[];
   /** Pieces for a tiles question, already shuffled. */
   tiles?: string[];
-  /** The right answer (tiles: the pieces joined by `join`). */
+  /** match: each left side with its partner, in the order shown. The partners are in `options`, shuffled. */
+  pairs?: [string, string][];
+  /** sort: the cards, each with the pile it belongs to, and the names of the two piles. */
+  cards?: { t: string; bin: 0 | 1 }[];
+  bins?: [string, string];
+  /** The right answer (tiles: the pieces joined by `join`; match and sort: one line a pair or card, see mark.ts). */
   a: string;
   /** Other answers that are also right. */
   alt?: string[];
