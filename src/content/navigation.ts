@@ -152,5 +152,6 @@ export const PUBLIC_NAV: NavItem[] = [
   { href: "/tutors", label: "Tutors", icon: "briefcase" },
   { href: "/students", label: "Students", icon: "pencil" },
   { href: "/tuition-centres", label: "Tuition centres", icon: "school" },
+  { href: "/pricing", label: "Prices", icon: "wallet" },
   { href: "/safety", label: "AI safety", icon: "shield" },
 ];

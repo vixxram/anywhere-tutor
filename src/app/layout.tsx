@@ -130,7 +130,7 @@ function PublicShell({ children }: { children: React.ReactNode }) {
         <FlagLine colours={MAURITIUS_FLAG.colours} />
         <nav className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-6 text-sm">
           <Link href="/"><Wordmark name={BRAND.name} /></Link>
-          <span className="hidden items-center gap-5 md:flex">
+          <span className="hidden items-center gap-5 lg:flex">
             {PUBLIC_NAV.map((l) => (
               <Link key={l.href} href={l.href} className="font-medium text-ink-600 hover:text-ink-900">{l.label}</Link>
             ))}
@@ -138,8 +138,8 @@ function PublicShell({ children }: { children: React.ReactNode }) {
           <span className="ml-auto flex items-center gap-2">
             <Link href="/login" className="rounded-lg px-3 py-2 font-semibold text-ink-700 hover:bg-ink-50">Sign in</Link>
             <Link href="/signup" className="hidden rounded-lg bg-brand-700 px-4 py-2 font-semibold text-white hover:bg-brand-800 sm:inline-block">Get started</Link>
-            {/* Phones: the same links in a drop-down. */}
-            <details className="group relative md:hidden">
+            {/* Phones and small tablets: the same links in a drop-down. */}
+            <details className="group relative lg:hidden">
               <summary className="flex cursor-pointer list-none items-center rounded-lg p-2 text-ink-700 hover:bg-ink-50" aria-label="Menu">
                 <Icon name="menu" className="h-5 w-5" />
               </summary>
