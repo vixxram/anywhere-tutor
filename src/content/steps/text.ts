@@ -84,6 +84,18 @@ export const PLAYER = {
 };
 
 /** The child's Prof Lakaz home. */
+/** Words of the abacus on the screen. */
+export const ABACUS_TEXT = {
+  shows: (n: number) => `An abacus showing ${n}`, blank: "An empty abacus to draw the beads on", yours: "Your abacus. Tap a bead to move it.",
+  rods: ["ones", "tens", "hundreds", "thousands", "ten thousands", "hundred thousands"],
+  rodShort: ["1", "10", "100", "1 000", "10 000", "100 000"],
+  topBead: (rod: string, on: boolean) => `Top bead of the ${rod} rod, worth 5, ${on ? "counted" : "not counted"}`,
+  lowerBead: (rod: string, n: number, on: boolean) => `Lower bead ${n} of the ${rod} rod, ${on ? "counted" : "not counted"}`,
+  tool: "Abacus to work on", plus: "plus", minus: "minus",
+  ready: (n: number) => `${n} numbers. Ready?`, over: "What is the answer?", start: "Show the numbers", again: "Show them again",
+  rightShows: "The abacus should show", drawBeads: "Draw the beads.", flashed: "Read these numbers aloud, one every two seconds, or let your child see them one at a time.",
+};
+
 export const CHILD_TEXT = {
   title: "My Prof Lakaz",
   todo: (n: number) => (n === 1 ? "1 sheet to do today" : `${n} sheets to do today`),

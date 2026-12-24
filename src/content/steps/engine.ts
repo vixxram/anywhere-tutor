@@ -1,7 +1,7 @@
 // Turns the syllabus into worksheets. The same level, step and seed always give the same
 // sheet, so the server can mark it again without storing the questions. Server only.
-import { LANGUAGES, MATHS } from "./index";
-import { STEPS_SUBJECTS, sheetMinutes } from "./levels";
+import { LANGUAGES, skillUnits } from "./index";
+import { STEPS_SUBJECTS, lastLevel, sheetMinutes } from "./levels";
 import { YEAR_PLAN } from "./calendar";
 import { KIND_TEXT, MATHS_ACTIVITY, PROMPTS } from "./text";
 import { isPicture, matchAnswer, sortAnswer } from "./mark";
@@ -31,10 +31,13 @@ export type Sheet = {
 const weekOf = (kind: "unit" | "review" | "check", a: number, half = 0) =>
   YEAR_PLAN.findIndex((w) => w.kind === kind && (w.kind === "unit" ? w.unit === a && w.half === half : (w as { n: number }).n === a));
 
+/** Maths and the abacus are built from skills; English and French from words and texts. */
+const skilled = (subject: StepsSubject) => subject === "maths" || subject === "abacus";
+
 function buildPath(subject: StepsSubject): Step[] {
   const out: Step[] = [];
   for (let u = 0; u < 12; u++) {
-    if (subject === "maths") {
+    if (skilled(subject)) {
       for (const skill of [0, 1] as const) {
         const week = weekOf("unit", u, skill);
         (["learn", "practise", "practise", "speed", "mix"] as const).forEach((kind, i) => out.push({ kind, units: [u], skill, n: i === 2 ? 2 : 1, week }));
@@ -44,7 +47,7 @@ function buildPath(subject: StepsSubject): Step[] {
     }
     if (u % 2 === 1) {
       const k = (u - 1) / 2;
-      for (let i = 1; i <= (subject === "maths" ? 5 : 3); i++) out.push({ kind: "review", units: [u - 1, u], n: i, week: weekOf("review", k) });
+      for (let i = 1; i <= (skilled(subject) ? 5 : 3); i++) out.push({ kind: "review", units: [u - 1, u], n: i, week: weekOf("review", k) });
     }
     if (u % 4 === 3) out.push({ kind: "check", units: [u - 3, u - 2, u - 1, u], n: (u + 1) / 4, week: weekOf("check", (u - 3) / 4) });
   }
@@ -59,7 +62,7 @@ export function backTo(subject: StepsSubject, step: number): number {
   const p = PATHS[subject];
   const s = p[step];
   // Words and sentences feed the spelling: a language unit starts again from its first sheet.
-  if (s.units.length === 1 && subject !== "maths") return firstStepOf(subject, s.units[0]);
+  if (s.units.length === 1 && !skilled(subject)) return firstStepOf(subject, s.units[0]);
   let i = step;
   if (s.kind === "check") while (i > 0 && (p[i].kind === "check" || p[i - 1].kind === "review")) i--;
   else while (i > 0 && p[i - 1].week === s.week) i--;
@@ -149,17 +152,24 @@ function withActivities(questions: Question[], makers: (() => Question)[], r: Rn
   return [...(match ? [match] : []), ...questions.slice(0, keep), ...(sort ? [sort] : [])];
 }
 
-function mathsSheet(level: number, step: Step, r: Rng): Pick<Sheet, "title" | "intro" | "passage" | "questions" | "target"> {
-  const units = MATHS[level];
-  const b = band(level);
+/** Seconds a question when the abacus skill is fluent, by level. */
+const ABACUS_SECONDS = [25, 30, 40, 45];
+
+function mathsSheet(subject: StepsSubject, level: number, step: Step, r: Rng): Pick<Sheet, "title" | "intro" | "passage" | "questions" | "target"> {
+  const all = skillUnits(subject)!;
+  const units = all[level];
+  const abacus = subject === "abacus";
+  // The abacus is an activity in itself: its sheets keep to beads, pictures and sums.
+  const active = !abacus && level >= ACTIVITY_FROM;
+  const b = abacus ? 3 : band(level);
   const of = (s: MathsSkill) => () => s.g(r);
-  const skillsOf = (us: number[], lv = level) => us.flatMap((u) => MATHS[lv][u].s);
+  const skillsOf = (us: number[], lv = level) => us.flatMap((u) => all[lv][u].s);
   const none = { text: "", examples: [], words: [] };
   if (step.kind === "review" || step.kind === "check") {
     const makers = r.shuffle(skillsOf(step.units)).map(of);
     const title = step.units.map((u) => units[u].t).join(" · ");
     const questions = r.shuffle(draw(makers, SIZES[step.kind][b]));
-    return { title, intro: none, passage: null, questions: step.kind === "review" && level >= ACTIVITY_FROM ? withActivities(questions, makers, r) : questions, target: null };
+    return { title, intro: none, passage: null, questions: step.kind === "review" && active ? withActivities(questions, makers, r) : questions, target: null };
   }
   const u = step.units[0];
   const skill = units[u].s[step.skill ?? 0];
@@ -171,16 +181,16 @@ function mathsSheet(level: number, step: Step, r: Rng): Pick<Sheet, "title" | "i
     const before = skillsOf(Array.from({ length: u }, (_, i) => i)).concat(step.skill ? units[u].s[0] : [], u < 2 && level > 0 ? skillsOf([8, 9, 10, 11], level - 1) : []);
     const old = before.length ? r.shuffle(before.slice(-12)).slice(0, 4).map(of) : [of(skill)];
     const questions = r.shuffle([...draw([of(skill)], Math.ceil(n / 2), seen), ...draw(old, Math.floor(n / 2), seen)]);
-    return { title: skill.t, intro: none, passage: null, questions: level >= ACTIVITY_FROM ? withActivities(questions, [of(skill), ...old], r) : questions, target: null };
+    return { title: skill.t, intro: none, passage: null, questions: active ? withActivities(questions, [of(skill), ...old], r) : questions, target: null };
   }
   const examples = kind === "learn" ? draw([of(skill)], 2, seen).filter((q) => q.kind !== "trace") : [];
   const plain = draw([of(skill)], n, seen);
-  const questions = kind === "practise" && level >= ACTIVITY_FROM ? withActivities(plain, [of(skill)], r) : plain;
+  const questions = kind === "practise" && active ? withActivities(plain, [of(skill)], r) : plain;
   return {
     title: skill.t,
     intro: { text: kind === "speed" ? "" : skill.e, examples, words: [] },
     passage: null, questions,
-    target: kind === "speed" && level >= 2 ? Math.round((n * SECONDS[level]) / 10) * 10 : null,
+    target: kind === "speed" && (abacus || level >= 2) ? Math.round((n * (abacus ? ABACUS_SECONDS : SECONDS)[level]) / 10) * 10 : null,
   };
 }
 
@@ -402,18 +412,19 @@ const langOf = (s: StepsSubject): Lang => (s === "french" ? "fr" : "en");
 export function buildSheet(level: number, subject: StepsSubject, step: number, seed: number): Sheet {
   const s = PATHS[subject][step];
   const r = rng(seed);
-  const body = subject === "maths" ? mathsSheet(level, s, r) : languageSheet(subject, level, s, r);
+  const body = subject === "english" || subject === "french" ? languageSheet(subject, level, s, r) : mathsSheet(subject, level, s, r);
   return {
     subject, level, step, kind: s.kind, lang: langOf(subject), what: KIND_TEXT[s.kind].child, ...body,
-    pass: s.kind === "speed" ? 0.9 : 0.8, minutes: sheetMinutes(level),
+    pass: s.kind === "speed" ? 0.9 : 0.8, minutes: sheetMinutes(level, subject),
   };
 }
 
 /** The title of a step without making its questions. */
 export function stepTitle(level: number, subject: StepsSubject, step: number): string {
   const s = PATHS[subject][step];
-  if (subject === "maths") return s.units.length > 1 ? s.units.map((u) => MATHS[level][u].t).join(" · ") : MATHS[level][s.units[0]].s[s.skill ?? 0].t;
-  return s.units.map((u) => LANGUAGES[subject][level][u].t).join(" · ");
+  const skills = skillUnits(subject);
+  if (skills) return s.units.length > 1 ? s.units.map((u) => skills[level][u].t).join(" · ") : skills[level][s.units[0]].s[s.skill ?? 0].t;
+  return s.units.map((u) => LANGUAGES[subject as "english" | "french"][level][u].t).join(" · ");
 }
 
 // ---------- Finding the starting point ----------
@@ -421,14 +432,14 @@ export function stepTitle(level: number, subject: StepsSubject, step: number): s
 /** Units looked at in one round of the level check. */
 export const CHECK_UNITS = [1, 3, 5, 7, 9, 11];
 export const MAX_BLOCKS = 5;
-const perUnit = (subject: StepsSubject, level: number) => (subject === "maths" || level < 2 ? 1 : 2);
+const perUnit = (subject: StepsSubject, level: number) => (skilled(subject) || level < 2 ? 1 : 2);
 
 /** One round of the level check: a few questions across the whole level. */
 export function buildPlacement(level: number, subject: StepsSubject, seed: number): Sheet {
   const r = rng(seed);
   const questions = CHECK_UNITS.flatMap((u): Question[] => {
-    if (subject === "maths") {
-      const [a, b] = MATHS[level][u].s;
+    if (subject !== "english" && subject !== "french") {
+      const [a, b] = skillUnits(subject)![level][u].s;
       let q = r.pick([a, b]).g(r);
       for (let t = 0; t < 8 && q.kind === "trace"; t++) q = r.pick([a, b]).g(r);
       return [q];
@@ -451,14 +462,14 @@ export const blockOf = (subject: StepsSubject, level: number, right: boolean[]):
 };
 
 /** After each round: check another level, or say where to start. */
-export function nextPlacement(blocks: Block[]): { check: number } | { level: number; unit: number } {
+export function nextPlacement(blocks: Block[], subject: StepsSubject = "maths"): { check: number } | { level: number; unit: number } {
   const last = blocks[blocks.length - 1];
   const known = last.units.filter(Boolean).length;
   const done = (level: number, unit: number) => ({ level, unit });
   const tried = (l: number) => blocks.find((b) => b.level === l);
   const gap = Math.max(0, CHECK_UNITS[last.units.indexOf(false)] - 1);
   if (known >= 5) {
-    if (last.level === MATHS.length - 1) return done(last.level, last.units.includes(false) ? gap : 10);
+    if (last.level === lastLevel(subject)) return done(last.level, last.units.includes(false) ? gap : 10);
     if (tried(last.level + 1)) return done(last.level + 1, 0);
     return blocks.length >= MAX_BLOCKS ? done(last.level + 1, 0) : { check: last.level + 1 };
   }
@@ -496,6 +507,6 @@ export function afterSheet(
   const skip = kind === "practise" && path[step].n === 1 && score === total && before.lastPerfect;
   const next = step + (skip ? 2 : 1);
   if (next < path.length) return { passed: true, level, step: next, reason: skip ? "skip" : "pass" };
-  if (level === MATHS.length - 1) return { passed: true, level, step: path.length - 1, reason: "finished" };
+  if (level === lastLevel(subject)) return { passed: true, level, step: path.length - 1, reason: "finished" };
   return { passed: true, level: level + 1, step: 0, reason: "levelup" };
 }

@@ -1,9 +1,10 @@
-import { LEVELS } from "@/content/steps/levels";
+import { levelName } from "@/content/steps/levels";
 import { STEPS_NAMES } from "@/content/steps/look";
 import { PRINT_TEXT as T } from "@/content/steps/parent-text";
-import { KIND_TEXT } from "@/content/steps/text";
+import { ABACUS_TEXT, KIND_TEXT } from "@/content/steps/text";
 import type { Sheet } from "@/content/steps/engine";
 import type { Question } from "@/content/steps/types";
+import { AbacusFrame, Column } from "./abacus-frame";
 import { Picture } from "./picture";
 
 const line = <span className="inline-block w-36 border-b-2 border-ink-400 align-bottom">&nbsp;</span>;
@@ -16,6 +17,13 @@ function PaperQuestion({ q, n }: { q: Question; n: number }) {
       {q.kind === "trace" ? (
         <p className="py-2 text-8xl font-bold tracking-[0.3em] text-ink-200">{q.a}{q.a}{q.a}</p>
       ) : q.show ? <p className="my-1 text-xl font-semibold">{q.show}</p> : null}
+      {q.flash && n === 1 && <p className="text-xs text-ink-500">{ABACUS_TEXT.flashed}</p>}
+      {(q.col || q.kind === "beads") && (
+        <div className="my-2 flex flex-wrap items-center gap-x-8 gap-y-2">
+          {q.col && <div className="w-fit"><Column col={q.col} small /></div>}
+          {q.kind === "beads" && <div className="w-fit"><p className="mb-1 text-xs text-ink-500">{ABACUS_TEXT.drawBeads}</p><AbacusFrame digits={Array(q.rods ?? 2).fill(0)} blank /></div>}
+        </div>
+      )}
       {q.kind === "choice" && <p className="mt-1 flex flex-wrap gap-x-6 gap-y-1">{q.options!.map((o) => <span key={o}><span aria-hidden>◯</span> {o}</span>)}</p>}
       {q.kind === "tiles" && <p className="mt-1 flex flex-wrap items-center gap-2">{q.tiles!.map((t, i) => <span key={i} className="rounded border border-ink-300 px-2 py-0.5">{t}</span>)}</p>}
       {q.kind === "tiles" && <p className="mt-4 border-b-2 border-ink-300">&nbsp;</p>}
@@ -39,7 +47,7 @@ export function PaperSheet({ sheet, name, first }: { sheet: Sheet; name: string;
   return (
     <article lang={sheet.lang} className={`rounded-xl bg-white p-6 ring-1 ring-ink-100 print:p-0 print:ring-0 ${first ? "" : "print:break-before-page"}`}>
       <header lang="en" className="mb-3 border-b-4 border-ink-900 pb-3">
-        <p className="text-sm font-semibold">NuLekol Prof Lakaz · {STEPS_NAMES[sheet.subject]} · {LEVELS[sheet.level].name} · {KIND_TEXT[sheet.kind].name}</p>
+        <p className="text-sm font-semibold">NuLekol Prof Lakaz · {STEPS_NAMES[sheet.subject]} · {levelName(sheet.subject, sheet.level)} · {KIND_TEXT[sheet.kind].name}</p>
         <h2 className="text-xl font-bold">{sheet.title}</h2>
         <p className="mt-2 flex flex-wrap gap-x-6 text-sm"><span>{T.name}: {name || "____________"}</span><span>{T.date}: ____________</span><span>{T.start}: ______</span><span>{T.finish}: ______</span><span>{T.score}: ____ / {sheet.questions.length}</span></p>
       </header>
@@ -56,7 +64,7 @@ export function PaperSheet({ sheet, name, first }: { sheet: Sheet; name: string;
           {sheet.passage.text.split(/\s\/{1,2}\s/).map((l, i) => <p key={i} className="leading-relaxed">{l}</p>)}
         </div>
       )}
-      <ol className={sheet.questions.every((q) => !q.pic && q.p.length < 60 && (q.options ?? []).join("").length < 45 && q.kind !== "tiles" && q.kind !== "match" && q.kind !== "sort") ? "gap-x-8 sm:columns-2" : ""}>
+      <ol className={sheet.subject === "abacus" || sheet.questions.every((q) => !q.pic && q.p.length < 60 && (q.options ?? []).join("").length < 45 && q.kind !== "tiles" && q.kind !== "match" && q.kind !== "sort" && q.kind !== "beads") ? "gap-x-8 sm:columns-2" : ""}>
         {sheet.questions.map((q, i) => <PaperQuestion key={i} q={q} n={i + 1} />)}
       </ol>
     </article>

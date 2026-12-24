@@ -2,7 +2,7 @@ import { Card, PageTitle } from "@/components/ui";
 import { PrintButton } from "@/components/print-button";
 import { StepsTabs } from "@/components/steps/parent";
 import { addDays } from "@/content/steps/calendar";
-import { LEVELS } from "@/content/steps/levels";
+import { levelName } from "@/content/steps/levels";
 import { STEPS_LOOK, STEPS_NAMES } from "@/content/steps/look";
 import { CALENDAR_TEXT as T } from "@/content/steps/parent-text";
 import { yearCalendar, type YearRow } from "@/lib/steps";
@@ -46,7 +46,7 @@ export default async function StepsCalendar({ searchParams }: PageProps<"/parent
                       <ul className="grid min-w-0 flex-1 gap-2 md:grid-cols-3">
                         {r.subjects.map((s) => (
                           <li key={s.subject} className={`rounded-lg px-3 py-2 ${r.past ? "bg-ink-50" : s.kind === "unit" ? STEPS_LOOK[s.subject].tint : s.kind === "check" ? "bg-ink-900 text-white" : "bg-ink-50"}`}>
-                            <p className="text-xs font-bold opacity-80">{STEPS_NAMES[s.subject]}{r.past ? "" : ` · ${LEVELS[s.level].name}`}</p>
+                            <p className="text-xs font-bold opacity-80">{STEPS_NAMES[s.subject]}{r.past ? "" : ` · ${levelName(s.subject, s.level)}`}</p>
                             <p className="font-medium">{r.past ? T.past(s.done) : s.label}</p>
                           </li>
                         ))}

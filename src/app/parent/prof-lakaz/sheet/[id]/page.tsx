@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import { Card, PageTitle } from "@/components/ui";
 import { Picture } from "@/components/steps/picture";
-import { LEVELS } from "@/content/steps/levels";
+import { levelName } from "@/content/steps/levels";
+import { Column } from "@/components/steps/abacus-frame";
 import { STEPS_NAMES } from "@/content/steps/look";
 import { KIND_TEXT } from "@/content/steps/text";
 import { requireUser } from "@/lib/auth";
@@ -19,7 +20,7 @@ export default async function FinishedSheet({ params }: PageProps<"/parent/prof-
   const mins = Math.max(1, Math.round(s.seconds / 60));
   return (
     <div className="mx-auto max-w-3xl">
-      <PageTitle back={{ href: `/parent/prof-lakaz?child=${s.childId}`, label: "Prof Lakaz" }} eyebrow={`${STEPS_NAMES[s.sheet.subject]} · ${LEVELS[s.sheet.level].name} · ${KIND_TEXT[s.sheet.kind].name}`} title={s.sheet.title || KIND_TEXT.placement.name} />
+      <PageTitle back={{ href: `/parent/prof-lakaz?child=${s.childId}`, label: "Prof Lakaz" }} eyebrow={`${STEPS_NAMES[s.sheet.subject]} · ${levelName(s.sheet.subject, s.sheet.level)} · ${KIND_TEXT[s.sheet.kind].name}`} title={s.sheet.title || KIND_TEXT.placement.name} />
       <p className="mb-5 font-semibold">{s.score} of {s.total} right first time · about {mins} {mins === 1 ? "minute" : "minutes"}{s.sheet.target ? ` · aim: ${Math.ceil(s.sheet.target / 60)}` : ""}</p>
       {!s.rows.some((r) => r.given !== null) && <p className="mb-5 text-sm text-ink-600">Done on paper. The questions below are the ones made for the screen.</p>}
       <ol className="space-y-3">
@@ -31,6 +32,7 @@ export default async function FinishedSheet({ params }: PageProps<"/parent/prof-
               <p className="text-sm text-ink-600">{i + 1}. {q.p}{q.hear ? ` "${q.hear.text}"` : ""}</p>
               {q.pic && <div className="my-2 w-fit"><Picture pic={q.pic} small /></div>}
               {q.show && <p className="text-lg font-semibold">{q.show}</p>}
+              {q.col && <div className="my-2 w-fit"><Column col={q.col} small /></div>}
               <p className="mt-1 text-sm">
                 {right === false && <span className={activity ? "mb-2 block" : "mr-4"}>Answered: <b className="whitespace-pre-line">{activity && given ? `\n${given}` : given || "I don't know yet"}</b></span>}
                 <span className={right === false ? "" : "text-emerald-800"}>{right ? "✓ " : ""}{right === false ? "Right answer: " : ""}<b className="whitespace-pre-line">{activity ? `\n${q.a}` : q.a}</b></span>

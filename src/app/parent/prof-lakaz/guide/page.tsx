@@ -25,7 +25,7 @@ export default async function StepsGuide({ searchParams }: PageProps<"/parent/pr
         </ol>
         {[G.level, G.move].map((s) => <Card key={s.t}><h2 className="mb-3 text-lg font-bold">{s.t}</h2><List items={s.d} /></Card>)}
         <Card><h2 className="text-lg font-bold">{G.hours.t}</h2><p className="mb-3 text-sm text-ink-600">{G.hours.d}</p><HoursTable /></Card>
-        {[G.ways, G.audio, G.limits].map((s) => <Card key={s.t}><h2 className="mb-3 text-lg font-bold">{s.t}</h2><List items={s.d} /></Card>)}
+        {[G.abacus, G.ways, G.audio, G.limits].map((s) => <Card key={s.t}><h2 className="mb-3 text-lg font-bold">{s.t}</h2><List items={s.d} /></Card>)}
         <Card>
           <h2 className="mb-3 text-lg font-bold">{G.why.t}</h2>
           <ul className="space-y-3">{G.why.d.map((w) => <li key={w.href}>{w.x} <a href={w.href} target="_blank" rel="noreferrer" className="font-semibold text-brand-700 underline">{w.l}</a></li>)}</ul>

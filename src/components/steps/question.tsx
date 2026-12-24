@@ -3,6 +3,8 @@ import { useState } from "react";
 import { isPicture, speakable } from "@/content/steps/mark";
 import { PLAYER } from "@/content/steps/text";
 import type { Lang, Question } from "@/content/steps/types";
+import { AbacusTool, BeadsAnswer, FlashNumbers } from "./abacus";
+import { Column } from "./abacus-frame";
 import { MatchAnswer, SortAnswer } from "./activities";
 import { TilesAnswer, TraceAnswer, TypeAnswer } from "./inputs";
 import { ListenButton } from "./listen";
@@ -23,8 +25,8 @@ export function saysOf(q: Question, maths: boolean, lang: Lang): Say[] {
 const COLOURS = ["bg-sky-50 ring-sky-300 hover:bg-sky-100", "bg-amber-50 ring-amber-300 hover:bg-amber-100", "bg-violet-50 ring-violet-300 hover:bg-violet-100", "bg-emerald-50 ring-emerald-300 hover:bg-emerald-100"];
 
 /** One question, with the right way to answer it. Locked once answered. */
-export function QuestionView({ q, maths, level, lang, voice, given, reveal, onAnswer }: {
-  q: Question; maths: boolean; level: number; lang: Lang; voice: Voice; given: string | null; /** Show right and wrong once answered. */ reveal: boolean; onAnswer: (v: string) => void;
+export function QuestionView({ q, maths, level, lang, voice, given, reveal, signs, onAnswer }: {
+  q: Question; maths: boolean; /** Whether the number pad has a minus sign and a point. Left out: from the level. */ signs?: boolean; level: number; lang: Lang; voice: Voice; given: string | null; /** Show right and wrong once answered. */ reveal: boolean; onAnswer: (v: string) => void;
 }) {
   const [shown, setShown] = useState(false);
   const locked = given !== null;
@@ -42,6 +44,7 @@ export function QuestionView({ q, maths, level, lang, voice, given, reveal, onAn
         {q.show && q.kind !== "trace" && (
           <p lang={q.lang ?? L} className={`mx-auto max-w-2xl font-extrabold tracking-tight ${isPicture(q.show) ? "text-6xl" : q.show.length > 60 ? "text-xl leading-relaxed" : q.show.length > 24 ? "text-2xl leading-relaxed" : "text-4xl sm:text-5xl"}`}>{q.show}</p>
         )}
+        {q.col && (q.flash ? <FlashNumbers col={q.col} ms={q.flash} /> : <Column col={q.col} />)}
         {noVoice ? (
           <div className="mx-auto max-w-md rounded-2xl bg-amber-50 p-4 text-sm ring-1 ring-amber-200">
             <p className="font-semibold">{PLAYER.noVoice}</p>
@@ -75,7 +78,9 @@ export function QuestionView({ q, maths, level, lang, voice, given, reveal, onAn
           })}
         </div>
       )}
-      {q.kind === "type" && <TypeAnswer maths={maths} lang={q.lang ?? L} signs={level >= 5} locked={locked} onSubmit={onAnswer} />}
+      {q.kind === "beads" && <BeadsAnswer rods={q.rods ?? 2} locked={locked} onSubmit={onAnswer} />}
+      {q.kind === "type" && q.tool && <AbacusTool rods={q.rods ?? 4} />}
+      {q.kind === "type" && <TypeAnswer maths={maths} lang={q.lang ?? L} signs={signs ?? level >= 5} locked={locked} onSubmit={onAnswer} />}
       {q.kind === "tiles" && <TilesAnswer tiles={q.tiles!} join={q.join ?? " "} lang={q.lang ?? L} locked={locked} onSubmit={onAnswer} />}
       {q.kind === "trace" && <TraceAnswer glyph={q.a} locked={locked} onSubmit={onAnswer} />}
       {q.kind === "match" && <MatchAnswer pairs={q.pairs!} options={q.options!} lang={q.lang ?? L} leftLang={L} locked={locked} reveal={reveal} onSubmit={onAnswer} />}

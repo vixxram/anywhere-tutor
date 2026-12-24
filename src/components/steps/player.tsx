@@ -61,7 +61,8 @@ const store = (id: number, s: Saved | null) => {
 
 function Run({ id, sheet, round, levelName, onNext }: OpenSheet & { levelName: string; onNext: () => void }) {
   const voice = useVoice();
-  const maths = sheet.subject === "maths";
+  const abacus = sheet.subject === "abacus";
+  const maths = sheet.subject === "maths" || abacus;
   const placing = sheet.kind === "placement";
   const look = STEPS_LOOK[sheet.subject];
   const [phase, setPhase] = useState<"intro" | "ask" | "fixintro" | "fix" | "save" | "end">("intro");
@@ -70,7 +71,7 @@ function Run({ id, sheet, round, levelName, onNext }: OpenSheet & { levelName: s
   const [given, setGiven] = useState<string | null>(null);
   const [queue, setQueue] = useState<number[]>([]);
   const [turn, setTurn] = useState(0); // A fresh question view for every try.
-  const [auto, setAuto] = useState(sheet.level < 5);
+  const [auto, setAuto] = useState(abacus ? sheet.level < 2 : sheet.level < 5);
   const [saved, setSaved] = useState<Saved | null>(null);
   const [result, setResult] = useState<SheetResult | null>(null);
   const [error, setError] = useState("");
@@ -338,7 +339,7 @@ function Run({ id, sheet, round, levelName, onNext }: OpenSheet & { levelName: s
       )}
       <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-ink-100 sm:p-8">
         <p className="mb-3 text-center text-xs font-bold text-ink-500">{phase === "fix" ? PLAYER.fixTitle : PLAYER.count(at + 1, sheet.questions.length)}</p>
-        <QuestionView key={turn} q={q} maths={maths} level={sheet.level} lang={sheet.lang} voice={voice} given={given} reveal={!placing} onAnswer={answer} />
+        <QuestionView key={turn} q={q} maths={maths} signs={abacus ? q.a.includes(".") : undefined} level={abacus ? 5 : sheet.level} lang={sheet.lang} voice={voice} given={given} reveal={!placing} onAnswer={answer} />
         {placing && given === null && <button type="button" onClick={() => answer("")} className="mx-auto mt-5 block min-h-12 rounded-full bg-ink-100 px-6 font-bold text-ink-700">🤷 {PLAYER.dontKnow}</button>}
       </section>
       <div aria-live="polite">
@@ -347,6 +348,7 @@ function Run({ id, sheet, round, levelName, onNext }: OpenSheet & { levelName: s
             <div className="flex flex-wrap items-center gap-4">
               <div className="min-w-0 flex-1 basis-60">
                 <p className="text-xl font-extrabold">{right ? PLAYER.right[index % PLAYER.right.length] : `${PLAYER.wrong} ${q.kind === "trace" || q.kind === "match" || q.kind === "sort" ? "" : `${PLAYER.rightIs}: ${q.a}`}`}</p>
+                {!right && q.kind === "beads" && <div className="my-2 w-fit"><Picture pic={{ k: "abacus", n: Number(q.a), rods: q.rods ?? 2 }} small /></div>}
                 {!right && <p className="mt-1">{q.how}</p>}
               </div>
               {!right && <ListenButton voice={voice} onPlay={(slow) => voice.speak([{ text: speakable(q.how, maths ? "en" : sheet.lang, maths), lang: maths ? "en" : sheet.lang }], { slow })} />}

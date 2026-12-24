@@ -1,7 +1,7 @@
 // Prof Lakaz: short daily worksheets that climb in small steps. Shared types for the
 // syllabus (content) and the engine that turns it into worksheets.
 
-export type StepsSubject = "maths" | "english" | "french";
+export type StepsSubject = "maths" | "english" | "french" | "abacus";
 export type Lang = "en" | "fr";
 
 /** A picture shown with a question. Drawn by the app, never an image file. */
@@ -13,7 +13,9 @@ export type Pic =
   | { k: "frac"; n: number; d: number }
   | { k: "shape"; s: string }
   | { k: "bars"; labels: string[]; values: number[] }
-  | { k: "rect"; w: string; h: string };
+  | { k: "rect"; w: string; h: string }
+  /** An abacus (one bead worth 5 above the bar, four worth 1 below) showing n on this many rods. */
+  | { k: "abacus"; n: number; rods: number };
 
 /** One question on a worksheet. */
 export type Question = {
@@ -26,8 +28,9 @@ export type Question = {
    * choice: tap an answer. type: key it in. tiles: put pieces in order. trace: draw over a figure or letter.
    * match: join each thing on the left to its partner. sort: send each card to the right or the wrong pile.
    * The last two are the tablet activities of Grade 6 and up.
+   * beads: move the beads of the abacus on the screen; the number it shows at the end is the answer.
    */
-  kind: "choice" | "type" | "tiles" | "trace" | "match" | "sort";
+  kind: "choice" | "type" | "tiles" | "trace" | "match" | "sort" | "beads";
   options?: string[];
   /** Pieces for a tiles question, already shuffled. */
   tiles?: string[];
@@ -36,6 +39,14 @@ export type Question = {
   /** sort: the cards, each with the pile it belongs to, and the names of the two piles. */
   cards?: { t: string; bin: 0 | 1 }[];
   bins?: [string, string];
+  /** Abacus: the numbers of a sum, one under the other. A minus number is taken away. */
+  col?: number[];
+  /** Abacus: the numbers of `col` are flashed one at a time, each for this many milliseconds. */
+  flash?: number;
+  /** Abacus: rods of the abacus on the screen (beads questions, and the helper of `tool`). */
+  rods?: number;
+  /** Abacus: a typed answer with an abacus on the screen to work on. */
+  tool?: boolean;
   /** The right answer (tiles: the pieces joined by `join`; match and sort: one line a pair or card, see mark.ts). */
   a: string;
   /** Other answers that are also right. */

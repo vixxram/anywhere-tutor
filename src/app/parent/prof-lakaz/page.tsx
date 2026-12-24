@@ -4,11 +4,11 @@ import { SubmitButton } from "@/components/submit-button";
 import { AddStepsChildForm, PlanForm, UnitPicker } from "@/components/steps/forms";
 import { StepsTabs } from "@/components/steps/parent";
 import { learnTogether } from "@/app/homeschool-actions";
-import { moveSteps, recheckSteps } from "@/app/steps-actions";
+import { moveSteps, recheckSteps, addStepsSubject } from "@/app/steps-actions";
 import { ageFrom, mustLearnWithParent } from "@/lib/homeschool";
 import { recentSheets, stepsReport, stepsToday, stepsTracks } from "@/lib/steps";
 import { unitInfo } from "@/content/steps/index";
-import { hours, LEVELS, levelForAge, weekMinutes } from "@/content/steps/levels";
+import { hours, levelName, LEVELS, levelForAge, levelsOf, weekMinutes } from "@/content/steps/levels";
 import { STEPS_LOOK, STEPS_NAMES } from "@/content/steps/look";
 import { KIND_TEXT } from "@/content/steps/text";
 import { PARENT_STEPS as T } from "@/content/steps/parent-text";
@@ -90,7 +90,7 @@ export default async function ParentSteps({ searchParams }: PageProps<"/parent/p
               <li key={s.subject} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-4">
                 <span className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${STEPS_LOOK[s.subject].gradient} text-xl`} aria-hidden>{STEPS_LOOK[s.subject].emoji}</span>
                 <div className="min-w-0 flex-1 basis-52">
-                  <p className="font-semibold">{STEPS_NAMES[s.subject]}{s.status === "active" && <span className="font-normal text-ink-500"> · {LEVELS[s.level].name}, unit {s.unit + 1}</span>}</p>
+                  <p className="font-semibold">{STEPS_NAMES[s.subject]}{s.status === "active" && <span className="font-normal text-ink-500"> · {levelName(s.subject, s.level)}, unit {s.unit + 1}</span>}</p>
                   <p className="text-sm text-ink-600">{s.status === "placing" ? KIND_TEXT.placement.parent : `${KIND_TEXT[s.kind].name}: ${s.title}`}</p>
                 </div>
                 <div className="w-36">
@@ -104,6 +104,22 @@ export default async function ParentSteps({ searchParams }: PageProps<"/parent/p
           <p className="text-sm text-ink-600">{T.week}: {T.time(hours(t.minutesWeek), hours(target))}.</p>
         </Card>
 
+        {!tracks.some((x) => x.subject === "abacus" && x.status !== "paused") && (
+          <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 p-5 text-white">
+            <span className="text-4xl" aria-hidden>{STEPS_LOOK.abacus.emoji}</span>
+            <div className="min-w-0 flex-1 basis-64">
+              <p className="text-xs font-bold uppercase tracking-wide text-emerald-100">{T.abacus.badge}</p>
+              <h2 className="text-lg font-bold">{T.abacus.title}</h2>
+              <p className="mt-1 text-sm text-emerald-50">{T.abacus.text(first)}</p>
+            </div>
+            <form action={addStepsSubject}>
+              <input type="hidden" name="child_id" value={child.id} />
+              <input type="hidden" name="subject" value="abacus" />
+              <SubmitButton pending="Adding..." className="min-h-12 bg-white px-6 text-base !text-emerald-900 hover:bg-emerald-50">{T.abacus.button}</SubmitButton>
+            </form>
+          </div>
+        )}
+
         {live.filter((s) => s.stuck).map((s) => {
           const last = recent.find((r) => r.subject === s.subject);
           return <p key={s.subject} className="rounded-xl border border-sun-300 bg-sun-50 p-4 text-sun-900">{T.stuck(STEPS_NAMES[s.subject])} {last && <Link href={`/parent/prof-lakaz/sheet/${last.id}`} className="font-semibold underline">{T.stuckLink}</Link>}</p>;
@@ -112,7 +128,7 @@ export default async function ParentSteps({ searchParams }: PageProps<"/parent/p
         {live.some((s) => s.status === "active") && (
           <section>
             <SectionTitle title={T.helpTitle} />
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
               {live.filter((s) => s.status === "active").map((s) => {
                 const u = unitInfo(s.level, s.subject, s.unit);
                 return (
@@ -165,7 +181,7 @@ export default async function ParentSteps({ searchParams }: PageProps<"/parent/p
                   <li key={r.id}>
                     <Link href={`/parent/prof-lakaz/sheet/${r.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 text-sm hover:bg-ink-50">
                       <span className="w-14 text-ink-500">{day(r.day)}</span>
-                      <span className="min-w-0 flex-1 basis-48"><span className="font-semibold">{STEPS_NAMES[r.subject]}</span> · {LEVELS[r.level].name} · {r.title}{r.kind === "placement" ? "" : `, ${KIND_TEXT[r.kind].name}`}</span>
+                      <span className="min-w-0 flex-1 basis-48"><span className="font-semibold">{STEPS_NAMES[r.subject]}</span> · {levelName(r.subject, r.level)} · {r.title}{r.kind === "placement" ? "" : `, ${KIND_TEXT[r.kind].name}`}</span>
                       <span className="tabular-nums">{r.score} of {r.total}{r.paper ? ` (${T.paper})` : ""}</span>
                       <span className={`w-48 text-right text-xs font-semibold ${r.passed === false ? "text-sun-800" : "text-emerald-800"}`}>{T.reason[r.reason]}</span>
                     </Link>
@@ -187,7 +203,7 @@ export default async function ParentSteps({ searchParams }: PageProps<"/parent/p
                     <p className="text-sm font-semibold">{STEPS_NAMES[x.subject]}</p>
                     {[...x.blocks].sort((a, b) => a.level - b.level).map((b) => (
                       <p key={b.level} className="flex items-center gap-1.5 text-xs">
-                        <span className="w-24">{LEVELS[b.level].name}</span>
+                        <span className="w-24">{levelName(x.subject, b.level)}</span>
                         {b.units.map((ok, i) => <span key={i} title={`${unitInfo(b.level, x.subject, i * 2 + 1).title}: ${ok ? "known" : "not yet"}`} className={`h-5 w-5 rounded ${ok ? "bg-emerald-600" : "bg-white ring-1 ring-inset ring-ink-300"}`} />)}
                         <span className="sr-only">{b.units.filter(Boolean).length} of {b.units.length} known</span>
                       </p>
@@ -213,7 +229,7 @@ export default async function ParentSteps({ searchParams }: PageProps<"/parent/p
                     <form action={moveSteps} className="flex flex-wrap gap-2">
                       <input type="hidden" name="child_id" value={child.id} />
                       <input type="hidden" name="subject" value={s.subject} />
-                      <UnitPicker level={s.level} unit={s.unit} titles={LEVELS.map((l) => Array.from({ length: 12 }, (_, u) => unitInfo(l.i, s.subject, u).title))} />
+                      <UnitPicker level={s.level} unit={s.unit} levels={levelsOf(s.subject).map((l) => l.name)} titles={levelsOf(s.subject).map((l) => Array.from({ length: 12 }, (_, u) => unitInfo(l.i, s.subject, u).title))} />
                       <SubmitButton pending="Moving..." variant="secondary">{T.moveButton}</SubmitButton>
                     </form>
                     {s.status === "active" && (
