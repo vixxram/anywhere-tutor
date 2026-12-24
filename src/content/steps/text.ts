@@ -27,13 +27,24 @@ export const PROMPTS = {
     textGap: "Find this sentence in the text. Which word is missing?", writeGap: "Listen. Write the missing word.", buildWord: "Listen. Build the word.", hearWord: "Listen. Which word do you hear?",
     writeWord: "Listen. Write the word.", buildSentence: "Listen. Put the sentence in order.",
     trace: (c: string) => `Trace the letter ${c} with your finger.`, startsWith: (c: string, w: string) => `${c}, as in ${w}.`,
+    matchWords: "Match each word to its meaning.", matchHow: "Look at the word list again, then match them once more.",
+    sortWords: "Is the meaning right? Send each card to the right side.", bins: ["✓ Right", "✗ Wrong"] as [string, string],
   },
   fr: {
     hearPick: "Écoute. C'est lequel ?", meaning: "Que veut dire ce mot ?", wordFor: "Quel mot correspond ?", gap: "Choisis ce qui manque.", lookBack: (a: string) => `Regarde le texte. Réponse : ${a}`,
     textGap: "Trouve cette phrase dans le texte. Quel mot manque ?", writeGap: "Écoute. Écris le mot qui manque.", buildWord: "Écoute. Forme le mot.", hearWord: "Écoute. Quel mot entends-tu ?",
     writeWord: "Écoute. Écris le mot.", buildSentence: "Écoute. Remets la phrase dans l'ordre.",
     trace: (c: string) => `Trace la lettre ${c} avec ton doigt.`, startsWith: (c: string, w: string) => `${c}, comme ${w}.`,
+    matchWords: "Relie chaque mot à son sens.", matchHow: "Relis la liste de mots, puis relie-les encore une fois.",
+    sortWords: "Le sens est-il juste ? Envoie chaque carte du bon côté.", bins: ["✓ Vrai", "✗ Faux"] as [string, string],
   },
+};
+
+/** Instructions of the maths activities (always in English). */
+export const MATHS_ACTIVITY = {
+  match: "Match each question to its answer.", matchSame: (p: string) => `${p} Match each one to its answer.`, matchHow: "Work each one out on paper first, then match.",
+  sort: "Right or wrong? Check each answer.", sortSame: (p: string) => `${p} Right or wrong? Check each answer.`, sortHow: "Work each one out yourself, then compare.",
+  bins: ["✓ Right", "✗ Wrong"] as [string, string],
 };
 
 /** Wording on the child's screens. */
@@ -68,6 +79,8 @@ export const PLAYER = {
   traceMore: "Good start. Trace over all of it.",
   read: "Read questions aloud", keep: "Keep this page open.", error: "Could not save. Check the internet and try again.", retry: "Try again",
   yourAnswer: "Your answer", back: "Back", passage: "The text",
+  matchHelp: "Tap one on the left, then its partner on the right.", sortHelp: "Tap a side, or slide the card.", undo: "Undo", cardOf: (n: number, t: number) => `Card ${n} of ${t}`,
+  streak: (n: number) => `${n} in a row`,
 };
 
 /** The child's Prof Lakaz home. */

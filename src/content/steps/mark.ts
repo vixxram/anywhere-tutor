@@ -17,8 +17,13 @@ function number(s: string): string {
   return /^-?(\d+\.?\d*|\.\d+)$/.test(t) ? String(Number(t)) : t;
 }
 
+/** The answer text of a matching activity: one "left → partner" line for each pair. */
+export const matchAnswer = (pairs: [string, string][]) => pairs.map(([l, r]) => `${l} → ${r}`).join("\n");
+/** The answer text of a sorting activity: one "card → pile" line for each card. */
+export const sortAnswer = (cards: { t: string; bin: number }[], bins: [string, string]) => cards.map((c) => `${c.t} → ${bins[c.bin]}`).join("\n");
+
 export function isRight(q: Question, given: string): boolean {
-  if (q.kind === "choice" || q.kind === "trace") return given === q.a;
+  if (q.kind === "choice" || q.kind === "trace" || q.kind === "match" || q.kind === "sort") return given === q.a;
   if (!given.trim()) return false;
   const answers = [q.a, ...(q.alt ?? [])];
   return answers.some((a) => tidy(a) === tidy(given) || number(tidy(a)) === number(tidy(given)));

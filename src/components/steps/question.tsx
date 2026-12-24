@@ -3,6 +3,7 @@ import { useState } from "react";
 import { isPicture, speakable } from "@/content/steps/mark";
 import { PLAYER } from "@/content/steps/text";
 import type { Lang, Question } from "@/content/steps/types";
+import { MatchAnswer, SortAnswer } from "./activities";
 import { TilesAnswer, TraceAnswer, TypeAnswer } from "./inputs";
 import { ListenButton } from "./listen";
 import { Picture } from "./picture";
@@ -77,6 +78,8 @@ export function QuestionView({ q, maths, level, lang, voice, given, reveal, onAn
       {q.kind === "type" && <TypeAnswer maths={maths} lang={q.lang ?? L} signs={level >= 5} locked={locked} onSubmit={onAnswer} />}
       {q.kind === "tiles" && <TilesAnswer tiles={q.tiles!} join={q.join ?? " "} lang={q.lang ?? L} locked={locked} onSubmit={onAnswer} />}
       {q.kind === "trace" && <TraceAnswer glyph={q.a} locked={locked} onSubmit={onAnswer} />}
+      {q.kind === "match" && <MatchAnswer pairs={q.pairs!} options={q.options!} lang={q.lang ?? L} leftLang={L} locked={locked} reveal={reveal} onSubmit={onAnswer} />}
+      {q.kind === "sort" && <SortAnswer cards={q.cards!} bins={q.bins!} lang={q.lang ?? L} locked={locked} reveal={reveal} onSubmit={onAnswer} />}
     </div>
   );
 }

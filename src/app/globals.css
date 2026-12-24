@@ -107,3 +107,13 @@ select:focus {
 .kid-prose table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
 .kid-prose th, .kid-prose td { border: 1px solid var(--color-violet-100); padding: 0.4rem 0.6rem; text-align: left; }
 .kid-prose th { background: var(--color-violet-50); }
+
+/* Prof Lakaz: a short shower of stars when a sheet is finished well. */
+@keyframes steps-fall {
+  from { transform: translateY(-2rem) rotate(0deg); opacity: 1; }
+  to { transform: translateY(22rem) rotate(300deg); opacity: 0; }
+}
+.steps-confetti span { position: absolute; top: 0; font-size: 1.5rem; pointer-events: none; animation: steps-fall 2.2s ease-in forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .steps-confetti { display: none; }
+}

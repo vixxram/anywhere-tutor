@@ -19,6 +19,7 @@ import { chime, useVoice } from "./voice";
 
 export type OpenSheet = { id: number; sheet: Sheet; round: number };
 const AUTO_KEY = "nulekol-steps-read";
+const CONFETTI = ["🎉", "⭐", "🎈", "✨", "🌟", "🎊", "⭐", "✨", "🎈", "🌟", "🎉", "✨", "⭐", "🎊"];
 
 /** Keeps the finished sheet on screen until the child asks for the next one. */
 export function StepsPlayer({ open, levelName }: { open: OpenSheet; levelName: string }) {
@@ -73,6 +74,7 @@ function Run({ id, sheet, round, levelName, onNext }: OpenSheet & { levelName: s
   const [saved, setSaved] = useState<Saved | null>(null);
   const [result, setResult] = useState<SheetResult | null>(null);
   const [error, setError] = useState("");
+  const [streak, setStreak] = useState(0);
   const seconds = useRef(0);
   const since = useRef(0);
   const fixTries = useRef<Record<number, number>>({});
@@ -147,6 +149,7 @@ function Run({ id, sheet, round, levelName, onNext }: OpenSheet & { levelName: s
       seconds.current += Math.min(180, (nowMs() - since.current) / 1000);
       const all = [...answers, v];
       setAnswers(all);
+      setStreak(right ? streak + 1 : 0);
       store(id, { answers: all, seconds: seconds.current });
       if (placing) {
         timer.current = setTimeout(() => forward(all, v), 250);
@@ -198,6 +201,7 @@ function Run({ id, sheet, round, levelName, onNext }: OpenSheet & { levelName: s
           </div>
         )}
       </div>
+      {phase === "ask" && !placing && streak >= 3 && <p className="shrink-0 rounded-full bg-orange-100 px-3 py-2 text-sm font-extrabold text-orange-800 ring-1 ring-orange-300"><span aria-hidden>🔥</span> {PLAYER.streak(streak)}</p>}
       <button type="button" onClick={toggleAuto} aria-pressed={auto} aria-label={PLAYER.read} title={PLAYER.read} className={`flex h-11 shrink-0 items-center gap-1 rounded-full px-4 text-sm font-bold ring-1 ${auto ? "bg-sky-700 text-white ring-sky-700" : "bg-white text-ink-600 ring-ink-200"}`}>
         <span aria-hidden>{auto ? "🔊" : "🔇"}</span>
       </button>
@@ -300,7 +304,12 @@ function Run({ id, sheet, round, levelName, onNext }: OpenSheet & { levelName: s
     return (
       <div className="space-y-5">
         {head}
-        <section role="status" className={`rounded-3xl bg-gradient-to-br ${look.gradient} p-8 text-center text-white shadow-lg`}>
+        <section role="status" className={`relative overflow-hidden rounded-3xl bg-gradient-to-br ${look.gradient} p-8 text-center text-white shadow-lg`}>
+          {good && (
+            <div className="steps-confetti" aria-hidden>
+              {CONFETTI.map((c, i) => <span key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 6) * 0.15}s` }}>{c}</span>)}
+            </div>
+          )}
           <p className="text-6xl" aria-hidden>{result.reason === "placed" ? "🧭" : result.reason === "levelup" || result.reason === "finished" ? "🏆" : good ? "🎉" : "💪"}</p>
           <h2 className="mt-3 text-3xl font-extrabold">{placing || good ? PLAYER.cheer.good : PLAYER.cheer.keep}</h2>
           {!placing && <p className="mt-1 text-lg font-semibold">{PLAYER.scoreLine(result.score, result.total)}</p>}
@@ -337,7 +346,7 @@ function Run({ id, sheet, round, levelName, onNext }: OpenSheet & { levelName: s
           <div className={`sticky bottom-24 rounded-3xl p-5 shadow-lg xl:bottom-4 ${right ? "bg-emerald-700 text-white" : "bg-amber-100 text-ink-900 ring-2 ring-amber-300"}`}>
             <div className="flex flex-wrap items-center gap-4">
               <div className="min-w-0 flex-1 basis-60">
-                <p className="text-xl font-extrabold">{right ? PLAYER.right[index % PLAYER.right.length] : `${PLAYER.wrong} ${q.kind === "trace" ? "" : `${PLAYER.rightIs}: ${q.a}`}`}</p>
+                <p className="text-xl font-extrabold">{right ? PLAYER.right[index % PLAYER.right.length] : `${PLAYER.wrong} ${q.kind === "trace" || q.kind === "match" || q.kind === "sort" ? "" : `${PLAYER.rightIs}: ${q.a}`}`}</p>
                 {!right && <p className="mt-1">{q.how}</p>}
               </div>
               {!right && <ListenButton voice={voice} onPlay={(slow) => voice.speak([{ text: speakable(q.how, maths ? "en" : sheet.lang, maths), lang: maths ? "en" : sheet.lang }], { slow })} />}

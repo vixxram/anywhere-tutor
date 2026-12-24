@@ -3,12 +3,14 @@ import { Card, PageTitle } from "@/components/ui";
 import { PrintButton } from "@/components/print-button";
 import { SubmitButton } from "@/components/submit-button";
 import { AnswerPage, PaperSheet } from "@/components/steps/paper";
+import { PackView } from "@/components/steps/pack";
 import { StepsTabs } from "@/components/steps/parent";
 import { recordPaperSheet } from "@/app/steps-actions";
 import { buildSheet, pathOf, type Sheet } from "@/content/steps/engine";
 import { isLevel, isStepsSubject, STEPS_SUBJECTS } from "@/content/steps/levels";
 import { STEPS_LOOK, STEPS_NAMES } from "@/content/steps/look";
-import { PRINT_TEXT as T } from "@/content/steps/parent-text";
+import { buildPack, PACK_BELOW, type Pack } from "@/content/steps/pack";
+import { PACK_TEXT as P, PRINT_TEXT as T } from "@/content/steps/parent-text";
 import { openSheet, stepsTracks } from "@/lib/steps";
 import { pickChild } from "../child";
 
@@ -38,24 +40,39 @@ export default async function PrintSteps({ searchParams }: PageProps<"/parent/pr
       sheets = [open.sheet, ...Array.from({ length: more }, (_, i) => buildSheet(open.sheet.level, subject, open.sheet.step + i + 1, open.id * 100 + i))];
     }
   }
+  // Activity pack: hands-on pages for the unit the child is on, for the younger children.
+  const track = tracks.find((t) => t.subject === subject);
+  const canPack = !sample && Boolean(track && track.status === "active" && track.level < PACK_BELOW);
+  const packing = canPack && p.pack !== undefined;
+  const version = Number.isInteger(Number(p.pack)) ? Math.max(1, Math.min(99, Number(p.pack))) : 1;
+  let pack: Pack | null = null;
+  if (packing && child && track) {
+    const unit = path[track.step].units[0];
+    pack = buildPack(track.level, subject, unit, child.id * 7919 + track.level * 131 + unit * 17 + version);
+  }
   const c = child ? `&child=${child.id}` : "";
   const name = sample ? "" : (child?.name.split(" ")[0] ?? "");
   return (
     <div>
       <div className="print:hidden">
-        <PageTitle title={sample ? T.sample : T.title} actions={sheets.length ? <PrintButton /> : undefined} />
+        <PageTitle title={sample ? T.sample : T.title} actions={(packing ? pack?.pages.length : sheets.length) ? <PrintButton /> : undefined} />
         <StepsTabs kids={kids} child={child?.id ?? null} at="print" />
         {!sample && (
           <>
-            <p className="mb-4 max-w-3xl text-ink-600">{T.intro}</p>
+            <p className="mb-4 max-w-3xl text-ink-600">{packing ? P.intro : T.intro}</p>
+            {packing && <p className="mb-4 max-w-3xl text-sm font-semibold text-ink-700">{P.need}</p>}
             <div className="mb-6 flex flex-wrap gap-2 text-sm font-semibold">
-              {STEPS_SUBJECTS.filter((s) => tracks.some((t) => t.subject === s)).map((s) => <Link key={s} href={`?subject=${s}${many ? "&n=5" : ""}${c}`} className={`inline-flex min-h-10 items-center rounded-full px-4 ${s === subject ? on : off}`}>{STEPS_LOOK[s].emoji}&nbsp;{STEPS_NAMES[s]}</Link>)}
+              {STEPS_SUBJECTS.filter((s) => tracks.some((t) => t.subject === s)).map((s) => <Link key={s} href={`?subject=${s}${packing ? "&pack=1" : many ? "&n=5" : ""}${c}`} className={`inline-flex min-h-10 items-center rounded-full px-4 ${s === subject ? on : off}`}>{STEPS_LOOK[s].emoji}&nbsp;{STEPS_NAMES[s]}</Link>)}
               <span className="w-4" />
-              <Link href={`?subject=${subject}${c}`} className={`inline-flex min-h-10 items-center rounded-full px-4 ${many ? off : on}`}>{T.one}</Link>
-              <Link href={`?subject=${subject}&n=5${c}`} className={`inline-flex min-h-10 items-center rounded-full px-4 ${many ? on : off}`}>{T.five}</Link>
+              <Link href={`?subject=${subject}${c}`} className={`inline-flex min-h-10 items-center rounded-full px-4 ${many || packing ? off : on}`}>{T.one}</Link>
+              <Link href={`?subject=${subject}&n=5${c}`} className={`inline-flex min-h-10 items-center rounded-full px-4 ${many && !packing ? on : off}`}>{T.five}</Link>
+              {canPack && <Link href={`?subject=${subject}&pack=1${c}`} className={`inline-flex min-h-10 items-center rounded-full px-4 ${packing ? on : off}`}><span aria-hidden>✂️</span>&nbsp;{P.tab}</Link>}
+              {packing && <Link href={`?subject=${subject}&pack=${version + 1}${c}`} className={`inline-flex min-h-10 items-center rounded-full px-4 ${off}`}>{P.another}</Link>}
             </div>
-            {!sheets.length && <Card><p>{T.needsCheck}</p></Card>}
-            {sheets.length > 0 && child && (
+            {!canPack && track && track.level >= PACK_BELOW && <p className="mb-4 text-sm text-ink-500">{P.older}</p>}
+            {packing && pack && !pack.pages.length && <Card><p>{P.none}</p></Card>}
+            {!packing && !sheets.length && <Card><p>{T.needsCheck}</p></Card>}
+            {!packing && sheets.length > 0 && child && (
               <Card className="mb-6">
                 <p className="font-semibold">{T.record}</p>
                 <p className="mb-3 text-sm text-ink-500">{T.recordHelp}</p>
@@ -72,7 +89,8 @@ export default async function PrintSteps({ searchParams }: PageProps<"/parent/pr
           </>
         )}
       </div>
-      {sheets.length > 0 && (
+      {packing && pack && child && <PackView pack={pack} subject={subject} level={track!.level} name={name} />}
+      {!packing && sheets.length > 0 && (
         <div className="space-y-6">
           {sheets.map((s, i) => <PaperSheet key={i} sheet={s} name={name} first={i === 0} />)}
           <AnswerPage sheets={sheets} />

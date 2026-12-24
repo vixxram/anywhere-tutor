@@ -54,6 +54,27 @@ export const PRINT_TEXT = {
   needsCheck: "Do the level check on screen first. Then you can print the right sheets.", sample: "Sample sheet", noStuck: "Fresh questions every time.",
 };
 
+/** Printable activity packs for children below Grade 6. */
+export const PACK_TEXT = {
+  tab: "Activity pack", sheets: "Worksheets",
+  intro: "Hands-on pages for the unit your child is on now: tracing, matching, a board game and cards to cut out. They are extra practice away from the screen. Nothing is marked and the plan does not change.",
+  need: "You need: a pencil, crayons, scissors, a dice and two counters (bottle tops work well).",
+  another: "Make a different pack", none: "This unit has no activity pages yet. Print a worksheet instead.",
+  older: "Activity packs are for children below Grade 6. From Grade 6 the activities are on the tablet.",
+  header: "Activity pack", answers: "For the parent: answers", unit: "Unit",
+  pages: {
+    trace: { t: "Trace and say", d: "Trace inside each shape with a pencil, then colour it. Say it aloud each time." },
+    lines: { t: "Draw a line to match", d: "Draw a line from each one on the left to its partner on the right." },
+    draw: { t: "Draw it", d: "Read the word with a grown-up. Draw a picture of it in the box." },
+    count: { t: "Count and draw", d: "Read the number. Draw that many circles in the box, then count them aloud." },
+    board: { t: "Race to the finish", d: "Two players. Roll the dice and move your counter. Answer the square you land on. Right: stay there. Not yet: go back one square. The first to reach Finish wins." },
+    cards: { t: "Cut-out cards", d: "Cut along the dashed lines. Play pairs: turn all the cards face down, turn over two at a time, and keep them when they go together." },
+    search: { t: "Word search", d: "Find each word in the grid. Words go across or down. Circle them and tick them off." },
+    story: { t: "Read together", d: "Read the text aloud together. Then talk about the questions. No writing needed." },
+  },
+  start: "Start", finish: "Finish", talk: "Talk about it",
+};
+
 export const GUIDE = {
   title: "How Prof Lakaz works",
   lead: "You do not need to be a teacher. You need a quiet table, the same time every day, and 15 minutes to an hour depending on the grade.",
@@ -84,6 +105,14 @@ export const GUIDE = {
     ],
   },
   hours: { t: "Hours a week", d: "Usual time for all three subjects, corrections included. A sheet takes 5 minutes in Pre-primary and up to 25 minutes in Grade 13.", level: "Level" },
+  ways: {
+    t: "Screen and paper",
+    d: [
+      "Below Grade 6, every sheet can be printed, and each unit also has an activity pack: tracing, matching, a board game, cut-out cards and a word search. Find both under Print.",
+      "From Grade 6, sheets are made for a tablet. Besides tapping and typing, your child matches pairs and sorts cards into right and wrong by sliding them.",
+      "A phone works too, but a tablet gives small hands and long sums more room.",
+    ],
+  },
   audio: { t: "Sound", d: ["Tap Listen to hear any question, and the turtle to hear it slowly.", "Spelling and sentence sheets are dictations: your child hears, then writes.", "In reading sheets, each sentence lights up as it is read. Your child can then record their own reading and play it back. The recording stays on your device.", "The voices come from your phone, tablet or computer. If French sounds wrong, add a French voice in the device settings under Text to speech."] },
   limits: { t: "Good to know", d: ["Prof Lakaz builds Maths, English and French skills. It does not replace school, science or the other subjects.", "Grades 6 to 13 also have full lessons in science, history and more in Home school.", "Units follow the usual order of the Mauritian grades, but this is not an official Ministry programme."] },
   why: {
@@ -117,7 +146,8 @@ export const STEPS_PUBLIC = {
     { q: "My child is behind. Is that a problem?", a: "No. Your child starts where the work is easy, even if that is two grades below, and moves up as each step becomes solid." },
     { q: "My child is ahead. Will it be boring?", a: "The level check goes up as well as down, and perfect sheets skip extra practice." },
     { q: "Do I need to speak French well?", a: "No. The app reads the French aloud, and the notes for you are in English." },
-    { q: "Can we work on paper?", a: "Yes. Print any sheet with its answer page, then type in the score." },
+    { q: "Can we work on paper?", a: "Yes. Print any sheet with its answer page, then type in the score. Children below Grade 6 also get printable activity packs with tracing, matching, a board game and cut-out cards." },
+    { q: "Is it made for tablets?", a: "Yes. From Grade 6, sheets include matching and card-sorting activities made for a touch screen, in colour, with sound." },
     { q: "Can a young child use it alone?", a: "Children under 8 learn with you beside them, from your account. Older children can have their own sign-in." },
     { q: "Does it replace school?", a: "No. It builds strong Maths, English and French beside school. It is not an official Ministry programme." },
   ],
