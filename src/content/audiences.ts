@@ -474,6 +474,30 @@ export const AUDIENCE_COMMON = {
   otherAudiences: "NuLekol is also for",
 } as const;
 
+/** Prof Lakaz showcase on the home and parents pages (the owner asked, 2026-12-25, for it to be highlighted). */
+export const PROF_LAKAZ = {
+  jump: "Try Prof Lakaz",
+  eyebrow: "Daily practice at home, ages 3 to 18",
+  title: "Meet Prof Lakaz",
+  text: "Short daily sheets that start at your child's real level and move up one small step at a time. You guide. The plan, the marking and the voice are ready.",
+  subjects: [
+    { id: "maths", text: "From counting to Grade 13" },
+    { id: "english", text: "Words, grammar and reading" },
+    { id: "french", text: "Read aloud, with notes for you in English" },
+    { id: "abacus", text: "Mental maths, from age 5" },
+  ],
+  points: [
+    "A short check finds where your child should start, whatever their grade",
+    "The whole school year planned, week by week",
+    "On a tablet, a phone or printed at home",
+    "You see every sheet, every mistake and the time spent",
+  ],
+  more: "See Prof Lakaz",
+  cta: "Start with your child",
+  tryTitle: "Try it now.",
+  tryText: "Four real questions, no account needed.",
+} as const;
+
 /** The landing page, rebuilt around who the visitor is. */
 export const HOME = {
   pill: "Made in Mauritius, for tutors and families",
@@ -489,7 +513,7 @@ export const HOME = {
     newBadge: "New",
     jump: "See the top features",
     items: [
-      { icon: "target", gradient: "from-fuchsia-500 to-rose-600", tag: "Parents, age 3 to 18", title: "Prof Lakaz", text: "Short daily sheets in Maths, English and French at your child's real level, read aloud. A short check finds where to start, and the whole school year is planned.", href: "/prof-lakaz", isNew: true },
+      { icon: "target", gradient: "from-fuchsia-500 to-rose-600", tag: "Children, from age 5", title: "Abacus mental maths", text: "Part of Prof Lakaz: children calculate on an abacus on the screen, then in their head by picturing the beads. About ten minutes a day.", href: "/prof-lakaz#abacus", isNew: true },
       { icon: "check", gradient: "from-brand-500 to-emerald-600", tag: "Everyone", title: "Feedback a person approves", text: "Every written answer gets a first marking, then the tutor, or the parent at home, checks it and releases it. Nothing reaches a learner unchecked.", href: "/safety", isNew: false },
       { icon: "book", gradient: "from-sky-500 to-blue-700", tag: "Parents and tutors", title: "Ready-made syllabus, Grades 6 to 13", text: "A full school year per grade and subject, following the Mauritian stages: lessons with worked examples, common mistakes, 10-question quizzes and practice questions.", href: "/parents", isNew: true },
       { icon: "calendar", gradient: "from-sun-500 to-orange-600", tag: "Parents", title: "Plan today", text: "Say how much time you have and get the right lessons for today: unfinished ones first, then revision, then what comes next. Every lesson shows how long it takes your child, and you.", href: "/parents", isNew: true },

@@ -1,37 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
-import { StepsDemo, type DemoItem } from "@/components/steps/demo";
+import { StepsDemo } from "@/components/steps/demo";
 import { HoursTable, SyllabusView } from "@/components/steps/parent";
-import { buildSheet, pathOf } from "@/content/steps/engine";
-import { isLevel, isStepsSubject, levelName, LEVELS } from "@/content/steps/levels";
-import { skillUnits } from "@/content/steps";
+import { CHECKS, DEMOS } from "@/components/steps/samples";
+import { isLevel, isStepsSubject } from "@/content/steps/levels";
 import { STEPS_LOOK } from "@/content/steps/look";
-import { rng } from "@/content/steps/types";
 import { termsOf, OFFICIAL_YEAR } from "@/content/steps/calendar";
 import { STEPS_PUBLIC as T } from "@/content/steps/parent-text";
-import type { StepsSubject } from "@/content/steps/types";
-import type { SheetKind } from "@/content/steps/engine";
 import { currentUser } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Prof Lakaz", description: T.meta, alternates: { canonical: "/prof-lakaz" } };
 
-const item = (level: number, subject: StepsSubject, kind: SheetKind, unit: number, seed: number): DemoItem => ({
-  subject, level, levelName: LEVELS[level].name,
-  q: buildSheet(level, subject, pathOf(subject).findIndex((s) => s.kind === kind && s.units[0] === unit), seed).questions[0],
-});
-const DEMOS: DemoItem[][] = [
-  [item(0, "maths", "practise", 1, 3), item(3, "french", "words", 2, 5), item(4, "maths", "practise", 5, 8), item(2, "english", "build", 1, 4)],
-  [item(1, "english", "words", 0, 6), item(6, "maths", "practise", 3, 2), item(5, "french", "grammar", 1, 9), item(9, "maths", "practise", 2, 7)],
-];
-/** A question of the abacus starting check: level, unit and skill as in the syllabus. */
-const bead = (level: number, unit: number, skill: 0 | 1, seed: number): DemoItem => ({
-  subject: "abacus", level, levelName: levelName("abacus", level), q: skillUnits("abacus")![level][unit].s[skill].g(rng(seed)),
-});
-const CHECKS: DemoItem[][] = [
-  [bead(0, 1, 0, 11), bead(0, 3, 0, 4), bead(0, 7, 1, 9), bead(1, 10, 0, 5)],
-  [bead(0, 2, 1, 21), bead(0, 9, 0, 14), bead(1, 1, 0, 3), bead(1, 11, 0, 8)],
-];
 const A = T.abacus;
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "long" });
 
