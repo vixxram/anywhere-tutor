@@ -3,11 +3,12 @@ import { redirect } from "next/navigation";
 import { currentUser, homeFor, type Role } from "@/lib/auth";
 import { BRAND, FAQ, FEATURES, HIGHLIGHTS } from "@/content/brand";
 import { SHOWCASE } from "@/content/landing";
-import { AUDIENCE_PAGES, HOME, audiencePage } from "@/content/audiences";
+import { AUDIENCE_PAGES, HOME, PROF_LAKAZ, audiencePage } from "@/content/audiences";
 import { COURSE_TYPE_LIST, type CourseTypeId } from "@/content/course-types";
 import { SUBJECTS } from "@/content/homeschool";
 import { Icon } from "@/components/icons";
 import { ACCENT, AiSafety, Faq, SectionHeading, audienceHref } from "@/components/audience";
+import { ProfLakazShowcase } from "@/components/steps/showcase";
 import { tutorPageFor } from "@/content/tutor-pages";
 
 // Icon for each kind of course (visual only; the wording is in course-types.ts).
@@ -29,9 +30,14 @@ export default async function Home() {
           </p>
           <h1 className="mt-7 text-4xl font-bold leading-[1.08] tracking-tight sm:text-6xl">{HOME.title}</h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-ink-300">{HOME.text}</p>
-          <Link href="#top-features" className="mt-8 inline-flex items-center gap-2 rounded-full bg-sun-400 px-5 py-2.5 text-sm font-semibold text-ink-950 hover:bg-sun-300">
-            <Icon name="star" className="h-4 w-4" /> {HOME.top.jump}
-          </Link>
+          <div className="mt-8 flex flex-wrap justify-center gap-3 text-sm font-semibold">
+            <Link href="#prof-lakaz" className="inline-flex items-center gap-2 rounded-full bg-sun-400 px-5 py-2.5 text-ink-950 hover:bg-sun-300">
+              <Icon name="target" className="h-4 w-4" /> {PROF_LAKAZ.jump}
+            </Link>
+            <Link href="#top-features" className="inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-2.5 text-white hover:bg-white/10">
+              <Icon name="star" className="h-4 w-4" /> {HOME.top.jump}
+            </Link>
+          </div>
           <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-ink-300">
             {HIGHLIGHTS.map((h) => (
               <li key={h} className="flex items-center gap-2"><Icon name="check" className="h-4 w-4 text-brand-300" />{h}</li>
@@ -63,6 +69,9 @@ export default async function Home() {
           <ProductPreview />
         </div>
       </section>
+
+      {/* Prof Lakaz, first after the hero (owner's ask). */}
+      <ProfLakazShowcase />
 
       {/* Top features, highlighted (owner's ask). */}
       <section id="top-features" className="scroll-mt-20 py-24">

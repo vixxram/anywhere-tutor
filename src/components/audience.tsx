@@ -3,6 +3,7 @@ import { Icon } from "@/components/icons";
 import { AI_SAFETY, AUDIENCE_COMMON as C, AUDIENCE_PAGES, type Accent, type AudiencePage } from "@/content/audiences";
 import { TUTOR_PAGES } from "@/content/tutor-pages";
 import { BEFORE_AFTER } from "@/content/landing";
+import { ProfLakazShowcase } from "@/components/steps/showcase";
 
 // The public page for one kind of visitor (parents, tutors, students, centres).
 // All wording comes from content/audiences.ts; this file only lays it out.
@@ -112,6 +113,8 @@ export function AudiencePageView({ page }: { page: AudiencePage }) {
           </div>
         </section>
       )}
+
+      {page.id === "parents" && <ProfLakazShowcase />}
 
       {/* What they get. */}
       <section id="what" className={`bleed scroll-mt-16 py-24 ${page.paths ? "bg-ink-50" : ""}`}>
