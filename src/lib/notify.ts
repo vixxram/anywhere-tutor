@@ -69,7 +69,8 @@ function absoluteUrl(url: string | null): string {
   return url ? `${base}${url}` : base;
 }
 
-async function sendEmail(to: string, n: { title: string; body: string; url: string | null }) {
+/** Email one person now (not a stored reminder). Only when email is set up. */
+export async function sendEmail(to: string, n: { title: string; body: string; url: string | null }) {
   const link = absoluteUrl(n.url);
   await mailer().sendMail({
     from: process.env.MAIL_FROM || `${BRAND.name} <${process.env.SMTP_USER}>`,

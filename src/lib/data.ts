@@ -419,10 +419,11 @@ export async function listPeople() {
       `SELECT u.id, u.name, u.email, u.role, u.created_at,
          (SELECT GROUP_CONCAT(c.title, '; ') FROM enrolments e JOIN courses c ON c.id = e.course_id WHERE e.user_id = u.id) AS enrolled_in,
          (SELECT GROUP_CONCAT(c.title, '; ') FROM courses c WHERE c.tutor_id = u.id) AS teaches,
-         (SELECT GROUP_CONCAT(k.name, '; ') FROM family_links f JOIN users k ON k.id = f.student_id WHERE f.parent_id = u.id) AS children
+         (SELECT GROUP_CONCAT(k.name, '; ') FROM family_links f JOIN users k ON k.id = f.student_id WHERE f.parent_id = u.id) AS children,
+         EXISTS (SELECT 1 FROM password_resets r WHERE r.user_id = u.id AND r.token_hash IS NULL AND r.used_at IS NULL) AS reset_requested
        FROM users u ORDER BY CASE u.role WHEN 'owner' THEN 1 WHEN 'tutor' THEN 2 WHEN 'student' THEN 3 ELSE 4 END, u.name`,
     )
-    .all() as { id: number; name: string; email: string; role: "student" | "tutor" | "owner" | "parent"; created_at: string; enrolled_in: string | null; teaches: string | null; children: string | null }[];
+    .all() as { id: number; name: string; email: string; role: "student" | "tutor" | "owner" | "parent"; created_at: string; enrolled_in: string | null; teaches: string | null; children: string | null; reset_requested: number }[];
 }
 
 export async function listTutors() {

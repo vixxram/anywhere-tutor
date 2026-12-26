@@ -8,16 +8,17 @@ import { sample } from "@/components/acca/showcase";
 import { Icon } from "@/components/icons";
 import { accaTotals, episodesOf } from "@/content/acca";
 import { ACCA_LINKS, LEVELS, PAPERS } from "@/content/acca/info";
-import { ACCA, ACCA_PUBLIC as T, LISTEN, PAST } from "@/content/acca/text";
+import { ACCA, ACCA_PUBLIC as T, ACCA_SIGNUP, LISTEN, PAST } from "@/content/acca/text";
 import { currentUser } from "@/lib/auth";
 
 export const metadata: Metadata = { title: T.metaTitle, description: T.meta, alternates: { canonical: "/acca" } };
 
 export default async function AccaLanding() {
   const user = await currentUser();
-  const start = user?.role === "student" ? { href: "/student/acca", label: T.open } : { href: "/signup?as=acca", label: T.cta };
+  const start = user?.role === "student" ? { href: "/student/acca", label: T.open } : ACCA_SIGNUP.open ? { href: "/signup?as=acca", label: T.cta } : ACCA_SIGNUP.paused;
+  const label = "label" in start ? start.label : start.cta;
   const n = accaTotals();
-  const cta = <Link href={start.href} className="inline-flex min-h-13 items-center gap-2 rounded-lg bg-sun-400 px-6 py-3.5 font-semibold text-ink-950 hover:bg-sun-300">{start.label} <Icon name="arrow" className="h-4 w-4" /></Link>;
+  const cta = <Link href={start.href} className="inline-flex min-h-13 items-center gap-2 rounded-lg bg-sun-400 px-6 py-3.5 font-semibold text-ink-950 hover:bg-sun-300">{label} <Icon name="arrow" className="h-4 w-4" /></Link>;
   return (
     <PlayerProvider save={false}>
       <div className="-my-10">
@@ -27,7 +28,8 @@ export default async function AccaLanding() {
               <p className="font-semibold text-sun-300">{T.tag}</p>
               <h1 className="mt-3 text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">{T.title}</h1>
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-blue-100">{T.lead}</p>
-              <div className="mt-7 flex flex-wrap gap-3">{cta}<a href="#papers" className="inline-flex min-h-13 items-center rounded-lg border border-white/30 px-6 font-semibold hover:bg-white/10">{T.see}</a></div>
+              <div className="mt-7 flex flex-wrap gap-3">{cta}{(ACCA_SIGNUP.open || user) && <a href="#papers" className="inline-flex min-h-13 items-center rounded-lg border border-white/30 px-6 font-semibold hover:bg-white/10">{T.see}</a>}</div>
+              {!ACCA_SIGNUP.open && !user && <p className="mt-4 max-w-xl text-sm text-blue-100">{ACCA_SIGNUP.paused.text}</p>}
               <dl className="mt-10 grid grid-cols-2 gap-5 sm:flex sm:gap-10">
                 {([["papers", n.papers], ["lessons", n.lessons], ["questions", n.questions], ["episodes", n.episodes]] as const).map(([k, v]) => (
                   <div key={k} className="flex flex-col-reverse justify-end"><dt className="text-sm text-blue-100">{T.facts[k]}</dt><dd className="text-3xl font-bold tabular-nums">{v.toLocaleString("en-GB")}</dd></div>
@@ -36,7 +38,7 @@ export default async function AccaLanding() {
             </div>
             <div>
               <p className="mb-3 text-center font-semibold">{T.tryTitle} <span className="font-normal text-blue-100">{T.tryText}</span></p>
-              <SampleQuiz items={sample(["bt.a1.2", "fm.d1~npv", "lw.d2.1", "tx.b1~income", "aa.e1.1"])} end={start} />
+              <SampleQuiz items={sample(["bt.a1.2", "fm.d1~npv", "lw.d2.1", "tx.b1~income", "aa.e1.1"])} end={{ href: start.href, label }} />
             </div>
           </div>
         </section>

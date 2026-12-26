@@ -7,6 +7,20 @@
 import { TIME_ZONE } from "./brand";
 import { FAMILY_PRICE, rupees } from "./pricing";
 
+/**
+ * New family accounts. Paused on 2026-12-26: the privacy policy and terms are still drafts
+ * and NuLekol is not yet registered with the Data Protection Office. Set `open` to true once
+ * both are settled. Families who already have an account, and parents or partners who join
+ * with a code, are not affected.
+ */
+export const FAMILY_SIGNUP = {
+  open: false as boolean,
+  title: "Family accounts open soon",
+  text: "We are finishing our privacy policy and terms before families join. Please come back soon.",
+  cta: "See how Prof Lakaz works",
+  href: "/prof-lakaz",
+} as const;
+
 export const FREE_YEAR = {
   path: "/free-year",
   /** The end of 31 January 2027 in Mauritius (UTC+4). */

@@ -131,6 +131,23 @@ export const PAST = {
   rules: "Older papers can follow old tax rules, standards or formats. Check the date before you rely on an answer.",
 } as const;
 
+/**
+ * New accounts for the ACCA school. Paused for the same reason as family accounts (see
+ * FAMILY_SIGNUP in ../offer.ts): the legal texts are drafts. Ask the owner before setting
+ * `open` to true. Learners who already have a student account can use the school.
+ */
+export const ACCA_SIGNUP = {
+  open: false as boolean,
+  title: "Start your ACCA practice",
+  subtitle: "Create your student account. You choose your papers next.",
+  paused: {
+    title: "ACCA accounts open soon",
+    text: "New ACCA accounts open once our privacy policy and terms are final. Until then you can try questions from every paper, and students already on NuLekol can sign in and start.",
+    cta: "Try the questions",
+    href: "/acca#papers",
+  },
+} as const;
+
 export const ACCA_PUBLIC = {
   metaTitle: "ACCA practice questions, lessons and podcasts",
   meta: "Study for all 15 ACCA papers on your phone: lessons for the whole syllabus, multiple-choice questions with instant feedback, timed mocks and a podcast for every lesson.",
@@ -161,7 +178,7 @@ export const ACCA_PUBLIC = {
   changeLink: "Read ACCA's transition guide",
   faqTitle: "Common questions",
   faq: [
-    { q: "Do I need a tutor or a code?", a: "No. Create a student account, choose your papers and start. If your tutor also teaches on NuLekol, you can join their course with a code later." },
+    { q: "Do I need a tutor or a code?", a: !ACCA_SIGNUP.open ? ACCA_SIGNUP.paused.text : "No. Create a student account, choose your papers and start. If your tutor also teaches on NuLekol, you can join their course with a code later." },
     { q: "Does it cover the whole syllabus?", a: "The lessons cover the main topics of every syllabus area of each paper. They are for revision and practice, not a replacement for an approved textbook, above all for the written Strategic Professional exams." },
     { q: "Which tax and law versions do you teach?", a: "Taxation and Advanced Taxation follow the UK variant with Finance Act 2025, for exams up to June 2027. Corporate and Business Law follows the Global variant." },
     { q: "Are you part of ACCA?", a: "No. NuLekol is independent. You register with ACCA and book your exams on ACCA's own site." },
@@ -177,6 +194,5 @@ export const ACCA_PUBLIC = {
   },
 } as const;
 
-export const ACCA_SIGNUP = { title: "Start your ACCA practice", subtitle: "Create your student account. You choose your papers next." } as const;
 /** Questions a day to aim for. */
 export const DAILY_GOAL = 20;
