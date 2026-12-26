@@ -8,13 +8,16 @@ is sent anywhere. Setup, once, in a virtual environment:
 Run:
   npx tsx scripts/acca/check.mts /tmp/episodes.json
   python scripts/acca/record.py /tmp/episodes.json <folder with the model> public/acca/audio
-An episode is recorded again only when its script changed (see index.json).
+An episode is recorded again only when its script changed (see index.json). To use more cores,
+start several at once with a share each as the last argument: 0/2 and 1/2.
 """
-import hashlib, json, os, re, subprocess, sys
+import fcntl, hashlib, json, os, re, subprocess, sys
 import numpy as np
+import onnxruntime as ort
 from kokoro_onnx import Kokoro
 
 episodes_file, model_dir, out_dir = sys.argv[1:4]
+share, shares = map(int, (sys.argv[4] if len(sys.argv) > 4 else "0/1").split("/"))
 VOICE = {"A": "bf_emma", "B": "bm_george"}
 RATE = 24000
 VERSION = "1"  # change to record everything again
@@ -36,7 +39,10 @@ def spoken(text):
     return text
 
 
-kokoro = Kokoro(os.path.join(model_dir, "kokoro-v1.0.onnx"), os.path.join(model_dir, "voices-v1.0.bin"))
+options = ort.SessionOptions()
+options.intra_op_num_threads = max(1, (os.cpu_count() or 1) // shares)
+session = ort.InferenceSession(os.path.join(model_dir, "kokoro-v1.0.onnx"), options, providers=["CPUExecutionProvider"])
+kokoro = Kokoro.from_session(session, os.path.join(model_dir, "voices-v1.0.bin"))
 
 
 def say(who, text):
@@ -50,8 +56,16 @@ def gap(seconds):
 
 index_file = os.path.join(out_dir, "index.json")
 os.makedirs(out_dir, exist_ok=True)
-index = json.load(open(index_file)) if os.path.exists(index_file) else {}
-for e in json.load(open(episodes_file)):
+
+
+def read_index():
+    return json.load(open(index_file)) if os.path.exists(index_file) else {}
+
+
+index = read_index()
+for n, e in enumerate(json.load(open(episodes_file))):
+    if n % shares != share:
+        continue
     key = f"{e['paper']}-{e['unit']}"
     mark = hashlib.sha256((VERSION + json.dumps(e, sort_keys=True)).encode()).hexdigest()[:12]
     target = os.path.join(out_dir, f"{key}.mp3")
@@ -69,6 +83,11 @@ for e in json.load(open(episodes_file)):
     parts += [say("A", "That's it for this episode. Try the practice questions while it is fresh.")]
     audio = np.concatenate(parts)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "f32le", "-ar", str(RATE), "-ac", "1", "-i", "-", "-af", "loudnorm=I=-17:TP=-2", "-ar", str(RATE), "-ac", "1", "-b:a", "32k", target], input=audio.astype(np.float32).tobytes(), check=True)
-    index[key] = {"mark": mark, "seconds": round(len(audio) / RATE)}
-    json.dump(dict(sorted(index.items())), open(index_file, "w"), indent=0)
-    print(key, index[key]["seconds"], flush=True)
+    seconds = round(len(audio) / RATE)
+    with open(os.path.join(out_dir, ".lock"), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        now = read_index()
+        now[key] = {"mark": mark, "seconds": seconds}
+        with open(index_file, "w") as f:
+            json.dump(dict(sorted(now.items())), f, indent=0)
+    print(key, seconds, flush=True)
