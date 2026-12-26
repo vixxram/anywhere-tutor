@@ -295,7 +295,7 @@ export const TUTOR_PAGES: TutorPage[] = [
           icon: "clock",
           title: "Exam preparation built in",
           text: "Preparing learners for IELTS, DELF or another language exam? Set timed exam-style tasks with a word count, in the format they will face.",
-          points: ["Timed tasks, such as two tasks of 150 words in an hour", "Practice at three levels: vocabulary and grammar, short writing, exam-style", "Quick quizzes for vocabulary that mark themselves"],
+          points: ["Timed tasks, such as two tasks of 150 words in an hour", "A ready 5-week course for TCF Canada and TEF Canada, with class plans, a practice bank and speaking cards", "Practice at three levels: vocabulary and grammar, short writing, exam-style", "Quick quizzes for vocabulary that mark themselves"],
         },
         {
           icon: "book",

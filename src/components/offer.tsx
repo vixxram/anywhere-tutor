@@ -4,8 +4,17 @@ import { FREE_YEAR as F, formatOfferDay, freeYearEnd, freeYearOpen } from "@/con
 import { nowMs } from "@/lib/time";
 
 /** The free-year offer on public pages. Disappears by itself when the offer closes. */
-export function FreeYearBand({ className = "" }: { className?: string }) {
+export function FreeYearBand({ className = "", slim = false }: { className?: string; /** One thin line, for the home page. */ slim?: boolean }) {
   if (!freeYearOpen(nowMs())) return null;
+  if (slim) {
+    return (
+      <Link href={F.path} className={`group flex items-center gap-4 rounded-xl bg-sun-300 px-5 py-3.5 text-sm text-ink-950 hover:bg-sun-200 ${className}`}>
+        <span className="flex-1"><strong className="font-bold">{F.band.title}.</strong> {F.band.text}</span>
+        <span className="hidden font-semibold sm:inline">{F.band.cta}</span>
+        <Icon name="arrow" className="h-4 w-4 shrink-0 transition group-hover:translate-x-0.5" />
+      </Link>
+    );
+  }
   return (
     <div className={`flex flex-col gap-4 rounded-2xl bg-sun-300 p-6 text-left text-ink-950 sm:flex-row sm:items-center sm:px-8 ${className}`}>
       <div className="flex-1">

@@ -294,9 +294,10 @@ export function Faq({ items }: { items: readonly { q: string; a: string }[] }) {
 }
 
 /** "How we keep AI safe": shown on the home page, every audience page and /safety. */
-export function AiSafety({ lead, link = true }: { lead?: string; link?: boolean }) {
+export function AiSafety({ lead, link = true, compact = false }: { lead?: string; link?: boolean; /** Only the first few points, for the home page. */ compact?: boolean }) {
+  const items = compact ? AI_SAFETY.items.slice(0, AI_SAFETY.homeItems) : AI_SAFETY.items;
   return (
-    <section id="safety" className="scroll-mt-20 py-24">
+    <section id="safety" className={`scroll-mt-20 ${compact ? "py-16 sm:py-20" : "py-24"}`}>
       <div className="overflow-hidden rounded-3xl border border-emerald-100 bg-gradient-to-br from-emerald-50 via-white to-sky-50 p-6 sm:p-12">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr]">
           <div>
@@ -311,7 +312,7 @@ export function AiSafety({ lead, link = true }: { lead?: string; link?: boolean 
             </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            {AI_SAFETY.items.map((it) => (
+            {items.map((it) => (
               <div key={it.title} className="rounded-2xl border border-ink-100 bg-white p-5 shadow-sm">
                 <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700"><Icon name={it.icon} className="h-[18px] w-[18px]" /></span>
                 <h3 className="mt-3 font-semibold">{it.title}</h3>

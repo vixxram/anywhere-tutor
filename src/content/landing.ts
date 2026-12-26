@@ -1,34 +1,5 @@
-// Wording for the landing page's showcase rows and the tutors' before-and-after
-// table. The audience cards, hero and lesson loop are in audiences.ts; the brand,
-// feature list and FAQ stay in brand.ts.
-
-/** Big alternating rows under the hero: what each side of a course gets. */
-export const SHOWCASE = [
-  {
-    id: "teach",
-    eyebrow: "For tutors",
-    link: { label: "More for tutors", href: "/tutors" },
-    title: "Run your whole course in one place",
-    text: "Classes, notes, materials and classrooms, organised the way you already teach, so students always know where to look.",
-    points: ["Class times and join links in one place", "Notes from a PDF or phone photos, typed up for you to check", "Materials view-only or downloadable, your choice"],
-  },
-  {
-    id: "learn",
-    eyebrow: "For students",
-    link: { label: "More for students", href: "/students" },
-    title: "Students study at their own pace",
-    text: "Between classes, students read the notes, practise, sit timed mocks and follow a plan that counts down to exam day.",
-    points: ["Practice questions at every level", "Timed mock exams in the real format", "Progress by topic, with marks from their tutor"],
-  },
-  {
-    id: "check",
-    eyebrow: "Feedback",
-    link: { label: "How marking works", href: "/tutors#what" },
-    title: "Faster marking, with the tutor in charge",
-    text: "Every answer gets a first marking and draft feedback. The tutor checks, corrects and approves before the student sees a word.",
-    points: ["Drafts based only on the course material", "Edit, approve and release from one screen", "Students only see feedback their tutor released"],
-  },
-] as const;
+// The tutors' before-and-after table. The home page's wording is in audiences.ts; the
+// brand and FAQ are in brand.ts.
 
 /** A tutor's week before and with NuLekol, as a simple comparison. */
 export const BEFORE_AFTER = {
