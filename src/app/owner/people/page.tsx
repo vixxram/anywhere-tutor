@@ -20,6 +20,11 @@ export default async function People() {
       <p className="-mt-4 max-w-3xl text-sm text-slate-600">
         New tutors sign up with the tutor invite code, or sign up as a learner and you make them a tutor here. Assign them to a course on the course page.
       </p>
+      {people.some((p) => p.reset_requested) && (
+        <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+          {people.filter((p) => p.reset_requested).map((p) => p.name).join(", ")} asked to reset their password. Make a link below and send it to the email or number you know is theirs.
+        </p>
+      )}
       <Card className="overflow-x-auto p-0">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
@@ -40,7 +45,7 @@ export default async function People() {
                         <input type="hidden" name="role" value={p.role === "tutor" ? "student" : "tutor"} />
                         <button className="text-xs text-indigo-700 underline">{p.role === "tutor" ? "Make learner" : "Make tutor"}</button>
                       </form>}
-                      <ResetLinkButton userId={p.id} requested={false} />
+                      <ResetLinkButton userId={p.id} requested={Boolean(p.reset_requested)} />
                     </div>
                   )}
                 </td>

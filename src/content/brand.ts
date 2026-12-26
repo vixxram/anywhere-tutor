@@ -26,6 +26,23 @@ export const MAURITIUS_FLAG = {
 /** Short reassurance points beside the sign-up and sign-in forms. */
 export const HIGHLIGHTS = ["Feedback checked by your tutor", "Works on any phone", "Made in Mauritius"] as const;
 
+/**
+ * How the public reaches the team. Leave a value null until the address or number really
+ * works: null hides it everywhere. `whatsapp` is digits only with the country code.
+ */
+export const CONTACT: { email: string | null; whatsapp: string | null } = { email: null, whatsapp: null };
+
+export const NOT_FOUND = {
+  title: "We can't find that page",
+  text: "The link may be old or mistyped.",
+  cta: "Go to the home page",
+} as const;
+
+export const SOCIAL = [
+  { label: "Facebook", href: "https://www.facebook.com/profile.php?id=61598154654729" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/nulekol" },
+] as const;
+
 export const FAQ = [
   { q: "How do I join a course?", a: "Your tutor gives you a course or classroom code. Sign up, type the code, and the course appears straight away." },
   { q: "Who checks my answers?", a: "Your tutor. Every piece of feedback is checked and approved by your tutor before you see it." },

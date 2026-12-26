@@ -4,15 +4,17 @@ import { redirect } from "next/navigation";
 import { Faq } from "@/components/audience";
 import { SignupForm } from "@/components/auth-forms";
 import { Icon } from "@/components/icons";
-import { FREE_YEAR as F, freeYearOpen } from "@/content/offer";
+import { FamilySignupPaused } from "@/components/offer";
+import { FAMILY_SIGNUP, FREE_YEAR as F, freeYearOpen } from "@/content/offer";
 import { currentUser, homeFor, type Role } from "@/lib/auth";
 import { nowMs } from "@/lib/time";
 
+const meta = FAMILY_SIGNUP.open ? F.meta : { title: FAMILY_SIGNUP.title, description: FAMILY_SIGNUP.text };
 export const metadata: Metadata = {
-  title: F.meta.title,
-  description: F.meta.description,
+  title: meta.title,
+  description: meta.description,
   alternates: { canonical: F.path },
-  openGraph: { title: F.meta.title, description: F.meta.description, url: F.path },
+  openGraph: { title: meta.title, description: meta.description, url: F.path },
 };
 
 /** The invite link for families: the offer and the sign-up form on one page. */
@@ -28,6 +30,7 @@ export default async function FreeYearPage() {
       </div>
     );
   }
+  if (!FAMILY_SIGNUP.open) return <FamilySignupPaused />;
   return (
     <div className="-my-10">
       <section className="bleed bg-sun-300 text-ink-950">

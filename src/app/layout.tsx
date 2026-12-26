@@ -4,7 +4,7 @@ import { Geist } from "next/font/google";
 import { currentUser, supervisingParent } from "@/lib/auth";
 import { LearningTogetherBar } from "@/components/ask";
 import { logout } from "./auth-actions";
-import { BRAND, MAURITIUS_FLAG } from "@/content/brand";
+import { BRAND, CONTACT, MAURITIUS_FLAG, SOCIAL } from "@/content/brand";
 import { FlagLine, Icon, MiniFlag, Wordmark } from "@/components/icons";
 import { KidTabBar, SideNav, MobileNav } from "@/components/app-nav";
 import { navFor, PUBLIC_NAV, ROLE_LABEL } from "@/content/navigation";
@@ -12,21 +12,14 @@ import { ServiceWorker } from "@/components/install-app";
 import { TUTOR_PAGES } from "@/content/tutor-pages";
 import { AUDIENCE_PAGES } from "@/content/audiences";
 import { hasSteps, isHomeSchooled, isKidMode, unreadCount } from "@/lib/data";
+import { publicSiteUrl } from "@/lib/url";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 
-/** The public address for share links; a bad APP_URL value falls back to the brand domain rather than breaking the site. */
-function siteUrl(): URL {
-  try {
-    return new URL(process.env.APP_URL || "");
-  } catch {
-    return new URL(`https://www.${BRAND.domain}`);
-  }
-}
 
 export const metadata: Metadata = {
-  metadataBase: siteUrl(),
+  metadataBase: publicSiteUrl(),
   title: { default: `${BRAND.name} · ${BRAND.tagline}`, template: `%s · ${BRAND.name}` },
   description: BRAND.metaDescription,
   applicationName: BRAND.name,
@@ -162,6 +155,13 @@ function PublicShell({ children }: { children: React.ReactNode }) {
             <Link href="/"><Wordmark name={BRAND.name} dark /></Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed">{BRAND.description}</p>
             <p className="mt-3 text-sm italic text-ink-400">{BRAND.meaning}</p>
+            <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              {CONTACT.email && <li><a href={`mailto:${CONTACT.email}`} className="hover:text-white">{CONTACT.email}</a></li>}
+              {CONTACT.whatsapp && <li><a href={`https://wa.me/${CONTACT.whatsapp}`} className="hover:text-white">WhatsApp</a></li>}
+              {SOCIAL.map((s) => (
+                <li key={s.href}><a href={s.href} target="_blank" rel="noopener noreferrer" className="hover:text-white">{s.label}</a></li>
+              ))}
+            </ul>
           </div>
           <div className="text-sm">
             <p className="font-semibold text-white">Who it&apos;s for</p>

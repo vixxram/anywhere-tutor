@@ -295,6 +295,7 @@ export function Faq({ items }: { items: readonly { q: string; a: string }[] }) {
 
 /** "How we keep AI safe": shown on the home page, every audience page and /safety. */
 export function AiSafety({ lead, link = true, compact = false }: { lead?: string; link?: boolean; /** Only the first few points, for the home page. */ compact?: boolean }) {
+  const Title = link ? "h2" : "h1"; // the safety page itself has no other main heading
   const items = compact ? AI_SAFETY.items.slice(0, AI_SAFETY.homeItems) : AI_SAFETY.items;
   return (
     <section id="safety" className={`scroll-mt-20 ${compact ? "py-16 sm:py-20" : "py-24"}`}>
@@ -303,7 +304,7 @@ export function AiSafety({ lead, link = true, compact = false }: { lead?: string
           <div>
             <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-brand-700 text-white shadow-lg shadow-emerald-700/20"><Icon name="shield" className="h-7 w-7" /></span>
             <p className="mt-6 text-sm font-semibold text-emerald-700">{AI_SAFETY.eyebrow}</p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{AI_SAFETY.title}</h2>
+            <Title className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{AI_SAFETY.title}</Title>
             <p className="mt-4 text-lg leading-relaxed text-ink-600">{AI_SAFETY.text}</p>
             {lead && <p className="mt-5 rounded-xl border border-emerald-200 bg-white px-4 py-3 font-medium text-emerald-900">{lead}</p>}
             <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
