@@ -9,7 +9,8 @@ import { recordPaperSheet } from "@/app/steps-actions";
 import { buildSheet, pathOf, type Sheet } from "@/content/steps/engine";
 import { isLevel, isStepsSubject, STEPS_SUBJECTS } from "@/content/steps/levels";
 import { STEPS_LOOK, STEPS_NAMES } from "@/content/steps/look";
-import { buildPack, PACK_BELOW, type Pack } from "@/content/steps/pack";
+import { buildPack, hasPack, type Pack } from "@/content/steps/pack";
+import { unitInfo } from "@/content/steps";
 import { PACK_TEXT as P, PRINT_TEXT as T } from "@/content/steps/parent-text";
 import { openSheet, stepsTracks } from "@/lib/steps";
 import { pickChild } from "../child";
@@ -28,21 +29,26 @@ export default async function PrintSteps({ searchParams }: PageProps<"/parent/pr
   const level = Number(p.level), step = Number(p.step);
   const sample = p.level !== undefined && isLevel(level, subject) && Number.isInteger(step) && step >= 0 && step < path.length;
   const many = p.n === "5";
+  const whole = p.n === "unit";
   let sheets: Sheet[] = [];
   let openId = 0;
+  let unitSteps: number[] = [];
   if (sample) sheets = [buildSheet(level, subject, step, 20270111)];
   else if (child) {
     const open = openSheet(child.id, subject);
     if (open && open.sheet.kind !== "placement") {
       openId = open.id;
+      if (whole) unitSteps = path.map((s, i) => ({ s, i })).filter((x) => x.s.units.length === 1 && x.s.units[0] === path[open.sheet.step].units[0]).map((x) => x.i);
       const more = many ? Math.min(4, path.length - 1 - open.sheet.step) : 0;
       // The sheets after the first are for the next steps, made from the same number so a reprint is the same.
-      sheets = [open.sheet, ...Array.from({ length: more }, (_, i) => buildSheet(open.sheet.level, subject, open.sheet.step + i + 1, open.id * 100 + i))];
+      sheets = whole && unitSteps.length
+        ? unitSteps.map((st) => buildSheet(open.sheet.level, subject, st, child.id * 1009 + open.sheet.level * 131 + st))
+        : [open.sheet, ...Array.from({ length: more }, (_, i) => buildSheet(open.sheet.level, subject, open.sheet.step + i + 1, open.id * 100 + i))];
     }
   }
   // Activity pack: hands-on pages for the unit the child is on, for the younger children.
   const track = tracks.find((t) => t.subject === subject);
-  const canPack = !sample && Boolean(track && track.status === "active" && subject !== "abacus" && track.level < PACK_BELOW);
+  const canPack = !sample && Boolean(track && track.status === "active" && hasPack(subject));
   const packing = canPack && p.pack !== undefined;
   const version = Number.isInteger(Number(p.pack)) ? Math.max(1, Math.min(99, Number(p.pack))) : 1;
   let pack: Pack | null = null;
@@ -64,15 +70,16 @@ export default async function PrintSteps({ searchParams }: PageProps<"/parent/pr
             <div className="mb-6 flex flex-wrap gap-2 text-sm font-semibold">
               {STEPS_SUBJECTS.filter((s) => tracks.some((t) => t.subject === s)).map((s) => <Link key={s} href={`?subject=${s}${packing ? "&pack=1" : many ? "&n=5" : ""}${c}`} className={`inline-flex min-h-10 items-center rounded-full px-4 ${s === subject ? on : off}`}>{STEPS_LOOK[s].emoji}&nbsp;{STEPS_NAMES[s]}</Link>)}
               <span className="w-4" />
-              <Link href={`?subject=${subject}${c}`} className={`inline-flex min-h-10 items-center rounded-full px-4 ${many || packing ? off : on}`}>{T.one}</Link>
+              <Link href={`?subject=${subject}${c}`} className={`inline-flex min-h-10 items-center rounded-full px-4 ${many || whole || packing ? off : on}`}>{T.one}</Link>
               <Link href={`?subject=${subject}&n=5${c}`} className={`inline-flex min-h-10 items-center rounded-full px-4 ${many && !packing ? on : off}`}>{T.five}</Link>
+              <Link href={`?subject=${subject}&n=unit${c}`} className={`inline-flex min-h-10 items-center rounded-full px-4 ${whole && !packing ? on : off}`}><span aria-hidden>📚</span>&nbsp;{T.unit}</Link>
               {canPack && <Link href={`?subject=${subject}&pack=1${c}`} className={`inline-flex min-h-10 items-center rounded-full px-4 ${packing ? on : off}`}><span aria-hidden>✂️</span>&nbsp;{P.tab}</Link>}
               {packing && <Link href={`?subject=${subject}&pack=${version + 1}${c}`} className={`inline-flex min-h-10 items-center rounded-full px-4 ${off}`}>{P.another}</Link>}
             </div>
-            {!canPack && track && subject !== "abacus" && track.level >= PACK_BELOW && <p className="mb-4 text-sm text-ink-500">{P.older}</p>}
             {packing && pack && !pack.pages.length && <Card><p>{P.none}</p></Card>}
             {!packing && !sheets.length && <Card><p>{T.needsCheck}</p></Card>}
-            {!packing && sheets.length > 0 && child && (
+            {!packing && whole && sheets.length > 0 && <p className="mb-6 max-w-3xl text-sm font-semibold text-ink-700">{T.unitIntro(sheets.length, unitInfo(sheets[0].level, subject, pathOf(subject)[sheets[0].step].units[0]).title)}</p>}
+            {!packing && !whole && sheets.length > 0 && child && (
               <Card className="mb-6">
                 <p className="font-semibold">{T.record}</p>
                 <p className="mb-3 text-sm text-ink-500">{T.recordHelp}</p>
