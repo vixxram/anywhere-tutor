@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { TodaySheets, todayLine, WeekDots } from "@/components/steps/today";
+import { PlayLinks, TodaySheets, todayLine, WeekDots } from "@/components/steps/today";
 import { CHILD_TEXT } from "@/content/steps/text";
 import { requireUser } from "@/lib/auth";
 import { stepsToday } from "@/lib/steps";
@@ -21,6 +21,7 @@ export default async function ChildSteps() {
         <p className="text-sm font-bold">⭐ {t.stars} · {CHILD_TEXT.sheets(t.sheets)}</p>
       </section>
       <TodaySheets t={t} />
+      <PlayLinks t={t} />
     </div>
   );
 }

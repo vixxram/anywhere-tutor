@@ -95,11 +95,40 @@ function Body({ page }: { page: PackPage }) {
           <ul className="space-y-2 text-xl font-semibold">{page.words.map((w) => <li key={w}><span aria-hidden>☐</span> {w}</li>)}</ul>
         </div>
       );
+    case "drill":
+      return (
+        <ol className="grid grid-cols-2 gap-x-10">
+          {page.items.map((it, i) => (
+            <li key={i} className="flex items-end justify-between gap-3 border-b border-dotted border-ink-300 py-3">
+              <span className="flex items-center gap-2"><b>{i + 1}.</b> {it.pic && <Picture pic={it.pic} small />}<span className={`font-semibold ${it.text.length > 30 ? "text-sm" : "text-lg"}`}>{it.text}</span></span>
+              <span className="inline-block w-20 shrink-0 border-b-2 border-ink-500">&nbsp;</span>
+            </li>
+          ))}
+        </ol>
+      );
+    case "gaps":
+      return (
+        <ol lang={page.lang} className="space-y-5">
+          {page.items.map((it, i) => (
+            <li key={i} className="break-inside-avoid">
+              <p className="text-xl leading-relaxed"><b>{i + 1}.</b> {it.s}</p>
+              <p className="mt-1 flex flex-wrap gap-x-6 gap-y-1 text-lg">{it.options.map((o) => <span key={o}><span aria-hidden>◯</span> {o}</span>)}</p>
+            </li>
+          ))}
+        </ol>
+      );
+    case "spell":
+      return (
+        <table lang={page.lang} className="w-full border-collapse text-xl">
+          <thead><tr lang="en" className="text-left text-sm">{T.spellCols.map((c) => <th key={c} className="w-1/4 border-2 border-ink-400 p-2">{c}</th>)}</tr></thead>
+          <tbody>{page.words.map((w) => <tr key={w}><td className="border-2 border-ink-400 p-3 font-bold">{w}</td><td className="border-2 border-ink-400" /><td className="border-2 border-ink-400" /><td className="border-2 border-ink-400" /></tr>)}</tbody>
+        </table>
+      );
     case "story":
       return (
         <div lang={page.lang}>
           <h4 className="mb-2 text-2xl font-bold">{page.title}</h4>
-          {page.text.split(/\s\/{1,2}\s/).map((l, i) => <p key={i} className="text-2xl leading-relaxed">{l}</p>)}
+          {page.text.split(/\s\/{1,2}\s/).map((l, i) => <p key={i} className={`leading-relaxed ${page.text.length > 900 ? "text-base" : page.text.length > 450 ? "text-lg" : "text-2xl"}`}>{l}</p>)}
           {page.talk.length > 0 && (
             <div className="mt-6 rounded-2xl border-2 border-ink-300 p-4">
               <p lang="en" className="mb-2 font-bold">{T.talk}</p>

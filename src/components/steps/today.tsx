@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CHILD_TEXT, KIND_TEXT } from "@/content/steps/text";
+import { CHILD_TEXT, KIND_TEXT, PLAY_TEXT } from "@/content/steps/text";
 import { levelName, sheetMinutes } from "@/content/steps/levels";
 import { STEPS_LOOK, STEPS_NAMES } from "@/content/steps/look";
 import { addDays, mondayOf } from "@/content/steps/calendar";
@@ -29,6 +29,25 @@ export function TodaySheets({ t }: { t: StepsToday }) {
         );
       })}
     </div>
+  );
+}
+
+/** The games room: one button for each subject whose level check is done. */
+export function PlayLinks({ t }: { t: StepsToday }) {
+  const live = t.subjects.filter((s) => s.status === "active");
+  if (!live.length) return null;
+  return (
+    <section className="rounded-3xl bg-white p-5 ring-2 ring-ink-100 sm:p-6">
+      <h2 className="text-xl font-extrabold">🎮 {PLAY_TEXT.title}</h2>
+      <p className="mt-1 text-sm font-semibold text-ink-600">{PLAY_TEXT.intro}</p>
+      <div className="mt-4 flex flex-wrap gap-3">
+        {live.map((s) => (
+          <Link key={s.subject} href={`/student/prof-lakaz/play/${s.subject}`} className={`inline-flex min-h-14 items-center gap-2 rounded-2xl px-5 text-lg font-extrabold text-white ${STEPS_LOOK[s.subject].solid}`}>
+            <span aria-hidden>{STEPS_LOOK[s.subject].emoji}</span> {STEPS_NAMES[s.subject]}
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }
 

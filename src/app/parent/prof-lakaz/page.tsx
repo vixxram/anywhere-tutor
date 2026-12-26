@@ -8,10 +8,10 @@ import { moveSteps, recheckSteps, addStepsSubject } from "@/app/steps-actions";
 import { ageFrom, mustLearnWithParent } from "@/lib/homeschool";
 import { recentSheets, stepsReport, stepsToday, stepsTracks } from "@/lib/steps";
 import { unitInfo } from "@/content/steps/index";
-import { hours, levelName, LEVELS, levelForAge, levelsOf, weekMinutes } from "@/content/steps/levels";
+import { gradeMatch, hours, levelName, LEVELS, levelForAge, levelsOf, weekMinutes } from "@/content/steps/levels";
 import { STEPS_LOOK, STEPS_NAMES } from "@/content/steps/look";
 import { KIND_TEXT } from "@/content/steps/text";
-import { PARENT_STEPS as T } from "@/content/steps/parent-text";
+import { MATCH_TEXT as M, PARENT_STEPS as T } from "@/content/steps/parent-text";
 import { pickChild } from "./child";
 
 export const metadata = { title: T.title };
@@ -187,6 +187,30 @@ export default async function ParentSteps({ searchParams }: PageProps<"/parent/p
                     </Link>
                   </li>
                 ))}
+              </ul>
+            </Card>
+          </section>
+        )}
+
+        {live.some((s) => s.subject !== "abacus") && (
+          <section>
+            <SectionTitle title={M.title(first, LEVELS[t.plan.grade].name)} />
+            <Card className="space-y-3">
+              <p className="text-sm text-ink-500">{M.help}</p>
+              <ul className="divide-y divide-ink-100">
+                {live.filter((s) => s.subject !== "abacus").map((s) => {
+                  const m = s.status === "active" ? gradeMatch(t.plan.grade, s.level, s.unit) : null;
+                  const grade = LEVELS[t.plan.grade].name;
+                  return (
+                    <li key={s.subject} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
+                      <div className="min-w-0 flex-1 basis-64">
+                        <p className="font-semibold">{STEPS_NAMES[s.subject]}{m && <span className="font-normal text-ink-500"> · {M.now(levelName(s.subject, s.level), s.unit + 1)}</span>}</p>
+                        <p className="text-sm text-ink-600">{!m ? M.pending : m.k === "ahead" ? M.line.ahead(grade, m.levels) : m.k === "at" ? M.line.at(grade) : m.k === "near" ? M.line.near(grade, m.left) : m.k === "below" ? M.line.below(grade, m.left) : M.line.far(grade, m.levels)}</p>
+                      </div>
+                      {m && <span className={`rounded-full px-3 py-1 text-xs font-bold ${m.k === "ahead" ? "bg-sky-100 text-sky-900" : m.k === "at" || m.k === "near" ? "bg-emerald-100 text-emerald-900" : "bg-sun-100 text-sun-900"}`}>{M.badge[m.k]}</span>}
+                    </li>
+                  );
+                })}
               </ul>
             </Card>
           </section>

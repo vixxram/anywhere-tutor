@@ -20,6 +20,18 @@ export const levelsOf = (s: StepsSubject) => (s === "abacus" ? ABACUS_LEVELS : L
 export const levelName = (s: StepsSubject, level: number) => levelsOf(s)[level].name;
 export const lastLevel = (s: StepsSubject) => levelsOf(s).length - 1;
 export const isLevel = (n: number, s: StepsSubject = "maths") => Number.isInteger(n) && n >= 0 && n <= lastLevel(s);
+/**
+ * How the place a child works at compares with the school grade. A child who starts Grade 3
+ * should have Grade 2 behind them: working in Grade 3 is "at", the end of Grade 2 is "near".
+ */
+export type GradeMatch = { k: "ahead" | "at" | "near" | "below" | "far"; /** Whole levels above or below the grade. */ levels: number; /** Units of the level before the grade still to do. */ left: number };
+export function gradeMatch(grade: number, level: number, unit: number): GradeMatch {
+  if (level > grade) return { k: "ahead", levels: level - grade, left: 0 };
+  if (level === grade) return { k: "at", levels: 0, left: 0 };
+  if (level === grade - 1) return { k: unit >= 8 ? "near" : "below", levels: 0, left: 12 - unit };
+  return { k: "far", levels: grade - level, left: 0 };
+}
+
 /** Where the level check of a new subject begins: one level below the grade, or the first abacus level. */
 export const startLevel = (s: StepsSubject, grade: number) => (s === "abacus" ? 0 : Math.max(0, grade - 1));
 
