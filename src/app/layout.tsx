@@ -200,7 +200,7 @@ function PublicShell({ children }: { children: React.ReactNode }) {
         </div>
         <div className="border-t border-white/10">
           <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-6 py-5 text-xs text-ink-400 sm:flex-row">
-            <span>© {new Date().getFullYear()} {BRAND.name} · {BRAND.domain}</span>
+            <span>© {new Date().getFullYear()} {BRAND.name} · {BRAND.productOf}</span>
             <span className="flex items-center gap-2 font-medium text-ink-300"><MiniFlag colours={MAURITIUS_FLAG.colours} label={MAURITIUS_FLAG.label} />{MAURITIUS_FLAG.line}</span>
           </div>
         </div>

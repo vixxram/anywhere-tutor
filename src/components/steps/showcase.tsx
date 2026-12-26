@@ -6,9 +6,9 @@ import { StepsDemo } from "./demo";
 import { SHOWCASE_DEMOS } from "./samples";
 
 /** Prof Lakaz, showcased on the home and parents pages, with real questions to try. */
-export function ProfLakazShowcase() {
+export function ProfLakazShowcase({ compact = false }: { /** Shorter, for the home page: no list of points. */ compact?: boolean }) {
   return (
-    <section id="prof-lakaz" className="bleed scroll-mt-16 bg-gradient-to-br from-sky-100 via-violet-50 to-rose-100 py-20">
+    <section id="prof-lakaz" className="bleed scroll-mt-16 bg-gradient-to-br from-sky-100 via-violet-50 to-rose-100 py-16 sm:py-20">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <div>
           <p className="font-semibold text-violet-800">{P.eyebrow}</p>
@@ -22,11 +22,13 @@ export function ProfLakazShowcase() {
               </li>
             ))}
           </ul>
-          <ul className="mt-7 space-y-3">
-            {P.points.map((p) => (
-              <li key={p} className="flex items-start gap-3 text-ink-800"><Icon name="check" className="mt-1 h-4 w-4 shrink-0 text-violet-700" />{p}</li>
-            ))}
-          </ul>
+          {!compact && (
+            <ul className="mt-7 space-y-3">
+              {P.points.map((p) => (
+                <li key={p} className="flex items-start gap-3 text-ink-800"><Icon name="check" className="mt-1 h-4 w-4 shrink-0 text-violet-700" />{p}</li>
+              ))}
+            </ul>
+          )}
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/prof-lakaz" className="inline-flex items-center gap-2 rounded-lg bg-ink-950 px-6 py-3.5 font-semibold text-white hover:bg-ink-800">{P.more} <Icon name="arrow" className="h-4 w-4" /></Link>
             <Link href="/signup?as=home" className="rounded-lg bg-white px-6 py-3.5 font-semibold text-ink-900 ring-1 ring-ink-200 hover:bg-ink-50">{P.cta}</Link>

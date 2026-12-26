@@ -123,7 +123,7 @@ export const AUDIENCE_PAGES: AudiencePage[] = [
           icon: "calendar",
           title: "Their week at a glance",
           text: "What is due, what is done, and the next class, for each child on one page.",
-          points: ["Homework with due dates", "Missed work moves to today, so nothing is forgotten", "A Monday summary in your reminders"],
+          points: ["Homework with due dates", "Missed work moves to today, so nothing is forgotten", "At home, say how much time you have and get today's lessons planned", "A Monday summary in your reminders"],
         },
         {
           icon: "chart",
@@ -476,7 +476,6 @@ export const AUDIENCE_COMMON = {
 
 /** Prof Lakaz showcase on the home and parents pages (the owner asked, 2026-12-25, for it to be highlighted). */
 export const PROF_LAKAZ = {
-  jump: "Try Prof Lakaz",
   eyebrow: "Daily practice at home, ages 3 to 18",
   title: "Meet Prof Lakaz",
   text: "Short daily sheets that start at your child's real level and move up one small step at a time. You guide. The plan, the marking and the voice are ready.",
@@ -498,71 +497,41 @@ export const PROF_LAKAZ = {
   tryText: "Four real questions, no account needed.",
 } as const;
 
-/** The landing page, rebuilt around who the visitor is. */
+/**
+ * The landing page. Kept short on purpose (the owner asked, 2026-12-26, for a less bulky
+ * page): one idea per section, and the detail lives on the audience pages.
+ */
 export const HOME = {
-  pill: "Made in Mauritius, for tutors and families",
   title: "One online school for parents, tutors and students",
-  text: "Tutors run their courses here. Students study from notes, practice and mock exams with feedback their tutor checks. Parents follow every step, or teach at home with a ready-made programme.",
+  text: "Tutors run their courses, students learn and practise, and parents follow every step or teach at home.",
+  primary: { label: "Get started", href: "/signup" },
+  secondary: { label: "Try Prof Lakaz", href: "#prof-lakaz" },
   chooseTitle: "Who are you?",
-  chooseText: "Pick your path: each one has its own page.",
   /** The owner asked (2026-12-19) for the top features to be highlighted on the home page. */
   top: {
     eyebrow: "Top features",
-    title: "What makes NuLekol different",
-    text: "The features families and tutors use most, all included.",
-    newBadge: "New",
-    jump: "See the top features",
+    title: "Everything a course needs, in one place",
     items: [
-      { icon: "target", gradient: "from-fuchsia-500 to-rose-600", tag: "Children, from age 5", title: "Abacus mental maths", text: "Part of Prof Lakaz: children calculate on an abacus on the screen, then in their head by picturing the beads. About ten minutes a day.", href: "/prof-lakaz#abacus", isNew: true },
-      { icon: "check", gradient: "from-brand-500 to-emerald-600", tag: "Everyone", title: "Feedback a person approves", text: "Every written answer gets a first marking, then the tutor, or the parent at home, checks it and releases it. Nothing reaches a learner unchecked.", href: "/safety", isNew: false },
-      { icon: "book", gradient: "from-sky-500 to-blue-700", tag: "Parents and tutors", title: "Ready-made syllabus, Grades 6 to 13", text: "A full school year per grade and subject, following the Mauritian stages: lessons with worked examples, common mistakes, 10-question quizzes and practice questions.", href: "/parents", isNew: true },
-      { icon: "calendar", gradient: "from-sun-500 to-orange-600", tag: "Parents", title: "Plan today", text: "Say how much time you have and get the right lessons for today: unfinished ones first, then revision, then what comes next. Every lesson shows how long it takes your child, and you.", href: "/parents", isNew: true },
-      { icon: "users", gradient: "from-rose-500 to-pink-600", tag: "Parents", title: "One family account", text: "All your children in one place, and your spouse or partner joins with a one-time code to follow every child too.", href: "/parents", isNew: true },
-      { icon: "camera", gradient: "from-violet-500 to-purple-700", tag: "Students and tutors", title: "Scanner for written work", text: "Photograph handwritten notes or answers: clean pages and one PDF, shared with the tutor, who marks it and releases the feedback.", href: "/students", isNew: false },
-      { icon: "globe", gradient: "from-indigo-500 to-blue-800", tag: "Tutors", title: "TCF Canada and TEF Canada course", text: "A ready 5-week exam course with class plans, a practice bank, speaking cards and each week's homework set in one click.", href: "/for/language-coaching", isNew: true },
-      { icon: "shield", gradient: "from-emerald-500 to-teal-700", tag: "Children", title: "A safe, colourful space for children", text: "Big buttons, stars and streaks, an Ask helper that only talks about their lessons, and under 8s learn only with a parent.", href: "/safety", isNew: false },
-      { icon: "wallet", gradient: "from-amber-500 to-yellow-600", tag: "Tutors and centres", title: "Classes, attendance and fees", text: "Class times in every student's calendar, attendance taken when they join, instalments, receipts and reminders before due dates.", href: "/tutors", isNew: false },
+      { icon: "check", gradient: "from-brand-500 to-emerald-600", title: "Feedback a person approves", text: "Every written answer gets a first marking. The tutor, or the parent at home, checks it before it is released.", href: "/tutors#what" },
+      { icon: "book", gradient: "from-sky-500 to-blue-700", title: "Ready-made lessons, Grades 6 to 13", text: "A full school year per subject for home learning, with quizzes, flashcards and practice questions.", href: "/parents" },
+      { icon: "clock", gradient: "from-indigo-500 to-blue-800", title: "Practice and mock exams", text: "Questions at every level, timed papers in the real format and a study plan to exam day.", href: "/students#what" },
+      { icon: "users", gradient: "from-rose-500 to-pink-600", title: "One family account", text: "All your children in one place, and your spouse or partner can follow them too.", href: "/parents" },
+      { icon: "camera", gradient: "from-violet-500 to-purple-700", title: "Scanner for written work", text: "Photograph handwritten answers. The tutor gets clean pages, marks them and releases the feedback.", href: "/students#what" },
+      { icon: "wallet", gradient: "from-amber-500 to-yellow-600", title: "Classes, attendance and fees", text: "Class times in every student's calendar, attendance, instalments, receipts and reminders.", href: "/tutors#what" },
     ],
   },
-  familyAccount: {
-    eyebrow: "One family account",
-    title: "The whole family in one place",
-    text: "One parent account covers all your children. Add your spouse or partner so you both follow every child's progress, check their work and talk to their tutors.",
-    points: [
-      { icon: "users", title: "All your children", text: "Children you teach at home and children who study with a tutor, side by side." },
-      { icon: "home", title: "Both parents", text: "Your partner joins your home school with a one-time code. A child who has a tutor can link each parent with their family code." },
-      { icon: "chart", title: "Every child's progress", text: "Lessons, time spent, quiz scores, homework and released marks, child by child." },
-    ],
-    cta: "Create your family account",
-  },
-  parentsBand: {
-    eyebrow: "New for parents",
-    title: "A full school year of lessons, ready for Grades 6 to 13",
-    text: "Teach your children at home or support them after school with lessons, quizzes, flashcards and written questions in every core subject. You check their answers before they get any feedback.",
-    points: ["Bright, simple screens for children", "Under 8s learn only with you", "Every minute of work recorded", "Share it with your spouse or partner"],
-    cta: "Start a home school",
-    more: "More for parents",
-  },
-  loopTitle: "How a lesson works on NuLekol",
-  loopText: "Whoever teaches, the person who knows the learner has the last word.",
+  kindsTitle: "Courses for",
+  loopTitle: "How a lesson works",
   loop: [
     { who: "Tutor or parent", title: "Shares the lesson", text: "Notes, materials, quizzes and written questions." },
     { who: "Student", title: "Learns and practises", text: "At their own pace, on any phone or tablet." },
     { who: "NuLekol", title: "Drafts a first marking", text: "From the course material only." },
     { who: "Tutor or parent", title: "Checks and releases", text: "Nothing reaches the learner unchecked." },
   ],
-  kindsEyebrow: "For every kind of tutor",
-  kindsTitle: "Courses of every kind",
-  featuresEyebrow: "Everything included",
-  featuresTitle: "A complete online school",
-  featuresText: "From the first class to the final mock exam, tutors, students and parents have what they need.",
-  faqEyebrow: "Questions",
-  faqTitle: "Frequently asked",
-  faqText: "The pages for parents, tutors, students and tuition centres each have their own questions too.",
+  faqTitle: "Common questions",
   signedUp: "Already have an account?",
   signIn: "Sign in",
   finalTitle: "Start today",
-  finalText: "Choose how you want to use NuLekol.",
 } as const;
 
 /**
@@ -585,6 +554,8 @@ export const AI_SAFETY = {
     { icon: "file", title: "Your data is not used for training", text: "Our AI provider, Anthropic, processes answers under commercial terms that do not allow it to train its systems on your data." },
     { icon: "megaphone", title: "Open about it", text: "Our privacy policy explains exactly what is processed by AI, by whom, and why." },
   ],
+  /** How many of the points above the home page shows; /safety has them all. */
+  homeItems: 4,
   linkLabel: "Read more about safety",
   pageLink: "/safety",
   privacyLabel: "Read the privacy policy",
