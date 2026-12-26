@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser, homeFor, type Role } from "@/lib/auth";
-import { BRAND, FAQ } from "@/content/brand";
+import { FAQ } from "@/content/brand";
 import { AUDIENCE_PAGES, HOME } from "@/content/audiences";
 import { TUTOR_PAGES } from "@/content/tutor-pages";
 import { Icon } from "@/components/icons";
@@ -19,8 +19,7 @@ export default async function Home() {
         <div className="pointer-events-none absolute left-[-10%] top-[-30%] h-[520px] w-[620px] rounded-full bg-brand-600/30 blur-[120px]" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 pb-12 pt-14 sm:pt-16 lg:grid-cols-[1.25fr_1fr]">
           <div>
-            <p className="text-sm font-medium text-sun-300">{BRAND.productOf}</p>
-            <h1 className="mt-4 text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl">{HOME.title}</h1>
+            <h1 className="text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl">{HOME.title}</h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-300">{HOME.text}</p>
             <div className="mt-8 flex flex-wrap gap-3 font-semibold">
               <Link href={HOME.primary.href} className="inline-flex items-center gap-2 rounded-lg bg-sun-400 px-6 py-3.5 text-ink-950 hover:bg-sun-300">

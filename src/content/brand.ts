@@ -4,7 +4,7 @@
 
 export const BRAND = {
   name: "NuLekol",
-  /** The company behind the platform, shown in the home page hero and the public footer. */
+  /** The company behind the platform, shown only in the public footer (the owner does not want it at the top). */
   productOf: "A product of NextReady Global",
   domain: "nulekol.com",
   meaning: "“Nu lekol” means “our school” in Mauritian Creole.",
