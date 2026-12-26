@@ -8,6 +8,7 @@ import { Icon } from "@/components/icons";
 import { ACCENT, AiSafety, Faq, SectionHeading, audienceHref } from "@/components/audience";
 import { FreeYearBand } from "@/components/offer";
 import { ProfLakazShowcase } from "@/components/steps/showcase";
+import { AccaShowcase } from "@/components/acca/showcase";
 
 export default async function Home() {
   const user = await currentUser();
@@ -26,6 +27,7 @@ export default async function Home() {
                 {HOME.primary.label} <Icon name="arrow" className="h-4 w-4" />
               </Link>
               <Link href={HOME.secondary.href} className="rounded-lg border border-white/25 px-6 py-3.5 text-white hover:bg-white/10">{HOME.secondary.label}</Link>
+              <Link href={HOME.third.href} className="rounded-lg border border-white/25 px-6 py-3.5 text-white hover:bg-white/10">{HOME.third.label}</Link>
             </div>
           </div>
           <StudentPreview />
@@ -53,6 +55,9 @@ export default async function Home() {
 
       {/* Prof Lakaz, first after the hero (owner's ask). */}
       <ProfLakazShowcase compact />
+
+      {/* The ACCA school, next to Prof Lakaz (owner's ask). */}
+      <AccaShowcase />
 
       {/* Top features (owner's ask), and the kinds of courses. */}
       <section id="features" className="scroll-mt-20 py-16 sm:py-20">

@@ -36,24 +36,27 @@ function ConsentBoxes({ docs, family = false }: { docs: ("privacy" | "terms")[];
   );
 }
 
-export function SignupForm({ homeSchool = false, submit = "Create account" }: { homeSchool?: boolean; submit?: string }) {
+export function SignupForm({ homeSchool = false, acca = false, paper, submit = "Create account" }: { homeSchool?: boolean; /** The ACCA school: a student account with no course code. */ acca?: boolean; paper?: string; submit?: string }) {
   const [state, action] = useActionState<FormState, FormData>(signup, {});
   const v = state.values ?? {};
+  const noCode = homeSchool || acca;
   return (
     <form action={action} className="space-y-4">
       <ErrorLine state={state} />
       {homeSchool && <input type="hidden" name="account" value="home" />}
+      {acca && <input type="hidden" name="account" value="acca" />}
+      {acca && paper && <input type="hidden" name="paper" value={paper} />}
       <label className="block text-sm font-medium text-ink-700">Full name<input name="name" required defaultValue={v.name} className={input} autoComplete="name" /></label>
       <label className="block text-sm font-medium text-ink-700">Email<input name="email" type="email" required defaultValue={v.email} className={input} autoComplete="email" /></label>
       <label className="block text-sm font-medium text-ink-700">Password<input name="password" type="password" required minLength={10} className={input} autoComplete="new-password" /><span className="text-xs font-normal text-slate-500">At least 10 characters.</span></label>
-      {!homeSchool && (
+      {!noCode && (
         <label className="block text-sm font-medium text-ink-700">Course or family code<input name="code" defaultValue={v.code} className={input} /><span className="text-xs font-normal text-slate-500">Students: your tutor gives you this code. Parents: enter your child&apos;s family code, or your partner&apos;s partner code. Tutors: enter your tutor invite code.</span></label>
       )}
-      <ConsentBoxes docs={["privacy", "terms"]} family={homeSchool} />
+      <ConsentBoxes docs={["privacy", "terms"]} family={noCode} />
       <SubmitButton pending="Creating account..." className={full}>{submit}</SubmitButton>
       <p className="text-center text-sm text-ink-500">Already have an account? <Link href="/login" className="font-semibold text-brand-700 hover:underline">Sign in</Link></p>
-      {!homeSchool && (
-        <p className="text-center text-sm text-ink-500">Teaching your children at home? <Link href="/signup?as=home" className="font-semibold text-brand-700 hover:underline">Start a home school</Link></p>
+      {!noCode && (
+        <p className="text-center text-sm text-ink-500">Teaching your children at home? <Link href="/signup?as=home" className="font-semibold text-brand-700 hover:underline">Start a home school</Link><br />Studying for ACCA? <Link href="/signup?as=acca" className="font-semibold text-brand-700 hover:underline">Start practising</Link></p>
       )}
     </form>
   );

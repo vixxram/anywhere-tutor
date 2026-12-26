@@ -36,11 +36,13 @@ export const STUDENT_LEARN: { href: string; label: string; icon: string; blurb: 
   { href: "/student/materials", label: "Materials", icon: "folder", blurb: "Notes and files from your tutor" },
   { href: "/student/scans", label: "Scanner", icon: "camera", blurb: "Scan your notes or written work" },
   { href: "/student/notes", label: "My notes", icon: "pencil", blurb: "Your own private notes" },
+  { href: "/student/acca", label: "ACCA school", icon: "briefcase", blurb: "Practice, mocks and podcasts for ACCA exams" },
   { href: "/student/search", label: "Search", icon: "search", blurb: "Find anything in your courses" },
 ];
 
 /** The pages behind More. */
 export const STUDENT_MORE: { href: string; label: string; icon: string; blurb: string }[] = [
+  { href: "/student/join", label: "Join a course", icon: "plus", blurb: "Enter the code your tutor gave you" },
   { href: "/student/board", label: "Noticeboard", icon: "megaphone", blurb: "Notices and questions for your class" },
   { href: "/student/fees", label: "Fees", icon: "wallet", blurb: "Instalments, payments and receipts" },
   { href: "/student/family", label: "Family", icon: "users", blurb: "Let a parent follow your progress" },
@@ -113,6 +115,22 @@ const ASK_ITEM: NavItem = { href: "/student/ask", label: "Ask", icon: "sparkle" 
 /** Children with a Prof Lakaz plan get it as their second choice. */
 const STEPS_ITEM: NavItem = { href: "/student/prof-lakaz", label: "Prof Lakaz", icon: "target" };
 
+/** Learners who opened the ACCA school. */
+const ACCA_ITEM: NavItem = { href: "/student/acca", label: "ACCA", icon: "briefcase" };
+
+/** Learners who are here only for ACCA: nothing about classes or tutors they do not have. */
+export const ACCA_NAV: NavGroup[] = [
+  {
+    items: [
+      { href: "/student/acca", label: "ACCA", icon: "home" },
+      { href: "/student/acca/listen", label: "Listen", icon: "play" },
+      { href: "/student/acca/mocks", label: "Mock exams", icon: "clock" },
+      { href: "/student/acca/past", label: "Past papers", icon: "file" },
+      { href: "/student/more", label: "More", icon: "menu", match: ["/student/family"] },
+    ],
+  },
+];
+
 /** Children who learn only at home get four big, simple choices. */
 export const KID_NAV: NavGroup[] = [
   {
@@ -125,7 +143,7 @@ export const KID_NAV: NavGroup[] = [
   },
 ];
 
-export function navFor(role: string, { homeSchool = false, kid = false, steps = false } = {}): NavGroup[] {
+export function navFor(role: string, { homeSchool = false, kid = false, steps = false, acca = false, accaOnly = false } = {}): NavGroup[] {
   if (role === "student") {
     // Without home school lessons there is nothing behind My subjects or Ask.
     if (kid) {
@@ -133,9 +151,11 @@ export function navFor(role: string, { homeSchool = false, kid = false, steps = 
       if (steps) items.splice(1, 0, STEPS_ITEM);
       return [{ items }];
     }
-    if (!homeSchool && !steps) return STUDENT_NAV;
+    if (accaOnly) return ACCA_NAV;
+    if (!homeSchool && !steps && !acca) return STUDENT_NAV;
     const items = [...STUDENT_NAV[0].items];
     if (homeSchool) items.splice(2, 0, ASK_ITEM);
+    if (acca) items.splice(2, 0, ACCA_ITEM);
     if (steps) items.splice(1, 0, STEPS_ITEM);
     return [{ items }];
   }
@@ -149,6 +169,7 @@ export const ROLE_LABEL: Record<string, string> = { student: "Student", tutor: "
 /** Public header links on the landing page (anchors on the page). */
 export const PUBLIC_NAV: NavItem[] = [
   { href: "/prof-lakaz", label: "Prof Lakaz", icon: "target" },
+  { href: "/acca", label: "ACCA", icon: "briefcase" },
   { href: "/parents", label: "Parents", icon: "home" },
   { href: "/tutors", label: "Tutors", icon: "briefcase" },
   { href: "/students", label: "Students", icon: "pencil" },

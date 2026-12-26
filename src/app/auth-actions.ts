@@ -11,6 +11,8 @@ import { canAccess } from "@/lib/scope";
 import { joinHomeSchool, linkParentToCode, ownerForPartnerCode, studentForFamilyCode } from "@/lib/family";
 import { mustLearnWithParent } from "@/lib/homeschool";
 import { hashPassword, verifyPassword } from "@/lib/password";
+import { openAcca, setPapers } from "@/lib/acca";
+import { isPaper } from "@/content/acca/info";
 import { createSession, currentUser, destroySession, homeFor, missingConsents, recordConsents, requireUser, type Role } from "@/lib/auth";
 
 export type FormState = { error?: string; values?: Record<string, string> };
@@ -35,11 +37,13 @@ export async function signup(_prev: FormState, fd: FormData): Promise<FormState>
   // Owner and tutors sign up with their invite codes; students with their course's join code.
   let role: Role = "student";
   let join: CourseJoin | null = null;
+  let acca = false;
   if (process.env.OWNER_INVITE_CODE && code === process.env.OWNER_INVITE_CODE) role = "owner";
   else if (process.env.TUTOR_INVITE_CODE && code === process.env.TUTOR_INVITE_CODE) role = "tutor";
   else if (code && studentForFamilyCode(code)) role = "parent"; // a learner's family code: a parent account
   else if (code && ownerForPartnerCode(code)) role = "parent"; // a partner code: joins a home school
   else if (!code && fd.get("account") === "home") role = "parent"; // a parent who home schools their children
+  else if (!code && fd.get("account") === "acca") acca = true; // a student for the ACCA school: no course needed
   else {
     join = courseForCode(code ?? "");
     if (!join) return { error: "That code is not right. Students: ask your tutor for it. Parents: ask your child for their family code, or your partner for their partner code.", values };
@@ -66,6 +70,12 @@ export async function signup(_prev: FormState, fd: FormData): Promise<FormState>
   // A partner code: join that home school (its own transaction, so after the account exists).
   if (role === "parent" && code && ownerForPartnerCode(code)) joinHomeSchool(userId, name, code);
   await createSession(userId);
+  if (acca) {
+    const paper = fd.get("paper");
+    if (isPaper(paper)) setPapers(userId, [paper]);
+    else openAcca(userId);
+    redirect("/student/acca");
+  }
   redirect(homeFor(role as Role));
 }
 
