@@ -406,6 +406,12 @@ export async function ownerCourseOverview() {
   })[];
 }
 
+/** When an account was created (UTC), for a parent's free year. */
+export async function joinedAt(userId: number): Promise<string> {
+  await connection();
+  return (getDb().prepare("SELECT created_at FROM users WHERE id = ?").get(userId) as { created_at: string }).created_at;
+}
+
 export async function listPeople() {
   await connection();
   return getDb()

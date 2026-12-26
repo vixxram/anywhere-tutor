@@ -1,15 +1,18 @@
 import Link from "next/link";
 import { Card, PageTitle, SectionTitle } from "@/components/ui";
 import { Icon } from "@/components/icons";
+import { FreeYearNote } from "@/components/offer";
 import { AddChildForm } from "@/components/family";
 import { dueLabel } from "@/components/homework";
 import {
-  conversationsFor, hasSteps, listCourses, listQuizzes, listSubmissions, masteryRows, parentChildren, studentFees, studentHomework, studentSessions, studyStreak,
+  conversationsFor, hasSteps, joinedAt, listCourses, listQuizzes, listSubmissions, masteryRows, parentChildren, studentFees, studentHomework, studentSessions, studyStreak,
 } from "@/lib/data";
 import { requireUser } from "@/lib/auth";
 import { courseIdsFor } from "@/lib/scope";
+import { familyOwner } from "@/lib/household";
 import { managesChild } from "@/lib/homeschool";
 import { PARENT_STEPS } from "@/content/steps/parent-text";
+import { HOME_SCHOOL_TEXT } from "@/content/homeschool";
 import { FAMILY_TEXT } from "@/content/family";
 import { HOMEWORK_KINDS, MASTERY } from "@/content/learning";
 import { formatMoney } from "@/lib/billing";
@@ -25,16 +28,20 @@ export const metadata = { title: "Family" };
 export default async function ParentHome({ searchParams }: PageProps<"/parent">) {
   const user = await requireUser("parent");
   const children = await parentChildren(user.id);
+  // A partner shares the free year of the parent who started the family account.
+  const joined = await joinedAt(familyOwner(user.id));
   if (children.length === 0) {
     return (
       <div className="space-y-6">
         <PageTitle eyebrow={`Welcome, ${user.name}`} title="Your family" />
+        <FreeYearNote joinedAt={joined} />
+        <StepsLink text={PARENT_STEPS.homeNew} href="/parent/prof-lakaz" />
+        <StepsLink title={HOME_SCHOOL_TEXT.title} icon="book" text={FAMILY_TEXT.homeSchoolStart} href="/parent/school" />
         <Card>
           <p className="text-sm">{FAMILY_TEXT.noChildren}</p>
           <p className="mb-3 mt-1 text-sm text-ink-500">{FAMILY_TEXT.addChildHelp}</p>
           <AddChildForm />
         </Card>
-        <StepsLink text={PARENT_STEPS.homeNew} href="/parent/prof-lakaz" />
       </div>
     );
   }
@@ -73,6 +80,7 @@ export default async function ParentHome({ searchParams }: PageProps<"/parent">)
   return (
     <div className="space-y-8">
       <PageTitle eyebrow="Family view" title={child.name} />
+      <FreeYearNote joinedAt={joined} />
 
       {children.length > 1 && (
         <nav className="-mt-4 flex flex-wrap gap-2" aria-label="Children">
@@ -213,11 +221,11 @@ function Stat({ icon, label, value, note, warn = false }: { icon: string; label:
   );
 }
 
-function StepsLink({ text, href }: { text: string; href: string }) {
+function StepsLink({ text, href, title = PARENT_STEPS.title, icon = "target" }: { text: string; href: string; title?: string; icon?: string }) {
   return (
     <Link href={href} className="flex items-center gap-4 rounded-xl border border-brand-200 bg-brand-50 p-5 hover:bg-brand-100">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-700 text-white"><Icon name="target" className="h-5 w-5" /></span>
-      <span className="min-w-0 flex-1"><span className="block font-semibold">{PARENT_STEPS.title}</span><span className="text-sm text-ink-600">{text}</span></span>
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-700 text-white"><Icon name={icon} className="h-5 w-5" /></span>
+      <span className="min-w-0 flex-1"><span className="block font-semibold">{title}</span><span className="text-sm text-ink-600">{text}</span></span>
       <Icon name="arrow" className="h-5 w-5 text-brand-700" />
     </Link>
   );

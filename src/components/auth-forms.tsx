@@ -11,7 +11,7 @@ function ErrorLine({ state }: { state: FormState }) {
   return state.error ? <p className="rounded bg-red-50 p-2 text-sm text-red-800" role="alert">{state.error}</p> : null;
 }
 
-function ConsentBoxes({ docs }: { docs: ("privacy" | "terms")[] }) {
+function ConsentBoxes({ docs, family = false }: { docs: ("privacy" | "terms")[]; family?: boolean }) {
   return (
     <div className="space-y-2.5 rounded-lg border border-ink-100 bg-ink-50 p-3.5 text-[13px] leading-snug text-ink-600">
       {docs.includes("privacy") && (
@@ -28,7 +28,7 @@ function ConsentBoxes({ docs }: { docs: ("privacy" | "terms")[] }) {
           <input type="checkbox" name="accept_terms" required className="mt-1" />
           <span>
             I accept the{" "}
-            <Link href="/legal/terms" target="_blank" className="text-indigo-700 underline">terms and conditions</Link>, including that the full course fee is payable in monthly instalments whether or not I attend.
+            <Link href="/legal/terms" target="_blank" className="text-indigo-700 underline">terms and conditions</Link>{family ? ". Course fees apply only to learners who enrol in a tutor's course." : ", including that the full course fee is payable in monthly instalments whether or not I attend."}
           </span>
         </label>
       )}
@@ -36,7 +36,7 @@ function ConsentBoxes({ docs }: { docs: ("privacy" | "terms")[] }) {
   );
 }
 
-export function SignupForm({ homeSchool = false }: { homeSchool?: boolean }) {
+export function SignupForm({ homeSchool = false, submit = "Create account" }: { homeSchool?: boolean; submit?: string }) {
   const [state, action] = useActionState<FormState, FormData>(signup, {});
   const v = state.values ?? {};
   return (
@@ -49,8 +49,8 @@ export function SignupForm({ homeSchool = false }: { homeSchool?: boolean }) {
       {!homeSchool && (
         <label className="block text-sm font-medium text-ink-700">Course or family code<input name="code" defaultValue={v.code} className={input} /><span className="text-xs font-normal text-slate-500">Students: your tutor gives you this code. Parents: enter your child&apos;s family code, or your partner&apos;s partner code. Tutors: enter your tutor invite code.</span></label>
       )}
-      <ConsentBoxes docs={["privacy", "terms"]} />
-      <SubmitButton pending="Creating account..." className={full}>Create account</SubmitButton>
+      <ConsentBoxes docs={["privacy", "terms"]} family={homeSchool} />
+      <SubmitButton pending="Creating account..." className={full}>{submit}</SubmitButton>
       <p className="text-center text-sm text-ink-500">Already have an account? <Link href="/login" className="font-semibold text-brand-700 hover:underline">Sign in</Link></p>
       {!homeSchool && (
         <p className="text-center text-sm text-ink-500">Teaching your children at home? <Link href="/signup?as=home" className="font-semibold text-brand-700 hover:underline">Start a home school</Link></p>

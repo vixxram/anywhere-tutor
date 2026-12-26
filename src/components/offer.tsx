@@ -1,0 +1,32 @@
+import Link from "next/link";
+import { Icon } from "@/components/icons";
+import { FREE_YEAR as F, formatOfferDay, freeYearEnd, freeYearOpen } from "@/content/offer";
+import { nowMs } from "@/lib/time";
+
+/** The free-year offer on public pages. Disappears by itself when the offer closes. */
+export function FreeYearBand({ className = "" }: { className?: string }) {
+  if (!freeYearOpen(nowMs())) return null;
+  return (
+    <div className={`flex flex-col gap-4 rounded-2xl bg-sun-300 p-6 text-left text-ink-950 sm:flex-row sm:items-center sm:px-8 ${className}`}>
+      <div className="flex-1">
+        <p className="text-xl font-bold tracking-tight">{F.band.title}</p>
+        <p className="mt-1">{F.band.text}</p>
+      </div>
+      <Link href={F.path} className="inline-flex w-fit items-center gap-2 rounded-lg bg-ink-950 px-5 py-3 font-semibold text-white hover:bg-ink-800">
+        {F.band.cta} <Icon name="arrow" className="h-4 w-4" />
+      </Link>
+    </div>
+  );
+}
+
+/** For a signed-in parent: until when their free year runs. */
+export function FreeYearNote({ joinedAt }: { joinedAt: string }) {
+  const end = freeYearEnd(joinedAt);
+  if (!end || end.getTime() < nowMs()) return null;
+  return (
+    <p className="flex items-center gap-3 rounded-xl border border-sun-200 bg-sun-50 px-5 py-3 text-sm font-medium text-ink-800">
+      <Icon name="star" className="h-5 w-5 shrink-0 text-sun-600" />
+      {F.account(formatOfferDay(end))}
+    </p>
+  );
+}
