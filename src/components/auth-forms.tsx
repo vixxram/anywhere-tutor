@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { acceptUpdatedConsents, createResetLink, login, requestPasswordReset, resetPassword, signup, type FormState, type ResetLinkState } from "@/app/auth-actions";
+import { FAMILY_SIGNUP } from "@/content/offer";
 import { SubmitButton } from "./submit-button";
 
 const input = "mt-1.5 w-full rounded-lg border border-ink-200 bg-white px-3 py-2.5 text-sm text-ink-900 placeholder:text-ink-300";
@@ -52,7 +53,7 @@ export function SignupForm({ homeSchool = false, submit = "Create account" }: { 
       <ConsentBoxes docs={["privacy", "terms"]} family={homeSchool} />
       <SubmitButton pending="Creating account..." className={full}>{submit}</SubmitButton>
       <p className="text-center text-sm text-ink-500">Already have an account? <Link href="/login" className="font-semibold text-brand-700 hover:underline">Sign in</Link></p>
-      {!homeSchool && (
+      {!homeSchool && FAMILY_SIGNUP.open && (
         <p className="text-center text-sm text-ink-500">Teaching your children at home? <Link href="/signup?as=home" className="font-semibold text-brand-700 hover:underline">Start a home school</Link></p>
       )}
     </form>
@@ -93,7 +94,7 @@ export function ForgotPasswordForm() {
   if (state.values?.done) {
     return (
       <p className="text-sm" role="status">
-        Thanks. If that email has an account, your tutor will see your request and send you a link to choose a new password, usually on WhatsApp.
+        Thanks. If that email has an account, you will get a link to choose a new password. It comes by email, or from your tutor or the NuLekol team.
       </p>
     );
   }

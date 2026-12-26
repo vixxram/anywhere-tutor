@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
-import { FREE_YEAR as F, formatOfferDay, freeYearEnd, freeYearOpen } from "@/content/offer";
+import { FAMILY_SIGNUP, FREE_YEAR as F, formatOfferDay, freeYearEnd, freeYearOpen } from "@/content/offer";
 import { nowMs } from "@/lib/time";
 
 /** The free-year offer on public pages. Disappears by itself when the offer closes. */
 export function FreeYearBand({ className = "", slim = false }: { className?: string; /** One thin line, for the home page. */ slim?: boolean }) {
-  if (!freeYearOpen(nowMs())) return null;
+  if (!FAMILY_SIGNUP.open || !freeYearOpen(nowMs())) return null;
   if (slim) {
     return (
       <Link href={F.path} className={`group flex items-center gap-4 rounded-xl bg-sun-300 px-5 py-3.5 text-sm text-ink-950 hover:bg-sun-200 ${className}`}>
@@ -24,6 +24,17 @@ export function FreeYearBand({ className = "", slim = false }: { className?: str
       <Link href={F.path} className="inline-flex w-fit items-center gap-2 rounded-lg bg-ink-950 px-5 py-3 font-semibold text-white hover:bg-ink-800">
         {F.band.cta} <Icon name="arrow" className="h-4 w-4" />
       </Link>
+    </div>
+  );
+}
+
+/** Shown in place of the family sign-up form while new family accounts are paused. */
+export function FamilySignupPaused() {
+  return (
+    <div className="mx-auto max-w-xl py-20 text-center">
+      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{FAMILY_SIGNUP.title}</h1>
+      <p className="mt-4 text-lg text-ink-500">{FAMILY_SIGNUP.text}</p>
+      <Link href={FAMILY_SIGNUP.href} className="mt-8 inline-flex items-center gap-2 rounded-lg bg-brand-700 px-6 py-3.5 font-semibold text-white hover:bg-brand-800">{FAMILY_SIGNUP.cta} <Icon name="arrow" className="h-4 w-4" /></Link>
     </div>
   );
 }
