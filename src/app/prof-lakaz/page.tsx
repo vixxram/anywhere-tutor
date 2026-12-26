@@ -7,13 +7,15 @@ import { CHECKS, DEMOS } from "@/components/steps/samples";
 import { isLevel, isStepsSubject } from "@/content/steps/levels";
 import { STEPS_LOOK } from "@/content/steps/look";
 import { termsOf, OFFICIAL_YEAR } from "@/content/steps/calendar";
-import { STEPS_PUBLIC as T } from "@/content/steps/parent-text";
+import { MATCH_TEXT, STEPS_PUBLIC as T } from "@/content/steps/parent-text";
 import { currentUser } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Prof Lakaz", description: T.meta, alternates: { canonical: "/prof-lakaz" } };
 
 const A = T.abacus;
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "long" });
+
+const MATCH_LOOK: Record<string, string> = { ahead: "bg-sky-100 text-sky-900", at: "bg-emerald-100 text-emerald-900", near: "bg-emerald-50 text-emerald-900", below: "bg-sun-100 text-sun-900", far: "bg-sun-100 text-sun-900" };
 
 export default async function StepsLanding({ searchParams }: PageProps<"/prof-lakaz">) {
   const p = await searchParams;
@@ -42,7 +44,31 @@ export default async function StepsLanding({ searchParams }: PageProps<"/prof-la
         </div>
       </section>
 
-      <section className="py-14">
+      <section id="check" className="scroll-mt-20 py-14">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-center">
+          <div>
+            <p className="inline-block rounded-full bg-sun-300 px-3 py-1 text-sm font-bold text-ink-950">{T.match.tag}</p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight">{T.match.title}</h2>
+            <p className="mt-3 text-lg text-ink-700">{T.match.lead}</p>
+            <ul className="mt-6 space-y-3">{T.match.points.map((x) => <li key={x.t}><p className="font-semibold">{x.t}</p><p className="text-ink-600">{x.d}</p></li>)}</ul>
+            <div className="mt-6 flex flex-wrap items-center gap-4">{cta}<Link href="/prof-lakaz/plan" className="font-semibold text-brand-700 underline">{T.planLink}</Link></div>
+          </div>
+          <div className="rounded-3xl bg-white p-6 shadow-lg ring-1 ring-ink-100">
+            <p className="font-bold">{T.match.sampleTitle}</p>
+            <p className="mb-3 text-sm text-ink-500">{T.match.sampleNote}</p>
+            <ul className="divide-y divide-ink-100">
+              {T.match.sample.map((r) => (
+                <li key={r.s} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                  <span><span className="block font-semibold">{r.s}</span><span className="text-sm text-ink-600">{r.now}</span></span>
+                  <span className={`rounded-full px-3 py-1 text-xs font-bold ${MATCH_LOOK[r.k]}`}>{MATCH_TEXT.badge[r.k]}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-ink-100 py-14">
         <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {T.steps.map((s) => (
             <li key={s.t}>
@@ -100,7 +126,7 @@ export default async function StepsLanding({ searchParams }: PageProps<"/prof-la
 
       <section id="syllabus" className="scroll-mt-20 border-t border-ink-100 py-14">
         <h2 className="text-2xl font-bold">{T.syllabusTitle}</h2>
-        <p className="mb-5 mt-1 text-ink-600">{T.syllabusIntro}</p>
+        <p className="mb-5 mt-1 text-ink-600">{T.syllabusIntro} <Link href="/prof-lakaz/plan" className="font-semibold text-brand-700 underline">{T.planLink}</Link></p>
         <SyllabusView level={level} subject={subject} base={(l, s) => `/prof-lakaz?subject=${s}&level=${l}`} />
       </section>
 

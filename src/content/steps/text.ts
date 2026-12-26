@@ -96,6 +96,16 @@ export const ABACUS_TEXT = {
   rightShows: "The abacus should show", drawBeads: "Draw the beads.", flashed: "Read these numbers aloud, one every two seconds, or let your child see them one at a time.",
 };
 
+/** Play and practise: the games room. */
+export const PLAY_TEXT = {
+  title: "Play and practise", intro: "Games made from what you are learning this week. Play as often as you like.",
+  open: "Play", back: "Back to my sheets", games: "Choose a game", again: "Play again", other: "Another game", fresh: "New cards",
+  none: "No games for this unit yet. Do your sheet first, then come back.",
+  memory: { t: "Memory pairs", d: "Turn over two cards. Keep them when they go together.", done: (n: number) => `All pairs found in ${n} tries!`, tries: (n: number) => `Tries: ${n}`, card: (n: number) => `Card ${n}, face down` },
+  judge: { t: "Right or wrong?", d: "Is the answer on the card right? Decide fast.", yes: "Right", no: "Wrong", done: (s: number, n: number) => `${s} of ${n} right!`, was: "The right answer:" },
+  quick: { t: "Quick ten", d: "Ten questions, one after the other.", done: (s: number, n: number) => `${s} of ${n} right!` },
+};
+
 export const CHILD_TEXT = {
   title: "My Prof Lakaz",
   todo: (n: number) => (n === 1 ? "1 sheet to do today" : `${n} sheets to do today`),

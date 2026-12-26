@@ -1,13 +1,13 @@
-// Printable activity packs for the younger children (below Grade 6): hands-on pages made
+// Printable activity packs for every grade: hands-on pages made
 // from the same unit the child is working on. Extra practice with a pencil, crayons,
 // scissors and a dice; nothing is marked or recorded. Server only.
 import { LANGUAGES, MATHS } from "./index";
-import { ACTIVITY_FROM, wordsOf } from "./engine";
+import { wordsOf } from "./engine";
 import { isPicture } from "./mark";
 import { rng, type Lang, type Pic, type Question, type Rng, type StepsSubject } from "./types";
 
-/** Levels that get printable activity packs: everything below the tablet activities. */
-export const PACK_BELOW = ACTIVITY_FROM;
+/** Subjects with activity packs. The abacus is practised on its own sheets. */
+export const hasPack = (subject: StepsSubject) => subject !== "abacus";
 
 export type PackItem = { text: string; pic?: Pic };
 export type PackPage =
@@ -17,7 +17,13 @@ export type PackPage =
   | { k: "board"; squares: PackItem[]; cols: number }
   | { k: "cards"; pairs: [PackItem, string][]; lang: Lang }
   | { k: "search"; grid: string[][]; words: string[]; lang: Lang }
-  | { k: "story"; title: string; text: string; talk: string[]; lang: Lang };
+  | { k: "story"; title: string; text: string; talk: string[]; lang: Lang }
+  /** Twenty quick questions with a line for each answer. */
+  | { k: "drill"; items: PackItem[] }
+  /** Sentences with a gap and the words to choose from. */
+  | { k: "gaps"; items: { s: string; options: string[] }[]; lang: Lang }
+  /** Look, cover, write, check: the words of the unit and three empty columns. */
+  | { k: "spell"; words: string[]; lang: Lang };
 export type Pack = { title: string; pages: PackPage[]; /** For the parent: one block of answers for each page that has some. */ answers: { k: PackPage["k"]; lines: string[] }[] };
 
 const flat = (s: string) => s.toLowerCase().replace(/\s+/g, "");
@@ -65,6 +71,13 @@ function mathsPack(level: number, unit: number, r: Rng): Pack {
     answers.push({ k: "board", lines: squares.map((q, i) => `${i + 1}. ${q.a}`) });
   }
   if (pairs.length >= 4) pages.push({ k: "cards", pairs: pairs.map((q): [PackItem, string] => [itemOf(q), q.a]), lang: "en" });
+  if (level >= 2) {
+    const drill = pool(level, unit, r, 20, false).filter((q) => itemOf(q).text.length <= 60);
+    if (drill.length >= 10) {
+      pages.push({ k: "drill", items: drill.map(itemOf) });
+      answers.push({ k: "drill", lines: drill.map((q, i) => `${i + 1}. ${q.a}`) });
+    }
+  }
   return { title: MATHS[level][unit].t, pages, answers };
 }
 
@@ -112,6 +125,15 @@ function languagePack(subject: "english" | "french", level: number, unit: number
     if (s) pages.push({ k: "search", grid: s.grid, words: s.placed, lang });
   }
   pages.push({ k: "cards", pairs: words.slice(0, 8).map((w): [PackItem, string] => [{ text: w.w }, w.m]), lang });
+  if (level >= 2) {
+    const gaps = u.g.map((g) => g.split("|")).filter((g) => g[0].includes("___") && g.length >= 3 && g.slice(1).every((o) => !isPicture(o)));
+    if (gaps.length >= 3) {
+      pages.push({ k: "gaps", items: gaps.map((g) => ({ s: g[0], options: mixed(g.slice(1), r) })), lang });
+      answers.push({ k: "gaps", lines: gaps.map((g, i) => `${i + 1}. ${g[1]}`) });
+    }
+    const spell = words.map((w) => w.w).filter((w) => w.length <= 16);
+    if (spell.length >= 4) pages.push({ k: "spell", words: spell.slice(0, 10), lang });
+  }
   pages.push({ k: "story", title: u.r.t, text: u.r.x, talk: u.r.q.map((q) => q.split("|")[0]).filter((q) => !q.includes("___")), lang });
   answers.push({ k: "story", lines: u.r.q.map((q) => q.split("|")).filter((q) => !q[0].includes("___") && !isPicture(q[1])).map((q) => `${q[0]} ${q[1]}`) });
   return { title: u.t, pages, answers: answers.filter((a) => a.lines.length) };

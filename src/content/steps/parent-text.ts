@@ -39,6 +39,22 @@ export const PARENT_STEPS = {
   reason: { pass: "Moved up", skip: "Skipped ahead", again: "Try again with a fresh sheet", slow: "Right, but slow: once more", back: "Went back a step", levelup: "Level finished", finished: "Everything finished", placing: "Checked", placed: "Start found" } as Record<string, string>,
 };
 
+/** The level report: the place the child works at, set against the school grade. */
+export const MATCH_TEXT = {
+  title: (n: string, grade: string) => `Does ${n} match ${grade}?`,
+  help: "The level check and the sheets done since show where your child really works in each subject. This is not a school mark. It tells you where practice should start.",
+  now: (level: string, unit: number) => `Works at ${level}, unit ${unit} of 12`,
+  badge: { ahead: "Ahead", at: "At grade level", near: "Almost there", below: "Gaps to fill", far: "Needs the basics first" } as Record<string, string>,
+  line: {
+    ahead: (grade: string, levels: number) => `${levels === 1 ? "One level" : `${levels} levels`} above ${grade}. The plan keeps going from here so the work stays interesting.`,
+    at: (grade: string) => `Working inside ${grade}, as expected.`,
+    near: (grade: string, left: number) => `Only ${left} ${left === 1 ? "unit" : "units"} of the year before ${grade} are left to make solid. A few weeks of practice.`,
+    below: (grade: string, left: number) => `${left} units of the year before ${grade} are not yet solid. The plan starts there, so the gaps close before new work is added.`,
+    far: (grade: string, levels: number) => `About ${levels} ${levels === 1 ? "year" : "years"} below ${grade}. That is more common than parents think. The plan starts where the work is easy and climbs from there.`,
+  },
+  pending: "Level check still to do",
+};
+
 export const CALENDAR_TEXT = {
   title: "Year calendar",
   intro: (n: string) => `Every school week for the next year, worked out from where ${n} is now. It moves with your child: quicker weeks bring the plan forward, slower weeks push it back.`,
@@ -61,19 +77,18 @@ export const SYLLABUS_STEPS = {
 
 export const PRINT_TEXT = {
   title: "Print sheets", intro: "The same sheets on paper. Print, let your child work with a pencil, mark with the answer page, then type the score so the plan moves on.",
-  one: "Today's sheet", five: "Five sheets", name: "Name", date: "Date", score: "Score", start: "Start", finish: "Finish",
+  one: "Today's sheet", five: "Five sheets", unit: "Whole unit", unitIntro: (n: number, t: string) => `All ${n} sheets of the unit "${t}", with fresh questions, and the answers at the end. Use them as a holiday booklet or as extra practice. Scores are not recorded.`, name: "Name", date: "Date", score: "Score", start: "Start", finish: "Finish",
   answers: "Answers for the parent", readAloud: "Read aloud", listenHere: "(listen)", words: "Words to learn", example: "Example",
   record: "Record the score", recordHelp: "For the first sheet in this pack. Count what was right the first time.", right: "Right first time", outOf: (n: number) => `out of ${n}`, minutes: "Minutes", recordButton: "Save score",
   needsCheck: "Do the level check on screen first. Then you can print the right sheets.", sample: "Sample sheet", noStuck: "Fresh questions every time.",
 };
 
-/** Printable activity packs for children below Grade 6. */
+/** Printable activity packs, for every grade. */
 export const PACK_TEXT = {
   tab: "Activity pack", sheets: "Worksheets",
-  intro: "Hands-on pages for the unit your child is on now: tracing, matching, a board game and cards to cut out. They are extra practice away from the screen. Nothing is marked and the plan does not change.",
+  intro: "Hands-on pages for the unit your child is on now: matching, a board game, cards to cut out, quick questions, gap sentences and spelling practice, with tracing and drawing for the youngest. They are extra practice away from the screen. Nothing is marked and the plan does not change.",
   need: "You need: a pencil, crayons, scissors, a dice and two counters (bottle tops work well).",
   another: "Make a different pack", none: "This unit has no activity pages yet. Print a worksheet instead.",
-  older: "Activity packs are for children below Grade 6. From Grade 6 the activities are on the tablet.",
   header: "Activity pack", answers: "For the parent: answers", unit: "Unit",
   pages: {
     trace: { t: "Trace and say", d: "Trace inside each shape with a pencil, then colour it. Say it aloud each time." },
@@ -83,9 +98,12 @@ export const PACK_TEXT = {
     board: { t: "Race to the finish", d: "Two players. Roll the dice and move your counter. Answer the square you land on. Right: stay there. Not yet: go back one square. The first to reach Finish wins." },
     cards: { t: "Cut-out cards", d: "Cut along the dashed lines. Play pairs: turn all the cards face down, turn over two at a time, and keep them when they go together." },
     search: { t: "Word search", d: "Find each word in the grid. Words go across or down. Circle them and tick them off." },
+    drill: { t: "Twenty quick questions", d: "Write each answer on its line. Time yourself, then try to beat your time another day." },
+    gaps: { t: "Fill the gaps", d: "Read each sentence. Tick the word that fits the gap, then write the whole sentence in your copybook." },
+    spell: { t: "Look, cover, write, check", d: "Look at the word and say it. Cover it. Write it from memory. Check it letter by letter. Do it three times." },
     story: { t: "Read together", d: "Read the text aloud together. Then talk about the questions. No writing needed." },
   },
-  start: "Start", finish: "Finish", talk: "Talk about it",
+  start: "Start", finish: "Finish", talk: "Talk about it", spellCols: ["Word", "1st try", "2nd try", "3rd try"],
 };
 
 export const GUIDE = {
@@ -106,6 +124,7 @@ export const GUIDE = {
       "The start is placed just before that point, so the first weeks feel easy. That is on purpose: easy sheets build speed, confidence and the habit.",
       "Maths, English and French are checked apart. A child can be in Grade 5 Maths and Grade 3 French at the same time.",
       "The Abacus starting check always begins at Level 1, whatever the grade: 6 questions on the beads, about 10 minutes. A child who has never used an abacus starts at the first unit. A child who has learnt it elsewhere is moved up, level by level, until the questions become hard.",
+      "On the Today page, the level report sets the result against the school grade for each subject: at grade level, almost there, gaps to fill, or ahead.",
       "You can move your child to any unit yourself at any time.",
     ],
   },
@@ -135,8 +154,9 @@ export const GUIDE = {
   ways: {
     t: "Screen and paper",
     d: [
-      "Below Grade 6, every sheet can be printed, and each unit also has an activity pack: tracing, matching, a board game, cut-out cards and a word search. Find both under Print.",
+      "Every sheet can be printed, at every grade. Under Print you also find the whole unit as a booklet, and an activity pack for each unit: matching, a board game, cut-out cards, quick questions, gap sentences, spelling practice and a word search, with tracing for the youngest.",
       "From Grade 6, sheets are made for a tablet. Besides tapping and typing, your child matches pairs and sorts cards into right and wrong by sliding them.",
+      "At every grade, Play and practise on your child's Prof Lakaz page has three games for the unit of the week: memory pairs, right or wrong, and a quick ten. They are extra practice; the plan does not change.",
       "A phone works too, but a tablet gives small hands and long sums more room.",
     ],
   },
@@ -185,15 +205,33 @@ export const STEPS_PUBLIC = {
     checkDone: (s: number, t: number) => `${s} of ${t}. The real check uses answers like these to pick the level and the unit to start from.`,
     syllabus: "See the abacus syllabus",
   },
+  planLink: "Read the plan for parents",
+  match: {
+    tag: "The level check", title: "Is your child really at their grade level?",
+    lead: "A school report gives a mark. It does not tell you which skills are missing. The Prof Lakaz level check does: about 10 minutes a subject, on a tablet, a phone or a computer.",
+    points: [
+      { t: "It starts one level below the grade", d: "A child in Grade 5 first meets questions from across Grade 4. If nearly all are right, the check moves up. If few are right, it moves down." },
+      { t: "Each subject is checked apart", d: "A child can be at grade level in Maths and a year behind in French. You see each one." },
+      { t: "You get a plain answer", d: "At grade level, almost there, gaps to fill, or ahead, with the exact unit where practice starts." },
+    ],
+    sampleTitle: "What a parent sees", sampleNote: "An example for a child in Grade 5.",
+    sample: [
+      { s: "Maths", k: "at", now: "Works at Grade 5, unit 2 of 12" },
+      { s: "English", k: "near", now: "Works at Grade 4, unit 10 of 12" },
+      { s: "French", k: "below", now: "Works at Grade 4, unit 3 of 12" },
+    ],
+  },
   hoursTitle: "A realistic week", hoursIntro: "Usual time a week for Maths, English and French together. Abacus adds about 10 minutes a day.",
   syllabusTitle: "The whole syllabus, open to read", syllabusIntro: "15 levels, 12 units a level in Maths, English and French, and 4 levels of Abacus. Pick one.",
   facts: [{ n: "15", l: "levels, age 3 to 18" }, { n: "588", l: "units of two weeks" }, { n: "36", l: "school weeks planned" }],
   faqTitle: "Questions parents ask",
   faq: [
+    { q: "How do I know if my child is really at their grade level?", a: "The level check tells you. It takes about 10 minutes a subject, starts one level below the school grade and moves up or down with the answers. You then see, for Maths, English and French apart, whether your child is at grade level, almost there, has gaps to fill, or is ahead." },
+    { q: "How much time does it take?", a: "On the Standard plan, about 1 h 30 min a week in Pre-primary and about 4 h 30 min a week in Grades 10 to 13, in short daily sheets. The plan for parents has the table for every grade." },
     { q: "My child is behind. Is that a problem?", a: "No. Your child starts where the work is easy, even if that is two grades below, and moves up as each step becomes solid." },
     { q: "My child is ahead. Will it be boring?", a: "The level check goes up as well as down, and perfect sheets skip extra practice." },
     { q: "Do I need to speak French well?", a: "No. The app reads the French aloud, and the notes for you are in English." },
-    { q: "Can we work on paper?", a: "Yes. Print any sheet with its answer page, then type in the score. Children below Grade 6 also get printable activity packs with tracing, matching, a board game and cut-out cards." },
+    { q: "Can we work on paper?", a: "Yes. Print any sheet with its answer page, then type in the score. You can also print a whole unit as a booklet, and an activity pack for each unit with matching, a board game, cut-out cards, quick questions and spelling practice." },
     { q: "Is it made for tablets?", a: "Yes. From Grade 6, sheets include matching and card-sorting activities made for a touch screen, in colour, with sound." },
     { q: "What is the Abacus course?", a: "Mental maths the abacus way. Your child learns to calculate on an abacus with one bead above the bar and four below, then pictures the beads to calculate in their head. It has 4 levels and takes about 10 minutes a day." },
     { q: "My child already learns abacus elsewhere. Where do they start?", a: "The starting check finds out. It begins at Level 1 and moves up a level each time nearly all the answers are right, so your child does not repeat what they know. You can also pick the unit yourself." },
@@ -201,4 +239,37 @@ export const STEPS_PUBLIC = {
     { q: "Can a young child use it alone?", a: "Children under 8 learn with you beside them, from your account. Older children can have their own sign-in." },
     { q: "Does it replace school?", a: "No. It builds strong Maths, English and French beside school. It is not an official Ministry programme." },
   ],
+};
+
+/** The public plan for parents: where to start, how much time, the year and the syllabus. */
+export const PLAN_PUBLIC = {
+  meta: "Where to start with Prof Lakaz, how much time to give each week, the 36-week year plan and the full syllabus for every grade, from Pre-primary to Grade 13.",
+  tag: "The plan for parents", title: "Where to start, and how much time to give",
+  lead: "Everything a parent needs before the first sheet: the four steps to begin, the level check, the time each week, the school year week by week, and the whole syllabus for your child's grade.",
+  print: "This page prints well. Keep it on the fridge.",
+  startTitle: "Start in four steps",
+  start: [
+    { t: "Make a parent account", d: "Add each child with their date of birth and school grade. One account covers the whole family." },
+    { t: "Do the level check", d: "About 10 minutes a subject. Sit close by but do not help: wrong answers are useful here." },
+    { t: "Read the result", d: "For each subject you see whether your child is at grade level, and the unit where practice starts." },
+    { t: "One sheet a day", d: "Open today's sheets from your account, or let an older child sign in alone. The plan moves on by itself." },
+  ],
+  timeTitle: "How much time to give", timeIntro: "Usual time a week, corrections included. Pick the number of days that fits your family: you can change it at any time.",
+  dayTitle: (level: string) => `A usual week in ${level}`, dayIntro: "On the Standard plan, 5 days a week.",
+  dayNames: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], minutes: (n: number) => `${n} min`, total: "Total",
+  rules: [
+    "Same time and same place every day. A habit beats a long session at the weekend.",
+    "Stop when today's sheets are done. One extra is fine if your child asks.",
+    "In the school holidays, one sheet a day keeps everything fresh.",
+    "A missed day is not caught up by doubling. The plan simply continues.",
+  ],
+  yearTitle: (y: number) => `The ${y} school year, week by week`,
+  yearIntro: "A level has 12 units of two weeks. After every two units comes a review week, and each term ends with a check. Three weeks are left free to catch up. Start any week: the plan fits itself around your child.",
+  week: "Week", starts: "Week of", work: "What your child does",
+  unit: (n: number, half: number) => `Unit ${n}, ${half ? "second" : "first"} week`, review: (a: number, b: number) => `Review of units ${a} and ${b}`, check: (n: number) => `Term ${n} check`, catchup: "Catch-up week",
+  term: (n: number) => `Term ${n}`,
+  syllabusTitle: (level: string) => `The ${level} syllabus at a glance`, syllabusIntro: "The 12 units of each subject, in the order they are taught. Pick another level to see its units.",
+  unitCol: "Unit", detail: "See every unit in detail, with tips for home",
+  abacusTitle: "Abacus mental maths", abacusIntro: "An extra with its own four levels, about 10 minutes a day. Every child starts with a short check at Level 1.",
+  cta: "Start with your child", back: "About Prof Lakaz",
 };
