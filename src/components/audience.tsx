@@ -3,6 +3,7 @@ import { Icon } from "@/components/icons";
 import { AI_SAFETY, AUDIENCE_COMMON as C, AUDIENCE_PAGES, type Accent, type AudiencePage } from "@/content/audiences";
 import { TUTOR_PAGES } from "@/content/tutor-pages";
 import { BEFORE_AFTER } from "@/content/landing";
+import { FreeYearBand } from "@/components/offer";
 import { ProfLakazShowcase } from "@/components/steps/showcase";
 
 // The public page for one kind of visitor (parents, tutors, students, centres).
@@ -91,6 +92,8 @@ export function AudiencePageView({ page }: { page: AudiencePage }) {
           </ul>
         </div>
       </section>
+
+      {page.id === "parents" && <FreeYearBand className="mt-12" />}
 
       {/* Two ways in (parents). */}
       {page.paths && (

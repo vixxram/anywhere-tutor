@@ -17,7 +17,8 @@ export const FAMILY_TEXT = {
   addChild: "Add a child",
   addChildHelp: "Ask your child for the family code shown under More › Family in their account. If your partner runs a home school here, you can enter their partner code instead.",
   badCode: "That code is not right. Ask your child to check their family code under More › Family, or ask your partner for a new partner code.",
-  noChildren: "No child is linked yet. Enter your child's family code to start.",
+  noChildren: "Your child has a tutor on NuLekol? Enter their family code to follow them.",
+  homeSchoolStart: "Full-year lessons for Grades 6 to 13. Add your child, pick their subjects and start.",
   removeChild: "Stop following",
   weeklySummaryNote: "Every Monday you get a short summary of each child's week in your reminders (and by email or WhatsApp if you turn them on).",
 };

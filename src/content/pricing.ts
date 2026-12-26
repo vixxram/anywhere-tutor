@@ -1,9 +1,16 @@
-// The public price list (/pricing). Prices set by the owner on 2026-12-24; change them
+// The public price list (/pricing). Prices set by the owner on 2026-12-24 (families: 2026-12-26); change them
 // here only. Amounts are whole Mauritian rupees a month.
 // Plans are not billed or limited by the platform yet, so the copy must not promise
 // online payment, and must say that nobody is charged before agreeing.
 
 import type { Accent, Link2 } from "./audiences";
+
+/** Families, in rupees a month. The second and later children pay half. */
+export const FAMILY_PRICE = { first: 500, next: 250 } as const;
+
+const CURRENCY = "Rs";
+
+export const rupees = (amount: number) => `${CURRENCY} ${amount.toLocaleString("en-GB")}`;
 
 export interface Plan {
   name: string;
@@ -30,8 +37,7 @@ export const PRICING = {
   nav: "Prices",
   meta: { title: "Prices", description: "Simple monthly prices in rupees for families, tutors and tuition centres in Mauritius." },
   title: "Simple prices, in rupees",
-  text: "One price a month for your family, your classes or your centre. Students never pay NuLekol to join their tutor's course.",
-  currency: "Rs",
+  text: "One monthly price for your children, your classes or your centre. Students never pay NuLekol to join their tutor's course.",
   free: "Free",
   perMonth: "a month",
   later: (amount: string) => `${amount} a month after the launch offer`,
@@ -41,11 +47,10 @@ export const PRICING = {
       icon: "home",
       accent: "sun",
       title: "Families",
-      text: "One price for the whole family, up to 4 children.",
+      text: "One plan with everything. The second child, and every child after that, is half price.",
       plans: [
-        { name: "Prof Lakaz, one subject", price: 0, who: "To try daily practice", points: ["One subject for each child", "Pre-primary to Grade 13"] },
-        { name: "Prof Lakaz", price: 99, later: 149, who: "For daily practice", points: ["Maths, English and French", "A level check and a personal plan", "Printed sheets and activity packs"] },
-        { name: "Family", price: 199, later: 349, who: "For learning at home", points: ["Everything in Prof Lakaz", "Full-year lessons, Grades 6 to 13", "10 marked written answers a month", "Access for your partner"] },
+        { name: "First child", price: FAMILY_PRICE.first, who: "Full access", points: ["Prof Lakaz every day: Maths, English, French and abacus", "Full-year lessons, Grades 6 to 13", "Printed sheets and activity packs", "10 marked written answers a month", "Access for your partner"] },
+        { name: "Each other child", price: FAMILY_PRICE.next, who: "50% off, for the second child and every child after", points: ["The same full access for each child", `Two children: ${rupees(FAMILY_PRICE.first + FAMILY_PRICE.next)} a month`, `Three children: ${rupees(FAMILY_PRICE.first + 2 * FAMILY_PRICE.next)} a month`] },
       ],
       note: "Your child has a tutor on NuLekol? Following their progress is free.",
       cta: { label: "For parents", href: "/parents" },
@@ -79,7 +84,8 @@ export const PRICING = {
   ] satisfies PlanGroup[] as PlanGroup[],
   faqTitle: "Questions about prices",
   faq: [
-    { q: "How long does the launch offer last?", a: "Families and centres that join by 30 June 2027 keep the launch price for 12 months from the day they join." },
+    { q: "Is the first year free for families?", a: "Yes, for families who create their account by 31 January 2027. They get full access free for one year from the day they join, for all their children." },
+    { q: "How long does the launch offer for centres last?", a: "Centres that join by 30 June 2027 keep the launch price for 12 months from the day they join." },
     { q: "Can I pay for a year?", a: "Yes. A year costs the price of 10 months." },
     { q: "How do I pay?", a: "The NuLekol team agrees the plan and the payment with you before it starts. You are never charged without agreeing first." },
     { q: "Do students pay NuLekol?", a: "No. When a tutor or centre has a plan, their students join free. Tutors and centres set their own course fees." },

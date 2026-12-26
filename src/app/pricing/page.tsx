@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ACCENT, Faq } from "@/components/audience";
 import { Icon } from "@/components/icons";
-import { PRICING as P } from "@/content/pricing";
+import { FreeYearBand } from "@/components/offer";
+import { PRICING as P, rupees as money } from "@/content/pricing";
 
 export const metadata: Metadata = { title: P.meta.title, description: P.meta.description, alternates: { canonical: "/pricing" } };
-
-const money = (amount: number) => `${P.currency} ${amount.toLocaleString("en-GB")}`;
 
 /** The public price list. All wording and amounts come from content/pricing.ts. */
 export default function PricingPage() {
@@ -16,6 +15,7 @@ export default function PricingPage() {
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{P.title}</h1>
         <p className="mt-5 text-lg leading-relaxed text-ink-500">{P.text}</p>
       </header>
+      <FreeYearBand className="mb-12" />
 
       {P.groups.map((g) => {
         const a = ACCENT[g.accent];

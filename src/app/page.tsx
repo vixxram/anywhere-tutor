@@ -8,6 +8,7 @@ import { COURSE_TYPE_LIST, type CourseTypeId } from "@/content/course-types";
 import { SUBJECTS } from "@/content/homeschool";
 import { Icon } from "@/components/icons";
 import { ACCENT, AiSafety, Faq, SectionHeading, audienceHref } from "@/components/audience";
+import { FreeYearBand } from "@/components/offer";
 import { ProfLakazShowcase } from "@/components/steps/showcase";
 import { tutorPageFor } from "@/content/tutor-pages";
 
@@ -44,6 +45,7 @@ export default async function Home() {
             ))}
           </ul>
         </div>
+        <div className="relative mx-auto max-w-6xl px-6 pb-12"><FreeYearBand /></div>
         <div id="who" className="relative mx-auto max-w-6xl scroll-mt-20 px-6 pb-16">
           <p className="text-center text-sm font-semibold uppercase tracking-wide text-ink-400">{HOME.chooseTitle}</p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
