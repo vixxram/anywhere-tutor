@@ -40,6 +40,7 @@ export const PLAN_TEXT = {
   until: (day: string) => `Open until ${day}`,
   free: "This is your free year. You do not need to pay now.",
   paid: "Paid. Thank you.",
+  onSite: "You can see your plan here. To change it, sign in on the NuLekol website.",
   soon: (days: number) => (days === 0 ? "Your plan ends today." : `Your plan ends in ${count(days, "day", "days")}.`),
   ended: (day: string) => `Your plan ended on ${day}.`,
   none: "You have no plan yet.",

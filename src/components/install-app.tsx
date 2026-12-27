@@ -4,9 +4,15 @@ import { useEffect, useState } from "react";
 
 type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
+/** Set inside the Google Play app, where the store's rules do not allow our own payment page. */
+const markPlayApp = () => {
+  if (document.referrer.startsWith("android-app://")) document.cookie = "nl_app=play; path=/; samesite=lax" + (location.protocol === "https:" ? "; secure" : "");
+};
+
 /** Registers the service worker once per page load. Rendered in the root layout. */
 export function ServiceWorker() {
   useEffect(() => {
+    markPlayApp();
     if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("/sw.js").catch(() => {});
   }, []);
   return null;

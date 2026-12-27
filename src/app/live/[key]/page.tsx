@@ -42,7 +42,7 @@ export default async function LivePage({ params }: PageProps<"/live/[key]">) {
   const topics = tutor && room.courseId ? await listTopics({ forTutor: true, courseIds: [room.courseId] }) : [];
   return (
     <LiveRoom
-      roomKey={room.key} title={room.title} me={user.id} tutor={tutor} first={stateOf(room.key)} ice={iceServers()} meetingUrl={room.meetingUrl} back={back} endsAt={ends}
+      roomKey={room.key} title={room.title} me={user.id} tutor={tutor} first={stateOf(room.key)} ice={await iceServers()} meetingUrl={room.meetingUrl} back={back} endsAt={ends}
       topics={topics.map((t) => ({ id: t.id, title: t.title }))} canSaveBoard={Boolean(room.classroomId)} canRecord={Boolean(room.courseId)} canDraft={aiConfigured() && topics.length > 0}
     />
   );

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { dropTransfer, transferSent } from "@/app/plan-actions";
 import { ActionButton, ActionForm } from "@/components/action-form";
 import { CopyButton } from "@/components/copy-button";
@@ -44,6 +45,7 @@ export async function PlanPage({ user, query }: { user: User; query: Record<stri
   const state = planState(account);
   const units: Record<PlanId, number> = { family: family ? planChildren(account) : 1, tutor: family ? 0 : planStudents(account), centre: Math.max(5, payments.find((p) => p.plan === "centre")?.units ?? 0) };
   const methods = [...(transferOn() ? ["transfer" as const] : []), ...(paymentsConfigured() ? ["card" as const] : [])];
+  const inPlayApp = (await cookies()).get("nl_app")?.value === "play";
   const open = payments.find((p) => p.id === Number(query.pay) && p.method === "transfer" && ["started", "failed"].includes(p.status)) ?? null;
   const checking = payments.some((p) => p.status === "sent");
   const result = T.result[String(query.payment ?? "")];
@@ -61,7 +63,7 @@ export async function PlanPage({ user, query }: { user: User; query: Record<stri
         <p className="mt-2 text-ink-600">{family ? T.familyCount(units.family) : `${T.tutorCount(units.tutor)} ${T.tutorNote}`} {T.perMonth(monthly(state.plan, units[state.plan]))}.</p>
       </Card>
       {checking && <p role="status" className="rounded-xl bg-blue-50 px-4 py-3 text-blue-950">{T.waiting}</p>}
-      {open ? <Transfer p={open} /> : methods.length === 0 ? <Card><p className="text-ink-700">{T.notYet}</p></Card> : (
+      {inPlayApp ? <Card><p className="text-ink-700">{T.onSite}</p></Card> : open ? <Transfer p={open} /> : methods.length === 0 ? <Card><p className="text-ink-700">{T.notYet}</p></Card> : (
         <Card>
           <h2 className="mb-1 text-lg font-bold">{T.renew}</h2>
           {state.days !== null && state.days >= 0 && <p className="mb-4 text-ink-600">{T.early}</p>}

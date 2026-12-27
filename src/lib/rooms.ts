@@ -221,9 +221,30 @@ export function classWords(r: Room): string {
   return rows.map((x) => { const v = JSON.parse(x.data); return x.kind === "chat" ? `Tutor wrote in chat: ${v.text}` : x.kind === "poll" ? `Poll: ${v.q} (${v.options.join(" / ")})` : `On the board: ${v.s}`; }).join("\n").slice(0, 30_000);
 }
 
-/** Voice and video go straight between the people in the room; TURN_* adds a relay for strict networks. */
-export function iceServers(): RTCIceServer[] {
-  const list: RTCIceServer[] = [{ urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"] }];
+/** Relay from Cloudflare: its passwords last a day at most, so a new one is asked for every 12 hours. */
+let relay: { servers: RTCIceServer[]; until: number } | null = null;
+async function cloudflareRelay(): Promise<RTCIceServer[]> {
+  const id = process.env.CLOUDFLARE_TURN_KEY_ID, token = process.env.CLOUDFLARE_TURN_API_TOKEN;
+  if (!id || !token) return [];
+  if (relay && relay.until > Date.now()) return relay.servers;
+  try {
+    const res = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${encodeURIComponent(id)}/credentials/generate-ice-servers`, {
+      method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, body: JSON.stringify({ ttl: 86400 }), signal: AbortSignal.timeout(4000),
+    });
+    if (!res.ok) throw new Error(`Status ${res.status}`);
+    const { iceServers } = (await res.json()) as { iceServers: RTCIceServer[] };
+    relay = { servers: iceServers, until: Date.now() + 12 * 3600_000 };
+    return iceServers;
+  } catch (e) {
+    // The class still opens; only people on strict networks are affected.
+    console.error("Call relay not available", e);
+    return [];
+  }
+}
+
+/** Voice and video go straight between the people in the room; a relay helps those on strict networks. */
+export async function iceServers(): Promise<RTCIceServer[]> {
+  const list: RTCIceServer[] = [{ urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"] }, ...(await cloudflareRelay())];
   if (process.env.TURN_URLS) list.push({ urls: process.env.TURN_URLS.split(",").map((s) => s.trim()), username: process.env.TURN_USERNAME, credential: process.env.TURN_CREDENTIAL });
   return list;
 }
