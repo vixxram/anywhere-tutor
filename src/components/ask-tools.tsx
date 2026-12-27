@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { ASK_TOOLS, type PhotoHelp } from "@/content/ask-tools";
+import { langOf, spoken } from "@/content/slides";
 import { Markdown } from "./ui";
 import { Icon } from "./icons";
 import { useVoice } from "./steps/voice";
@@ -117,13 +118,11 @@ export function PhotoButton({ value, onChange }: { value: string | null; onChang
 
 // ---------- Answers ----------
 
-const plain = (md: string) => md.replace(/[*_#`>|]/g, " ").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\s+/g, " ").trim();
-const FRENCH = /\b(le|la|les|une|des|est|sont|dans|pour|avec|que|qui|vous|tu)\b/gi;
 
 export function ListenButton({ text }: { text: string }) {
   const { speak, stop, speaking, has } = useVoice();
-  const said = plain(text);
-  const lang = (said.match(FRENCH)?.length ?? 0) > said.split(" ").length / 8 ? ("fr" as const) : ("en" as const);
+  const lang = langOf(text);
+  const said = spoken(text, lang);
   if (!has?.[lang]) return null;
   return (
     <button type="button" onClick={() => (speaking ? stop() : speak([{ text: said, lang }]))} className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-violet-800 ring-1 ring-violet-200 hover:bg-violet-50">

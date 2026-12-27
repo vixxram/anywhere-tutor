@@ -27,6 +27,7 @@ export const STUDENT_NAV: NavGroup[] = [
 
 /** The pages behind Learn, shown as tiles on /student/learn. */
 export const STUDENT_LEARN: { href: string; label: string; icon: string; blurb: string }[] = [
+  { href: "/student/videos", label: "Video lessons", icon: "video", blurb: "Watch, stop and carry on later" },
   { href: "/student/homework", label: "Homework", icon: "clipboard", blurb: "Work your tutor set, with due dates" },
   { href: "/student/plan", label: "Study plan", icon: "target", blurb: "Your weeks until exam day" },
   { href: "/student/cards", label: "Flashcards", icon: "cards", blurb: "Quick review, a few minutes a day" },
@@ -74,11 +75,12 @@ export const TUTOR_NAV: NavGroup[] = [
     items: [
       { href: "/tutor/topics", label: "Content", icon: "layers" },
       { href: "/tutor/make", label: "Maker", icon: "sparkle", match: ["/tutor/worksheets"] },
+      { href: "/tutor/videos", label: "Video lessons", icon: "play" },
       { href: "/tutor/materials", label: "Materials", icon: "folder" },
       { href: "/tutor/homework", label: "Homework", icon: "clipboard" },
       { href: "/tutor/cards", label: "Flashcards", icon: "cards" },
       { href: "/tutor/quizzes", label: "Quizzes", icon: "bolt" },
-      { href: "/tutor/games", label: "Live games", icon: "play" },
+      { href: "/tutor/games", label: "Live games", icon: "star" },
       { href: "/tutor/mocks", label: "Mock exams", icon: "clock" },
       { href: "/tutor/classrooms", label: "Classrooms", icon: "video" },
     ],

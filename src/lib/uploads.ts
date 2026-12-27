@@ -35,6 +35,9 @@ export function sniffType(bytes: Buffer, filename: string): string | null {
     if (/^(heic|heix|mif1|msf1)$/.test(brand)) return null; // iPhone HEIC photos: not supported
     return brand.startsWith("M4A") ? "audio/mp4" : "video/mp4";
   }
+  // What browsers record: WebM (Chrome, Edge, Firefox) and Ogg. The caller knows if it is sound or picture.
+  if (head[0] === 0x1a && head[1] === 0x45 && head[2] === 0xdf && head[3] === 0xa3) return "video/webm";
+  if (head.subarray(0, 4).toString("latin1") === "OggS") return "audio/ogg";
   if (head[0] === 0x50 && head[1] === 0x4b && head[2] === 0x03 && head[3] === 0x04) {
     const ext = path.extname(filename).slice(1).toLowerCase();
     return ZIP_TYPES[ext] ?? null;
