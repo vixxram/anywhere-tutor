@@ -15,7 +15,7 @@ export const STUDENT_NAV: NavGroup[] = [
         label: "Learn",
         icon: "layers",
         match: ["/student/topics", "/student/questions", "/student/submissions", "/student/homework", "/student/plan", "/student/materials",
-          "/student/cards", "/student/quizzes", "/student/mistakes", "/student/mocks", "/student/notes", "/student/search", "/student/scans"],
+          "/school", "/student/cards", "/student/quizzes", "/student/mistakes", "/student/mocks", "/student/notes", "/student/search", "/student/scans"],
       },
       { href: "/student/classes", label: "Classes", icon: "video" },
       { href: "/student/messages", label: "Messages", icon: "chat" },
@@ -36,6 +36,7 @@ export const STUDENT_LEARN: { href: string; label: string; icon: string; blurb: 
   { href: "/student/materials", label: "Materials", icon: "folder", blurb: "Notes and files from your tutor" },
   { href: "/student/scans", label: "Scanner", icon: "camera", blurb: "Scan your notes or written work" },
   { href: "/student/notes", label: "My notes", icon: "pencil", blurb: "Your own private notes" },
+  { href: "/school", label: "School exam practice", icon: "school", blurb: "PSAC, NCE, SC and HSC: lessons, papers and games" },
   { href: "/student/acca", label: "ACCA school", icon: "briefcase", blurb: "Practice, mocks and podcasts for ACCA exams" },
   { href: "/student/search", label: "Search", icon: "search", blurb: "Find anything in your courses" },
 ];
@@ -55,6 +56,7 @@ export const PARENT_NAV: NavGroup[] = [
       { href: "/parent", label: "Home", icon: "home" },
       { href: "/parent/prof-lakaz", label: "Prof Lakaz", icon: "target" },
       { href: "/parent/school", label: "Home school", icon: "school", match: ["/parent/school"] },
+      { href: "/parent/exams", label: "Exam practice", icon: "file" },
       { href: "/parent/today", label: "Plan today", icon: "calendar" },
       { href: "/parent/progress", label: "Progress", icon: "chart" },
       { href: "/parent/messages", label: "Messages", icon: "chat" },
@@ -168,6 +170,7 @@ export const ROLE_LABEL: Record<string, string> = { student: "Student", tutor: "
 
 /** Public header links on the landing page (anchors on the page). */
 export const PUBLIC_NAV: NavItem[] = [
+  { href: "/school", label: "School", icon: "school" },
   { href: "/prof-lakaz", label: "Prof Lakaz", icon: "target" },
   { href: "/acca", label: "ACCA", icon: "briefcase" },
   { href: "/parents", label: "Parents", icon: "home" },
