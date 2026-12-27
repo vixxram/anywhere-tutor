@@ -309,10 +309,10 @@ export const measureWords: Maker = (r) => {
   return choice(r, q, undefined, a, [b], `Picture them side by side: ${a} is the answer.`);
 };
 export const convert = (sets: [string, string, number][]): Maker => (r) => {
-  const [bigU, smallU, k] = r.pick(sets), n = r.int(2, 12);
+  const [bigU, smallU, k] = r.pick(sets), n = r.int(2, 12), one = bigU.replace(/([a-z]{3,})s$/, "$1");
   return r.chance(0.5)
-    ? type(`How many ${smallU} are there in ${n} ${bigU}?`, `${n} ${bigU} = ? ${smallU}`, n * k, `1 ${bigU} = ${k} ${smallU}, so ${n} × ${k} = ${n * k}.`)
-    : type(`How many ${bigU} are there in ${big(n * k)} ${smallU}?`, `${big(n * k)} ${smallU} = ? ${bigU}`, n, `${k} ${smallU} = 1 ${bigU}, so ${big(n * k)} ÷ ${k} = ${n}.`);
+    ? type(`How many ${smallU} are there in ${n} ${bigU}?`, `${n} ${bigU} = ? ${smallU}`, n * k, `1 ${one} = ${k} ${smallU}, so ${n} × ${k} = ${n * k}.`)
+    : type(`How many ${bigU} are there in ${big(n * k)} ${smallU}?`, `${big(n * k)} ${smallU} = ? ${bigU}`, n, `${k} ${smallU} = 1 ${one}, so ${big(n * k)} ÷ ${k} = ${n}.`);
 };
 export const perimeter = (hi: number): Maker => (r) => {
   const w = r.int(3, hi), h = r.int(2, w);

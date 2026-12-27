@@ -117,3 +117,20 @@ select:focus {
 @media (prefers-reduced-motion: reduce) {
   .steps-confetti { display: none; }
 }
+
+/* Mauritian School: the chalkboard lesson and the games. */
+@keyframes chalk-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.chalk-in { animation: chalk-in 0.45s ease-out both; }
+@keyframes teacher-talk { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1.15); } }
+.teacher-mouth { animation: teacher-talk 0.32s ease-in-out infinite; }
+@keyframes teacher-point { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-7deg); } }
+.teacher-arm { animation: teacher-point 1.6s ease-in-out infinite; }
+@keyframes game-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+.game-float { animation: game-float 2.6s ease-in-out infinite; }
+@keyframes game-pop { to { opacity: 0; transform: scale(1.5); } }
+.game-pop { animation: game-pop 0.3s ease-out forwards; }
+@keyframes game-shake { 0%, 100% { transform: none; } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.game-shake { animation: game-shake 0.25s ease-in-out 2; }
+@media (prefers-reduced-motion: reduce) {
+  .chalk-in, .teacher-mouth, .teacher-arm, .game-float, .game-shake { animation: none; }
+}

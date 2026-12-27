@@ -3,6 +3,7 @@ import { kidOverview, studyStreak } from "@/lib/data";
 import { SubjectTiles, kidStyle } from "@/components/kid-tiles";
 import { KID_TEXT } from "@/content/homeschool";
 import { TodaySheets, todayLine } from "@/components/steps/today";
+import { DOOR } from "@/content/school/text";
 import { CHILD_TEXT } from "@/content/steps/text";
 import { stepsToday } from "@/lib/steps";
 
@@ -54,6 +55,14 @@ export async function KidHome({ userId, name }: { userId: number; name: string }
         <h2 className="mb-3 text-xl font-extrabold">{KID_TEXT.mySubjects}</h2>
         <SubjectTiles subjects={o.subjects} />
       </section>}
+
+      <Link href="/school" className="flex items-center gap-4 rounded-3xl bg-gradient-to-r from-emerald-700 to-teal-800 p-5 text-white shadow-md hover:opacity-95">
+        <span className="text-4xl" aria-hidden>🏫</span>
+        <span>
+          <span className="block text-lg font-extrabold">{DOOR.kidTitle}</span>
+          <span className="text-sm text-white/90">{DOOR.kidText}</span>
+        </span>
+      </Link>
 
       {lessons && <Link href="/student/ask" className="flex items-center gap-4 rounded-3xl bg-gradient-to-r from-fuchsia-500 to-violet-600 p-5 text-white shadow-md hover:opacity-95">
         <span className="text-4xl" aria-hidden>💬</span>
