@@ -149,8 +149,8 @@ export default async function StudentHome() {
                       <p className="font-semibold">Your class: {r.name}</p>
                       {r.schedule && <p className="text-ink-500">{r.schedule}</p>}
                     </div>
-                    {r.meeting_url && (
-                      <a href={liveFor(r.id) ? `/student/classes/join/${liveFor(r.id)}` : r.meeting_url} target="_blank" rel="noreferrer" className="rounded-lg bg-brand-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-800">Join live class</a>
+                    {(liveFor(r.id) || r.meeting_url) && (
+                      <a href={liveFor(r.id) ? `/student/classes/join/${liveFor(r.id)}`   : r.meeting_url!} target="_blank" rel="noreferrer" className="rounded-lg bg-brand-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-800">Join live class</a>
                     )}
                   </div>
                 ))}

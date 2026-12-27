@@ -10,6 +10,7 @@ export const FEATURE_MESSAGES = {
   bookingAsked: (who: string, when: string) => ({ title: "Trial lesson asked", body: `${who} asked for a trial lesson on ${when}. Confirm or decline it.` }),
   bookingConfirmed: (when: string) => ({ title: "Lesson confirmed", body: `Your lesson on ${when} is confirmed.` }),
   bookingCancelled: (who: string, when: string) => ({ title: "Lesson cancelled", body: `${who} cancelled the lesson on ${when}.` }),
+  lessonNotes: (when: string) => ({ title: "Lesson notes ready", body: `Your tutor shared the notes of your lesson on ${when}.` }),
   bookingSoon: (who: string, when: string) => ({ title: "Lesson reminder", body: `Your lesson with ${who} starts ${when}.` }),
   creditGiven: (n: number, reason: string) => ({ title: n === 1 ? "You have a lesson credit" : `You have ${n} lesson credits`, body: `${reason}. Use it to book another lesson.` }),
   newSpeaking: (title: string) => ({ title: "New speaking task", body: `Record your answer to “${title}”.` }),

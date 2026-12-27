@@ -203,6 +203,7 @@ CREATE TABLE IF NOT EXISTS bookings (
   guest_email TEXT,
   guest_phone TEXT,
   used_credit INTEGER NOT NULL DEFAULT 0,
+  recap TEXT, -- lesson notes the tutor shared
   cancelled_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );

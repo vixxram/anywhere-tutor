@@ -3,6 +3,9 @@ import { Card, PageTitle } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { saveRegister, saveSessionRecap } from "@/app/actions";
 import { getSession, sessionRegister } from "@/lib/data";
+import Link from "next/link";
+import { liveRow } from "@/lib/rooms";
+import { ROOM_TEXT } from "@/content/room";
 import { requireUser } from "@/lib/auth";
 import { canAccess } from "@/lib/scope";
 import { formatWhen, localToday } from "@/lib/time";
@@ -27,11 +30,13 @@ export default async function Register({ params, searchParams }: PageProps<"/tut
   const rows = await sessionRegister(id);
   const ct = courseType(s.course_type);
   const savedParam = (await searchParams).saved;
+  const draft = liveRow(`s${id}`)?.notes ?? "";
   const saved = savedParam === "1";
 
   return (
     <div className="space-y-6">
-      <PageTitle eyebrow={`${s.course_title} · ${s.classroom_name}`} title={`Register: ${formatWhen(s.starts_at)}`} back={{ href: `/tutor/classrooms/${s.classroom_id}`, label: s.classroom_name }} />
+      <PageTitle eyebrow={`${s.course_title} · ${s.classroom_name}`} title={`Register: ${formatWhen(s.starts_at)}`} back={{ href: `/tutor/classrooms/${s.classroom_id}`, label: s.classroom_name }}
+        actions={!s.cancelled && <Link href={`/live/s${id}`} className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800">{ROOM_TEXT.open}</Link>} />
       {s.title && <p className="-mt-4 text-sm text-slate-600">{s.title}</p>}
       {saved && <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Register saved.</p>}
       {savedParam === "recap" && <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Class notes saved and shared with the class.</p>}
@@ -75,7 +80,8 @@ export default async function Register({ params, searchParams }: PageProps<"/tut
         </p>
         <form action={saveSessionRecap} className="mt-3 space-y-3">
           <input type="hidden" name="session_id" value={id} />
-          <textarea name="recap" rows={6} maxLength={20000} defaultValue={s.recap ?? ""} placeholder={"Covered today:\n- ...\nRevise before next class:\n- ..."} className="w-full rounded-lg border border-ink-200 p-2 text-sm" />
+          {!s.recap && draft && <p className="rounded-lg bg-sun-50 px-3 py-2 text-sm text-sun-700">{ROOM_TEXT.recapDraft}</p>}
+          <textarea name="recap" rows={draft ? 14 : 6} maxLength={20000} defaultValue={s.recap || draft} placeholder={"Covered today:\n- ...\nRevise before next class:\n- ..."} className="w-full rounded-lg border border-ink-200 p-2 text-sm" />
           <div className="grid gap-3 sm:grid-cols-[1fr_180px]">
             <label className="block text-sm font-medium">Also set homework (optional)
               <input name="homework" maxLength={200} placeholder="e.g. Answer questions 1 to 3 on page 42" className="mt-1 w-full rounded-lg border border-ink-200 p-2 text-sm font-normal" />

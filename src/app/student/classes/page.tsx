@@ -43,7 +43,7 @@ export default async function StudentClasses() {
                   <p className={`font-medium ${s.cancelled ? "text-slate-400 line-through" : ""}`}>{formatWhen(s.starts_at)}</p>
                   <p className="text-slate-600">{s.classroom_name}{s.title && ` · ${s.title}`} · {s.duration_minutes} min{s.cancelled ? " · cancelled" : ""}</p>
                 </div>
-                {isLive(s) && s.meeting_url && (
+                {isLive(s) && (
                   <a href={`/student/classes/join/${s.id}`} target="_blank" rel="noreferrer" className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-emerald-700">Join now</a>
                 )}
               </div>

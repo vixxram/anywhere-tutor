@@ -21,12 +21,14 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/student/classes/
        WHERE s.id = ?`,
     )
     .get(user.id, id) as { id: number; starts_at: string; duration_minutes: number; cancelled: number; meeting_url: string | null } | undefined;
-  if (!s || !s.meeting_url) return NextResponse.redirect(new URL("/student/classes", req.url));
+  if (!s) return NextResponse.redirect(new URL("/student/classes", req.url));
   const start = Date.parse(s.starts_at);
   const now = Date.now();
   if (!s.cancelled && now >= start - 15 * 60_000 && now <= start + s.duration_minutes * 60_000) {
     const status = now > start + 10 * 60_000 ? "late" : "present";
     d.prepare("INSERT OR IGNORE INTO attendance (session_id, user_id, status, source) VALUES (?, ?, ?, 'joined')").run(s.id, user.id, status);
   }
-  return NextResponse.redirect(s.meeting_url);
+  // The live classroom here, unless the tutor uses only an outside meeting link.
+  const open = d.prepare("SELECT 1 FROM live_rooms WHERE key = ? AND open = 1").get(`s${s.id}`);
+  return NextResponse.redirect(open || !s.meeting_url ? new URL(`/live/s${s.id}`, req.url) : s.meeting_url);
 }
