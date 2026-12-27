@@ -132,12 +132,12 @@ export const PAST = {
 } as const;
 
 /**
- * New accounts for the ACCA school. Paused for the same reason as family accounts (see
- * FAMILY_SIGNUP in ../offer.ts): the legal texts are drafts. Ask the owner before setting
- * `open` to true. Learners who already have a student account can use the school.
+ * New accounts for the ACCA school. The owner chose to open them on 2026-12-27, while the
+ * legal texts are still drafts and family accounts stay paused (FAMILY_SIGNUP in ../offer.ts).
+ * Set `open` to false to pause them: visitors then see `paused`, and existing learners carry on.
  */
 export const ACCA_SIGNUP = {
-  open: false as boolean,
+  open: true as boolean,
   title: "Start your ACCA practice",
   subtitle: "Create your student account. You choose your papers next.",
   paused: {
