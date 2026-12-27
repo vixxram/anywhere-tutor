@@ -10,9 +10,9 @@ import { Badge, LocalBadge } from "./local";
 import type { Place } from "./store";
 
 /** The student whose account keeps the work, or null for a visitor (and for parents and tutors looking around). */
-export async function schoolStudent(): Promise<{ id: number } | null> {
+export async function schoolStudent(): Promise<{ id: number; name: string } | null> {
   const user = await currentUser();
-  return user?.role === "student" ? { id: user.id } : null;
+  return user?.role === "student" ? { id: user.id, name: user.name } : null;
 }
 
 /** Grade and subject from the address, or a 404. */

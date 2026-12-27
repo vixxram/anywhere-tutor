@@ -58,14 +58,30 @@ export async function startCheckout(instalmentId: number, userId: number, appUrl
   d.prepare("INSERT INTO payments (instalment_id, user_id, provider, merchant_ref, amount_cents, currency) VALUES (?, ?, 'peach', ?, ?, ?)").run(
     i.id, userId, ref, i.amount_cents, i.currency,
   );
+  try {
+    const { redirect, checkoutId } = await openCheckout(ref, i.amount_cents, i.currency, appUrl);
+    d.prepare("UPDATE payments SET checkout_id = ? WHERE merchant_ref = ?").run(checkoutId, ref);
+    return redirect;
+  } catch (e) {
+    d.prepare("UPDATE payments SET status = 'failed', result_code = ? WHERE merchant_ref = ?").run(e instanceof CheckoutError ? e.code : "error", ref);
+    throw e;
+  }
+}
+
+class CheckoutError extends Error {
+  constructor(public code: string) { super("The payment page could not be opened. Please try again later."); }
+}
+
+/** Create a checkout with Peach for any payment of ours; `ref` finds it again. Also used by plans.ts. */
+export async function openCheckout(ref: string, amountCents: number, currency: string, appUrl: string): Promise<{ redirect: string; checkoutId: string | null }> {
   const res = await fetch(`${checkoutBase()}/v2/checkout`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${await accessToken()}`, Referer: appUrl },
     body: JSON.stringify({
       authentication: { entityId: process.env.PEACH_ENTITY_ID },
       merchantTransactionId: ref,
-      amount: Number((i.amount_cents / 100).toFixed(2)),
-      currency: i.currency,
+      amount: Number((amountCents / 100).toFixed(2)),
+      currency,
       nonce: randomBytes(16).toString("hex"),
       shopperResultUrl: `${appUrl}/api/payments/return`,
       notificationUrl: `${appUrl}/api/payments/notify`,
@@ -74,12 +90,22 @@ export async function startCheckout(instalmentId: number, userId: number, appUrl
   });
   const j = (await res.json().catch(() => ({}))) as { checkoutId?: string; redirectUrl?: string; redirect_url?: string };
   const redirect = j.redirectUrl ?? j.redirect_url;
-  if (!res.ok || !redirect) {
-    d.prepare("UPDATE payments SET status = 'failed', result_code = ? WHERE merchant_ref = ?").run(`http-${res.status}`, ref);
-    throw new Error("The payment page could not be opened. Please try again later.");
-  }
-  d.prepare("UPDATE payments SET checkout_id = ? WHERE merchant_ref = ?").run(j.checkoutId ?? null, ref);
-  return redirect;
+  if (!res.ok || !redirect) throw new CheckoutError(`http-${res.status}`);
+  return { redirect, checkoutId: j.checkoutId ?? null };
+}
+
+/** What Peach says about a checkout. "open" also means: we could not find out yet. */
+export async function checkoutOutcome(checkoutId: string, amountCents: number): Promise<{ status: "open" | "paid" | "failed"; code: string }> {
+  const res = await fetch(`${checkoutBase()}/v2/checkout/${encodeURIComponent(checkoutId)}/status`, {
+    headers: { Authorization: `Bearer ${await accessToken()}` },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!res.ok) return { status: "open", code: "" };
+  const j = (await res.json()) as { result?: { code?: string }; amount?: string | number };
+  const code = j.result?.code ?? "";
+  if (PENDING.test(code) || !code) return { status: "open", code };
+  const amountOk = j.amount == null || Math.round(Number(j.amount) * 100) === amountCents;
+  return { status: SUCCESS.test(code) && amountOk ? "paid" : "failed", code };
 }
 
 /**
@@ -94,22 +120,11 @@ export async function confirmCheckout(checkoutId: string): Promise<{ status: str
     | undefined;
   if (!p) return { status: "unknown" };
   if (p.status !== "started") return { status: p.status, instalmentId: p.instalment_id };
-  const res = await fetch(`${checkoutBase()}/v2/checkout/${encodeURIComponent(checkoutId)}/status`, {
-    headers: { Authorization: `Bearer ${await accessToken()}` },
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!res.ok) return { status: "started", instalmentId: p.instalment_id };
-  const j = (await res.json()) as { result?: { code?: string }; amount?: string | number; currency?: string };
-  const code = j.result?.code ?? "";
-  if (PENDING.test(code) || !code) return { status: "started", instalmentId: p.instalment_id };
-  const amountOk = j.amount == null || Math.round(Number(j.amount) * 100) === p.amount_cents;
-  if (SUCCESS.test(code) && amountOk) {
-    markPaid(p.instalment_id, "peach", checkoutId);
-    d.prepare("UPDATE payments SET status = 'paid', result_code = ?, completed_at = datetime('now') WHERE id = ?").run(code, p.id);
-    return { status: "paid", instalmentId: p.instalment_id };
-  }
-  d.prepare("UPDATE payments SET status = 'failed', result_code = ?, completed_at = datetime('now') WHERE id = ?").run(code, p.id);
-  return { status: "failed", instalmentId: p.instalment_id };
+  const { status, code } = await checkoutOutcome(checkoutId, p.amount_cents);
+  if (status === "open") return { status: "started", instalmentId: p.instalment_id };
+  if (status === "paid") markPaid(p.instalment_id, "peach", checkoutId);
+  d.prepare("UPDATE payments SET status = ?, result_code = ?, completed_at = datetime('now') WHERE id = ?").run(status, code, p.id);
+  return { status, instalmentId: p.instalment_id };
 }
 
 /** e.g. "NL-2026-000042". Stable for an instalment once given. */

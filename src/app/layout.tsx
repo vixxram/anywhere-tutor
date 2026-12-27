@@ -3,15 +3,17 @@ import Link from "next/link";
 import { Geist } from "next/font/google";
 import { currentUser, supervisingParent } from "@/lib/auth";
 import { LearningTogetherBar } from "@/components/ask";
-import { logout } from "./auth-actions";
 import { BRAND, CONTACT, MAURITIUS_FLAG, SOCIAL } from "@/content/brand";
 import { FlagLine, Icon, MiniFlag, Wordmark } from "@/components/icons";
 import { KidTabBar, SideNav, MobileNav } from "@/components/app-nav";
 import { navFor, PUBLIC_NAV, ROLE_LABEL } from "@/content/navigation";
+import { OfflineSync, SignOutForm } from "@/components/offline/device";
 import { ServiceWorker } from "@/components/install-app";
 import { TUTOR_PAGES } from "@/content/tutor-pages";
 import { AUDIENCE_PAGES } from "@/content/audiences";
 import { hasSteps, isHomeSchooled, isKidMode, unreadCount } from "@/lib/data";
+import { tutorPlansOn } from "@/lib/plans";
+import { isMarker } from "@/lib/acca-written";
 import { hasAcca, isAccaOnly } from "@/lib/acca";
 import { publicSiteUrl } from "@/lib/url";
 import "./globals.css";
@@ -63,10 +65,12 @@ async function AppShell({ user, children }: { user: ShellUser; children: React.R
   const kid = (homeSchool || steps) && (await isKidMode(user.id));
   const acca = user.role === "student" && hasAcca(user.id);
   const accaOnly = acca && !kid && (await isAccaOnly(user.id));
-  const groups = navFor(user.role, { homeSchool, kid, steps, acca, accaOnly });
+  const groups = navFor(user.role, { homeSchool, kid, steps, acca, accaOnly, marker: user.role === "tutor" && isMarker(user), plan: user.role === "tutor" && tutorPlansOn() });
+  const student = user.role === "student" ? user.id : null;
   const initial = user.name.slice(0, 1).toUpperCase();
   return (
     <div className="min-h-screen bg-ink-50">
+      {student !== null && <OfflineSync user={student} />}
       {/* Children use the bottom tab bar on phones and tablets (landscape too); the sidebar only on wide screens. */}
       <aside className={`fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-ink-100 bg-white print:hidden ${kid ? "xl:flex" : "lg:flex"}`}>
         <Link href="/" className="flex h-16 items-center px-6"><Wordmark name={BRAND.name} /></Link>
@@ -80,11 +84,11 @@ async function AppShell({ user, children }: { user: ShellUser; children: React.R
               <p className="truncate text-sm font-semibold">{user.name}</p>
               <p className="text-xs text-ink-400">{ROLE_LABEL[user.role] ?? user.role}</p>
             </div>
-            <form action={logout}>
+            <SignOutForm student={student}>
               <button className="rounded-md p-1.5 text-ink-400 hover:bg-ink-50 hover:text-ink-900" aria-label="Sign out" title="Sign out">
                 <Icon name="logout" className="h-[18px] w-[18px]" />
               </button>
-            </form>
+            </SignOutForm>
           </div>
         </div>
       </aside>
@@ -104,9 +108,9 @@ async function AppShell({ user, children }: { user: ShellUser; children: React.R
                 {unread > 0 && <span className="absolute right-0.5 top-0.5 rounded-full bg-sun-500 px-1.5 text-[10px] font-bold text-white">{unread > 9 ? "9+" : unread}</span>}
               </Link>
               <span className={`flex h-9 w-9 items-center justify-center rounded-full bg-brand-100 text-sm font-bold text-brand-800 ${kid ? "xl:hidden" : "lg:hidden"}`} title={user.name}>{initial}</span>
-              <form action={logout} className={kid ? "xl:hidden" : "lg:hidden"}>
+              <SignOutForm student={student} className={kid ? "xl:hidden" : "lg:hidden"}>
                 <button className="rounded-lg p-2 text-ink-500 hover:bg-ink-50" aria-label="Sign out"><Icon name="logout" className="h-5 w-5" /></button>
-              </form>
+              </SignOutForm>
             </span>
           </div>
         </header>

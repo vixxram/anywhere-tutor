@@ -1,7 +1,7 @@
 // The public price list (/pricing). Prices set by the owner on 2026-12-24 (families: 2026-12-26); change them
 // here only. Amounts are whole Mauritian rupees a month.
-// Plans are not billed or limited by the platform yet, so the copy must not promise
-// online payment, and must say that nobody is charged before agreeing.
+// Plans are paid ahead on the plan pages (plans.ts), by the ways the owner has opened there. The copy
+// must not promise card payment before it is on, and must say that nobody is charged before agreeing.
 
 import type { Accent, Link2 } from "./audiences";
 
@@ -87,7 +87,7 @@ export const PRICING = {
     { q: "Is the first year free for families?", a: "Yes, for families who create their account by 31 January 2027. They get full access free for one year from the day they join, for all their children." },
     { q: "How long does the launch offer for centres last?", a: "Centres that join by 30 June 2027 keep the launch price for 12 months from the day they join." },
     { q: "Can I pay for a year?", a: "Yes. A year costs the price of 10 months." },
-    { q: "How do I pay?", a: "The NuLekol team agrees the plan and the payment with you before it starts. You are never charged without agreeing first." },
+    { q: "How do I pay?", a: "On the plan page in your account, for 1, 3, 6 or 12 months at a time. Nothing renews by itself, so you are never charged without agreeing first." },
     { q: "Do students pay NuLekol?", a: "No. When a tutor or centre has a plan, their students join free. Tutors and centres set their own course fees." },
     { q: "What is a marked written answer?", a: "A longer answer that gets a first marking and draft feedback. The tutor, or the parent at home, checks it before the student sees it. Quizzes and Prof Lakaz sheets mark themselves and do not count." },
   ],

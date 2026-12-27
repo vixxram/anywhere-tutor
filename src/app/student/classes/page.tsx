@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { BOOK_TEXT } from "@/content/booking";
 import { Card, Markdown, PageTitle } from "@/components/ui";
 import { studentClassrooms, studentSessions } from "@/lib/data";
 import { requireUser } from "@/lib/auth";
@@ -27,7 +29,7 @@ export default async function StudentClasses() {
 
   return (
     <div className="space-y-8">
-      <PageTitle title="Your classes" />
+      <PageTitle title="Your classes" actions={<Link href="/student/book" className="rounded-lg border border-ink-200 bg-white px-4 py-2 text-sm font-semibold">{BOOK_TEXT.title}</Link>} />
       {rooms.length > 0 && <CalendarCard feedUrl={`${await appUrl()}/api/calendar/${calendarToken(user.id)}.ics`} />}
       {rooms.length === 0 && <p className="text-sm text-slate-600">You are not in a classroom yet. Your tutor will add you, or give you a classroom code.</p>}
 
@@ -43,7 +45,7 @@ export default async function StudentClasses() {
                   <p className={`font-medium ${s.cancelled ? "text-slate-400 line-through" : ""}`}>{formatWhen(s.starts_at)}</p>
                   <p className="text-slate-600">{s.classroom_name}{s.title && ` · ${s.title}`} · {s.duration_minutes} min{s.cancelled ? " · cancelled" : ""}</p>
                 </div>
-                {isLive(s) && s.meeting_url && (
+                {isLive(s) && (
                   <a href={`/student/classes/join/${s.id}`} target="_blank" rel="noreferrer" className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-emerald-700">Join now</a>
                 )}
               </div>

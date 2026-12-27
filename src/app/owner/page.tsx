@@ -7,6 +7,7 @@ import { VisFrenchLink } from "@/components/vis-french";
 import { requireUser } from "@/lib/auth";
 import { courseType } from "@/content/course-types";
 import { formatMoney } from "@/lib/billing";
+import { paymentsToCheck } from "@/lib/plans";
 
 export default async function OwnerHome() {
   const user = await requireUser("owner");
@@ -17,6 +18,7 @@ export default async function OwnerHome() {
     ownerPerformance(),
     listClassrooms(courseIdsFor(user)),
   ]);
+  const toCheck = paymentsToCheck();
   const k = perf.kpis;
   const maxWeek = Math.max(1, ...perf.trend);
   const active = courses.filter((c) => c.status === "active");
@@ -39,8 +41,15 @@ export default async function OwnerHome() {
         }
       />
 
-      {(waiting > 0 || sum("overdue_cents") > 0) && (
+      {(waiting > 0 || sum("overdue_cents") > 0 || toCheck > 0) && (
         <section className="grid gap-3 sm:grid-cols-2">
+          {toCheck > 0 && (
+            <Link href="/owner/billing" className="flex items-center gap-3 rounded-xl border border-sun-200 bg-sun-50 px-4 py-3 text-sm hover:border-sun-300">
+              <Icon name="wallet" className="h-5 w-5 text-sun-600" />
+              <span className="flex-1"><span className="font-semibold">{toCheck} {toCheck === 1 ? "plan payment" : "plan payments"}</span> to check.</span>
+              <span className="text-ink-400">›</span>
+            </Link>
+          )}
           {waiting > 0 && (
             <Link href="/tutor" className="flex items-center gap-3 rounded-xl border border-sun-200 bg-sun-50 px-4 py-3 text-sm hover:border-sun-300">
               <Icon name="inbox" className="h-5 w-5 text-sun-600" />

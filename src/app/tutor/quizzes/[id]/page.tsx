@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { GAME_TEXT } from "@/content/games";
 import { notFound } from "next/navigation";
 import { Card, PageTitle } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
@@ -34,6 +36,7 @@ export default async function TutorQuiz({ params }: PageProps<"/tutor/quizzes/[i
           )}
           <span className="ml-2 text-slate-600">{quiz.questions.length} questions</span>
         </p>
+        {quiz.questions.length > 0 && <Link href={`/tutor/games?course=${quiz.course_id}&quiz=${id}`} className="text-sm font-semibold text-brand-700 underline">{GAME_TEXT.start}</Link>}
         <form action={updateQuiz} className="flex gap-2">
           <input type="hidden" name="quiz_id" value={id} />
           {quiz.status === "published" ? (

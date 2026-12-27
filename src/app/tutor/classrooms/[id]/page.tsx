@@ -5,6 +5,8 @@ import { SubmitButton } from "@/components/submit-button";
 import { addClassSessions, newClassroomCode, saveClassroom, setClassroomMembers, updateClassSession } from "@/app/actions";
 import { attendanceSummary, classroomRoster, getClassroom, listMaterialsForTutor, listSessions } from "@/lib/data";
 import { formatWhen } from "@/lib/time";
+import { startClassNow } from "@/app/room-actions";
+import { ROOM_TEXT } from "@/content/room";
 import { requireUser } from "@/lib/auth";
 import { canAccess } from "@/lib/scope";
 import { courseType } from "@/content/course-types";
@@ -110,6 +112,11 @@ export default async function TutorClassroom({ params }: PageProps<"/tutor/class
         <p className="text-sm text-slate-600">
           {ct.terms.learners[0].toUpperCase() + ct.terms.learners.slice(1)} get a reminder the day before each class. When they join from the app during the class, they are marked present; you can correct the register afterwards.
         </p>
+        <form action={startClassNow} className="flex flex-wrap items-center gap-3 rounded-xl bg-brand-50 p-4">
+          <input type="hidden" name="classroom_id" value={id} />
+          <SubmitButton pending="Opening...">{ROOM_TEXT.startNow}</SubmitButton>
+          <p className="text-sm text-ink-600">{ROOM_TEXT.startNowHelp}</p>
+        </form>
         <Card>
           <form action={addClassSessions} className="grid gap-3 sm:grid-cols-4">
             <input type="hidden" name="classroom_id" value={id} />
@@ -128,6 +135,7 @@ export default async function TutorClassroom({ params }: PageProps<"/tutor/class
             {upcoming.slice(0, 10).map((s) => (
               <div key={s.id} className="flex flex-wrap items-center gap-3 px-5 py-2 text-sm">
                 <span className={`flex-1 ${s.cancelled ? "text-slate-400 line-through" : ""}`}>{formatWhen(s.starts_at)} · {s.duration_minutes} min{s.title && ` · ${s.title}`}</span>
+                {!s.cancelled && <Link href={`/live/s${s.id}`} className="font-semibold text-brand-700 underline">{ROOM_TEXT.open}</Link>}
                 <form action={updateClassSession} className="flex gap-3">
                   <input type="hidden" name="session_id" value={s.id} />
                   <button name="action" value={s.cancelled ? "restore" : "cancel"} className="text-xs text-slate-600 underline">{s.cancelled ? "Restore" : "Cancel class"}</button>

@@ -143,6 +143,12 @@ export const AUDIENCE_PAGES: AudiencePage[] = [
           text: "Children sign in with a username, no email needed. Under 8s never sign in alone: they learn with you, on your account.",
           points: ["You create and control the child accounts", "A child-safe Ask that only talks about their lessons", "Daily limits you do not have to police"],
         },
+        {
+          icon: "clock",
+          title: "Book and pay from your phone",
+          text: "Book a lesson with your child's tutor in the hours they offer, use a make-up credit, and see your plan and receipts.",
+          points: ["Lessons for each child in one place", "Reminders before each lesson", "Save lessons for days without internet"],
+        },
       ],
     },
     steps: {
@@ -245,6 +251,24 @@ export const AUDIENCE_PAGES: AudiencePage[] = [
           text: "Students can let a parent follow their homework, released marks, attendance and fees, so families know what is going on.",
           points: ["Read-only, so nothing changes", "A Monday summary for each parent", "Fewer “how is my child doing?” calls"],
         },
+        {
+          icon: "sparkle",
+          title: "Make a quiz in a minute",
+          text: "Pick a topic and get a draft quiz, set of flashcards or worksheet made from your own notes. You check it, change it and publish.",
+          points: ["Only from your course material", "Worksheets with an answer sheet to print", "Turn any quiz into a live class game"],
+        },
+        {
+          icon: "globe",
+          title: "Your own live classroom",
+          text: "Open a room in the browser with a shared whiteboard, sound and camera, chat and polls. Nothing to install.",
+          points: ["Calls for small groups, up to 8 people", "Lesson notes sent after class", "Video lessons to watch before or after"],
+        },
+        {
+          icon: "calendar",
+          title: "Bookings that fill themselves",
+          text: "Set your free hours. Students and parents book a lesson, move it or cancel it, and a make-up credit is kept for them.",
+          points: ["No double bookings", "Cancellation rules you choose", "Speaking tasks with recordings to mark"],
+        },
       ],
     },
     steps: {
@@ -335,6 +359,18 @@ export const AUDIENCE_PAGES: AudiencePage[] = [
           text: "Scan handwritten notes or written work with your phone camera, keep private notes on any topic, and search everything in your courses.",
           points: ["Scanner with clean pages and PDFs", "Private notes per topic", "Search across your courses"],
         },
+        {
+          icon: "download",
+          title: "Study without internet",
+          text: "Save a lesson on your phone, with its notes, questions and flashcards. Your answers are sent when you are back online.",
+          points: ["Good for the bus and power cuts", "Alerts for classes, homework and feedback", "Add NuLekol to your home screen"],
+        },
+        {
+          icon: "star",
+          title: "Play and speak",
+          text: "Join your class in live quiz games, watch video lessons, and record your answers to speaking tasks.",
+          points: ["Live games with your class", "Video lessons that remember where you stopped", "Speaking scores checked by your tutor"],
+        },
       ],
     },
     steps: {
@@ -423,6 +459,12 @@ export const AUDIENCE_PAGES: AudiencePage[] = [
           title: "One standard for everyone",
           text: "Every course runs the same organised way, and every piece of feedback is approved by a tutor before a student sees it.",
           points: ["Tutor-approved feedback only", "Parents can follow their child, read-only", "Privacy terms every user accepts"],
+        },
+        {
+          icon: "briefcase",
+          title: "Tutor pay worked out",
+          text: "Set each tutor's rate. The lessons they gave are counted for the month, ready to check and pay.",
+          points: ["Pay by lesson or by hour", "Download for your accounts", "Bookings and trial lessons in one view"],
         },
       ],
     },
