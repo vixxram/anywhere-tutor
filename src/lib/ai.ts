@@ -147,9 +147,12 @@ Accuracy rules, which matter more than anything else:
 ${ct.accuracyRules.map((r) => `- ${r}`).join("\n")}`;
 }
 
+/** The accuracy rules of a course with one topic's library, as one text. */
+export const libraryRules = (lib: Library) => `${baseRules(typeOf(lib))}\n\n${libraryText(lib)}`;
+
 function system(lib: Library): Anthropic.Beta.Messages.BetaTextBlockParam[] {
   // Stable per topic, so it is cached across requests for the same topic.
-  return [{ type: "text", text: `${baseRules(typeOf(lib))}\n\n${libraryText(lib)}`, cache_control: { type: "ephemeral" } }];
+  return [{ type: "text", text: libraryRules(lib), cache_control: { type: "ephemeral" } }];
 }
 
 export async function run<T extends z.ZodType>(
@@ -323,24 +326,29 @@ export type AskResult = z.infer<typeof AskSchema>;
 
 export type ChildLesson = { title: string; course: string; grade: number | null; sections: { title: string; body: string }[]; facts: { name: string; note: string }[] };
 
-/**
- * Answer a home schooled child's question from their own lessons only, under strict
- * child-safety rules. The caller filters the question and the answer as well, and logs
- * both for the parent.
- */
-export async function askChild(systemRules: string, lessons: ChildLesson[], child: { age: number | null; grade: number | null }, question: string): Promise<AskResult> {
+/** A child's lessons as the closed library for the Ask helper. */
+export function lessonLibrary(lessons: ChildLesson[]): string {
   const library = lessons
     .map(
       (l) =>
         `<lesson subject="${l.course}" grade="${l.grade ?? ""}" title="${l.title}">\n${l.sections.map((s) => `## ${s.title}\n${s.body}`).join("\n\n")}\n${l.facts.map((f) => `- ${f.name}: ${f.note}`).join("\n")}\n</lesson>`,
     )
     .join("\n");
+  return `<lesson_library>\n${library}\n</lesson_library>`;
+}
+
+/**
+ * Answer a home schooled child's question from their own lessons only, under strict
+ * child-safety rules. The caller filters the question and the answer as well, and logs
+ * both for the parent.
+ */
+export async function askChild(systemRules: string, lessons: ChildLesson[], child: { age: number | null; grade: number | null }, question: string): Promise<AskResult> {
   const model = modelFor("ask");
   const response = await getClient().beta.messages.parse({
     model,
     max_tokens: MAX_TOKENS.ask,
     ...fallbackParams(model),
-    system: [{ type: "text", text: `${systemRules}\n\n<lesson_library>\n${library}\n</lesson_library>`, cache_control: { type: "ephemeral" } }],
+    system: [{ type: "text", text: `${systemRules}\n\n${lessonLibrary(lessons)}`, cache_control: { type: "ephemeral" } }],
     output_config: { effort: "low", format: betaZodOutputFormat(AskSchema) },
     messages: [
       {

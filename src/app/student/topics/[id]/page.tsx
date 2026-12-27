@@ -14,6 +14,7 @@ import { saveTopicNote } from "@/app/actions";
 import { Icon } from "@/components/icons";
 import { formatWhen } from "@/lib/time";
 import { MaterialList } from "@/components/materials";
+import { askAllowed } from "@/lib/ask-photo";
 import { requireUser } from "@/lib/auth";
 import { canAccess } from "@/lib/scope";
 import { courseType } from "@/content/course-types";
@@ -172,7 +173,7 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
               </div>
             </form>
           </Card>
-          {homeSchool ? <AskCard compact ideas={[KID_TEXT.ideaFor(topic.title), ...KID_TEXT.ideaExtra]} /> : <StudyHelper topicId={topic.id} tutorWord={ct.terms.tutor} />}
+          {homeSchool ? <AskCard compact {...askAllowed(user.id)} ideas={[KID_TEXT.ideaFor(topic.title), ...KID_TEXT.ideaExtra]} /> : <StudyHelper topicId={topic.id} tutorWord={ct.terms.tutor} />}
           <Card>
             <h2 className="font-semibold">{ct.sourcesLabel} ({authorities.length})</h2>
             <ul className="mt-3 space-y-2 text-sm">

@@ -9,9 +9,11 @@ import { getDb, insertTopic } from "@/lib/db";
 import { getAttempt, getLibrary, getMockPaper, getQuestion, getSubmission, markConversationRead, studentCanStudyCard, studentHasHomework } from "@/lib/data";
 import { cleanTranscript } from "@/lib/transcript";
 import { generateSchedule } from "@/lib/billing";
-import { askHelper, draftFeedback, draftOutline, importNotes, importPastPaper, importSyllabus, markAnswer, transcribeSection } from "@/lib/ai";
+import { aiConfigured, askHelper, libraryRules, draftFeedback, draftOutline, importNotes, importPastPaper, importSyllabus, markAnswer, transcribeSection } from "@/lib/ai";
 import { formFiles, loadImportFiles, saveImportFiles, saveMaterialFile, viewableInBrowser } from "@/lib/uploads";
 import { checkCitations } from "@/lib/citations";
+import { askAllowed, helpWithPhoto, photoFrom } from "@/lib/ask-photo";
+import { ASK_TOOLS, photoHelpText, type PhotoHelp } from "@/content/ask-tools";
 import { requireUser } from "@/lib/auth";
 import { assertAccess, canAccess, canUseConversation, parentsOf, studentCanSeePost } from "@/lib/scope";
 import { deliverPending, learnersOf, normalisePhone, notify, staffOf } from "@/lib/notify";
@@ -72,6 +74,8 @@ export type HelperState = {
   answer?: string;
   covered?: boolean;
   flags?: { text: string; inLibrary: boolean }[];
+  help?: PhotoHelp;
+  at?: number;
   error?: string;
 };
 
@@ -79,7 +83,8 @@ export async function askHelperAction(_prev: HelperState, fd: FormData): Promise
   const user = await requireUser();
   try {
     const topicId = intField(fd, "topic_id");
-    const question = textField(fd, "question", 2000);
+    const photo = await photoFrom(fd);
+    const question = photo ? String(fd.get("question") ?? "").trim().slice(0, 2000) : textField(fd, "question", 2000);
     assertAccess(user, { topicId });
     const lib = await getLibrary(topicId);
     if (user.role === "student" && lib.topic.status !== "published") throw new Error("Topic not found");
@@ -92,6 +97,16 @@ export async function askHelperAction(_prev: HelperState, fd: FormData): Promise
       ).n;
       if (used >= limit) throw new Error(`You've asked ${limit} study helper questions in the last 24 hours, which is the limit. Try again later, or bring it to the live class.`);
       d.prepare("INSERT INTO helper_questions (user_id) VALUES (?)").run(user.id);
+    }
+    if (photo) {
+      if (user.role === "student" && !askAllowed(user.id).photo) throw new Error(ASK_TOOLS.photoOff);
+      if (!aiConfigured()) return { error: "The study helper is not switched on yet. Please ask your tutor." };
+      const r = await helpWithPhoto("helper", libraryRules(lib), photo, question, "The learner is studying this part of the course.", lib.topic.course_id);
+      if (!r.safe) return { error: "I can only help with questions from this course." };
+      if (!r.readable) return { error: ASK_TOOLS.unreadable };
+      const help: PhotoHelp = { read: r.question_read, idea: r.idea, hints: r.covered ? r.hints.slice(0, 4) : [], example: r.covered && r.example_question ? { question: r.example_question, steps: r.example_steps } : null };
+      const flags = courseType(lib.topic.course_type).citationCheck ? checkCitations(photoHelpText(help), lib.authorities, classTexts(lib)) : [];
+      return { question, help, covered: r.covered, flags, at: Date.now() };
     }
     const r = await askHelper(lib, question);
     return { question, answer: r.answer, covered: r.covered, flags: courseType(lib.topic.course_type).citationCheck ? checkCitations(r.answer, lib.authorities, classTexts(lib)) : [] };

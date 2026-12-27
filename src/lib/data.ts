@@ -1664,8 +1664,8 @@ export async function childProgress(childId: number, courseIds: number[]) {
     )
     .all(childId) as { id: number; kind: string; detail: string; score: number | null; total: number | null; created_at: string; topic_title: string | null; subject: string | null }[];
   const asks = d
-    .prepare("SELECT id, question, answer, blocked, reason, created_at FROM ask_log WHERE user_id = ? ORDER BY id DESC LIMIT 50")
-    .all(childId) as { id: number; question: string; answer: string; blocked: number; reason: string | null; created_at: string }[];
+    .prepare("SELECT id, question, answer, blocked, reason, via, created_at FROM ask_log WHERE user_id = ? ORDER BY id DESC LIMIT 50")
+    .all(childId) as { id: number; question: string; answer: string; blocked: number; reason: string | null; via: string; created_at: string }[];
   const now = d
     .prepare(
       `SELECT t.id, t.title, c.subject, w.last_at FROM time_on_task w JOIN topics t ON t.id = w.topic_id JOIN courses c ON c.id = t.course_id

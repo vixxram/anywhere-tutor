@@ -5,6 +5,8 @@ import { JoinCourseForm } from "@/components/join-course";
 import { MasteryBadge, StreakCard } from "@/components/streak";
 import { homeworkHref } from "@/components/homework";
 import { cardsDueCount, conversationsFor, masteryRows, studentHomework, studyStreak, listCourses, listMaterialsForStudent, listMockPapers, listQuizzes, listSubmissions, listTopics, studentClassrooms, studentFees, studentProgress, studentSessions, studyPlanData } from "@/lib/data";
+import { openGamesFor } from "@/lib/games";
+import { GAME_TEXT } from "@/content/games";
 import { InstallApp } from "@/components/install-app";
 import { BRAND, TIME_ZONE } from "@/content/brand";
 import { daysUntil, formatWhen, localToday, nowMs } from "@/lib/time";
@@ -71,6 +73,7 @@ export default async function StudentHome() {
   // one clear next step beats a page of options). The first item is the Start button.
   const today = localToday();
   const items: TodayItem[] = [];
+  for (const g of await openGamesFor(user)) items.push({ key: `game${g.id}`, icon: "play", title: g.title, detail: `${GAME_TEXT.title} · ${GAME_TEXT.open}`, href: `/student/games/${g.id}`, cta: "Join", tone: "live" });
   for (const r of rooms) {
     const live = liveFor(r.id);
     if (live) items.push({ key: `live${r.id}`, icon: "video", title: TODAY_TEXT.liveNow(r.name), detail: TODAY_TEXT.liveDetail, href: `/student/classes/join/${live}`, cta: "Join", tone: "live", external: true });

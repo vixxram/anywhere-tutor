@@ -181,6 +181,7 @@ export const ASK_TEXT = {
   button: "Ask",
   pending: "Thinking...",
   history: "Your questions",
+  showAnswer: "Show the answer",
   notCovered: "This isn't in your lessons yet. Ask your parent, they'll help you find out.",
   personalInfo:
     "Please don't share personal things here, like your address, phone number, school or passwords. Ask about your lessons instead.",
