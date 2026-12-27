@@ -11,6 +11,7 @@ import { learnerWeek } from "./data";
 import { FAMILY_MESSAGES } from "@/content/family";
 import { localToday } from "./time";
 import { clearOldRecordings } from "./speaking";
+import { planReminders } from "./plans";
 import { bookingReminders } from "./bookings";
 
 // Reminders and alerts. Every one is stored and shown in the app (the bell).
@@ -191,6 +192,7 @@ export function createScheduledReminders(now = new Date()) {
   }
 
   bookingReminders(now);
+  planReminders();
   clearOldRecordings();
   createWeeklyParentSummaries();
 }

@@ -66,6 +66,7 @@ export const PARENT_NAV: NavGroup[] = [
       { href: "/parent/progress", label: "Progress", icon: "chart" },
       { href: "/parent/messages", label: "Messages", icon: "chat" },
       { href: "/parent/family", label: "My children", icon: "users" },
+      { href: "/parent/billing", label: "Plan and payments", icon: "wallet" },
       { href: "/notifications", label: "Reminders", icon: "bell" },
     ],
   },
@@ -108,7 +109,8 @@ export const OWNER_NAV: NavGroup[] = [
     items: [
       { href: "/owner", label: "Overview", icon: "chart" },
       { href: "/owner/people", label: "People", icon: "users" },
-      { href: "/owner/pay", label: "Tutor pay", icon: "wallet" },
+      { href: "/owner/billing", label: "Plans and payments", icon: "wallet" },
+      { href: "/owner/pay", label: "Tutor pay", icon: "briefcase" },
       { href: "/tutor/acca", label: "ACCA marking", icon: "clipboard" },
       { href: "/owner/courses/new", label: "New course", icon: "plus" },
     ],
@@ -159,7 +161,7 @@ export const KID_NAV: NavGroup[] = [
   },
 ];
 
-export function navFor(role: string, { homeSchool = false, kid = false, steps = false, acca = false, marker = false, accaOnly = false } = {}): NavGroup[] {
+export function navFor(role: string, { homeSchool = false, kid = false, steps = false, acca = false, marker = false, plan = false, accaOnly = false } = {}): NavGroup[] {
   if (role === "student") {
     // Without home school lessons there is nothing behind My subjects or Ask.
     if (kid) {
@@ -178,8 +180,8 @@ export function navFor(role: string, { homeSchool = false, kid = false, steps = 
   if (role === "owner") return OWNER_NAV;
   if (role === "parent") return PARENT_NAV;
   // Tutors on the list of ACCA markers get their queue under Teach.
-  if (marker) return TUTOR_NAV.map((g) => (g.title === "Teach" ? { ...g, items: [...g.items, MARKING_ITEM] } : g));
-  return TUTOR_NAV;
+  const groups = marker ? TUTOR_NAV.map((g) => (g.title === "Teach" ? { ...g, items: [...g.items, MARKING_ITEM] } : g)) : TUTOR_NAV;
+  return plan ? [...groups, { title: "Account", items: [{ href: "/tutor/billing", label: "My plan", icon: "wallet" }] }] : groups;
 }
 
 export const ROLE_LABEL: Record<string, string> = { student: "Student", tutor: "Tutor", owner: "Owner", parent: "Parent" };

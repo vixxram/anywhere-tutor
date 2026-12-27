@@ -10,5 +10,6 @@ export async function register() {
     startReminderSchedule();
   }
   const { recheckOpenPayments } = await import("./lib/payments");
-  setInterval(() => recheckOpenPayments().catch((e) => console.error("Payment recheck failed", e)), 15 * 60_000).unref?.();
+  const { recheckPlanPayments } = await import("./lib/plans");
+  setInterval(() => Promise.all([recheckOpenPayments(), recheckPlanPayments()]).catch((e) => console.error("Payment recheck failed", e)), 15 * 60_000).unref?.();
 }

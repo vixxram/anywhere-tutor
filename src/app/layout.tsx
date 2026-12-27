@@ -12,6 +12,7 @@ import { ServiceWorker } from "@/components/install-app";
 import { TUTOR_PAGES } from "@/content/tutor-pages";
 import { AUDIENCE_PAGES } from "@/content/audiences";
 import { hasSteps, isHomeSchooled, isKidMode, unreadCount } from "@/lib/data";
+import { tutorPlansOn } from "@/lib/plans";
 import { isMarker } from "@/lib/acca-written";
 import { hasAcca, isAccaOnly } from "@/lib/acca";
 import { publicSiteUrl } from "@/lib/url";
@@ -64,7 +65,7 @@ async function AppShell({ user, children }: { user: ShellUser; children: React.R
   const kid = (homeSchool || steps) && (await isKidMode(user.id));
   const acca = user.role === "student" && hasAcca(user.id);
   const accaOnly = acca && !kid && (await isAccaOnly(user.id));
-  const groups = navFor(user.role, { homeSchool, kid, steps, acca, accaOnly, marker: user.role === "tutor" && isMarker(user) });
+  const groups = navFor(user.role, { homeSchool, kid, steps, acca, accaOnly, marker: user.role === "tutor" && isMarker(user), plan: user.role === "tutor" && tutorPlansOn() });
   const initial = user.name.slice(0, 1).toUpperCase();
   return (
     <div className="min-h-screen bg-ink-50">

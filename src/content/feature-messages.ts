@@ -21,5 +21,8 @@ export const FEATURE_MESSAGES = {
   planTransfer: (name: string, amount: string) => ({ title: "Payment to check", body: `${name} says they have paid ${amount}. Check your account and confirm it.` }),
   planPaid: (amount: string, until: string) => ({ title: "Payment received, thank you", body: `We received ${amount}. Your plan runs until ${until}.` }),
   planNotFound: (amount: string) => ({ title: "Payment not found", body: `We could not find your payment of ${amount}. Please check it and send it again.` }),
+  planGift: (months: number, until: string) => ({ title: months === 1 ? "1 free month for you" : `${months} free months for you`, body: `NuLekol added free time to your plan. It now runs until ${until}.` }),
+  planOnline: (plan: string, amount: string) => ({ title: "Online payment received", body: `${plan}: ${amount}.` }),
+  planEnded: (until: string) => ({ title: "Your plan has ended", body: `It ended on ${until}. You can renew it on your plan page.` }),
   planEnding: (until: string) => ({ title: `Your plan ends ${until}`, body: "Renew it to keep everything open." }),
 } as const;
