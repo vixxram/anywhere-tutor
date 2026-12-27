@@ -70,3 +70,6 @@ export const ANSWER_BOX_TEXT = {
   paper: "Wrote it on paper? Scan it instead",
   timerChoices: [10, 20, 25, 35, 60],
 };
+
+/** A card that is just a number and a full stop ("125.") is an answer, not the start of a list. */
+export const cardMarkdown = (text: string) => text.replace(/^(\s*\d+)\.(?=\s*$)/gm, "$1\\.");

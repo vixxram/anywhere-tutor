@@ -10,6 +10,7 @@ import { WatchLesson } from "@/components/videos/lesson-player";
 import { VideoCards } from "@/components/videos/list";
 import { sectionsOf } from "@/content/slides";
 import { lessonVideos } from "@/lib/videos";
+import { SaveOffline } from "@/components/offline/save-button";
 import { requireUser } from "@/lib/auth";
 
 export async function generateMetadata({ params }: PageProps<"/student/acca/[paper]/[unit]">) {
@@ -36,6 +37,7 @@ export default async function UnitPage({ params }: PageProps<"/student/acca/[pap
       <div className="mt-6 flex flex-wrap gap-3">
         <Link href={practise} className="inline-flex min-h-12 items-center rounded-xl bg-blue-700 px-6 font-bold text-white hover:bg-blue-800">{ACCA.practiseUnit}</Link>
         {episode && <PlayButton list={episodes} id={episode.id} label={`${ACCA.listen}, ${LISTEN.minutes(episode.seconds)}`} />}
+        <SaveOffline user={user.id} learner={user.name.split(" ")[0]} keys={[`acca.${paper}.${u.id}`]} />
       </div>
       <div className="mt-5 space-y-3"><WatchLesson title={u.title} summary={u.summary} sections={sectionsOf(u.notes, u.title)} />{videos.length > 0 && <VideoCards videos={videos} />}</div>
       <Card className="mt-6 sm:p-8"><UnitNotes>{u.notes}</UnitNotes></Card>

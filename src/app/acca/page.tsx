@@ -45,7 +45,7 @@ export default async function AccaLanding() {
 
         <section className="py-14">
           <h2 className="text-3xl font-bold tracking-tight">{T.waysTitle}</h2>
-          <ul className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {T.ways.map((w) => (
               <li key={w.t}>
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-100 text-blue-800"><Icon name={w.icon} className="h-5 w-5" /></span>

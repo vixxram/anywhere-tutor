@@ -345,6 +345,12 @@ CREATE TABLE IF NOT EXISTS push_subscriptions (
   device TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+-- Work done on saved lessons without a connection, already stored once.
+CREATE TABLE IF NOT EXISTS offline_done (
+  id TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 -- What a parent allows a home schooled child to use in the Ask helper.
 CREATE TABLE IF NOT EXISTS child_settings (
   user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,

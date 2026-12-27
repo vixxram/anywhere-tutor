@@ -8,6 +8,9 @@ export async function register() {
   if (process.env.REMINDERS !== "off") {
     const { startReminderSchedule } = await import("./lib/notify");
     startReminderSchedule();
+    // Alerts on phones go out quickly: "your class is open" is no use ten minutes later.
+    const { deliverPush } = await import("./lib/push");
+    setInterval(() => deliverPush().catch((e) => console.error("Alerts failed", e)), 15_000).unref?.();
   }
   const { recheckOpenPayments } = await import("./lib/payments");
   const { recheckPlanPayments } = await import("./lib/plans");

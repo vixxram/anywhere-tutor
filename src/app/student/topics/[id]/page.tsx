@@ -19,6 +19,7 @@ import { WatchLesson } from "@/components/videos/lesson-player";
 import { VideoCards } from "@/components/videos/list";
 import { lessonKeyOf, lessonVideos } from "@/lib/videos";
 import { VIDEO_TEXT } from "@/content/videos";
+import { SaveOffline } from "@/components/offline/save-button";
 import { requireUser } from "@/lib/auth";
 import { canAccess } from "@/lib/scope";
 import { courseType } from "@/content/course-types";
@@ -40,6 +41,7 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
   ]);
   const videos = await lessonVideos(user.id, { topicId: topic.id, key: lessonKeyOf(topic.id) });
   const slides = <WatchLesson title={topic.title} summary={topic.summary} sections={subtopics.map((x) => ({ title: x.title, body: x.body }))} />;
+  const saveOffline = <SaveOffline user={user.id} learner={user.name.split(" ")[0]} keys={[`topic.${topic.id}`]} />;
   const homeSchool = ct.id === "homeschool";
 
   // Children who learn only at home get the lesson one step at a time.
@@ -67,6 +69,7 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
           questionId={kx.questionId}
           done={extras.done}
         />
+        {saveOffline}
         <Link href="/student/ask" className="flex items-center gap-3 rounded-3xl bg-gradient-to-r from-fuchsia-500 to-violet-600 p-4 text-white shadow-md hover:opacity-95">
           <span className="text-3xl" aria-hidden>💬</span>
           <span><span className="block font-extrabold">{KID_TEXT.askTitle}</span><span className="text-sm text-white/90">{KID_TEXT.askBlurb}</span></span>
@@ -85,6 +88,7 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
       />
       <p className="-mt-4 max-w-3xl text-slate-600">{topic.summary}</p>
       <LessonTimer topicId={topic.id} />
+      {saveOffline}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-3">

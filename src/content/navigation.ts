@@ -15,7 +15,7 @@ export const STUDENT_NAV: NavGroup[] = [
         label: "Learn",
         icon: "layers",
         match: ["/student/topics", "/student/questions", "/student/submissions", "/student/homework", "/student/plan", "/student/materials",
-          "/school", "/student/cards", "/student/quizzes", "/student/mistakes", "/student/mocks", "/student/notes", "/student/search", "/student/scans", "/student/worksheets", "/student/videos", "/student/speaking", "/student/league", "/student/games"],
+          "/school", "/student/cards", "/student/quizzes", "/student/mistakes", "/student/mocks", "/student/notes", "/student/search", "/student/scans", "/student/worksheets", "/student/videos", "/student/speaking", "/student/league", "/student/games", "/saved"],
       },
       { href: "/student/classes", label: "Classes", icon: "video", match: ["/student/book"] },
       { href: "/student/messages", label: "Messages", icon: "chat" },
@@ -43,6 +43,7 @@ export const STUDENT_LEARN: { href: string; label: string; icon: string; blurb: 
   { href: "/student/notes", label: "My notes", icon: "pencil", blurb: "Your own private notes" },
   { href: "/school", label: "School exam practice", icon: "school", blurb: "PSAC, NCE, SC and HSC: lessons, papers and games" },
   { href: "/student/acca", label: "ACCA school", icon: "briefcase", blurb: "Practice, mocks and podcasts for ACCA exams" },
+  { href: "/saved", label: "Saved lessons", icon: "download", blurb: "Open lessons without internet" },
   { href: "/student/search", label: "Search", icon: "search", blurb: "Find anything in your courses" },
 ];
 
@@ -114,6 +115,7 @@ export const OWNER_NAV: NavGroup[] = [
       { href: "/owner/billing", label: "Plans and payments", icon: "wallet" },
       { href: "/owner/pay", label: "Tutor pay", icon: "briefcase" },
       { href: "/tutor/acca", label: "ACCA marking", icon: "clipboard" },
+      { href: "/owner/app", label: "Phone app", icon: "download" },
       { href: "/owner/courses/new", label: "New course", icon: "plus" },
     ],
   },
@@ -146,6 +148,7 @@ export const ACCA_NAV: NavGroup[] = [
       { href: "/student/acca/listen", label: "Listen", icon: "play" },
       { href: "/student/acca/mocks", label: "Mock exams", icon: "clock", match: ["/student/acca/written"] },
       { href: "/student/acca/past", label: "Past papers", icon: "file" },
+      { href: "/saved", label: "Saved lessons", icon: "download" },
       { href: "/student/more", label: "More", icon: "menu", match: ["/student/family"] },
     ],
   },

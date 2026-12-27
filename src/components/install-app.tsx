@@ -7,7 +7,7 @@ type InstallEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{
 /** Registers the service worker once per page load. Rendered in the root layout. */
 export function ServiceWorker() {
   useEffect(() => {
-    if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});
+    if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("/sw.js").catch(() => {});
   }, []);
   return null;
 }
