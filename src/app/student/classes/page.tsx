@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { BOOK_TEXT } from "@/content/booking";
 import { Card, Markdown, PageTitle } from "@/components/ui";
 import { studentClassrooms, studentSessions } from "@/lib/data";
 import { requireUser } from "@/lib/auth";
@@ -27,7 +29,7 @@ export default async function StudentClasses() {
 
   return (
     <div className="space-y-8">
-      <PageTitle title="Your classes" />
+      <PageTitle title="Your classes" actions={<Link href="/student/book" className="rounded-lg border border-ink-200 bg-white px-4 py-2 text-sm font-semibold">{BOOK_TEXT.title}</Link>} />
       {rooms.length > 0 && <CalendarCard feedUrl={`${await appUrl()}/api/calendar/${calendarToken(user.id)}.ics`} />}
       {rooms.length === 0 && <p className="text-sm text-slate-600">You are not in a classroom yet. Your tutor will add you, or give you a classroom code.</p>}
 

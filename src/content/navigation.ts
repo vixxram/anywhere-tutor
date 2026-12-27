@@ -17,7 +17,7 @@ export const STUDENT_NAV: NavGroup[] = [
         match: ["/student/topics", "/student/questions", "/student/submissions", "/student/homework", "/student/plan", "/student/materials",
           "/student/cards", "/student/quizzes", "/student/mistakes", "/student/mocks", "/student/notes", "/student/search", "/student/scans", "/student/worksheets", "/student/videos", "/student/speaking", "/student/league", "/student/games"],
       },
-      { href: "/student/classes", label: "Classes", icon: "video" },
+      { href: "/student/classes", label: "Classes", icon: "video", match: ["/student/book"] },
       { href: "/student/messages", label: "Messages", icon: "chat" },
       { href: "/student/progress", label: "Progress", icon: "chart" },
       { href: "/student/more", label: "More", icon: "menu", match: ["/student/board", "/student/fees", "/student/family"] },
@@ -47,6 +47,7 @@ export const STUDENT_LEARN: { href: string; label: string; icon: string; blurb: 
 /** The pages behind More. */
 export const STUDENT_MORE: { href: string; label: string; icon: string; blurb: string }[] = [
   { href: "/student/join", label: "Join a course", icon: "plus", blurb: "Enter the code your tutor gave you" },
+  { href: "/student/book", label: "Book a lesson", icon: "calendar", blurb: "Pick a free time with your tutor" },
   { href: "/student/board", label: "Noticeboard", icon: "megaphone", blurb: "Notices and questions for your class" },
   { href: "/student/fees", label: "Fees", icon: "wallet", blurb: "Instalments, payments and receipts" },
   { href: "/student/family", label: "Family", icon: "users", blurb: "Let a parent follow your progress" },
@@ -60,6 +61,7 @@ export const PARENT_NAV: NavGroup[] = [
       { href: "/parent/prof-lakaz", label: "Prof Lakaz", icon: "target" },
       { href: "/parent/school", label: "Home school", icon: "school", match: ["/parent/school"] },
       { href: "/parent/today", label: "Plan today", icon: "calendar" },
+      { href: "/parent/book", label: "Book a lesson", icon: "clock" },
       { href: "/parent/progress", label: "Progress", icon: "chart" },
       { href: "/parent/messages", label: "Messages", icon: "chat" },
       { href: "/parent/family", label: "My children", icon: "users" },
@@ -92,6 +94,7 @@ export const TUTOR_NAV: NavGroup[] = [
       { href: "/tutor/messages", label: "Messages", icon: "chat" },
       { href: "/tutor/scans", label: "Scanner", icon: "camera" },
       { href: "/tutor/board", label: "Noticeboard", icon: "megaphone" },
+      { href: "/tutor/bookings", label: "Bookings", icon: "calendar", match: ["/tutor/pay"] },
       { href: "/tutor/fees", label: "Fees", icon: "wallet" },
     ],
   },
@@ -103,6 +106,7 @@ export const OWNER_NAV: NavGroup[] = [
     items: [
       { href: "/owner", label: "Overview", icon: "chart" },
       { href: "/owner/people", label: "People", icon: "users" },
+      { href: "/owner/pay", label: "Tutor pay", icon: "wallet" },
       { href: "/owner/courses/new", label: "New course", icon: "plus" },
     ],
   },

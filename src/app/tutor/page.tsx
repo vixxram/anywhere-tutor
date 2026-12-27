@@ -6,6 +6,7 @@ import { TIME_ZONE } from "@/content/brand";
 import { listCourses, listSubmissions, scansAwaitingFeedback, studentCount, tutorStats, tutorUpcomingSessions, unreadMessageCount } from "@/lib/data";
 import { requireUser } from "@/lib/auth";
 import { canSeeVisFrench, courseIdsFor } from "@/lib/scope";
+import { bookingsOf, isComing } from "@/lib/bookings";
 import { VisFrenchLink } from "@/components/vis-french";
 import { courseType } from "@/content/course-types";
 
@@ -21,6 +22,7 @@ export default async function TutorHome() {
     scansAwaitingFeedback(courseIds),
     unreadMessageCount(user, courseIds),
   ]);
+  const lessons = (await bookingsOf({ tutorId: user.id })).filter((b) => isComing(b) && (b.status === "requested" || Date.parse(b.starts_at) < nowMs() + 864e5));
   const open = subs.filter((s) => s.status !== "released");
   const done = subs.filter((s) => s.status === "released").slice(0, 20);
   const avgMin = stats.avg_seconds ? (stats.avg_seconds / 60).toFixed(1) : "–";
@@ -47,6 +49,14 @@ export default async function TutorHome() {
       </div>
 
       {canSeeVisFrench(user) && <VisFrenchLink />}
+
+      {lessons.length > 0 && (
+        <Link href="/tutor/bookings" className="flex items-center gap-3 rounded-xl border border-brand-200 bg-brand-50 px-5 py-3 text-sm hover:bg-brand-100">
+          <Icon name="calendar" className="h-5 w-5 text-brand-700" />
+          <span className="flex-1 font-medium">{lessons.map((b) => `${formatWhen(b.starts_at)} ${b.learner ?? b.guest_name ?? ""}${b.status === "requested" ? " (trial, to answer)" : ""}`).slice(0, 3).join(" · ")}</span>
+          <span className="font-semibold text-brand-700">Open →</span>
+        </Link>
+      )}
 
       {scansWaiting > 0 && (
         <Link href="/tutor/scans" className="flex items-center gap-3 rounded-xl border border-sun-200 bg-sun-50 px-5 py-3 text-sm hover:bg-sun-100">

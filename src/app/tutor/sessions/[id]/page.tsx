@@ -4,6 +4,9 @@ import { SubmitButton } from "@/components/submit-button";
 import { saveRegister, saveSessionRecap } from "@/app/actions";
 import { getSession, sessionRegister } from "@/lib/data";
 import Link from "next/link";
+import { ActionForm, ActionLink } from "@/components/action-form";
+import { giveMakeUp } from "@/app/booking-actions";
+import { TUTOR_BOOK_TEXT } from "@/content/booking";
 import { liveRow } from "@/lib/rooms";
 import { ROOM_TEXT } from "@/content/room";
 import { requireUser } from "@/lib/auth";
@@ -72,6 +75,14 @@ export default async function Register({ params, searchParams }: PageProps<"/tut
           </Card>
           <SubmitButton pending="Saving...">Save register</SubmitButton>
         </form>
+      )}
+      {rows.some((r) => r.status === "absent" || r.status === "excused") && (
+        <Card className="space-y-2 text-sm">
+          <h2 className="font-semibold">{TUTOR_BOOK_TEXT.credits}</h2>
+          {rows.filter((r) => r.status === "absent" || r.status === "excused").map((r) => (
+            <ActionForm key={r.id} action={giveMakeUp} className="flex flex-wrap items-center gap-3"><input type="hidden" name="session_id" value={id} /><input type="hidden" name="student_id" value={r.id} /><span className="w-40">{r.name}</span><ActionLink>{TUTOR_BOOK_TEXT.giveCredit}</ActionLink></ActionForm>
+          ))}
+        </Card>
       )}
       <Card>
         <h2 className="font-semibold">Class notes</h2>

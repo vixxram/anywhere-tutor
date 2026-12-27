@@ -6,6 +6,8 @@ import { MasteryBadge, StreakCard } from "@/components/streak";
 import { homeworkHref } from "@/components/homework";
 import { cardsDueCount, conversationsFor, masteryRows, studentHomework, studyStreak, listCourses, listMaterialsForStudent, listMockPapers, listQuizzes, listSubmissions, listTopics, studentClassrooms, studentFees, studentProgress, studentSessions, studyPlanData } from "@/lib/data";
 import { openGamesFor } from "@/lib/games";
+import { bookingsOf, isComing } from "@/lib/bookings";
+import { BOOK_TEXT } from "@/content/booking";
 import { GAME_TEXT } from "@/content/games";
 import { InstallApp } from "@/components/install-app";
 import { BRAND, TIME_ZONE } from "@/content/brand";
@@ -77,6 +79,10 @@ export default async function StudentHome() {
   for (const r of rooms) {
     const live = liveFor(r.id);
     if (live) items.push({ key: `live${r.id}`, icon: "video", title: TODAY_TEXT.liveNow(r.name), detail: TODAY_TEXT.liveDetail, href: `/student/classes/join/${live}`, cta: "Join", tone: "live", external: true });
+  }
+  for (const b of (await bookingsOf({ studentId: user.id })).filter((x) => x.status === "confirmed" && isComing(x) && Date.parse(x.starts_at) < now + 864e5)) {
+    const open = Date.parse(b.starts_at) - now < 15 * 60_000;
+    items.push({ key: `book${b.id}`, icon: "video", title: BOOK_TEXT.lessonWith(b.tutor), detail: formatWhen(b.starts_at), href: open ? `/live/b${b.id}` : "/student/book", cta: open ? BOOK_TEXT.join : "Details", tone: open ? "live" : undefined });
   }
   if (nextClass && !liveFor(nextClass.classroom_id) && new Date(nextClass.starts_at).toLocaleDateString("en-CA", { timeZone: TIME_ZONE }) === today) {
     items.push({ key: "class", icon: "video", title: TODAY_TEXT.classToday(nextClass.classroom_name), detail: formatWhen(nextClass.starts_at), href: "/student/classes", cta: "Details" });

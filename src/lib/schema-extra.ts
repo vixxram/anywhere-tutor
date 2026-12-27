@@ -204,6 +204,8 @@ CREATE TABLE IF NOT EXISTS bookings (
   guest_phone TEXT,
   used_credit INTEGER NOT NULL DEFAULT 0,
   recap TEXT, -- lesson notes the tutor shared
+  token TEXT UNIQUE, -- the guest's private page for a trial
+  place TEXT NOT NULL DEFAULT '', -- where or how a trial takes place
   cancelled_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
