@@ -110,7 +110,7 @@ B: The product earns less per hour than the factory costs. Raise the price, cut 
 - $12,000
 - $45
 - $0.15
-= $300 a set-up × 40 = 12,000 ÷ 2,000 = 6.
+= $300 a set-up × 40 = 12,000 ÷ 2,000 = 6. Find the cost of one set-up, charge X for its 40, then spread that over its units.
 ? What is throughput?
 + Sales revenue less direct material cost
 - Sales revenue less all variable costs
@@ -189,13 +189,13 @@ B: That is slack, and its shadow price is zero. Why pay more for something you a
 - $420,000
 - $300,000
 - $750,000
-= C/S = 40%; 180,000 ÷ 0.4 = 450,000.
+= C/S = 40%; 180,000 ÷ 0.4 = 450,000. Divide fixed costs by the average C/S ratio for the mix.
 ? Fixed costs $50,000, contribution $20 a unit. How many units give a profit of $30,000?
 + 4,000
 - 2,500
 - 1,500
 - 1,000
-= (50,000 + 30,000) ÷ 20 = 4,000.
+= (50,000 + 30,000) ÷ 20 = 4,000. Contribution must cover fixed costs and the target profit.
 ? Skilled labour costs $12 an hour and its shadow price is $5. What is the most that should be paid for one more hour?
 + $17
 - $5
@@ -225,7 +225,7 @@ B: That is slack, and its shadow price is zero. Why pay more for something you a
 - A, C, B
 - A, B, C
 - C, B, A
-= Per hour: B $5, C $4, A $3.
+= Per hour: B $5, C $4, A $3. Rank by contribution for each hour of the scarce resource, not by contribution per unit.
 ? A component costs $9 to make and $14 to buy, and uses 2 scarce hours. What is the extra cost of buying per hour saved?
 + $2.50
 - $5.00
@@ -271,13 +271,13 @@ B: Good for decisions you make again and again. For a one-off, remember the aver
 - P = 50 − 0.02Q
 - P = 70 − 0.05Q
 - P = 50 − 2Q
-= b = 2 ÷ 100 = 0.02; a = 50 + 0.02 × 1,000 = 70.
+= b = 2 ÷ 100 = 0.02; a = 50 + 0.02 × 1,000 = 70. b is the change in price ÷ the change in demand, and a is the price at which demand is zero.
 ? If P = 70 − 0.02Q and marginal cost is $30, what quantity gives the highest profit?
 + 1,000 units
 - 2,000 units
 - 500 units
 - 1,750 units
-= MR = 70 − 0.04Q = 30, so Q = 1,000.
+= MR = 70 − 0.04Q = 30, so Q = 1,000. Profit is highest where marginal revenue equals marginal cost. MR falls twice as fast as price.
 ? Material in inventory cost $8 a kg, can be sold for $5 a kg and has no other use. Replacement cost is $9. What is its relevant cost?
 + $5
 - $8
@@ -403,7 +403,7 @@ B: At the steady state, or if staff leave and new ones start again.
 - 90%
 - 70%
 - 32%
-= 2 to the power −0.3219 = 0.8.
+= 2 to the power −0.3219 = 0.8. The formula is b = log of the learning rate ÷ log 2, so work back from b.
 
 ## d2 | Advanced variances | D
 Mix and yield, planning and operational, and modern views of variances.
@@ -461,7 +461,7 @@ B: Less so. If the aim is to improve every day, a fixed standard can hold you ba
 - $40,000 adverse
 - $4,000 favourable
 - $36,000 adverse
-= (90,000 − 100,000) × 10% × 4 = 4,000 A.
+= (90,000 − 100,000) × 10% × 4 = 4,000 A. The market shrank. Hold the budgeted share of 10% and use standard contribution.
 ? When may a budget reasonably be revised for performance reporting?
 + When an uncontrollable external event makes it unrealistic
 - When a manager is likely to miss the target
@@ -561,7 +561,7 @@ B: That's the pattern that earns marks.
 - ROCE is 10% from a 15% margin and turnover of 1.5
 - ROCE is 150%
 - ROCE is 6.7%
-= 10% × 1.5 = 15% = 90 ÷ 600.
+= 10% × 1.5 = 15% = 90 ÷ 600. ROCE = profit margin × asset turnover.
 
 ## e2 | Divisional performance and transfer pricing | E
 ROI, residual income, and prices between divisions.
@@ -595,7 +595,7 @@ B: Companies are tempted to put profits where tax is low. Tax authorities insist
 - $80,000
 - $120,000
 - $12,000
-= 120,000 − 80,000 = 40,000.
+= 120,000 − 80,000 = 40,000. Take off a charge for capital: 10% × 800,000.
 ? A division has ROI of 22%. A project offers 16%; the cost of capital is 12%. What is the likely decision of a manager judged on ROI?
 + Reject it, although it would benefit the company
 - Accept it, benefiting the company
@@ -608,12 +608,12 @@ B: Companies are tempted to put profits where tax is low. Tax authorities insist
 - $11
 - $39
 = With spare capacity there is no lost contribution.
-? The same division S is now at full capacity (marginal cost $14, outside price $25, no savings on internal sales). What is the minimum transfer price?
+? A division is at full capacity. Its marginal cost is $14, its outside price $25, and internal sales bring no savings. What is the minimum transfer price?
 + $25
 - $14
 - $11
 - $19.50
-= 14 + lost contribution of 11 = 25.
+= 14 + lost contribution of 11 = 25. At full capacity each internal unit loses an outside sale, so add that lost contribution to marginal cost.
 ? The buying division can purchase outside for $20 and earns net marginal revenue of $23 from the part. What is the most it will pay?
 + $20
 - $23

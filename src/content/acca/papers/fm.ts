@@ -31,13 +31,13 @@ B: No shareholders, so no wealth to maximise. It looks for value for money. Econ
 - 8%
 - 7%
 - 13.9%
-= (0.40 + 0.35) ÷ 5.00 = 15%.
+= (0.40 + 0.35) ÷ 5.00 = 15%. Add the rise in price and the dividend, and divide by the price at the START.
 ? EPS is $0.60 and the share price is $9.00. What is the P/E ratio?
 + 15
 - 5.4
 - 0.067
 - 9.6
-= 9.00 ÷ 0.60 = 15.
+= 9.00 ÷ 0.60 = 15. Price ÷ EPS: what investors pay for each $1 of yearly earnings.
 ? What is the main financial objective of a listed company assumed to be?
 + Maximising shareholder wealth
 - Maximising revenue
@@ -55,7 +55,7 @@ B: No shareholders, so no wealth to maximise. It looks for value for money. Econ
 - 0.4 times
 - 1.12 times
 - 2.0 times
-= 0.80 ÷ 0.32 = 2.5.
+= 0.80 ÷ 0.32 = 2.5. EPS ÷ dividend per share. High cover means the dividend is safer.
 ? Which is a drawback of share options for managers?
 + The share price may rise because of the general market, not performance
 - They cost the managers cash each year
@@ -184,7 +184,7 @@ B: Never stop at the economic order quantity. Work out the total yearly cost at 
 - 125 days
 - 45 days
 - 25 days
-= 50 + 40 − 35 = 55.
+= 50 + 40 − 35 = 55. Add the days cash is tied up in stock and customers, and take off the days of supplier credit.
 ? Which is a typical sign of overtrading?
 + Rapid growth in sales with a rising overdraft
 - Falling sales with rising cash
@@ -202,13 +202,13 @@ B: Never stop at the economic order quantity. Work out the total yearly cost at 
 - 850 units
 - 1,697 units
 - 600 units
-= √(2 × 60 × 24,000 ÷ 2) = √1,440,000 = 1,200.
+= √(2 × 60 × 24,000 ÷ 2) = √1,440,000 = 1,200. The formula is √(2 × cost per order × annual demand ÷ holding cost per unit).
 ? Inventory $60,000, cost of sales $365,000. What are inventory days?
 + 60 days
 - 6 days
 - 61 months
 - 73 days
-= 60,000 ÷ 365,000 × 365 = 60.
+= 60,000 ÷ 365,000 × 365 = 60. Inventory ÷ cost of sales × 365. Do not use revenue.
 ? What is the main risk of a just-in-time inventory system?
 + Production stops if a supplier fails to deliver
 - High storage costs
@@ -261,13 +261,13 @@ B: That's Miller-Orr. Let cash wander between two limits. Hit the top, invest so
 - $25,000
 - $40,000
 - $30,000
-= 10,000 + 30,000 ÷ 3 = 20,000.
+= 10,000 + 30,000 ÷ 3 = 20,000. Return point = lower limit + one third of the spread.
 ? A 1% discount is offered for payment 30 days early. What is the approximate annual cost, compounded?
 + 13%
 - 1%
 - 12% exactly
 - 36%
-= (100 ÷ 99)^(365 ÷ 30) − 1 = 13.0%.
+= (100 ÷ 99)^(365 ÷ 30) − 1 = 13.0%. A 1% discount for 30 days is about 12 periods a year, compounded.
 ? What does NON-RECOURSE factoring mean?
 + The factor bears the loss if a customer does not pay
 - The company bears all bad debts
@@ -285,7 +285,7 @@ B: That's Miller-Orr. Let cash wander between two limits. Hit the top, invest so
 - $30,000
 - $8,760
 - $4,380
-= Reduction = 730,000 × 15 ÷ 365 = 30,000 × 8% = 2,400.
+= Reduction = 730,000 × 15 ÷ 365 = 30,000 × 8% = 2,400. Find the fall in receivables, then the yearly interest saved on it.
 ? Which reason for holding cash covers unexpected needs?
 + Precautionary
 - Transactions
@@ -343,13 +343,13 @@ B: Because it tells you how much richer you are, in dollars. Thirty percent on o
 - 11.0%
 - 1.0%
 - 30.0%
-= 1.06 × 1.05 − 1 = 11.3%.
+= 1.06 × 1.05 − 1 = 11.3%. Fisher's formula multiplies the two. Just adding 6% and 5% is close, but not exact.
 ? NPV is $30,000 at 10% and −$10,000 at 15%. What is the IRR?
 + 13.75%
 - 12.5%
 - 11.25%
 - 17.5%
-= 10 + 30 ÷ 40 × 5 = 13.75%.
+= 10 + 30 ÷ 40 × 5 = 13.75%. In thousands: start at the lower rate and add a share of the 5% gap.
 ? Which item should be EXCLUDED from an NPV calculation?
 + Interest on the project loan
 - Extra advertising cost
@@ -379,7 +379,7 @@ B: Because it tells you how much richer you are, in dollars. Thirty percent on o
 - $6,000
 - $15,000
 - $3,375
-= Year 2 allowance = 25% × 60,000 = 15,000 × 30% = 4,500.
+= Year 2 allowance = 25% × 60,000 = 15,000 × 30% = 4,500. Year 1's allowance leaves 60,000. The saving is the allowance times the tax rate.
 ? What is the main weakness of simple payback?
 + It ignores cash flows after the payback point
 - It is hard to calculate
@@ -391,7 +391,7 @@ B: Because it tells you how much richer you are, in dollars. Thirty percent on o
 - $25,000
 - $56,865
 - −$6,865
-= 15,000 × 3.791 = 56,865 − 50,000 = 6,865.
+= 15,000 × 3.791 = 56,865 − 50,000 = 6,865. Multiply the yearly flow by the annuity factor, then take off the cost today.
 
 ## d2 | Risk and special investment decisions | D
 Sensitivity, probability, lease or buy, replacement and capital rationing.
@@ -425,7 +425,7 @@ B: Hard means the market won't lend. Soft means our own bosses said no.
 - 20%
 - 95%
 - 2%
-= 12,000 ÷ 240,000 = 5%, ignoring tax.
+= 12,000 ÷ 240,000 = 5%, ignoring tax. Sensitivity = NPV ÷ present value of the item that changes.
 ? Which discount rate is normally used in a lease or buy decision?
 + The after-tax cost of borrowing
 - The cost of equity
@@ -437,7 +437,7 @@ B: Hard means the market won't lend. Soft means our own bosses said no.
 - $8,287
 - $61,802
 - $24,860
-= 24,860 ÷ 2.486 = 10,000.
+= 24,860 ÷ 2.486 = 10,000. Dividing by the annuity factor turns a present value into an equal yearly cost.
 ? Capital is limited to $100,000 and projects are divisible. A: cost $60,000, NPV $18,000. B: cost $50,000, NPV $20,000. C: cost $40,000, NPV $8,000. What is the best plan?
 + All of B and 50/60 of A
 - All of A and C
@@ -507,13 +507,13 @@ B: They have no history and little security. So banks hesitate, and business ang
 - $4.50
 - $4.75
 - $4.20
-= (4 × 5 + 1 × 4) ÷ 5 = 4.80.
+= (4 × 5 + 1 × 4) ÷ 5 = 4.80. Four old shares at $5 and one new at $4, averaged over five.
 ? With a TERP of $4.80 and an issue price of $4.00, what is the value of a right per new share?
 + $0.80
 - $0.20
 - $1.00
 - $4.80
-= 4.80 − 4.00 = 0.80.
+= 4.80 − 4.00 = 0.80. It is what an investor gains by buying below the ex-rights price.
 ? Which Islamic finance contract is most like a lease?
 + Ijara
 - Murabaha
@@ -531,7 +531,7 @@ B: They have no history and little security. So banks hesitate, and business ang
 - $100
 - $104.60
 - $460
-= 25 × 4.60 = 115.
+= 25 × 4.60 = 115. Compare this with the redemption value to decide whether to convert.
 ? Which is a reason a company may prefer debt to equity?
 + Interest is tax deductible
 - Debt never has to be repaid
@@ -589,25 +589,25 @@ B: The traditional view says yes, there's a sweet spot. Modigliani and Miller wi
 - 17.0%
 - 7.8%
 - 13.0%
-= 4 + 1.3 × (10 − 4) = 11.8%.
+= 4 + 1.3 × (10 − 4) = 11.8%. CAPM: risk-free rate + beta × (market return − risk-free rate).
 ? A dividend of $0.20 has just been paid, growth is 5% and the ex-dividend price is $3.00. What is the cost of equity?
 + 12.0%
 - 11.7%
 - 6.7%
 - 7.0%
-= 0.21 ÷ 3.00 + 0.05 = 12%.
+= 0.21 ÷ 3.00 + 0.05 = 12%. Next year's dividend (0.20 × 1.05) ÷ ex-dividend price, plus growth.
 ? 8% irredeemable loan notes trade at $96 per $100. Tax is 25%. What is the after-tax cost?
 + 6.25%
 - 8.33%
 - 6.00%
 - 2.08%
-= 8 × 0.75 ÷ 96 = 6.25%.
+= 8 × 0.75 ÷ 96 = 6.25%. Interest after tax ÷ MARKET value, not nominal value.
 ? Equity $30m at 12%, debt $10m at 4% after tax (market values). What is the WACC?
 + 10%
 - 8%
 - 16%
 - 9%
-= 12% × 0.75 + 4% × 0.25 = 10%.
+= 12% × 0.75 + 4% × 0.25 = 10%. Weight each cost by its share of total market value: 30/40 and 10/40.
 ? Which type of risk does beta measure?
 + Systematic risk
 - Unsystematic risk
@@ -637,7 +637,7 @@ B: The traditional view says yes, there's a sweet spot. Modigliani and Miller wi
 - 1.5
 - 1.125
 - 1.8
-= 1.5 × 60 ÷ (60 + 20 × 0.75) = 1.5 × 60 ÷ 75 = 1.2.
+= 1.5 × 60 ÷ (60 + 20 × 0.75) = 1.5 × 60 ÷ 75 = 1.2. Remove financial risk by multiplying by equity ÷ (equity + debt after tax).
 
 ## f1 | Business valuations and market efficiency | F
 Valuing shares and debt, and how much prices already know.
@@ -670,13 +670,13 @@ B: Big markets look close to semi-strong. If a takeover is announced and the pri
 - $3.75
 - $2.50
 - $7.80
-= 0.30 × 1.04 ÷ (0.12 − 0.04) = 3.90.
+= 0.30 × 1.04 ÷ (0.12 − 0.04) = 3.90. Grow the dividend by one year first, then divide by cost of equity less growth.
 ? Earnings are $2m and a similar listed company has a P/E of 12. A 25% discount is made for being unlisted. What is the value?
 + $18m
 - $24m
 - $30m
 - $6m
-= 2 × 12 × 75% = 18.
+= 2 × 12 × 75% = 18. In millions: earnings × P/E, then take 25% off because the shares are hard to sell.
 ? Share prices react at once to public announcements, but directors can still gain from secret information. What form of efficiency is this?
 + Semi-strong
 - Weak
@@ -694,7 +694,7 @@ B: Big markets look close to semi-strong. If a takeover is announced and the pri
 - $133
 - $100
 - $92
-= 6 ÷ 0.08 = 75.
+= 6 ÷ 0.08 = 75. Discount for ever at the return investors need. It is below $100 as the coupon is below 8%.
 ? The dividend valuation model is most suitable for valuing...
 + a minority shareholding
 - a 100% takeover
@@ -751,9 +751,9 @@ B: The currency of the country with higher inflation, or higher interest, is exp
 ? Spot is $1.50 per £1. One-year interest is 6% in the US and 4% in the UK. What is the one-year forward rate?
 + $1.529
 - $1.472
-- $1.530 only by adding 2%
+- $1.530
 - $1.560
-= 1.50 × 1.06 ÷ 1.04 = 1.529.
+= 1.50 × 1.06 ÷ 1.04 = 1.529. Interest rate parity: multiply by the rate of the currency being quoted (dollars) over the base (pounds).
 ? Which hedge gives a right but not a duty?
 + An option
 - A forward contract

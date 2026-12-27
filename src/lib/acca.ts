@@ -3,8 +3,9 @@ import { connection } from "next/server";
 import { getDb } from "./db";
 import { addDays, recordStudyDay } from "./learning";
 import { localToday, nowMs } from "./time";
-import { askFor, isCalc, keysOf, paperOfKey, questionFor, shuffled, unitOf, unitOfKey, unitsOf } from "@/content/acca";
+import { askFor, isCalc, keysOf, mocksOf, paperOfKey, questionFor, shuffled, unitOf, unitOfKey, unitsOf } from "@/content/acca";
 import { isPaper, paperInfo, PAPERS, type PaperId } from "@/content/acca/info";
+import { MOCK_SIZE } from "@/content/acca/mocks";
 import type { Answer, Ask, MockAsk, PracticeMode } from "@/content/acca/types";
 
 // The ACCA school: practice with spaced review, timed mocks, podcast progress. No AI: every
@@ -183,17 +184,41 @@ export function markHeard(userId: number, episode: string) {
 // ---------- Mock exams ----------
 
 type MockItem = { key: string; seed: number | null; options: string[] };
-type MockRow = { id: number; user_id: number; paper: PaperId; minutes: number; questions: string; picked: string | null; score: number | null; total: number; started_at: string; finished_at: string | null };
-export type MockSummary = Pick<MockRow, "id" | "paper" | "minutes" | "score" | "total" | "started_at" | "finished_at">;
+type MockRow = { id: number; user_id: number; paper: PaperId; minutes: number; questions: string; picked: string | null; score: number | null; total: number; started_at: string; finished_at: string | null; number: number | null; instant: number };
+export type MockSummary = Pick<MockRow, "id" | "paper" | "minutes" | "score" | "total" | "started_at" | "finished_at" | "number" | "instant">;
 
 export async function myMocks(userId: number): Promise<MockSummary[]> {
   await connection();
-  return (getDb().prepare("SELECT id, paper, minutes, score, total, started_at, finished_at FROM acca_mocks WHERE user_id = ? ORDER BY id DESC LIMIT 50").all(userId) as MockSummary[]).map((r) => ({ ...r }));
+  return (getDb().prepare("SELECT id, paper, minutes, score, total, started_at, finished_at, number, instant FROM acca_mocks WHERE user_id = ? ORDER BY id DESC LIMIT 500").all(userId) as MockSummary[]).map((r) => ({ ...r }));
 }
 
-/** Start a mock: questions spread evenly over the lessons of the paper. */
+/** Minutes for a number of questions, at the pace of the real paper. */
+export const mockMinutes = (paper: PaperId, questions = MOCK_SIZE) => Math.round((paperInfo(paper).mock.minutes * questions) / paperInfo(paper).mock.questions);
+
+function openMock(userId: number, paper: PaperId, items: MockItem[], number: number | null, instant: boolean): number {
+  openAcca(userId);
+  return Number(
+    getDb().prepare("INSERT INTO acca_mocks (user_id, paper, minutes, questions, total, started_at, number, instant) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+      .run(userId, paper, mockMinutes(paper, items.length), JSON.stringify(items), items.length, new Date(nowMs()).toISOString(), number, instant ? 1 : 0).lastInsertRowid,
+  );
+}
+
+const itemFor = (key: string, seed?: number | null): MockItem[] => {
+  const a = askFor(key, seed);
+  return a ? [{ key: a.key, seed: a.seed, options: a.options }] : [];
+};
+
+/** Start one of the ten numbered mocks, or carry on with it. Null if the paper has no such mock. */
+export function startNumberedMock(userId: number, paper: PaperId, number: number, instant: boolean): number | null {
+  const set = mocksOf(paper)[number - 1];
+  if (!set) return null;
+  const open = getDb().prepare("SELECT id FROM acca_mocks WHERE user_id = ? AND paper = ? AND number = ? AND instant = ? AND finished_at IS NULL ORDER BY id DESC").get(userId, paper, number, instant ? 1 : 0) as { id: number } | undefined;
+  return open?.id ?? openMock(userId, paper, set.flatMap((q) => itemFor(q.key, q.seed)), number, instant);
+}
+
+/** Start a random mock: questions spread evenly over the lessons of the paper. */
 export function startMock(userId: number, paper: PaperId, short: boolean): number {
-  const open = getDb().prepare("SELECT id FROM acca_mocks WHERE user_id = ? AND paper = ? AND finished_at IS NULL ORDER BY id DESC").get(userId, paper) as { id: number } | undefined;
+  const open = getDb().prepare("SELECT id FROM acca_mocks WHERE user_id = ? AND paper = ? AND number IS NULL AND finished_at IS NULL ORDER BY id DESC").get(userId, paper) as { id: number } | undefined;
   if (open) return open.id;
   const size = paperInfo(paper).mock;
   const count = short ? Math.round(size.questions / 3) : size.questions;
@@ -202,16 +227,7 @@ export function startMock(userId: number, paper: PaperId, short: boolean): numbe
   for (let round = 0; keys.length < count && pools.some((p) => p.length > round); round++) {
     for (const p of pools) if (p[round] && keys.length < count) keys.push(p[round]);
   }
-  const items: MockItem[] = shuffled(keys).flatMap((k) => {
-    const a = askFor(k);
-    return a ? [{ key: a.key, seed: a.seed, options: a.options }] : [];
-  });
-  const minutes = Math.round((size.minutes * items.length) / size.questions);
-  openAcca(userId);
-  return Number(
-    getDb().prepare("INSERT INTO acca_mocks (user_id, paper, minutes, questions, total, started_at) VALUES (?, ?, ?, ?, ?, ?)")
-      .run(userId, paper, minutes, JSON.stringify(items), items.length, new Date(nowMs()).toISOString()).lastInsertRowid,
-  );
+  return openMock(userId, paper, shuffled(keys).flatMap((k) => itemFor(k)), null, false);
 }
 
 function mockRow(userId: number, id: number): MockRow | null {
@@ -219,26 +235,31 @@ function mockRow(userId: number, id: number): MockRow | null {
 }
 
 export type MockView =
-  | { state: "open"; id: number; paper: PaperId; endsAt: number; questions: MockAsk[] }
-  | { state: "done"; id: number; paper: PaperId; score: number; total: number; answers: (Omit<Ask, "seed"> & { picked: string | null })[] };
+  | { state: "open"; id: number; paper: PaperId; number: number | null; endsAt: number; questions: MockAsk[] }
+  | { state: "instant"; id: number; paper: PaperId; number: number | null; questions: Ask[] }
+  | { state: "done"; id: number; paper: PaperId; number: number | null; instant: boolean; score: number; total: number; answers: (Omit<Ask, "seed"> & { picked: string | null })[] };
 
 export async function mockView(userId: number, id: number): Promise<MockView | null> {
   await connection();
   const m = mockRow(userId, id);
   if (!m) return null;
   const items = JSON.parse(m.questions) as MockItem[];
+  if (!m.finished_at && m.instant) {
+    // Feedback after each question was the learner's choice, so here the answers go with the questions.
+    return { state: "instant", id: m.id, paper: m.paper, number: m.number, questions: items.flatMap((i) => { const a = askFor(i.key, i.seed); return a ? [{ ...a, options: i.options }] : []; }) };
+  }
   if (!m.finished_at) {
     return {
-      state: "open", id: m.id, paper: m.paper, endsAt: Date.parse(m.started_at) + m.minutes * 60_000,
+      state: "open", id: m.id, paper: m.paper, number: m.number, endsAt: Date.parse(m.started_at) + m.minutes * 60_000,
       questions: items.map((i) => ({ key: i.key, q: questionFor(i.key, i.seed)?.q ?? "", options: i.options })),
     };
   }
   const picked = JSON.parse(m.picked ?? "[]") as (string | null)[];
   return {
-    state: "done", id: m.id, paper: m.paper, score: m.score ?? 0, total: m.total,
+    state: "done", id: m.id, paper: m.paper, number: m.number, instant: Boolean(m.instant), score: m.score ?? 0, total: m.total,
     answers: items.flatMap((i, n) => {
       const a = askFor(i.key, i.seed);
-      return a ? [{ key: a.key, unit: a.unit, unitTitle: a.unitTitle, q: a.q, why: a.why, right: a.right, options: i.options, picked: picked[n] ?? null }] : [];
+      return a ? [{ key: a.key, unit: a.unit, unitTitle: a.unitTitle, q: a.q, why: a.why, rule: a.rule, right: a.right, options: i.options, picked: picked[n] ?? null }] : [];
     }),
   };
 }
