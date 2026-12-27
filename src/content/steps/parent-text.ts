@@ -3,7 +3,7 @@
 export const PARENT_STEPS = {
   title: "Prof Lakaz",
   intro: "Short daily sheets in Maths, English and French that start at your child's real level and climb one small step at a time.",
-  tabs: { today: "Today", calendar: "Year calendar", syllabus: "Syllabus", print: "Print sheets", guide: "How it works" },
+  tabs: { today: "Today", calendar: "Year calendar", syllabus: "Syllabus", print: "Print sheets", hour: "Activity hour", guide: "How it works" },
   addTitle: "Start a child on Prof Lakaz",
   addIntro: "Pre-primary to Grade 13. It takes two minutes, then a short level check finds the starting point.",
   planFor: (n: string) => `Plan for ${n}`,
@@ -81,6 +81,16 @@ export const PRINT_TEXT = {
   answers: "Answers for the parent", readAloud: "Read aloud", listenHere: "(listen)", words: "Words to learn", example: "Example",
   record: "Record the score", recordHelp: "For the first sheet in this pack. Count what was right the first time.", right: "Right first time", outOf: (n: number) => `out of ${n}`, minutes: "Minutes", recordButton: "Save score",
   needsCheck: "Do the level check on screen first. Then you can print the right sheets.", sample: "Sample sheet", noStuck: "Fresh questions every time.",
+};
+
+/** The Activity Hour: one printed hour for every school day, Pre-primary to Grade 8. */
+export const HOUR_PAGE = {
+  title: "Activity hour",
+  intro: "One hour on paper for every school day, with everything to cut out and make. Each day has a warm up, maths, English or French, something to discover, and a look back. 120 days for each grade, on the same skills as the daily sheets.",
+  need: "Every day: a pencil, a rubber, coloured pencils, scissors, glue and a ruler. For the board games, also a dice and two buttons. A black and white printer is fine.",
+  oneSide: "Print on A4, on one side only, at 100% or \"actual size\". Some pages are cut up, and the rulers and money only have the right size at 100%.",
+  grade: "Grade", weeks: "Two-week theme", now: "this week in the school year", days: "The ten days", print: "Open to print", all: "Print all ten days", back: "Back to the ten days",
+  dayTitle: (n: number, t: string) => `Day ${n}: ${t}`, pages: (n: number) => `About ${n} pages, with the answers on the last ones.`, collect: "To collect", maths: "Maths", tooOld: "The activity hour goes up to Grade 8, so this shows Grade 8.",
 };
 
 /** Printable activity packs, for every grade. */
@@ -231,7 +241,7 @@ export const STEPS_PUBLIC = {
     { q: "My child is behind. Is that a problem?", a: "No. Your child starts where the work is easy, even if that is two grades below, and moves up as each step becomes solid." },
     { q: "My child is ahead. Will it be boring?", a: "The level check goes up as well as down, and perfect sheets skip extra practice." },
     { q: "Do I need to speak French well?", a: "No. The app reads the French aloud, and the notes for you are in English." },
-    { q: "Can we work on paper?", a: "Yes. Print any sheet with its answer page, then type in the score. You can also print a whole unit as a booklet, and an activity pack for each unit with matching, a board game, cut-out cards, quick questions and spelling practice." },
+    { q: "Can we work on paper?", a: "Yes. Print any sheet with its answer page, then type in the score. You can also print a whole unit as a booklet, and an activity pack for each unit with matching, a board game, cut-out cards, quick questions and spelling practice. From Pre-primary to Grade 8 there is also an activity hour for each school day: 120 days a grade of maths, language and things to make and discover, all on paper." },
     { q: "Is it made for tablets?", a: "Yes. From Grade 6, sheets include matching and card-sorting activities made for a touch screen, in colour, with sound." },
     { q: "What is the Abacus course?", a: "Mental maths the abacus way. Your child learns to calculate on an abacus with one bead above the bar and four below, then pictures the beads to calculate in their head. It has 4 levels and takes about 10 minutes a day." },
     { q: "My child already learns abacus elsewhere. Where do they start?", a: "The starting check finds out. It begins at Level 1 and moves up a level each time nearly all the answers are right, so your child does not repeat what they know. You can also pick the unit yourself." },
