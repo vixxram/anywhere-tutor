@@ -1137,6 +1137,7 @@ export type HomeworkRow = {
   classroom_name: string | null;
   kind: HomeworkKind;
   ref_id: number | null;
+  link: string | null;
   title: string;
   instructions: string;
   due_on: string;

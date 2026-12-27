@@ -16,7 +16,7 @@ import type { Authority, CitationFlag, Marking, Question, Recording, Subtopic, T
 // matters (marking, feedback drafts, PDF import). Each task can be switched
 // with an environment variable, e.g. AI_MODEL_MARKING=claude-opus-5-5.
 
-export type AiTask = "helper" | "marking" | "feedback" | "import" | "scan" | "ask";
+export type AiTask = "helper" | "marking" | "feedback" | "import" | "scan" | "ask" | "make" | "speaking" | "written" | "recap";
 
 const DEFAULT_MODELS: Record<AiTask, string> = {
   helper: "claude-haiku-5-5",
@@ -26,10 +26,17 @@ const DEFAULT_MODELS: Record<AiTask, string> = {
   scan: "claude-sonnet-5-5",
   // The child-safe Ask helper for home schooled children: high volume, short answers.
   ask: "claude-haiku-5-5",
+  // Draft quizzes, cards and worksheets; first marking of speaking and written mocks; class summaries.
+  make: "claude-sonnet-5-5",
+  speaking: "claude-sonnet-5-5",
+  written: "claude-sonnet-5-5",
+  recap: "claude-sonnet-5-5",
 };
 
 // Output caps per request (includes the model's thinking).
-const MAX_TOKENS: Record<AiTask, number> = { helper: 4000, marking: 12000, feedback: 12000, import: 64000, scan: 16000, ask: 3000 };
+export const MAX_TOKENS: Record<AiTask, number> = {
+  helper: 4000, marking: 12000, feedback: 12000, import: 64000, scan: 16000, ask: 3000, make: 32000, speaking: 12000, written: 16000, recap: 8000,
+};
 
 export function modelFor(task: AiTask): string {
   return process.env[`AI_MODEL_${task.toUpperCase()}`] || process.env.AI_MODEL || DEFAULT_MODELS[task];
@@ -39,7 +46,7 @@ export function modelFor(task: AiTask): string {
  * Server-side refusal fallback exists for Sonnet 5.5, Opus 5/5.5 and Fable 5.x,
  * not for Haiku. Send it only where it is accepted.
  */
-function fallbackParams(model: string) {
+export function fallbackParams(model: string) {
   return /^claude-(sonnet-5-5|opus-5|fable-5)/.test(model)
     ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }
     : {};
@@ -59,7 +66,7 @@ type Usage = {
   cache_creation_input_tokens?: number | null;
 };
 
-function logUsage(task: AiTask, model: string, u: Usage, courseId: number | null = null) {
+export function logUsage(task: AiTask, model: string, u: Usage, courseId: number | null = null) {
   try {
     const p = PRICES[model];
     const cacheRead = u.cache_read_input_tokens ?? 0;
@@ -85,7 +92,7 @@ export type Library = {
   transcripts?: Recording[];
 };
 
-const typeOf = (lib: Library) => courseType(lib.topic.course_type);
+export const typeOf = (lib: Library) => courseType(lib.topic.course_type);
 
 // Keeps each request small and cheap (about 50k tokens of transcripts, the
 // most recent classes first); a 3.5-hour class is roughly 200k characters.
@@ -97,12 +104,12 @@ export function aiConfigured(): boolean {
 }
 
 let client: Anthropic | null = null;
-function getClient() {
+export function getClient() {
   client ??= new Anthropic();
   return client;
 }
 
-function libraryText(lib: Library): string {
+export function libraryText(lib: Library): string {
   const notes = lib.subtopics.map((s) => `### ${s.position}. ${s.title}\n${s.body}`).join("\n\n");
   const auth = lib.authorities.map((a) => `- [${a.kind}] ${a.name} ${a.citation}: ${a.note}`).join("\n");
   let budget = MAX_TRANSCRIPT_CHARS;
@@ -133,7 +140,7 @@ ${classes}
 </course_library>`;
 }
 
-function baseRules(ct: CourseType): string {
+export function baseRules(ct: CourseType): string {
   return `${ct.aiContext}
 
 Accuracy rules, which matter more than anything else:
@@ -145,7 +152,7 @@ function system(lib: Library): Anthropic.Beta.Messages.BetaTextBlockParam[] {
   return [{ type: "text", text: `${baseRules(typeOf(lib))}\n\n${libraryText(lib)}`, cache_control: { type: "ephemeral" } }];
 }
 
-async function run<T extends z.ZodType>(
+export async function run<T extends z.ZodType>(
   task: AiTask,
   lib: Library,
   schema: T,
@@ -414,7 +421,7 @@ export type ImportedTopic = z.infer<typeof ImportSchema>;
 export type SourceFile = { mediaType: string; data: string; name: string };
 
 /** PDFs become document blocks, photos become image blocks, in upload order. */
-function sourceBlocks(files: SourceFile[]): Anthropic.Beta.Messages.BetaContentBlockParam[] {
+export function sourceBlocks(files: SourceFile[]): Anthropic.Beta.Messages.BetaContentBlockParam[] {
   return files.map((f) =>
     f.mediaType === "application/pdf"
       ? { type: "document" as const, source: { type: "base64" as const, media_type: "application/pdf" as const, data: f.data }, title: f.name }
@@ -425,7 +432,7 @@ function sourceBlocks(files: SourceFile[]): Anthropic.Beta.Messages.BetaContentB
   );
 }
 
-const PHOTO_NOTE =
+export const PHOTO_NOTE =
   "The material may be a scanned PDF or phone photos of handwritten or printed pages, in page order. Read every page. Where handwriting is unclear, give your best reading followed by [unclear] so the tutor can check it.";
 
 export async function importNotes(files: SourceFile[], typeId: string, courseId: number): Promise<ImportedTopic> {

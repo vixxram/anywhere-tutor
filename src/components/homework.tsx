@@ -5,7 +5,8 @@ import { CARRIED_TEXT, HOMEWORK_KINDS } from "@/content/learning";
 import { daysUntil } from "@/lib/time";
 
 /** Where to go to do a piece of homework. */
-export function homeworkHref(a: Pick<HomeworkRow, "kind" | "ref_id">): string | null {
+export function homeworkHref(a: Pick<HomeworkRow, "kind" | "ref_id" | "link">): string | null {
+  if (a.link) return a.link;
   if (!a.ref_id) return null;
   return a.kind === "quiz" ? `/student/quizzes/${a.ref_id}` : a.kind === "question" ? `/student/questions/${a.ref_id}` : `/student/topics/${a.ref_id}`;
 }
