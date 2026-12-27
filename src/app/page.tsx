@@ -3,13 +3,13 @@ import { redirect } from "next/navigation";
 import { currentUser, homeFor, type Role } from "@/lib/auth";
 import { FAQ } from "@/content/brand";
 import { AUDIENCE_PAGES, HOME } from "@/content/audiences";
-import { DOOR } from "@/content/school/text";
 import { TUTOR_PAGES } from "@/content/tutor-pages";
 import { Icon } from "@/components/icons";
 import { ACCENT, AiSafety, Faq, SectionHeading, audienceHref } from "@/components/audience";
 import { FreeYearBand } from "@/components/offer";
 import { ProfLakazShowcase } from "@/components/steps/showcase";
 import { AccaShowcase } from "@/components/acca/showcase";
+import { HomeHighlights } from "@/components/home-highlights";
 
 export default async function Home() {
   const user = await currentUser();
@@ -50,19 +50,15 @@ export default async function Home() {
               );
             })}
           </div>
-          <Link href="/school" className="group mt-3 flex items-center gap-4 rounded-xl bg-emerald-300 px-5 py-3.5 text-sm text-ink-950 hover:bg-emerald-200">
-            <span className="flex-1"><strong className="font-bold">{DOOR.title}</strong> {DOOR.text}</span>
-            <span className="hidden font-semibold sm:inline">{DOOR.cta}</span>
-            <Icon name="arrow" className="h-4 w-4 shrink-0 transition group-hover:translate-x-0.5" />
-          </Link>
           <FreeYearBand slim className="mt-3" />
         </div>
       </section>
 
-      {/* Prof Lakaz, first after the hero (owner's ask). */}
-      <ProfLakazShowcase compact />
+      {/* The biggest parts of NuLekol at a glance (owner's ask). */}
+      <HomeHighlights />
 
-      {/* The ACCA school, next to Prof Lakaz (owner's ask). */}
+      {/* Prof Lakaz, then the ACCA school (owner's ask), each with questions to try. */}
+      <ProfLakazShowcase compact />
       <AccaShowcase />
 
       {/* Top features (owner's ask), and the kinds of courses. */}
@@ -73,7 +69,7 @@ export default async function Home() {
             <Link key={f.title} href={f.href} className="group flex items-start gap-4">
               <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-white ${f.gradient}`}><Icon name={f.icon} className="h-5 w-5" /></span>
               <span>
-                <span className="block font-bold group-hover:text-brand-700">{f.title}</span>
+                <span className="block font-bold group-hover:text-brand-700">{f.title}{f.isNew && <span className="ml-2 inline-block rounded-full bg-sun-200 px-2 py-0.5 align-middle text-xs font-semibold text-ink-950">{HOME.top.newLabel}</span>}</span>
                 <span className="mt-1 block text-sm leading-relaxed text-ink-500">{f.text}</span>
               </span>
             </Link>
