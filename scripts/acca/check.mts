@@ -2,7 +2,10 @@
 // for record.py. Run: npx tsx scripts/acca/check.mts [out.json]
 import fs from "node:fs";
 import path from "node:path";
-import { parsePaper } from "../../src/content/acca/parse";
+import { CALCS } from "../../src/content/acca/calc";
+import { hasNumberedMocks, MOCK_SIZE, numberedMocks } from "../../src/content/acca/mocks";
+import type { PaperId } from "../../src/content/acca/info";
+import { parseMore, parsePaper, type Mcq } from "../../src/content/acca/parse";
 
 const dir = path.join(import.meta.dirname, "../../src/content/acca/papers");
 const episodes: unknown[] = [];
@@ -32,7 +35,31 @@ for (const f of fs.readdirSync(dir).filter((f) => f.endsWith(".ts") && f !== "in
       return { q: q.q, options, at, why: q.why };
     }) });
   }
-  console.log(`${id}: ${units.length} units, ${units.reduce((n, u) => n + u.questions.length, 0)} questions`);
+  // The questions added later, in more/. They never change the podcast.
+  const file = path.join(dir, "../more", f);
+  const more = fs.existsSync(file) ? parseMore(id, Object.values(await import(file))[0] as string) : new Map<string, Mcq[]>();
+  for (const [unit, questions] of more) {
+    if (!seen.has(unit)) fail(`${id}: more/ has an unknown unit "${unit}"`);
+    for (const q of questions) if (q.options.length !== 4 || new Set(q.options.map((o) => o.toLowerCase())).size !== 4 || !q.why || !q.q) fail(`${q.key}: needs 4 different options and a reason: ${q.q}`);
+  }
+  const all = units.map((u) => [...u.questions, ...(more.get(u.id) ?? [])]);
+  const stems = new Map<string, string>();
+  for (const q of all.flat()) {
+    const stem = q.q.toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (stems.has(stem)) fail(`${q.key}: same question as ${stems.get(stem)}: ${q.q}`);
+    stems.set(stem, q.key);
+  }
+  let mocks = "";
+  if (hasNumberedMocks(id as PaperId)) {
+    const sets = numberedMocks(id as PaperId, all.map((u) => u.map((q) => q.key)), Object.keys(CALCS).filter((k) => k.startsWith(`${id}.`)));
+    const written = sets.flat().filter((k) => k.seed === null).map((k) => k.key);
+    const sums = sets.flat().filter((k) => k.seed !== null).map((k) => CALCS[k.key](k.seed!).q);
+    if (sets.some((s) => s.length !== MOCK_SIZE)) fail(`${id}: a mock is short: ${sets.map((s) => s.length)}`);
+    if (new Set(written).size !== written.length) fail(`${id}: a written question is in two mocks`);
+    if (new Set(sums).size !== sums.length) fail(`${id}: a calculation has the same numbers in two mocks`);
+    mocks = `, 10 mocks with ${written.length} written questions and ${sums.length} calculations`;
+  }
+  console.log(`${id}: ${units.length} units, ${all.flat().length} questions${mocks}`);
 }
 if (process.argv[2]) fs.writeFileSync(process.argv[2], JSON.stringify(episodes));
 if (bad) process.exit(1);

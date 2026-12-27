@@ -112,7 +112,7 @@ B: Accounting likes caution.
 - $600,000
 - $400,000
 - $150,000
-= 10m × 6% × 9/12.
+= 10m × 6% × 9/12. Capitalise only for the nine months when the loan, spending and work were all in place.
 ? An asset with a revaluation surplus of $20,000 falls in value by $32,000. How is the fall treated?
 + $20,000 in OCI, $12,000 in profit or loss
 - $32,000 in profit or loss
@@ -124,13 +124,13 @@ B: Accounting likes caution.
 - $30,000
 - $10,000
 - $7,000
-= 30,000 ÷ 10.
+= 30,000 ÷ 10. Release the grant over the life of the asset, so that it matches depreciation.
 ? How is an asset held for sale measured?
 + At the lower of carrying amount and fair value less costs to sell
 - At fair value
 - At cost less depreciation to date of sale
 - At the higher of carrying amount and value in use
-= It is no longer depreciated.
+= It is no longer depreciated. Its value will come from sale, not from use, so depreciation stops.
 ? An asset costing $80,000 with a 10-year life is reassessed at the start of year 5 as having 4 years left. What is the new annual charge?
 + $12,000
 - $8,000
@@ -142,7 +142,7 @@ B: Accounting likes caution.
 - Estimated dismantling costs
 - Site preparation
 - Testing it before use
-= Training is an expense.
+= Training is an expense. It is not needed to bring the asset itself to its working condition. The others are.
 ? What must happen before borrowing costs stop being capitalised?
 + The asset is substantially ready for use
 - The asset is first used
@@ -259,7 +259,7 @@ B: That isn't a sale. That's a loan wearing a costume.
 - $9,000
 - $10,000
 - $7,000
-= 10,000 × 9 ÷ 12.
+= 10,000 × 9 ÷ 12. Share the price by stand-alone prices: equipment is 9 of the total 12.
 ? An agent sells a ticket for $500 on behalf of an airline and keeps 8%. What revenue does the agent record?
 + $40
 - $500
@@ -271,7 +271,7 @@ B: That isn't a sale. That's a loan wearing a costume.
 - $1.0m
 - $5.0m
 - $0.25m
-= 25% complete × 5m.
+= 25% complete × 5m. Progress is cost to date ÷ total cost: 1 ÷ 4.
 ? A contract is expected to make a total loss of $300,000 and is 40% complete. What loss is recognised?
 + $300,000
 - $120,000
@@ -337,19 +337,19 @@ B: No. There's no obligation. You could just stop trading.
 - $40,000
 - $23,120
 - $43,120
-= 10,000 × 3.312.
+= 10,000 × 3.312. The liability is the present value of the payments still to be made.
 ? $1m of 5% convertible loan notes are issued. The present value of the cash flows at the market rate for similar non-convertible notes is $920,000. What is the equity component?
 + $80,000
 - $50,000
 - $920,000
 - Nil
 = Equity = proceeds − liability.
-? For the same notes (liability $920,000, coupon 5% on $1m, market rate 8%), what is the first year's finance cost?
+? Convertible loan notes have a liability of $920,000, a coupon of 5% on $1m and a market rate of 8%. What is the first year's finance cost?
 + $73,600
 - $50,000
 - $80,000
 - $46,000
-= 920,000 × 8%.
+= 920,000 × 8%. Use the market rate on the opening liability. The coupon is only the cash paid.
 ? How is an equity investment held for trading measured?
 + At fair value through profit or loss
 - At amortised cost
@@ -373,7 +373,7 @@ B: No. There's no obligation. You could just stop trading.
 - $200,000
 - $20
 - Nil
-= Expected value: 500 × 20.
+= Expected value: 500 × 20. For many similar items, use the expected value: 5% of 10,000, times $20.
 ? Loan notes of $500,000 are issued with $20,000 of issue costs. What amount is first recorded as a liability?
 + $480,000
 - $500,000
@@ -418,13 +418,13 @@ B: Go back and restate, as if you'd always done it. If you change an estimate, l
 - $7,500 asset
 - $30,000 liability
 - $12,500 liability
-= (80,000 − 50,000) × 25%.
+= (80,000 − 50,000) × 25%. The carrying amount is above the tax base, so more tax will be paid later: a liability.
 ? The deferred tax liability rises from $6,000 to $9,000; estimated current tax is $20,000; last year was under-provided by $1,000. What is the tax charge?
 + $24,000
 - $22,000
 - $30,000
 - $18,000
-= 20,000 + 1,000 + 3,000.
+= 20,000 + 1,000 + 3,000. Current tax, plus last year's shortfall, plus the rise in deferred tax.
 ? Which is a MONETARY item under IAS 21?
 + A trade payable in euros
 - Inventory bought in euros
@@ -436,7 +436,7 @@ B: Go back and restate, as if you'd always done it. If you change an estimate, l
 - 45 cents
 - 30 cents
 - 90 cents
-= Weighted average 2.5m; 900 ÷ 2,500.
+= Weighted average 2.5m; 900 ÷ 2,500. The new shares count for half the year only.
 ? How is a change in the useful life of an asset accounted for?
 + Prospectively, as a change in estimate
 - Retrospectively, as a change in policy
@@ -448,7 +448,7 @@ B: Go back and restate, as if you'd always done it. If you change an estimate, l
 - 62.5 cents
 - 50 cents
 - 37.5 cents
-= 50 × 4 ÷ 5.
+= 50 × 4 ÷ 5. Five shares now stand where there were four, so past EPS is scaled by 4/5.
 ? A material error is found in last year's inventory. What is the treatment?
 + Restate the comparative figures
 - Correct it in this year's profit
@@ -534,7 +534,7 @@ B: Not by profit. Ask how much of each dollar reaches the cause, how many people
 - 0.067
 - 5.4
 - 1.5
-= EPS $0.60; 9 ÷ 0.60.
+= EPS $0.60; 9 ÷ 0.60. First find EPS (6m ÷ 10m), then divide the price by it.
 
 ## d1 | Preparing group accounts | D
 Goodwill, NCI, adjustments, associates and disposals.
@@ -576,7 +576,7 @@ B: The marker follows your workings. Even if the answer is wrong, the method sco
 - $121,000
 - $110,000
 - $96,800
-= 121,000 ÷ 1.1².
+= 121,000 ÷ 1.1². Payment due later is included at its present value. The discount unwinds as a finance cost.
 ? An 80% subsidiary sells goods to its parent at a profit; $10,000 of unrealised profit remains. How is it shared?
 + $8,000 group, $2,000 NCI
 - $10,000 group
@@ -588,7 +588,7 @@ B: The marker follows your workings. Even if the answer is wrong, the method sco
 - $227,000
 - $200,000
 - $206,000
-= 200,000 + 30% × (90,000 − 20,000).
+= 200,000 + 30% × (90,000 − 20,000). Cost plus the share of profit after acquisition, less the share of dividends.
 ? What is a bargain purchase gain?
 + Recognised in profit or loss after reassessment
 - Added to goodwill
@@ -606,7 +606,7 @@ B: The marker follows your workings. Even if the answer is wrong, the method sco
 - $100,000
 - $200,000
 - $50,000
-= 900 − (700 + 100 − 150).
+= 900 − (700 + 100 − 150). In thousands: proceeds less the group's part of net assets and goodwill. NCI is taken off because it was never the group's.
 ? Which is NOT part of the definition of control in IFRS 10?
 + Owning 100% of the shares
 - Power over the investee
@@ -650,7 +650,7 @@ B: Is the business making cash from its work, or is it living on loans?
 - $47,000
 - $42,000
 - $35,000
-= 30 + 42 − 35.
+= 30 + 42 − 35. In thousands: opening liability + charge − closing liability.
 ? Lease liability at year end is $27,000 (rate 10%). Next year's payment, in arrears, is $10,000. What is the CURRENT liability?
 + $7,300
 - $10,000
@@ -680,7 +680,7 @@ B: Is the business making cash from its work, or is it living on loans?
 - $10,000
 - $14,000
 - $9,750
-= 195,000 × 7%.
+= 195,000 × 7%. Use the effective rate on the net amount received, not the coupon on nominal value.
 ? Goods costing $20,000 with NRV of $16,000 are included in inventory at cost. What is the adjustment?
 + Increase cost of sales and reduce inventory by $4,000
 - Reduce cost of sales by $4,000

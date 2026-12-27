@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { moreQuestions, submitAnswers } from "@/app/acca-actions";
 import { QUIZ } from "@/content/acca/text";
+import { Feedback } from "./feedback";
 import type { Answer, Ask, PracticeMode } from "@/content/acca/types";
 
 /** Room under the button when it scrolls into view, so the podcast player never hides it. */
@@ -10,7 +11,7 @@ const playerOpen = "scroll-mb-40";
 const LETTERS = ["A", "B", "C", "D"];
 
 /** One question with big tap targets. Shows the answer and the reason as soon as one is picked. */
-export function QuestionCard({ ask, picked, onPick, count, footer, praise = 0 }: { ask: Ask; picked: string | null; onPick: (o: string) => void; count: string; footer: React.ReactNode; praise?: number }) {
+export function QuestionCard({ ask, picked, onPick, count, footer, praise = 0, lesson = true }: { ask: Ask; picked: string | null; onPick: (o: string) => void; count: string; footer: React.ReactNode; praise?: number; /** Link to the lesson. Off for visitors, who have no account. */ lesson?: boolean }) {
   const right = picked === ask.right;
   // Bring the reason and the next button into view on small screens.
   const end = useRef<HTMLDivElement>(null);
@@ -39,8 +40,8 @@ export function QuestionCard({ ask, picked, onPick, count, footer, praise = 0 }:
       <div aria-live="polite">
         {picked !== null && (
           <div className={`mt-5 rounded-xl p-4 ${right ? "bg-emerald-50 text-emerald-950" : "bg-sun-50 text-ink-900"}`}>
-            <p className="font-bold">{right ? QUIZ.right[praise % QUIZ.right.length] : `${QUIZ.wrong} ${QUIZ.answer}: ${ask.right}`}</p>
-            <p className="mt-1 leading-relaxed">{ask.why}</p>
+            <p className="font-bold">{right ? QUIZ.right[praise % QUIZ.right.length] : QUIZ.wrong}</p>
+            {right ? <p className="mt-1 leading-relaxed">{ask.why}</p> : <Feedback ask={ask} picked={picked} lesson={lesson} />}
           </div>
         )}
       </div>
@@ -188,9 +189,7 @@ export function Practice({ userId, first, paper, mode, unit, back }: Props) {
               {missed.map((q, i) => (
                 <li key={`${q.key}-${i}`} className="rounded-xl bg-white p-4 ring-1 ring-ink-100">
                   <p className="font-medium">{q.q}</p>
-                  <p className="mt-2 font-semibold text-emerald-800">{q.right}</p>
-                  <p className="mt-1 text-sm text-ink-600">{q.why}</p>
-                  <Link href={`/student/acca/${q.key.split(".")[0]}/${q.unit}`} className="mt-2 inline-block text-sm font-semibold text-blue-700 underline">{QUIZ.lesson}</Link>
+                  <Feedback ask={q} picked={picks[set.indexOf(q)] ?? null} />
                 </li>
               ))}
             </ul>
@@ -226,7 +225,7 @@ export function SampleQuiz({ items, end }: { items: Ask[]; end: { label: string;
     );
   }
   return (
-    <QuestionCard key={at} ask={ask} picked={picked} praise={at} count={QUIZ.count(at + 1, items.length)}
+    <QuestionCard key={at} ask={ask} picked={picked} praise={at} lesson={false} count={QUIZ.count(at + 1, items.length)}
       onPick={(o) => { setPicked(o); if (o === ask.right) setScore((s) => s + 1); }}
       footer={<button type="button" onClick={() => { setPicked(null); setAt(at + 1); }} className={nextButton}>{at + 1 < items.length ? QUIZ.next : QUIZ.finish}</button>} />
   );

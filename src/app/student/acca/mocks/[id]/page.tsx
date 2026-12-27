@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MockExam } from "@/components/acca/mock";
+import { Feedback } from "@/components/acca/feedback";
+import { InstantMock, MockExam } from "@/components/acca/mock";
+import { MockStart } from "@/components/acca/mock-start";
 import { Card, PageTitle, ProgressBar } from "@/components/ui";
 import { paperInfo } from "@/content/acca/info";
+import { MOCKS } from "@/content/acca/mocks";
 import { MOCK, QUIZ } from "@/content/acca/text";
 import { mockView } from "@/lib/acca";
 import { requireUser } from "@/lib/auth";
@@ -15,10 +18,19 @@ export default async function MockPage({ params }: PageProps<"/student/acca/mock
   const m = Number.isInteger(id) ? await mockView(user.id, id) : null;
   if (!m) notFound();
   const info = paperInfo(m.paper);
+  const name = m.number ? `${info.name}: ${MOCK.number(m.number)}` : info.name;
+  if (m.state === "instant") {
+    return (
+      <div>
+        <h1 className="mx-auto mb-3 max-w-2xl text-xl font-bold">{name}</h1>
+        <InstantMock id={m.id} questions={m.questions} />
+      </div>
+    );
+  }
   if (m.state === "open") {
     return (
       <div>
-        <h1 className="mb-2 text-xl font-bold">{info.name}</h1>
+        <h1 className="mb-2 text-xl font-bold">{name}</h1>
         <MockExam id={m.id} endsAt={m.endsAt} questions={m.questions} />
       </div>
     );
@@ -30,11 +42,17 @@ export default async function MockPage({ params }: PageProps<"/student/acca/mock
   }).sort((a, b) => a.right / a.total - b.right / b.total);
   return (
     <div className="mx-auto max-w-3xl space-y-8">
-      <PageTitle title={info.name} back={{ href: "/student/acca/mocks", label: MOCK.title }} />
+      <PageTitle title={name} back={{ href: `/student/acca/mocks?paper=${m.paper}`, label: MOCK.title }} />
       <Card className="-mt-4">
         <p className={`text-5xl font-bold tabular-nums ${pc >= 50 ? "text-emerald-700" : "text-red-700"}`}>{pc}%</p>
         <p className="mt-2 text-lg font-semibold">{pc >= 50 ? MOCK.pass : MOCK.fail}</p>
         <p className="text-ink-600">{QUIZ.score(m.score, m.total)}</p>
+        {m.number && (
+          <div className="mt-5 flex flex-wrap gap-3">
+            {m.number < MOCKS && <MockStart paper={m.paper} number={m.number + 1} instant={m.instant} primary className="flex-1 basis-48">{MOCK.nextMock(m.number + 1)}</MockStart>}
+            <MockStart paper={m.paper} number={m.number} instant={m.instant} className="flex-1 basis-40">{MOCK.again}</MockStart>
+          </div>
+        )}
       </Card>
       <section>
         <h2 className="mb-3 font-semibold">{MOCK.byArea}</h2>
@@ -56,9 +74,8 @@ export default async function MockPage({ params }: PageProps<"/student/acca/mock
               <li key={i}>
                 <details open={!ok} className={`rounded-xl border-l-4 bg-white p-4 ring-1 ring-ink-100 ${ok ? "border-emerald-500" : "border-red-400"}`}>
                   <summary className="cursor-pointer font-medium">{i + 1}. {a.q}</summary>
-                  {!ok && <p className="mt-3 text-red-800">{MOCK.yours}: {a.picked ?? MOCK.blank}</p>}
-                  <p className="mt-2 font-semibold text-emerald-800">{QUIZ.answer}: {a.right}</p>
-                  <p className="mt-1 text-ink-600">{a.why}</p>
+                  {a.picked === null && <p className="mt-3 text-red-800">{MOCK.blank}</p>}
+                  <Feedback ask={a} picked={a.picked} />
                 </details>
               </li>
             );

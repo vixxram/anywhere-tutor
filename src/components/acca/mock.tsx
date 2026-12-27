@@ -3,7 +3,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { handInMock } from "@/app/acca-actions";
 import { MOCK, QUIZ } from "@/content/acca/text";
-import type { MockAsk } from "@/content/acca/types";
+import type { Ask, MockAsk } from "@/content/acca/types";
+import { QuestionCard } from "./quiz";
 
 type Saved = { picked: (string | null)[]; flags: number[] };
 const clock = (ms: number) => {
@@ -126,6 +127,78 @@ export function MockExam({ id, endsAt, questions }: { id: number; endsAt: number
           </button>
         ))}
       </nav>
+    </div>
+  );
+}
+
+/** A numbered mock with the answer and the reason after each question. Marked and stored by the server at the end. */
+export function InstantMock({ id, questions }: { id: number; questions: Ask[] }) {
+  const router = useRouter();
+  const [picked, setPicked] = useState<(string | null)[]>(() => questions.map(() => null));
+  const [at, setAt] = useState(0);
+  const [state, setState] = useState<"loading" | "open" | "sending" | "failed">("loading");
+  const box = `acca-mock-${id}`;
+
+  useEffect(() => {
+    // After the first paint: go on from the first question this device has no answer for.
+    const start = setTimeout(() => {
+      try {
+        const s = JSON.parse(localStorage.getItem(box) ?? "null") as Saved | null;
+        if (s?.picked.length === questions.length) {
+          setPicked(s.picked);
+          const next = s.picked.indexOf(null);
+          setAt(next < 0 ? questions.length - 1 : next);
+        }
+      } catch {
+        // Nothing saved.
+      }
+      setState("open");
+    }, 0);
+    return () => clearTimeout(start);
+  }, [box, questions.length]);
+
+  function pick(o: string) {
+    if (state !== "open") return;
+    const now = picked.map((p, n) => (n === at ? o : p));
+    setPicked(now);
+    try {
+      localStorage.setItem(box, JSON.stringify({ picked: now, flags: [] } satisfies Saved));
+    } catch {
+      // Storage blocked: the answers stay on this page.
+    }
+  }
+
+  async function next() {
+    if (at + 1 < questions.length) {
+      setAt(at + 1);
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    setState("sending");
+    try {
+      if (!(await handInMock(id, picked)).ok) throw new Error("not saved");
+      localStorage.removeItem(box);
+      window.scrollTo({ top: 0 });
+      router.refresh();
+    } catch {
+      setState("failed");
+    }
+  }
+
+  const last = at + 1 >= questions.length;
+  return (
+    <div className="mx-auto max-w-2xl">
+      <div className="mb-3 flex gap-1" aria-hidden="true">
+        {questions.map((q, i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${picked[i] === null ? (i === at ? "bg-blue-300" : "bg-ink-200") : picked[i] === q.right ? "bg-emerald-500" : "bg-red-400"}`} />)}
+      </div>
+      <QuestionCard key={at} ask={questions[at]} picked={picked[at]} onPick={pick} praise={at} count={QUIZ.count(at + 1, questions.length)}
+        footer={
+          <>
+            {state === "failed" && <p className="mb-3 rounded-xl bg-red-50 p-4 text-sm text-red-900" role="alert">{MOCK.failed}</p>}
+            <button type="button" onClick={next} disabled={state === "sending"} className="min-h-13 w-full touch-manipulation rounded-xl bg-blue-700 px-6 py-3.5 font-bold text-white shadow-lg shadow-blue-900/10 hover:bg-blue-800 disabled:opacity-60">{state === "sending" ? MOCK.saving : last ? MOCK.result : QUIZ.next}</button>
+          </>
+        } />
+      <p className="mt-4 text-center text-sm text-ink-500">{MOCK.leave}</p>
     </div>
   );
 }

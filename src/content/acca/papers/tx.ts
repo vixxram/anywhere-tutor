@@ -112,13 +112,13 @@ B: Pay into a pension or give to charity under Gift Aid. Both lower adjusted net
 - £12,570
 - £2,570
 - £5,000
-= 12,570 − (10,000 ÷ 2) = 7,570.
+= 12,570 − (10,000 ÷ 2) = 7,570. The allowance falls by £1 for every £2 of income above £100,000.
 ? Kim's only income is a salary of £40,000. What is her income tax liability for 2025/26?
 + £5,486
 - £8,000
 - £10,972
 - £5,540
-= (40,000 − 12,570) × 20% = 27,430 × 20% = 5,486.
+= (40,000 − 12,570) × 20% = 27,430 × 20% = 5,486. Take off the personal allowance first. All the rest is in the basic rate band.
 ? A higher rate taxpayer receives £800 of bank interest. How much of it is taxed at 40%?
 + £300
 - £800
@@ -136,19 +136,19 @@ B: Pay into a pension or give to charity under Gift Aid. Both lower adjusted net
 - £4,000
 - £4,800
 - £3,200
-= Gross up: 4,000 × 100 ÷ 80.
+= Gross up: 4,000 × 100 ÷ 80. The payment is net of 20% tax, so £4,000 is 80% of the gross amount.
 ? A basic rate taxpayer, with plenty of basic rate band left, receives dividends of £2,500. What is the tax on them?
 + £175.00
 - £218.75
 - £500.00
 - £168.75
-= (2,500 − 500) × 8.75% = 175.
+= (2,500 − 500) × 8.75% = 175. The first £500 is taxed at 0%. The basic rate for dividends in 2025/26 is 8.75%.
 ? What is the greatest tax reduction given by the marriage allowance?
 + £252
 - £1,260
 - £504
 - £12,570
-= 1,260 × 20% = 252.
+= 1,260 × 20% = 252. The transferred allowance is £1,260 and relief is only at the basic rate.
 ? In what order is income taxed?
 + Non-savings, savings, dividends
 - Dividends, savings, non-savings
@@ -190,13 +190,13 @@ B: The employer pays class one A on benefits, also fifteen percent. The employee
 - £8,400
 - £11,100
 - £5,100
-= (105 − 55) ÷ 5 = 10, so 17 + 10 = 27% × 30,000 = 8,100.
+= (105 − 55) ÷ 5 = 10, so 17 + 10 = 27% × 30,000 = 8,100. Start at 17% for 55 g/km and add 1% for each full 5 g/km above it.
 ? An electric car with a list price of £40,000 is available all year. What is the benefit for 2025/26?
 + £1,200
 - £800
 - Nil
 - £8,000
-= 40,000 × 3%.
+= 40,000 × 3%. A zero-emission car is charged at 3% of list price in 2025/26.
 ? An employee reimburses half the cost of private fuel. What is the effect on the fuel benefit?
 + No reduction
 - It is halved
@@ -208,13 +208,13 @@ B: The employer pays class one A on benefits, also fifteen percent. The employee
 - £2,800
 - £4,500
 - £449
-= (35,000 − 12,570) × 8% = 1,794.40.
+= (35,000 − 12,570) × 8% = 1,794.40. Employees pay 8% on earnings between £12,570 and £50,270.
 ? An employer's only employee is a director paid £25,000 (no employment allowance). What is the employer's class 1 NIC?
 + £3,000
 - £3,750
 - £1,865
 - £2,000
-= (25,000 − 5,000) × 15%.
+= (25,000 − 5,000) × 15%. Employers pay 15% on earnings above £5,000.
 ? An employee drives 12,000 business miles in her own car and is paid 30p a mile. What can she claim as a deduction?
 + £1,400
 - £1,800
@@ -278,19 +278,19 @@ B: Rent less running costs. But mortgage interest on a home you let isn't a cost
 - £1,200
 - £2,160
 - £480
-= 20,000 × 6% = 1,200 × 60% business = 720.
+= 20,000 × 6% = 1,200 × 60% business = 720. Emissions are above 50 g/km, so the 6% special rate applies. Claim only the business share.
 ? Self-employed profits are £45,000. What class 4 NIC is due?
 + £1,946
 - £2,700
 - £2,594
 - £649
-= (45,000 − 12,570) × 6% = 1,945.80.
+= (45,000 − 12,570) × 6% = 1,945.80. Class 4 is 6% on profits between £12,570 and £50,270.
 ? A landlord (individual) pays mortgage interest of £5,000 on a let house. How is relief given?
 + As a tax reduction of £1,000
 - As a deduction of £5,000 from rent
 - No relief is given
 - As a deduction of £1,000 from rent
-= 20% × 5,000 as a tax reducer.
+= 20% × 5,000 as a tax reducer. Individuals cannot deduct this interest from rent. They get a 20% credit against their tax bill.
 ? A trader makes a loss of £15,000 in 2025/26. Against what can it be set in 2024/25?
 + Total income
 - Only trading income
@@ -308,7 +308,7 @@ B: Rent less running costs. But mortgage interest on a home you let isn't a cost
 - £24,000
 - £30,000
 - £36,000
-= 9/12 × 24,000 + 3/12 × 36,000 = 18,000 + 9,000.
+= 9/12 × 24,000 + 3/12 × 36,000 = 18,000 + 9,000. The tax year has nine months of the first accounts and three months of the next.
 
 ## c1 | Capital gains tax for individuals | C
 Computing gains, rates, reliefs and shares.
@@ -342,7 +342,7 @@ B: Match in order. Same day first, then anything you buy in the next thirty days
 - £4,800
 - £3,600
 - £5,520
-= Taxable 20,000: 12,000 × 18% = 2,160 + 8,000 × 24% = 1,920. Total 4,080.
+= Taxable 20,000: 12,000 × 18% = 2,160 + 8,000 × 24% = 1,920. Total 4,080. Take off the £3,000 exempt amount, fill the basic rate band at 18%, and tax the rest at 24%.
 ? Which disposal is exempt from CGT?
 + A vintage car sold at a profit
 - A holiday cottage
@@ -354,7 +354,7 @@ B: Match in order. Same day first, then anything you buy in the next thirty days
 - £5,200
 - £1,200
 - Nil
-= Lower of 5,200 and 5/3 × (7,200 − 6,000) = 2,000.
+= Lower of 5,200 and 5/3 × (7,200 − 6,000) = 2,000. For items sold for more than £6,000, the gain cannot be above 5/3 of the excess.
 ? A husband gives his wife shares that cost £5,000 and are worth £9,000. What is his gain?
 + Nil
 - £4,000
@@ -504,13 +504,13 @@ B: Nine months and one day after the period ends. Very large companies pay earli
 - £10,000
 - £8,000
 - £9,850
-= 40,000 × 19%.
+= 40,000 × 19%. Profits up to £50,000 are taxed at the small profits rate of 19%.
 ? TTP is £150,000 with no dividends and no associated companies. What is the corporation tax for the year to 31 March 2026?
 + £36,000
 - £37,500
 - £28,500
 - £39,000
-= 150,000 × 25% = 37,500 less 3/200 × 100,000 = 1,500.
+= 150,000 × 25% = 37,500 less 3/200 × 100,000 = 1,500. Between £50,000 and £250,000, tax at 25% and take off marginal relief of 3/200 of the gap to £250,000.
 ? How are dividends received from a UK company treated?
 + Not taxed, but included in augmented profits
 - Taxed at 25%
@@ -522,7 +522,7 @@ B: Nine months and one day after the period ends. Very large companies pay earli
 - £83,333
 - £250,000
 - £50,000
-= 250,000 ÷ 4 companies in total.
+= 250,000 ÷ 4 companies in total. Share the £250,000 limit between the company and its three associates.
 ? A company with a year end of 30 June 2026 is not large. When is corporation tax due?
 + 1 April 2027
 - 30 June 2027

@@ -4,8 +4,9 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
-import { finishMock, markHeard, myPapers, practiceSet, saveAnswers, setExamDate, setPapers, startMock } from "@/lib/acca";
+import { finishMock, markHeard, myPapers, practiceSet, saveAnswers, setExamDate, setPapers, startMock, startNumberedMock } from "@/lib/acca";
 import { isPaper, PAPERS, type PaperId } from "@/content/acca/info";
+import { MOCKS } from "@/content/acca/mocks";
 import { PRACTICE_MODES, type Ask } from "@/content/acca/types";
 
 // The ACCA school. Practice answers come from the browser as the option picked; the server marks them.
@@ -48,7 +49,10 @@ export async function moreQuestions(input: unknown): Promise<Ask[]> {
 
 export async function beginMock(fd: FormData) {
   const user = await requireUser("student");
-  const id = startMock(user.id, PaperSchema.parse(fd.get("paper")), fd.get("size") === "short");
+  const paper = PaperSchema.parse(fd.get("paper"));
+  const number = z.coerce.number().int().min(1).max(MOCKS).nullable().parse(fd.get("number"));
+  const id = number === null ? startMock(user.id, paper, fd.get("size") === "short") : startNumberedMock(user.id, paper, number, fd.get("how") !== "timed");
+  if (id === null) redirect("/student/acca/mocks");
   redirect(`/student/acca/mocks/${id}`);
 }
 
