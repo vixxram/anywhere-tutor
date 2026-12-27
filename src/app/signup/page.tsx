@@ -16,7 +16,7 @@ export default async function SignupPage({ searchParams }: PageProps<"/signup">)
   const s = await searchParams;
   const homeSchool = s.as === "home";
   if (homeSchool && !FAMILY_SIGNUP.open) return <SignupPaused {...FAMILY_SIGNUP} />;
-  if (s.as === "acca") {
+  if (s.as === "acca" || s.as === "exams") {
     if (!ACCA_SIGNUP.open) return <SignupPaused {...ACCA_SIGNUP.paused} />;
     return (
       <AuthShell title={ACCA_SIGNUP.title} subtitle={ACCA_SIGNUP.subtitle}>

@@ -181,6 +181,7 @@ function PublicShell({ children }: { children: React.ReactNode }) {
               <li><Link href="/school" className="hover:text-white">Free school, Grades 1 to 13</Link></li>
               <li><Link href="/prof-lakaz" className="hover:text-white">Prof Lakaz for children</Link></li>
               <li><Link href="/acca" className="hover:text-white">ACCA school</Link></li>
+              <li><Link href="/exams" className="hover:text-white">Professional exams</Link></li>
               <li><Link href="/signup?as=home" className="hover:text-white">Start a home school</Link></li>
               <li><Link href="/login" className="hover:text-white">Sign in</Link></li>
               <li><Link href="/forgot-password" className="hover:text-white">Forgot password</Link></li>

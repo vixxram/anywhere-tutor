@@ -17,7 +17,7 @@ export function Feedback({ ask, picked, lesson = true }: { ask: Pick<Ask, "key" 
       <div><dt className={title}>{QUIZ.correct}</dt><dd className="break-words font-semibold text-emerald-800">{ask.right}</dd></div>
       <div><dt className={title}>{QUIZ.why}</dt><dd>{ask.why}</dd></div>
       {ask.rule && <div className="rounded-lg bg-white/70 p-3 ring-1 ring-ink-200"><dt className={title}>{QUIZ.rule}: {ask.unitTitle}</dt><dd className="mt-1"><NoteLine text={ask.rule} /></dd></div>}
-      {lesson && <div><a href={`/student/acca/${ask.key.split(".")[0]}/${ask.unit}`} target="_blank" rel="noopener" className="inline-block py-1 text-sm font-semibold text-blue-800 underline">{QUIZ.lessonTab}</a></div>}
+      {lesson && <div><a href={`/student/exams/${ask.key.split(".")[0]}/${ask.unit}`} target="_blank" rel="noopener" className="inline-block py-1 text-sm font-semibold text-blue-800 underline">{QUIZ.lessonTab}</a></div>}
     </dl>
   );
 }

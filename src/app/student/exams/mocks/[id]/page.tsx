@@ -4,7 +4,7 @@ import { Feedback } from "@/components/acca/feedback";
 import { InstantMock, MockExam } from "@/components/acca/mock";
 import { MockStart } from "@/components/acca/mock-start";
 import { Card, PageTitle, ProgressBar } from "@/components/ui";
-import { paperInfo } from "@/content/acca/info";
+import { paperInfo, passMark } from "@/content/acca/info";
 import { MOCKS } from "@/content/acca/mocks";
 import { MOCK, QUIZ } from "@/content/acca/text";
 import { mockView } from "@/lib/acca";
@@ -12,7 +12,7 @@ import { requireUser } from "@/lib/auth";
 
 export const metadata = { title: MOCK.title };
 
-export default async function MockPage({ params }: PageProps<"/student/acca/mocks/[id]">) {
+export default async function MockPage({ params }: PageProps<"/student/exams/mocks/[id]">) {
   const user = await requireUser("student");
   const id = Number((await params).id);
   const m = Number.isInteger(id) ? await mockView(user.id, id) : null;
@@ -35,6 +35,7 @@ export default async function MockPage({ params }: PageProps<"/student/acca/mock
       </div>
     );
   }
+  const pass = passMark(m.paper);
   const pc = Math.round((m.score / m.total) * 100);
   const lessons = [...new Map(m.answers.map((a) => [a.unit, a.unitTitle]))].map(([unit, title]) => {
     const own = m.answers.filter((a) => a.unit === unit);
@@ -42,11 +43,12 @@ export default async function MockPage({ params }: PageProps<"/student/acca/mock
   }).sort((a, b) => a.right / a.total - b.right / b.total);
   return (
     <div className="mx-auto max-w-3xl space-y-8">
-      <PageTitle title={name} back={{ href: `/student/acca/mocks?paper=${m.paper}`, label: MOCK.title }} />
+      <PageTitle title={name} back={{ href: `/student/exams/mocks?paper=${m.paper}`, label: MOCK.title }} />
       <Card className="-mt-4">
-        <p className={`text-5xl font-bold tabular-nums ${pc >= 50 ? "text-emerald-700" : "text-red-700"}`}>{pc}%</p>
-        <p className="mt-2 text-lg font-semibold">{pc >= 50 ? MOCK.pass : MOCK.fail}</p>
+        <p className={`text-5xl font-bold tabular-nums ${pc >= pass ? "text-emerald-700" : "text-red-700"}`}>{pc}%</p>
+        <p className="mt-2 text-lg font-semibold">{pc >= pass ? MOCK.pass : MOCK.fail}</p>
         <p className="text-ink-600">{QUIZ.score(m.score, m.total)}</p>
+        {info.passNote && <p className="mt-1 text-sm text-ink-500">{info.passNote}</p>}
         {m.number && (
           <div className="mt-5 flex flex-wrap gap-3">
             {m.number < MOCKS && <MockStart paper={m.paper} number={m.number + 1} instant={m.instant} primary className="flex-1 basis-48">{MOCK.nextMock(m.number + 1)}</MockStart>}
@@ -58,7 +60,7 @@ export default async function MockPage({ params }: PageProps<"/student/acca/mock
         <h2 className="mb-3 font-semibold">{MOCK.byArea}</h2>
         <Card className="divide-y divide-ink-100 p-0">
           {lessons.map((l) => (
-            <Link key={l.unit} href={`/student/acca/${m.paper}/${l.unit}`} className="block px-4 py-3 hover:bg-ink-50">
+            <Link key={l.unit} href={`/student/exams/${m.paper}/${l.unit}`} className="block px-4 py-3 hover:bg-ink-50">
               <span className="mb-2 flex justify-between gap-3 text-sm"><span className="font-medium">{l.title}</span><span className="shrink-0 tabular-nums">{l.right} / {l.total}</span></span>
               <ProgressBar value={(l.right / l.total) * 100} />
             </Link>

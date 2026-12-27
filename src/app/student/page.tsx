@@ -23,7 +23,7 @@ import { formatMoney } from "@/lib/billing";
 export default async function StudentHome() {
   const user = await requireUser("student");
   if (await isKidMode(user.id)) return <KidHome userId={user.id} name={user.name} />;
-  if (await isAccaOnly(user.id)) redirect("/student/acca");
+  if (await isAccaOnly(user.id)) redirect("/student/exams");
   const courseIds = courseIdsFor(user);
   const [courses, topics, subs, mocks, progress, fees, rooms, materials, sessions, quizzes, plan] = await Promise.all([
     listCourses(courseIds),
@@ -116,7 +116,7 @@ export default async function StudentHome() {
             <Card>
               <p className="text-sm">You aren&apos;t in a course yet. Enter the code your tutor gave you.</p>
               <div className="mt-3"><JoinCourseForm /></div>
-              <p className="mt-4 text-sm">Studying for ACCA? <Link href="/student/acca" className="font-semibold text-brand-700 hover:underline">Open the ACCA school</Link>. No code needed.</p>
+              <p className="mt-4 text-sm">Studying for ACCA or another professional exam? <Link href="/student/exams" className="font-semibold text-brand-700 hover:underline">Open the exam school</Link>. No code needed.</p>
             </Card>
           )}
 

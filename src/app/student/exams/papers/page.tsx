@@ -11,7 +11,7 @@ export default async function ChoosePapers() {
   const chosen = (await myPapers(user.id)).map((p) => p.paper);
   return (
     <div>
-      <PageTitle title={ACCA.chooseTitle} back={{ href: "/student/acca", label: ACCA.homeTitle }} />
+      <PageTitle title={ACCA.chooseTitle} back={{ href: "/student/exams", label: ACCA.homeTitle }} />
       <PaperPicker chosen={chosen} />
     </div>
   );

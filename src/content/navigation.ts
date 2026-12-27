@@ -37,7 +37,7 @@ export const STUDENT_LEARN: { href: string; label: string; icon: string; blurb: 
   { href: "/student/scans", label: "Scanner", icon: "camera", blurb: "Scan your notes or written work" },
   { href: "/student/notes", label: "My notes", icon: "pencil", blurb: "Your own private notes" },
   { href: "/school", label: "School exam practice", icon: "school", blurb: "PSAC, NCE, SC and HSC: lessons, papers and games" },
-  { href: "/student/acca", label: "ACCA school", icon: "briefcase", blurb: "Practice, mocks and podcasts for ACCA exams" },
+  { href: "/student/exams", label: "Exam school", icon: "briefcase", blurb: "Practice, mocks and podcasts for ACCA, CFA, PMP and more" },
   { href: "/student/search", label: "Search", icon: "search", blurb: "Find anything in your courses" },
 ];
 
@@ -117,17 +117,17 @@ const ASK_ITEM: NavItem = { href: "/student/ask", label: "Ask", icon: "sparkle" 
 /** Children with a Prof Lakaz plan get it as their second choice. */
 const STEPS_ITEM: NavItem = { href: "/student/prof-lakaz", label: "Prof Lakaz", icon: "target" };
 
-/** Learners who opened the ACCA school. */
-const ACCA_ITEM: NavItem = { href: "/student/acca", label: "ACCA", icon: "briefcase" };
+/** Learners who opened the exam school (ACCA and the other professional exams). */
+const ACCA_ITEM: NavItem = { href: "/student/exams", label: "Exams", icon: "briefcase" };
 
-/** Learners who are here only for ACCA: nothing about classes or tutors they do not have. */
+/** Learners who are here only for the exam school: nothing about classes or tutors they do not have. */
 export const ACCA_NAV: NavGroup[] = [
   {
     items: [
-      { href: "/student/acca", label: "ACCA", icon: "home" },
-      { href: "/student/acca/listen", label: "Listen", icon: "play" },
-      { href: "/student/acca/mocks", label: "Mock exams", icon: "clock" },
-      { href: "/student/acca/past", label: "Past papers", icon: "file" },
+      { href: "/student/exams", label: "Exams", icon: "home" },
+      { href: "/student/exams/listen", label: "Listen", icon: "play" },
+      { href: "/student/exams/mocks", label: "Mock exams", icon: "clock" },
+      { href: "/student/exams/past", label: "Official papers", icon: "file" },
       { href: "/student/more", label: "More", icon: "menu", match: ["/student/family"] },
     ],
   },
@@ -173,6 +173,7 @@ export const PUBLIC_NAV: NavItem[] = [
   { href: "/school", label: "School", icon: "school" },
   { href: "/prof-lakaz", label: "Prof Lakaz", icon: "target" },
   { href: "/acca", label: "ACCA", icon: "briefcase" },
+  { href: "/exams", label: "Exams", icon: "target" },
   { href: "/parents", label: "Parents", icon: "home" },
   { href: "/tutors", label: "Tutors", icon: "briefcase" },
   { href: "/students", label: "Students", icon: "pencil" },

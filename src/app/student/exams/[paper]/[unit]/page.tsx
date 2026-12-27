@@ -8,12 +8,12 @@ import { isPaper, paperInfo } from "@/content/acca/info";
 import { ACCA, LISTEN } from "@/content/acca/text";
 import { requireUser } from "@/lib/auth";
 
-export async function generateMetadata({ params }: PageProps<"/student/acca/[paper]/[unit]">) {
+export async function generateMetadata({ params }: PageProps<"/student/exams/[paper]/[unit]">) {
   const { paper, unit } = await params;
   return { title: (isPaper(paper) && unitOf(paper, unit)?.title) || ACCA.homeTitle };
 }
 
-export default async function UnitPage({ params }: PageProps<"/student/acca/[paper]/[unit]">) {
+export default async function UnitPage({ params }: PageProps<"/student/exams/[paper]/[unit]">) {
   await requireUser("student");
   const { paper, unit } = await params;
   const u = isPaper(paper) ? unitOf(paper, unit) : undefined;
@@ -23,10 +23,10 @@ export default async function UnitPage({ params }: PageProps<"/student/acca/[pap
   const next = units[units.indexOf(u) + 1];
   const episodes = episodesOf(paper);
   const episode = episodes.find((e) => e.unit === u.id);
-  const practise = `/student/acca/practice?paper=${paper}&mode=unit&unit=${u.id}`;
+  const practise = `/student/exams/practice?paper=${paper}&mode=unit&unit=${u.id}`;
   return (
     <div className="mx-auto max-w-3xl">
-      <PageTitle title={u.title} back={{ href: `/student/acca/${paper}`, label: `${info.code} ${info.name}` }} />
+      <PageTitle title={u.title} back={{ href: `/student/exams/${paper}`, label: `${info.code} ${info.name}` }} />
       <p className="-mt-5 text-lg text-ink-600">{u.summary}</p>
       <div className="mt-6 flex flex-wrap gap-3">
         <Link href={practise} className="inline-flex min-h-12 items-center rounded-xl bg-blue-700 px-6 font-bold text-white hover:bg-blue-800">{ACCA.practiseUnit}</Link>
@@ -41,7 +41,7 @@ export default async function UnitPage({ params }: PageProps<"/student/acca/[pap
       </details>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
         <Link href={practise} className="font-semibold text-blue-700 underline">{ACCA.practiseUnit}</Link>
-        {next && <Link href={`/student/acca/${paper}/${next.id}`} className="text-right font-semibold text-blue-700 underline">{ACCA.nextLesson}: {next.title}</Link>}
+        {next && <Link href={`/student/exams/${paper}/${next.id}`} className="text-right font-semibold text-blue-700 underline">{ACCA.nextLesson}: {next.title}</Link>}
       </div>
     </div>
   );

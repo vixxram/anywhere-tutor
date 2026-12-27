@@ -3,6 +3,7 @@ import { Bar, PaperCode, PaperPicker, Tile } from "@/components/acca/bits";
 import { Icon } from "@/components/icons";
 import { InstallApp } from "@/components/install-app";
 import { Card, PageTitle, SectionTitle } from "@/components/ui";
+import { hasCalcs } from "@/content/acca";
 import { paperInfo } from "@/content/acca/info";
 import { ACCA, DAILY_GOAL } from "@/content/acca/text";
 import { BRAND } from "@/content/brand";
@@ -33,7 +34,7 @@ export default async function AccaHome() {
       <section className="rounded-2xl bg-ink-950 p-6 text-white sm:p-8">
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{ACCA.homeTitle}</h1>
         <p className="mt-2 max-w-xl text-ink-300">{ACCA.homeLead}</p>
-        <Link href="/student/acca/practice?mode=mix" className="mt-6 flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-sun-400 px-8 text-lg font-bold text-ink-950 hover:bg-sun-300 sm:inline-flex sm:w-auto">
+        <Link href="/student/exams/practice?mode=mix" className="mt-6 flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-sun-400 px-8 text-lg font-bold text-ink-950 hover:bg-sun-300 sm:inline-flex sm:w-auto">
           <Icon name="bolt" className="h-5 w-5" /> {ACCA.mix}
         </Link>
         <div className="mt-6">
@@ -43,23 +44,23 @@ export default async function AccaHome() {
       </section>
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <Tile href={due ? "/student/acca/practice?mode=due" : "/student/acca/practice?mode=mix"} icon="refresh" title={ACCA.due} text={due ? ACCA.dueText(due) : ACCA.dueNone} />
-        <Tile href="/student/acca/practice?mode=calc" icon="chart" title={ACCA.calc} text={ACCA.calcText} />
-        <Tile href="/student/acca/listen" icon="play" title={ACCA.listen} text={ACCA.listenText} />
-        <Tile href="/student/acca/mocks" icon="clock" title={ACCA.mocks} text={ACCA.mocksText} />
-        <Tile href="/student/acca/past" icon="file" title={ACCA.past} text={ACCA.pastText} />
-        <Tile href="/student/acca/practice?mode=weak" icon="target" title={ACCA.weak} text={ACCA.weakText} />
+        <Tile href={due ? "/student/exams/practice?mode=due" : "/student/exams/practice?mode=mix"} icon="refresh" title={ACCA.due} text={due ? ACCA.dueText(due) : ACCA.dueNone} />
+        {papers.some((p) => hasCalcs(p.paper)) && <Tile href="/student/exams/practice?mode=calc" icon="chart" title={ACCA.calc} text={ACCA.calcText} />}
+        <Tile href="/student/exams/listen" icon="play" title={ACCA.listen} text={ACCA.listenText} />
+        <Tile href="/student/exams/mocks" icon="clock" title={ACCA.mocks} text={ACCA.mocksText} />
+        <Tile href="/student/exams/past" icon="file" title={ACCA.past} text={ACCA.pastText} />
+        <Tile href="/student/exams/practice?mode=weak" icon="target" title={ACCA.weak} text={ACCA.weakText} />
       </section>
 
       <section>
-        <SectionTitle title={ACCA.yourPapers} href="/student/acca/papers" linkLabel={ACCA.change} />
+        <SectionTitle title={ACCA.yourPapers} href="/student/exams/papers" linkLabel={ACCA.change} />
         <div className="grid gap-3 lg:grid-cols-2">
           {progress.map((p, i) => {
             const info = paperInfo(p.paper);
             const exam = papers[i].exam_on;
             const days = exam ? daysUntil(exam) : -1;
             return (
-              <Link key={p.paper} href={`/student/acca/${p.paper}`}>
+              <Link key={p.paper} href={`/student/exams/${p.paper}`}>
                 <Card className="flex h-full items-center gap-4 hover:border-blue-300">
                   <PaperCode code={info.code} level={info.level} />
                   <div className="min-w-0 flex-1">

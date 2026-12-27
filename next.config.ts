@@ -27,6 +27,8 @@ const nextConfig: NextConfig = {
       { source: "/steps", destination: "/prof-lakaz", permanent: true },
       { source: "/parent/steps/:path*", destination: "/parent/prof-lakaz/:path*", permanent: true },
       { source: "/student/steps/:path*", destination: "/student/prof-lakaz/:path*", permanent: true },
+      // The ACCA school grew into the exam school (December 2026).
+      { source: "/student/acca/:path*", destination: "/student/exams/:path*", permanent: true },
     ];
   },
   turbopack: {

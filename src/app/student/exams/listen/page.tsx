@@ -17,7 +17,7 @@ export default async function ListenPage() {
   const papers = [...PAPERS.filter((p) => my.has(p.id)), ...PAPERS.filter((p) => !my.has(p.id))];
   return (
     <div>
-      <PageTitle title={LISTEN.title} back={{ href: "/student/acca", label: ACCA.homeTitle }} />
+      <PageTitle title={LISTEN.title} back={{ href: "/student/exams", label: ACCA.homeTitle }} />
       <p className="-mt-4 mb-8 max-w-2xl text-ink-600">{LISTEN.text} {LISTEN.downloadHint} {LISTEN.voices}</p>
       <div className="space-y-3">
         {papers.map((p) => {

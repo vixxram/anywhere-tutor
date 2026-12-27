@@ -1,18 +1,20 @@
 // Words of the ACCA school, in one place so French can follow.
 
 export const ACCA = {
-  nav: "ACCA",
+  nav: "Exams",
   disclaimer: "ACCA is a registered trademark of the Association of Chartered Certified Accountants. NuLekol is independent: it is not affiliated with, approved by or endorsed by ACCA. All lessons and questions here are written by NuLekol.",
-  homeTitle: "ACCA school",
+  /** Under the learner's own pages, which mix ACCA papers and other exams. */
+  allDisclaimer: "ACCA, CFA, CIMA, CIA, CAMS, CII, PMP, CISA, ITIL, NEBOSH and the other exam names are trademarks of their owners. NuLekol is independent: it is not affiliated with, approved by or endorsed by any of them. All lessons and questions here are written by NuLekol.",
+  homeTitle: "Exam school",
   homeLead: "Pick up where you left off, or do ten questions while you wait for the bus.",
-  chooseTitle: "Which papers are you studying?",
+  chooseTitle: "Which exams are you studying for?",
   chooseText: "Choose one or more. You can change this at any time.",
-  save: "Save my papers",
-  change: "Change my papers",
+  save: "Save my exams",
+  change: "Change my exams",
   todayTitle: "Today",
   goal: (n: number, of: number) => (n >= of ? `Daily goal reached: ${n} questions` : `${n} of ${of} questions today`),
   mix: "Quick 10",
-  mixText: "A mix from your papers: what is due first, then something new",
+  mixText: "A mix from your exams: what is due first, then something new",
   due: "Due for review",
   dueText: (n: number) => (n === 1 ? "1 question to see again" : `${n} questions to see again`),
   dueNone: "Nothing due. Well done.",
@@ -24,9 +26,9 @@ export const ACCA = {
   listenText: "Short episodes for the road",
   mocks: "Mock exams",
   mocksText: "Timed, with a full review",
-  past: "Past papers",
-  pastText: "ACCA's official papers, one tap away",
-  yourPapers: "Your papers",
+  past: "Official papers",
+  pastText: "Past papers, samples and guides",
+  yourPapers: "Your exams",
   lessons: "Lessons",
   known: (n: number, of: number) => `${n} of ${of} questions right last time`,
   examIn: (n: number) => (n === 0 ? "Exam today" : n === 1 ? "Exam tomorrow" : `${n} days to the exam`),
@@ -43,6 +45,7 @@ export const ACCA = {
   nextExam: "From September 2027",
   examFormat: "The exam",
   variant: "Version",
+  passMark: "Pass mark in our mocks",
   notFound: "Nothing to practise here yet.",
 } as const;
 
@@ -63,7 +66,7 @@ export const QUIZ = {
   good: "Good work. The ones you missed will come back soon.",
   low: "This is how it starts. Read the notes, then try again.",
   more: "10 more questions",
-  back: "Back to the paper",
+  back: "Back to the exam",
   lesson: "Open the lesson",
   missed: "To look at again",
   offline: "No connection. Your answers are kept on this phone and saved when you are back online.",
@@ -72,8 +75,8 @@ export const QUIZ = {
 
 export const MOCK = {
   title: "Mock exams",
-  text: "Questions from the whole syllabus, with a full review of every answer. The pass mark is 50%, as in the real exam.",
-  ten: (n: number, size: number) => `${n} mocks of ${size} questions each. No written question is in two mocks. A calculation may come back with new numbers.`,
+  text: "Questions from the whole syllabus, with a full review of every answer.",
+  ten: (n: number, size: number, calcs: boolean) => `${n} mocks of ${size} questions each. ${calcs ? "No written question is in two mocks. A calculation may come back with new numbers." : "No question is in two mocks."}`,
   how: "How do you want to take them?",
   instant: "Instant feedback",
   instantText: "See the answer and the reason after each question. No clock.",
@@ -90,7 +93,9 @@ export const MOCK = {
   result: "See my result",
   saving: "Saving your result",
   written: "The real exam is written. This mock checks your knowledge; practise full written answers with ACCA's past exams.",
-  mixed: "The real exam also has longer written questions. Practise those with ACCA's past exams.",
+  mixed: "The pass mark is 50%, as in the real exam. The real exam also has longer written questions. Practise those with ACCA's past exams.",
+  passNote: "Pass mark here:",
+  writtenExam: "The real exam is written, so practise full answers too.",
   start: "Start",
   resume: "Continue",
   size: (q: number, m: number) => `${q} questions, ${m} minutes`,
@@ -133,35 +138,35 @@ export const LISTEN = {
 } as const;
 
 export const PAST = {
-  title: "Past papers",
-  text: "ACCA publishes its past and specimen exams, with answers, free on its own site. These links open them there.",
+  title: "Official papers and samples",
+  text: "ACCA publishes past and specimen exams, with answers, free on its own site. Other exam bodies publish sample questions or the official syllabus. These links open them there.",
   why: "Why are they not on NuLekol?",
-  whyText: "ACCA owns its exam papers and does not allow other sites to copy them without written permission. So the questions here are our own, written in the style of the exam, and the real papers open on ACCA's site.",
+  whyText: "The exam bodies own their questions and do not allow other sites to copy them without written permission. So the questions here are our own, written in the style of the exam, and the real ones open on the official site.",
   copyright: "ACCA's copyright statement",
   practice: "ACCA Practice Platform",
   practiceText: "Sit past and specimen exams on ACCA's own exam software. You need your ACCA student login.",
   how: "How to use a past paper",
   steps: [
     { t: "Revise first", d: "Do the lesson and its questions here until most are right." },
-    { t: "Sit it against the clock", d: "Allow 1.8 minutes a mark in Applied Skills, and 1.95 minutes in Strategic Professional." },
-    { t: "Mark it honestly", d: "Use ACCA's answers and marking guide. Note what cost you marks." },
+    { t: "Sit it against the clock", d: "Keep to the pace of your exam. In ACCA that is 1.8 minutes a mark in Applied Skills and 1.95 in Strategic Professional." },
+    { t: "Mark it honestly", d: "Use the official answers and marking guide. Note what cost you marks." },
     { t: "Come back here", d: "Practise the weak topics, then try another paper a week later." },
   ],
   rules: "Older papers can follow old tax rules, standards or formats. Check the date before you rely on an answer.",
 } as const;
 
 /**
- * New accounts for the ACCA school. The owner chose to open them on 2026-12-27, while the
+ * New accounts for the exam school: ACCA and the ten exams in ../exams. The owner chose to open them on 2026-12-27, while the
  * legal texts are still drafts and family accounts stay paused (FAMILY_SIGNUP in ../offer.ts).
  * Set `open` to false to pause them: visitors then see `paused`, and existing learners carry on.
  */
 export const ACCA_SIGNUP = {
   open: true as boolean,
-  title: "Start your ACCA practice",
-  subtitle: "Create your student account. You choose your papers next.",
+  title: "Start your exam practice",
+  subtitle: "Create your student account. You choose your exams next.",
   paused: {
-    title: "ACCA accounts open soon",
-    text: "New ACCA accounts open once our privacy policy and terms are final. Until then you can try questions from every paper, and students already on NuLekol can sign in and start.",
+    title: "Exam accounts open soon",
+    text: "New exam accounts open once our privacy policy and terms are final. Until then you can try questions from every paper, and students already on NuLekol can sign in and start.",
     cta: "Try the questions",
     href: "/acca#papers",
   },
@@ -174,7 +179,7 @@ export const ACCA_PUBLIC = {
   title: "Pass ACCA, ten questions at a time",
   lead: "Lessons, multiple-choice practice with instant feedback, timed mocks and a podcast for every lesson. All 15 papers, made for the phone in your hand.",
   cta: "Start practising",
-  open: "Open my ACCA school",
+  open: "Open my exam school",
   see: "See the papers",
   tryTitle: "Try it now.",
   tryText: "Real questions, no account needed.",

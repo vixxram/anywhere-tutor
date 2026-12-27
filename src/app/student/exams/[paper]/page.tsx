@@ -11,12 +11,12 @@ import { myPapers, paperProgress } from "@/lib/acca";
 import { requireUser } from "@/lib/auth";
 import { daysUntil } from "@/lib/time";
 
-export async function generateMetadata({ params }: PageProps<"/student/acca/[paper]">) {
+export async function generateMetadata({ params }: PageProps<"/student/exams/[paper]">) {
   const { paper } = await params;
   return { title: isPaper(paper) ? `${paperInfo(paper).code} ${paperInfo(paper).name}` : ACCA.homeTitle };
 }
 
-export default async function PaperPage({ params }: PageProps<"/student/acca/[paper]">) {
+export default async function PaperPage({ params }: PageProps<"/student/exams/[paper]">) {
   const user = await requireUser("student");
   const { paper } = await params;
   if (!isPaper(paper)) notFound();
@@ -24,11 +24,11 @@ export default async function PaperPage({ params }: PageProps<"/student/acca/[pa
   const [progress, mine] = await Promise.all([paperProgress(user.id, paper), myPapers(user.id)]);
   const exam = mine.find((m) => m.paper === paper)?.exam_on ?? null;
   const days = exam ? daysUntil(exam) : -1;
-  const go = (mode: string) => `/student/acca/practice?paper=${paper}&mode=${mode}`;
+  const go = (mode: string) => `/student/exams/practice?paper=${paper}&mode=${mode}`;
   return (
     <div className="space-y-8">
       <div>
-        <Link href="/student/acca" className="text-sm font-medium text-ink-500 hover:text-ink-900">← {ACCA.homeTitle}</Link>
+        <Link href="/student/exams" className="text-sm font-medium text-ink-500 hover:text-ink-900">← {ACCA.homeTitle}</Link>
         <div className="mt-3 flex items-center gap-4">
           <PaperCode code={info.code} level={info.level} className="h-14 w-16 text-lg" />
           <div><h1 className="text-2xl font-bold leading-tight tracking-tight">{info.name}</h1><p className="text-ink-600">{info.line}</p></div>
@@ -41,15 +41,15 @@ export default async function PaperPage({ params }: PageProps<"/student/acca/[pa
       </Card>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Tile href={go(progress.due ? "due" : "mix")} icon="refresh" title={ACCA.due} text={progress.due ? ACCA.dueText(progress.due) : ACCA.dueNone} />
-        <Tile href={`/student/acca/mocks?paper=${paper}`} icon="clock" title={ACCA.mocks} text={ACCA.mocksText} />
-        <Tile href="/student/acca/listen" icon="play" title={ACCA.listen} text={ACCA.listenText} />
-        <Tile href="/student/acca/past" icon="file" title={ACCA.past} text={ACCA.pastText} />
+        <Tile href={`/student/exams/mocks?paper=${paper}`} icon="clock" title={ACCA.mocks} text={ACCA.mocksText} />
+        <Tile href="/student/exams/listen" icon="play" title={ACCA.listen} text={ACCA.listenText} />
+        <Tile href="/student/exams/past" icon="file" title={ACCA.past} text={ACCA.pastText} />
       </div>
       <section>
         <h2 className="mb-3 font-semibold">{ACCA.lessons}</h2>
         <Card className="divide-y divide-ink-100 p-0">
           {progress.units.map((u, i) => (
-            <Link key={u.id} href={`/student/acca/${paper}/${u.id}`} className="flex min-h-18 items-center gap-4 px-4 py-3 hover:bg-ink-50">
+            <Link key={u.id} href={`/student/exams/${paper}/${u.id}`} className="flex min-h-18 items-center gap-4 px-4 py-3 hover:bg-ink-50">
               <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold tabular-nums ${u.right === u.total ? "bg-emerald-600 text-white" : "bg-ink-100 text-ink-700"}`}>{u.right === u.total ? "✓" : i + 1}</span>
               <span className="min-w-0 flex-1"><span className="block font-medium leading-snug">{u.title}</span><span className="text-sm text-ink-500">{ACCA.known(u.right, u.total)}</span></span>
               <span className="hidden w-28 sm:block"><Bar value={u.right} total={u.total} level={info.level} /></span>

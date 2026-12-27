@@ -12,16 +12,16 @@ export const metadata = { title: ACCA.practise };
 
 const TITLE: Record<PracticeMode, string> = { mix: ACCA.mix, due: ACCA.due, unit: ACCA.practiseUnit, weak: ACCA.weak, calc: ACCA.calc };
 
-export default async function PracticePage({ searchParams }: PageProps<"/student/acca/practice">) {
+export default async function PracticePage({ searchParams }: PageProps<"/student/exams/practice">) {
   const user = await requireUser("student");
   const s = await searchParams;
   const paper = isPaper(s.paper) ? s.paper : null;
   const mode = PRACTICE_MODES.find((m) => m === s.mode) ?? "mix";
   const unit = paper && typeof s.unit === "string" ? unitOf(paper, s.unit) : undefined;
   const papers = paper ? [paper] : (await myPapers(user.id)).map((p) => p.paper);
-  if (papers.length === 0) redirect("/student/acca");
+  if (papers.length === 0) redirect("/student/exams");
   const first = await practiceSet(user.id, papers, mode, unit?.id);
-  const back = paper ? `/student/acca/${paper}` : "/student/acca";
+  const back = paper ? `/student/exams/${paper}` : "/student/exams";
   return (
     <div>
       <PageTitle title={unit?.title ?? TITLE[mode]} back={{ href: back, label: paper ? paperInfo(paper).name : ACCA.homeTitle }} />

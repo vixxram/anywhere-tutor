@@ -7,7 +7,7 @@ import { SampleQuiz } from "@/components/acca/quiz";
 import { sample } from "@/components/acca/showcase";
 import { Icon } from "@/components/icons";
 import { accaTotals, episodesOf } from "@/content/acca";
-import { ACCA_LINKS, LEVELS, PAPERS } from "@/content/acca/info";
+import { ACCA_LINKS, LEVELS, ACCA_PAPERS } from "@/content/acca/info";
 import { ACCA, ACCA_PUBLIC as T, ACCA_SIGNUP, LISTEN, PAST } from "@/content/acca/text";
 import { currentUser } from "@/lib/auth";
 
@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: T.metaTitle, description: T.meta, alt
 
 export default async function AccaLanding() {
   const user = await currentUser();
-  const start = user?.role === "student" ? { href: "/student/acca", label: T.open } : ACCA_SIGNUP.open ? { href: "/signup?as=acca", label: T.cta } : ACCA_SIGNUP.paused;
+  const start = user?.role === "student" ? { href: "/student/exams", label: T.open } : ACCA_SIGNUP.open ? { href: "/signup?as=acca", label: T.cta } : ACCA_SIGNUP.paused;
   const label = "label" in start ? start.label : start.cta;
   const n = accaTotals();
   const cta = <Link href={start.href} className="inline-flex min-h-13 items-center gap-2 rounded-lg bg-sun-400 px-6 py-3.5 font-semibold text-ink-950 hover:bg-sun-300">{label} <Icon name="arrow" className="h-4 w-4" /></Link>;
@@ -65,7 +65,7 @@ export default async function AccaLanding() {
                 <h3 className="font-bold">{l.name}</h3>
                 <p className="text-sm text-ink-600">{l.note}</p>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {PAPERS.filter((p) => p.level === l.id).map((p) => (
+                  {ACCA_PAPERS.filter((p) => p.level === l.id).map((p) => (
                     <Link key={p.id} href={`/acca/${p.id}`} className="flex items-center gap-4 rounded-xl border border-ink-100 bg-white p-4 hover:border-blue-400">
                       <PaperCode code={p.code} level={p.level} />
                       <span><span className="block font-semibold leading-snug">{p.name}</span><span className="text-sm text-ink-500">{p.line}</span></span>

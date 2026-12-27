@@ -4,16 +4,18 @@ import { PaperCode } from "@/components/acca/bits";
 import { MockStart } from "@/components/acca/mock-start";
 import { SubmitButton } from "@/components/submit-button";
 import { Card, PageTitle, SectionTitle } from "@/components/ui";
-import { isPaper, PAPERS, paperInfo } from "@/content/acca/info";
+import { hasCalcs } from "@/content/acca";
+import { isPaper, PAPERS, paperInfo, passMark } from "@/content/acca/info";
 import { hasNumberedMocks, MOCK_SIZE, MOCKS } from "@/content/acca/mocks";
 import { ACCA, MOCK } from "@/content/acca/text";
+import { isExam } from "@/content/exams/info";
 import { mockMinutes, myMocks, myPapers } from "@/lib/acca";
 import { requireUser } from "@/lib/auth";
 import { formatWhen } from "@/lib/time";
 
 export const metadata = { title: MOCK.title };
 
-export default async function MocksPage({ searchParams }: PageProps<"/student/acca/mocks">) {
+export default async function MocksPage({ searchParams }: PageProps<"/student/exams/mocks">) {
   const user = await requireUser("student");
   const s = await searchParams;
   const [mine, mocks] = await Promise.all([myPapers(user.id), myMocks(user.id)]);
@@ -21,11 +23,11 @@ export default async function MocksPage({ searchParams }: PageProps<"/student/ac
   const done = mocks.filter((m) => m.finished_at).slice(0, 50);
   const numbered = papers.filter((p) => hasNumberedMocks(p.id)), others = papers.filter((p) => !hasNumberedMocks(p.id));
   const instant = s.how !== "timed";
-  const link = (how: string) => `/student/acca/mocks?${new URLSearchParams({ ...(isPaper(s.paper) && { paper: s.paper }), how })}`;
+  const link = (how: string) => `/student/exams/mocks?${new URLSearchParams({ ...(isPaper(s.paper) && { paper: s.paper }), how })}`;
   return (
     <div className="space-y-10">
       <div>
-        <PageTitle title={MOCK.title} back={{ href: "/student/acca", label: ACCA.homeTitle }} />
+        <PageTitle title={MOCK.title} back={{ href: "/student/exams", label: ACCA.homeTitle }} />
         <p className="-mt-4 mb-6 max-w-2xl text-ink-600">{MOCK.text}</p>
         {numbered.length > 0 && (
           <>
@@ -44,7 +46,7 @@ export default async function MocksPage({ searchParams }: PageProps<"/student/ac
           {numbered.map((p) => (
             <Card key={p.id}>
               <div className="flex items-center gap-3"><PaperCode code={p.code} level={p.level} /><p className="font-semibold">{p.name}</p></div>
-              <p className="mt-3 text-sm text-ink-600">{MOCK.ten(MOCKS, MOCK_SIZE)}</p>
+              <p className="mt-3 text-sm text-ink-600">{MOCK.ten(MOCKS, MOCK_SIZE, hasCalcs(p.id) && !isExam(p.id))}</p>
               <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
                 {Array.from({ length: MOCKS }, (_, i) => i + 1).map((n) => {
                   const own = mocks.filter((m) => m.paper === p.id && m.number === n);
@@ -57,7 +59,7 @@ export default async function MocksPage({ searchParams }: PageProps<"/student/ac
                   );
                 })}
               </div>
-              <p className="mt-3 text-sm text-ink-500">{MOCK.mixed}</p>
+              <p className="mt-3 text-sm text-ink-500">{p.passNote ? `${MOCK.passNote} ${p.passNote}${p.written ? ` ${MOCK.writtenExam}` : ""}` : MOCK.mixed}</p>
             </Card>
           ))}
         </div>
@@ -70,7 +72,7 @@ export default async function MocksPage({ searchParams }: PageProps<"/student/ac
                 <div className="flex items-center gap-3"><PaperCode code={p.code} level={p.level} /><p className="font-semibold">{p.name}</p></div>
                 <p className="mt-3 text-sm text-ink-600">{p.level === "professional" ? MOCK.written : MOCK.mixed}</p>
                 {open ? (
-                  <Link href={`/student/acca/mocks/${open.id}`} className="mt-4 flex min-h-12 items-center justify-center rounded-xl bg-blue-700 font-semibold text-white hover:bg-blue-800">{MOCK.resume}</Link>
+                  <Link href={`/student/exams/mocks/${open.id}`} className="mt-4 flex min-h-12 items-center justify-center rounded-xl bg-blue-700 font-semibold text-white hover:bg-blue-800">{MOCK.resume}</Link>
                 ) : (
                   <div className="mt-4 grid gap-2 sm:grid-cols-2">
                     {([["short", MOCK.half, short, Math.round((p.mock.minutes * short) / p.mock.questions)], ["full", MOCK.full, p.mock.questions, p.mock.minutes]] as const).map(([size, label, q, m]) => (
@@ -94,10 +96,10 @@ export default async function MocksPage({ searchParams }: PageProps<"/student/ac
             {done.map((m) => {
               const pc = Math.round(((m.score ?? 0) / m.total) * 100);
               return (
-                <Link key={m.id} href={`/student/acca/mocks/${m.id}`} className="flex min-h-16 items-center gap-4 px-4 py-3 hover:bg-ink-50">
+                <Link key={m.id} href={`/student/exams/mocks/${m.id}`} className="flex min-h-16 items-center gap-4 px-4 py-3 hover:bg-ink-50">
                   <PaperCode code={paperInfo(m.paper).code} level={paperInfo(m.paper).level} className="h-10 w-12 text-sm" />
                   <span className="flex-1 text-sm text-ink-600">{m.number ? `${MOCK.number(m.number)}, ${(m.instant ? MOCK.instant : MOCK.timed).toLowerCase()}` : MOCK.random}<br />{formatWhen(m.finished_at!)}<br />{m.score} of {m.total}</span>
-                  <span className={`text-lg font-bold tabular-nums ${pc >= 50 ? "text-emerald-700" : "text-red-700"}`}>{pc}%</span>
+                  <span className={`text-lg font-bold tabular-nums ${pc >= passMark(m.paper) ? "text-emerald-700" : "text-red-700"}`}>{pc}%</span>
                 </Link>
               );
             })}

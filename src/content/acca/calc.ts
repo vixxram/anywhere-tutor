@@ -24,6 +24,11 @@ const usd = cash("$");
 const usd2 = cash("$", 2);
 const gbp = cash("£");
 const pct = (n: number) => `${n.toFixed(1)}%`;
+const pct2 = (n: number) => `${n.toFixed(2)}%`;
+/** Percentages that may be negative, with a real minus sign. */
+const minus = (dp: number) => (n: number) => `${n < 0 && Number(n.toFixed(dp)) !== 0 ? "−" : ""}${Math.abs(n).toFixed(dp)}%`;
+const signed = minus(1);
+const signed2 = minus(2);
 const num = (unit: string, dp = 0) => (n: number) => `${group(n, dp)}${unit ? ` ${unit}` : ""}`;
 const usdM = (n: number) => `$${group(n, 1)}m`;
 
@@ -297,6 +302,126 @@ const MAKERS: Record<string, (r: Rng) => Made> = {
   "atx.e1~loan": (r) => {
     const l = r.int(16, 90, 2) * 1000, back = r.int(0, 10, 2) * 1000;
     return made(`A close company lends a shareholder £${group(l)}. £${group(back)} is repaid within nine months of the year end. What tax charge does the company pay on the loan?`, (l - back) * 0.3375, [l * 0.3375 + back * 0.1, (l - back) * 0.25, (l - back) * 0.0875], gbp, `${gbp(l - back)} × 33.75%, refunded as the loan is repaid.`);
+  },
+
+  // ---------- CFA Level I ----------
+  "cfa.b1~hpr": (r) => {
+    const p = r.int(20, 80), e = p + r.pick([-7, -5, -4, 4, 5, 6]), d = r.int(1, 3);
+    return made(`A share is bought at $${p}, pays a dividend of $${d} and is sold a year later at $${e}. What is the holding period return?`, ((e - p + d) / p) * 100, [((e - p) / p) * 100, ((e - p + d) / e) * 100, ((e - p - d) / p) * 100], signed, `(${e} − ${p} + ${d}) ÷ ${p}. Count the dividend, and divide by the price paid.`);
+  },
+  "cfa.b1~geo": (r) => {
+    const a = r.pick([10, 15, 20, 30, 35, 40]), b = -r.int(5, 20, 5), g = (Math.sqrt((1 + a / 100) * (1 + b / 100)) - 1) * 100;
+    return made(`A fund returns ${a}% in year 1 and −${-b}% in year 2. What is the geometric mean return a year?`, g, [(a + b) / 2, a + b, ((1 + a / 100) * (1 + b / 100) - 1) * 100], signed, `√(${(1 + a / 100).toFixed(2)} × ${(1 + b / 100).toFixed(2)}) − 1. It is below the simple average when returns vary.`);
+  },
+  "cfa.b1~pv": (r) => {
+    const f = r.int(10, 90, 5) * 1000, i = r.int(3, 9), n = r.int(3, 8);
+    return made(`What is the present value of $${group(f)} due in ${n} years at ${i}% a year, compounded yearly?`, f / (1 + i / 100) ** n, [f / (1 + (i / 100) * n), f * (1 - i / 100) ** n, f / (1 + i / 100) ** (n - 1)], usd, `${usd(f)} ÷ ${(1 + i / 100).toFixed(2)}^${n}.`);
+  },
+  "cfa.d1~eps": (r) => {
+    const ni = r.int(20, 90) * 100000, pref = r.int(2, 9) * 100000, start = r.int(10, 30) * 100000, issue = r.int(2, 8) * 100000, w = start + issue / 2;
+    return made(`Net income is $${group(ni)} and preference dividends are $${group(pref)}. There were ${group(start)} ordinary shares on 1 January and ${group(issue)} more were sold on 1 July. What is basic EPS for the calendar year?`, (ni - pref) / w, [ni / w, (ni - pref) / (start + issue), (ni - pref) / start], usd2, `(${usd(ni)} − ${usd(pref)}) ÷ ${group(w)} weighted shares. The new shares count for half a year.`);
+  },
+  "cfa.d1~dupont": (r) => {
+    const m = r.int(3, 15), t = r.int(6, 20) / 10, l = r.int(12, 30) / 10;
+    return made(`Net profit margin is ${m}%, asset turnover is ${t.toFixed(1)} and financial leverage (assets to equity) is ${l.toFixed(1)}. What is the return on equity?`, m * t * l, [m * t, m * l, (m * t) / l], pct, `${m}% × ${t.toFixed(1)} × ${l.toFixed(1)}.`);
+  },
+  "cfa.e1~wacc": (r) => {
+    const we = r.int(50, 80, 5), ke = r.int(9, 15), kd = r.int(4, 8), t = r.pick([15, 20, 25, 30]);
+    const at = kd * (1 - t / 100), wd = 100 - we;
+    return made(`A company is financed ${we}% by equity costing ${ke}% and ${wd}% by debt costing ${kd}% before tax. The tax rate is ${t}%. What is its WACC?`, (we * ke + wd * at) / 100, [(we * ke + wd * kd) / 100, ((we * ke + wd * kd) / 100) * (1 - t / 100), (ke + at) / 2], pct2, `${we}% × ${ke}% + ${wd}% × ${kd}% × (1 − ${t}%).`);
+  },
+  "cfa.f1~gordon": (r) => {
+    const d = r.int(10, 40, 5) / 10, g = r.int(2, 5), k = g + r.int(4, 8);
+    return made(`A share has just paid a dividend of ${usd2(d)}. Dividends grow by ${g}% a year for ever, and investors require ${k}%. What is the share worth?`, (d * (1 + g / 100)) / ((k - g) / 100), [d / ((k - g) / 100), (d * (1 + g / 100)) / (k / 100), d / (k / 100)], usd2, `Next dividend ${usd2(d)} × ${(1 + g / 100).toFixed(2)}, divided by ${k}% − ${g}%.`);
+  },
+  "cfa.g1~price": (r) => {
+    const c = r.int(3, 8), y = r.pick([3, 4, 5, 6, 7, 8].filter((x) => x !== c)), n = r.int(3, 6), i = y / 100;
+    return made(`A ${n}-year bond has a face value of $1,000 and pays a yearly coupon of ${c}%. Its yield to maturity is ${y}%. What is its price?`, 10 * c * annuity(i, n) + 1000 / (1 + i) ** n, [10 * y * annuity(c / 100, n) + 1000 / (1 + c / 100) ** n, 1000 / (1 + i) ** n, 10 * c * annuity(i, n) + 1000], usd2, `Coupons of $${10 * c} and $1,000 at the end, discounted at ${y}%. The coupon is ${c > y ? "above" : "below"} the yield, so the price is ${c > y ? "above" : "below"} $1,000.`);
+  },
+  "cfa.g1~duration": (r) => {
+    const d = r.int(30, 90) / 10, bp = r.pick([25, 50, 75, 100]), up = r.pick([true, false]), v = (d * bp) / 100;
+    return made(`A bond has a modified duration of ${d.toFixed(1)}. Its yield ${up ? "rises" : "falls"} by ${bp} basis points. By about how much does its price change?`, up ? -v : v, [up ? v : -v, (up ? -v : v) * 10, (up ? -v : v) / 2], signed2, `−${d.toFixed(1)} × ${up ? "" : "−"}${(bp / 100).toFixed(2)}%. Price and yield move in opposite directions.`);
+  },
+  "cfa.h1~call": (r) => {
+    const k = r.int(40, 100, 5), prem = r.int(2, 6), s = k + r.pick([1, 8, 10, 12, 15]);
+    return made(`An investor pays $${prem} for a call option with an exercise price of $${k}. At expiry the share is at $${s}. What is the profit or loss for each share?`, s - k - prem, [s - k, s - k + prem, -prem], usd, `Payoff ${s} − ${k} = ${s - k}, less the premium of ${prem}.`);
+  },
+  "cfa.h1~forward": (r) => {
+    const s = r.int(40, 200, 5), i = r.int(2, 8), n = r.pick([2, 3]);
+    return made(`An asset with no income or storage cost trades at $${s}. The risk-free rate is ${i}% a year. What is the no-arbitrage forward price for delivery in ${n} years?`, s * (1 + i / 100) ** n, [s / (1 + i / 100) ** n, s * (1 + i / 100), s], usd2, `${s} × ${(1 + i / 100).toFixed(2)}^${n}: the cost of buying now and carrying the asset.`);
+  },
+  "cfa.j1~capm": (r) => {
+    const f = r.int(2, 5), m = f + r.int(4, 8), b = r.pick([6, 7, 8, 9, 11, 12, 13, 14, 15]) / 10;
+    return made(`The risk-free rate is ${f}%, the expected market return is ${m}% and a share's beta is ${b.toFixed(1)}. What return does the CAPM require?`, f + b * (m - f), [f + b * m, b * m, b * (m - f)], pct, `${f}% + ${b.toFixed(1)} × (${m}% − ${f}%).`);
+  },
+  "cfa.j1~sharpe": (r) => {
+    const f = r.int(2, 4), ret = f + r.int(4, 12), sd = r.int(8, 24, 2);
+    return made(`A portfolio returns ${ret}% with a standard deviation of ${sd}%. The risk-free rate is ${f}%. What is its Sharpe ratio?`, (ret - f) / sd, [ret / sd, sd / (ret - f), (ret + f) / sd], num("", 2), `(${ret} − ${f}) ÷ ${sd}.`);
+  },
+
+  // ---------- CIMA Operational Level ----------
+  "cima.b1~oar": (r) => {
+    const h = r.int(10, 40, 2) * 1000, rate = r.int(4, 12), ah = h + r.pick([-1000, -500, 500, 1000]), act = ah * rate + r.pick([-6000, -3000, 3000, 6000]), v = ah * rate - act;
+    return made(`Budgeted overheads are $${group(h * rate)} for ${group(h)} labour hours. Actual overheads were $${group(act)} and ${group(ah)} hours were worked. What is the over- or under-absorption?`, v, [-v, h * rate - act, (ah - h) * rate], (n) => `$${group(n)} ${n >= 0 ? "over-absorbed" : "under-absorbed"}`, `Rate $${rate} an hour. Absorbed ${usd(ah * rate)} less actual ${usd(act)}.`);
+  },
+  "cima.b1~abc": (r) => {
+    const setups = r.int(20, 80, 10), cost = setups * r.int(3, 9) * 100, x = r.int(2, 8), units = r.pick([200, 250, 400, 500]), per = cost / setups;
+    return made(`Set-up costs are $${group(cost)} for ${setups} production runs. Product X takes ${x} runs to make ${units} units. What set-up cost does each unit of X bear under activity-based costing?`, (per * x) / units, [per / units, cost / units, (per * x) / (units * 2)], usd2, `${usd(per)} a run × ${x} runs ÷ ${units} units.`);
+  },
+  "cima.b1~matprice": (r) => {
+    const kg = r.int(10, 60, 5) * 100, std = r.int(4, 12), diff = r.pick([-0.5, -0.25, 0.25, 0.5]), paid = kg * (std + diff), v = -diff * kg;
+    return variance(`A firm bought and used ${group(kg)} kg of material for $${group(paid)}. The standard price is $${std} a kg. What is the material price variance?`, v, [v * 2, v * std], `Should have cost ${group(kg)} × $${std} = ${usd(kg * std)}. It did cost ${usd(paid)}.`);
+  },
+  "cima.b2~flex": (r) => {
+    const v = r.int(3, 12), f = r.int(10, 40) * 1000, lo = r.int(4, 8) * 1000, hi = lo + r.int(2, 5) * 1000, act = hi + 1000;
+    return made(`Costs were $${group(f + v * lo)} for ${group(lo)} units and $${group(f + v * hi)} for ${group(hi)} units. What is the flexed budget for ${group(act)} units?`, f + v * act, [((f + v * hi) / hi) * act, v * act, f + v * hi], usd, `High-low: $${v} a unit and fixed costs of ${usd(f)}. Then ${usd(f)} + ${group(act)} × $${v}.`);
+  },
+  "cima.b3~breakeven": (r) => {
+    const c = r.int(4, 20), p = c + r.int(10, 40), units = r.int(10, 50) * 100, target = r.int(2, 10) * c * 100, f = units * c;
+    return made(`A product sells for $${p} and has variable costs of $${p - c}. Fixed costs are $${group(f)}. How many units must be sold to make a profit of $${group(target)}?`, (f + target) / c, [f / c, (f + target) / p, (f - target) / c], num("units"), `(${usd(f)} + ${usd(target)}) ÷ contribution of $${c} a unit.`);
+  },
+  "cima.b4~ev": (r) => {
+    const p = r.pick([20, 25, 30, 40]), q = r.pick([30, 35, 45]), a = r.int(60, 100, 10) * 1000, b = r.int(20, 50, 5) * 1000, c = -r.int(10, 30, 5) * 1000, rest = 100 - p - q;
+    const ev = (p * a + q * b + rest * c) / 100;
+    return made(`A launch may make $${group(a)} (${p}% chance) or $${group(b)} (${q}% chance), or lose $${group(c)} (${rest}% chance). What is the expected value?`, ev, [(a + b + c) / 3, (p * a + q * b - rest * c) / 100, (p * a + q * b) / 100], usd, `${p}% × ${usd(a)} + ${q}% × ${usd(b)} − ${rest}% × ${usd(-c)}.`);
+  },
+  "cima.c1~dep": (r) => {
+    const life = r.pick([5, 8, 10]), d = r.int(4, 12) * 1000, cost = d * life, used = r.pick([2, 3]), left = r.pick([2, 4, 6]), ca = cost - d * used;
+    return made(`An asset cost $${group(cost)} and was depreciated in a straight line over ${life} years with no residual value. After ${used} years, its remaining life is changed to ${left} years. What is the yearly charge from now on?`, ca / left, [d, cost / left, cost / (used + left)], usd, `Carrying amount ${usd(ca)} ÷ ${left} years. A change of estimate looks forward only.`);
+  },
+  "cima.c3~cycle": (r) => {
+    const i = r.int(20, 70), d = r.int(25, 60), p = r.int(20, 50);
+    return made(`Inventory is held for ${i} days, customers pay after ${d} days and suppliers are paid after ${p} days. How long is the cash operating cycle?`, i + d - p, [i + d + p, Math.abs(i - d) + p, i + p - d], num("days"), `${i} + ${d} − ${p}.`);
+  },
+  "cima.c3~eoq": (r) => {
+    const q = r.int(2, 10) * 100, h = r.pick([1, 2, 4, 5]), o = r.pick([10, 20, 25, 40, 50]), dem = (q * q * h) / (2 * o);
+    return made(`Demand is ${group(dem)} units a year, each order costs $${o}, and holding one unit for a year costs $${h}. What is the economic order quantity?`, q, [q / Math.SQRT2, q * Math.SQRT2, q / 2], num("units"), `√(2 × ${o} × ${group(dem)} ÷ ${h}).`);
+  },
+
+  // ---------- PMP ----------
+  "pmp.a2~channels": (r) => {
+    const n = r.int(5, 14), add = r.int(2, 5), c = (x: number) => (x * (x - 1)) / 2;
+    return made(`A project has ${n} people who all talk to each other. ${add} more join. How many communication channels are ADDED?`, c(n + add) - c(n), [c(n + add), c(n), add], num("channels"), `n(n − 1) ÷ 2: from ${c(n)} to ${c(n + add)}.`);
+  },
+  "pmp.b2~pert": (r) => {
+    const o = r.int(4, 10), m = o + r.int(3, 8), p = m + r.int(8, 20);
+    return made(`A task may take ${o} days at best, ${m} days most likely and ${p} days at worst. What is the beta (PERT) estimate?`, (o + 4 * m + p) / 6, [(o + m + p) / 3, (o + p) / 2, m], num("days", 1), `(${o} + 4 × ${m} + ${p}) ÷ 6.`);
+  },
+  "pmp.b3~cpi": (r) => {
+    const ev = r.int(40, 120, 5) * 1000, ac = ev + r.pick([-10, -8, 8, 10, 15, 20]) * 1000, pv = ev + r.pick([-12, -6, 6, 12]) * 1000;
+    return made(`Planned value is $${group(pv)}, earned value is $${group(ev)} and actual cost is $${group(ac)}. What is the cost performance index?`, ev / ac, [ac / ev, ev / pv, pv / ac], num("", 2), `EV ÷ AC. ${ev > ac ? "Above 1: under budget." : "Below 1: over budget."}`);
+  },
+  "pmp.b3~eac": (r) => {
+    const cpi = r.pick([0.8, 0.9, 1.25]), bac = r.int(9, 45, 9) * 10000, ac = r.int(3, 6) * 10000;
+    return made(`The budget at completion is $${group(bac)}. Actual cost is $${group(ac)} and the CPI is ${cpi}. If the same cost performance goes on, what is the estimate at completion?`, bac / cpi, [bac * cpi, bac + ac, (bac - ac) / cpi], usd, `BAC ÷ CPI = ${usd(bac)} ÷ ${cpi}.`);
+  },
+  "pmp.b3~sv": (r) => {
+    const pv = r.int(50, 150, 5) * 1000, ev = pv + r.pick([-20, -15, -10, 10, 15]) * 1000, ac = ev + r.pick([-7, -4, 4, 7]) * 1000;
+    return made(`Planned value is $${group(pv)}, earned value is $${group(ev)} and actual cost is $${group(ac)}. What is the schedule variance?`, ev - pv, [pv - ev, ev - ac, pv - ac], usd, `EV − PV. ${ev > pv ? "Positive: ahead of plan." : "Negative: behind plan."}`);
+  },
+  "pmp.c2~emv": (r) => {
+    const p = r.int(10, 40, 5), l = r.int(20, 90, 10) * 1000, q = r.pick([15, 25, 35, 45]), g = r.int(10, 40, 5) * 1000 + 2500;
+    return made(`A project has a ${p}% chance of a $${group(l)} loss and a ${q}% chance of a $${group(g)} saving. What is the overall expected monetary value?`, (q * g - p * l) / 100, [(q * g + p * l) / 100, (p * l - q * g) / 100, (-p * l) / 100], usd, `${q}% × ${usd(g)} − ${p}% × ${usd(l)}.`);
   },
 };
 

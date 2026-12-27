@@ -11,7 +11,7 @@ export default async function PastPage() {
   const mine = (await myPapers(user.id)).map((p) => p.paper);
   return (
     <div>
-      <PageTitle title={PAST.title} back={{ href: "/student/acca", label: ACCA.homeTitle }} />
+      <PageTitle title={PAST.title} back={{ href: "/student/exams", label: ACCA.homeTitle }} />
       <PastPapers first={mine} />
     </div>
   );

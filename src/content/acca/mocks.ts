@@ -3,13 +3,14 @@
 // Adding questions to a paper changes which mock they fall in; mocks already started keep theirs.
 
 import { CALCS } from "./calc";
+import { isExam } from "../exams/info";
 import type { PaperId } from "./info";
 
 export const MOCKS = 10;
 export const MOCK_SIZE = 25;
-/** The papers with enough questions for ten mocks. */
+/** The ACCA papers with enough questions for ten mocks. */
 const NUMBERED: readonly PaperId[] = ["bt", "ma", "fa", "lw", "pm", "tx", "fr", "aa", "fm"];
-export const hasNumberedMocks = (paper: PaperId) => NUMBERED.includes(paper);
+export const hasNumberedMocks = (paper: PaperId) => NUMBERED.includes(paper) || isExam(paper);
 /** At most this many calculation questions in a mock. */
 const MOST_CALCS = 6;
 
@@ -19,15 +20,16 @@ const hash = (text: string) => [...text].reduce((h, c) => Math.imul(h ^ c.charCo
 /** The same order every time: by a hash of the key. */
 const mixed = (keys: string[], salt: string) => keys.map((k) => ({ k, h: hash(`${salt}/${k}/${salt}`) })).sort((a, b) => a.h - b.h || a.k.localeCompare(b.k)).map((x) => x.k);
 
-/** All ten mocks. `units` holds the keys of the written questions of each lesson. */
+/** All the numbered mocks. `units` holds the keys of the written questions of each lesson. */
 export function numberedMocks(paper: PaperId, units: string[][], calcs: string[]): MockKey[][] {
   const written = units.flatMap((u) => mixed(u, paper));
-  const each = Math.min(MOCK_SIZE, Math.floor(written.length / MOCKS));
+  const count = MOCKS;
+  const each = Math.min(MOCK_SIZE, Math.floor(written.length / count));
   const sums = Math.min(MOCK_SIZE - each, MOST_CALCS, calcs.length);
   const asked = new Set<string>();
-  return Array.from({ length: MOCKS }, (_, m) => {
+  return Array.from({ length: count }, (_, m) => {
     // Dealing the lessons out like cards gives every mock a fair share of each lesson.
-    const own: MockKey[] = written.filter((_, i) => i % MOCKS === m).slice(0, each).map((key) => ({ key, seed: null }));
+    const own: MockKey[] = written.filter((_, i) => i % count === m).slice(0, each).map((key) => ({ key, seed: null }));
     for (let i = 0; i < sums; i++) {
       const key = calcs[(m * sums + i) % calcs.length];
       let seed = 1 + (hash(`${key}#${m}`) % 2147000000);
