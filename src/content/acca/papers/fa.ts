@@ -129,7 +129,7 @@ B: That one line answers a lot of exam questions.
 - $37,000
 - $13,000
 - $32,000
-= 20,000 + 12,000 − 5,000 = 27,000.
+= 20,000 + 12,000 − 5,000 = 27,000. Profit adds to capital and drawings reduce it.
 ? Which book of prime entry records a credit note received from a supplier?
 + Purchase returns day book
 - Sales returns day book
@@ -204,7 +204,7 @@ B: Then it is other income, when we take it.
 - $96
 - $400
 - $60
-= 480 × 20 ÷ 120 = 80.
+= 480 × 20 ÷ 120 = 80. The $480 is 120% of the net price, so tax is 20/120 of it, not 20%.
 ? A business sells goods for $1,000 net plus 20% sales tax on credit. What is credited to sales?
 + $1,000
 - $1,200
@@ -222,7 +222,7 @@ B: Then it is other income, when we take it.
 - $1,800
 - $1,900
 - $1,700
-= 2,000 × 90% = 1,800, then × 95% = 1,710.
+= 2,000 × 90% = 1,800, then × 95% = 1,710. Trade discount always reduces revenue. The settlement discount does too when the customer is expected to take it.
 ? A customer expected to take a $50 prompt payment discount pays late and in full. How is the $50 treated?
 + As extra revenue
 - As discount received
@@ -290,7 +290,7 @@ B: If closing inventory is too high, profit is too high this year. But this year
 - $49,000
 - $51,000
 - $58,000
-= 8,000 + 50,000 + 1,000 − 9,000 = 50,000.
+= 8,000 + 50,000 + 1,000 − 9,000 = 50,000. Opening stock + purchases + carriage inwards − closing stock.
 ? In a period of rising prices, how does FIFO compare with AVCO?
 + Higher closing inventory and higher profit
 - Lower closing inventory and lower profit
@@ -368,13 +368,13 @@ B: Research is always an expense. Development becomes an asset only when all six
 - $3,750
 - $4,500
 - $2,250
-= (30,000 − 6,000) ÷ 8 = 3,000.
+= (30,000 − 6,000) ÷ 8 = 3,000. Spread cost less residual value evenly over the life.
 ? An asset cost $10,000 and is depreciated at 20% reducing balance. What is the charge in year 2?
 + $1,600
 - $2,000
 - $1,280
 - $4,000
-= Year 1: 2,000. Year 2: 20% × 8,000 = 1,600.
+= Year 1: 2,000. Year 2: 20% × 8,000 = 1,600. Reducing balance uses the carrying amount at the start of each year, not cost.
 ? A van with a carrying amount of $7,000 is traded in for a new van costing $25,000, paying $19,500 cash. What is the result on disposal?
 + Loss of $1,500
 - Profit of $1,500
@@ -404,7 +404,7 @@ B: Research is always an expense. Development becomes an asset only when all six
 - $50,000
 - $30,000
 - $150,000
-= 150,000 − carrying amount 80,000 = 70,000.
+= 150,000 − carrying amount 80,000 = 70,000. Compare the new value with the carrying amount, not with cost.
 ? What is the main purpose of depreciation?
 + To allocate the asset's cost over its useful life
 - To show the asset at market value
@@ -444,13 +444,13 @@ B: Lovely surprise. Debit cash, and credit the irrecoverable debts expense.
 - $15,000
 - $18,000
 - $3,000
-= The $3,000 is a prepayment, so 15,000 − 3,000 = 12,000.
+= The $3,000 is a prepayment, so 15,000 − 3,000 = 12,000. The expense is only the part that belongs to this year.
 ? Electricity paid $9,000; opening accrual $700; closing accrual $1,100. What is the expense for the year?
 + $9,400
 - $8,600
 - $10,800
 - $9,000
-= 9,000 − 700 + 1,100 = 9,400.
+= 9,000 − 700 + 1,100 = 9,400. Take off what was owed at the start, as it belongs to last year, and add what is owed now.
 ? The allowance for receivables rises from $1,200 to $1,500. What is the effect on profit or loss?
 + A charge of $300
 - A charge of $1,500
@@ -462,7 +462,7 @@ B: Lovely surprise. Debit cash, and credit the irrecoverable debts expense.
 - $2,500
 - $4,500
 - $2,600
-= (50,000 − 2,000) × 5% = 2,400.
+= (50,000 − 2,000) × 5% = 2,400. Write off the bad debt first, then take 5% of what is left.
 ? What is the double entry to write off an irrecoverable debt?
 + Dr Irrecoverable debts expense, Cr Receivables
 - Dr Receivables, Cr Irrecoverable debts expense
@@ -538,7 +538,7 @@ B: A bonus issue is free. No cash comes in; reserves simply become share capital
 - $5,000
 - $20,000
 - $10,000
-= 10,000 × (2.00 − 0.50) = 15,000.
+= 10,000 × (2.00 − 0.50) = 15,000. Share capital gets the nominal value and premium gets the rest of the price.
 ? What is the effect of a bonus issue on total equity?
 + No change
 - It increases
@@ -690,13 +690,13 @@ B: Margin is profit over sales. Mark-up is profit over cost. If cost is eighty a
 - $37,500
 - $62,500
 - $12,500
-= Sales = 125% of cost, so 50,000 ÷ 1.25 = 40,000.
+= Sales = 125% of cost, so 50,000 ÷ 1.25 = 40,000. Mark-up is on cost, so sales are 125% of cost. Taking 25% off sales would be a margin.
 ? The current year tax estimate is $9,000. Last year's tax was over-provided by $700. What is the tax charge?
 + $8,300
 - $9,700
 - $9,000
 - $700
-= 9,000 − 700 = 8,300.
+= 9,000 − 700 = 8,300. Last year's extra charge comes back as a reduction this year.
 ? Under which heading are proceeds from issuing shares shown?
 + Financing activities
 - Investing activities
@@ -714,7 +714,7 @@ B: Margin is profit over sales. Mark-up is profit over cost. If cost is eighty a
 - $15,000
 - $3,000
 - $87,000
-= 75,000 − 60,000 + 12,000 = 27,000.
+= 75,000 − 60,000 + 12,000 = 27,000. Depreciation lowered the closing figure, so add it back to find what was bought.
 ? Where is an unpaid bank loan due in five years shown?
 + Non-current liabilities
 - Current liabilities
@@ -726,13 +726,13 @@ B: Margin is profit over sales. Mark-up is profit over cost. If cost is eighty a
 - $24,500
 - $19,500
 - $25,500
-= 20,000 + 4,000 − 1,000 − 2,000 + 1,500 = 22,500.
+= 20,000 + 4,000 − 1,000 − 2,000 + 1,500 = 22,500. Add back depreciation; take off the gain and the rise in receivables or inventory; add the rise in payables.
 ? Gross profit margin is 40% and cost of sales is $90,000. What is revenue?
 + $150,000
 - $126,000
 - $225,000
 - $130,000
-= Cost is 60% of sales: 90,000 ÷ 0.6 = 150,000.
+= Cost is 60% of sales: 90,000 ÷ 0.6 = 150,000. If 40% is profit, the other 60% is cost.
 
 ## g1 | Simple consolidated accounts | H
 Parents, subsidiaries and associates, goodwill and intra-group items.
@@ -766,7 +766,7 @@ B: Not control, just influence. No adding line by line. One line: cost, plus our
 - $84,000
 - $20,000
 - $110,000
-= 500,000 + 110,000 − 520,000 = 90,000.
+= 500,000 + 110,000 − 520,000 = 90,000. Goodwill = consideration + NCI − net assets acquired.
 ? Which holding normally gives an ASSOCIATE?
 + 30% of voting shares
 - 60% of voting shares
@@ -790,7 +790,7 @@ B: Not control, just influence. No adding line by line. One line: cost, plus our
 - $250,000
 - $264,000
 - $280,000
-= 200,000 + 80% × (80,000 − 30,000) = 240,000.
+= 200,000 + 80% × (80,000 − 30,000) = 240,000. The group takes only its share of profits made AFTER acquisition.
 ? How is an associate shown in the group statement of financial position?
 + As a single line using the equity method
 - Line by line at 100%
@@ -840,19 +840,19 @@ B: Say why it might have moved, and whether that is good or bad.
 - 20%
 - 60%
 - 12%
-= 60,000 ÷ 400,000 = 15%.
+= 60,000 ÷ 400,000 = 15%. Operating profit ÷ (equity + long-term debt).
 ? Current assets $90,000 including inventory $30,000; current liabilities $40,000. What is the quick ratio?
 + 1.5 : 1
 - 2.25 : 1
 - 0.75 : 1
 - 3.0 : 1
-= (90,000 − 30,000) ÷ 40,000 = 1.5.
+= (90,000 − 30,000) ÷ 40,000 = 1.5. Leave out inventory, because it may take time to sell.
 ? Receivables $24,000 and credit sales $146,000. What are receivables days?
 + 60 days
 - 50 days
 - 73 days
 - 6 days
-= 24,000 ÷ 146,000 × 365 = 60.
+= 24,000 ÷ 146,000 × 365 = 60. Receivables ÷ credit sales × 365.
 ? ROCE equals operating margin multiplied by what?
 + Asset turnover
 - Gearing
@@ -870,7 +870,7 @@ B: Say why it might have moved, and whether that is good or bad.
 - 4 times
 - 0.2 times
 - 6 times
-= 80,000 ÷ 16,000 = 5.
+= 80,000 ÷ 16,000 = 5. Operating profit ÷ finance costs: how many times profit covers interest.
 ? High gearing mainly means that a company...
 + relies heavily on debt finance and carries more financial risk
 - has a large amount of cash

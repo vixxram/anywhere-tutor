@@ -632,7 +632,11 @@ CREATE TABLE IF NOT EXISTS acca_mocks (
   score INTEGER,
   total INTEGER NOT NULL,
   started_at TEXT NOT NULL,
-  finished_at TEXT
+  finished_at TEXT,
+  -- 1 to 10 for a numbered mock, null for a random one.
+  number INTEGER,
+  -- 1 when each answer is shown at once and there is no clock.
+  instant INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS acca_listens (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -664,6 +668,9 @@ function migrate(d: DatabaseSync) {
     d.exec(`ALTER TABLE ${table} ADD COLUMN ${ddl}`);
     return true;
   };
+  // The numbered ACCA mocks, taken in exam mode or with instant feedback.
+  addColumn("acca_mocks", "number", "number INTEGER");
+  addColumn("acca_mocks", "instant", "instant INTEGER NOT NULL DEFAULT 0");
   // Answers written inside a timed mock paper.
   addColumn("submissions", "mock_attempt_id", "mock_attempt_id INTEGER REFERENCES mock_attempts(id)");
   // The tutor's own mark out of 100, set when releasing feedback.

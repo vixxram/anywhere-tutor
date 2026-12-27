@@ -116,7 +116,7 @@ A: And index numbers just compare with a base of one hundred.
 - $6,000
 - $3,000
 - $14,000
-= Variable = 6,000 ÷ 2,000 = $3. Fixed = 14,000 − 2,000 × 3 = 8,000.
+= Variable = 6,000 ÷ 2,000 = $3. Fixed = 14,000 − 2,000 × 3 = 8,000. High-low method: find the variable cost from the change in cost and units, then take it off one total.
 ? In y = a + bx for total cost, what does b represent?
 + Variable cost per unit
 - Total fixed cost
@@ -128,25 +128,25 @@ A: And index numbers just compare with a base of one hundred.
 - 80%
 - 20%
 - 36%
-= r² = 0.8 × 0.8 = 0.64.
+= r² = 0.8 × 0.8 = 0.64. The coefficient of determination is the correlation coefficient squared.
 ? The trend is 500 units and the multiplicative seasonal index is 1.2. What is the forecast?
 + 600 units
 - 501.2 units
 - 417 units
 - 620 units
-= 500 × 1.2 = 600.
+= 500 × 1.2 = 600. A multiplicative index multiplies the trend. An additive one is added to it.
 ? A price was $40 in the base year and is $46 now. What is the index?
 + 115
 - 106
 - 87
 - 146
-= 46 ÷ 40 × 100 = 115.
+= 46 ÷ 40 × 100 = 115. Divide by the BASE year price, not the current one.
 ? Profits of $10,000 (probability 0.6) and a loss of $5,000 (probability 0.4) are possible. What is the expected value?
 + $4,000
 - $6,000
 - $8,000
 - $2,500
-= 0.6 × 10,000 − 0.4 × 5,000 = 4,000.
+= 0.6 × 10,000 − 0.4 × 5,000 = 4,000. Multiply each outcome by its chance and add, counting a loss as negative.
 ? Which index uses base-period quantities as weights?
 + Laspeyre
 - Paasche
@@ -164,7 +164,7 @@ A: And index numbers just compare with a base of one hundred.
 - 250%
 - 45%
 - 1%
-= 5 ÷ 50 = 0.1.
+= 5 ÷ 50 = 0.1. It is standard deviation ÷ mean, so spreads can be compared between data sets.
 ? In a normal distribution, how do the mean, median and mode compare?
 + They are equal
 - The mean is always higher
@@ -207,7 +207,7 @@ B: Debit work in progress, credit materials. If it is glue for cleaning machines
 - 250 units
 - 354 units
 - 1,000 units
-= √(2 × 50 × 10,000 ÷ 4) = √250,000 = 500.
+= √(2 × 50 × 10,000 ÷ 4) = √250,000 = 500. The formula is √(2 × cost per order × annual demand ÷ holding cost per unit).
 ? Maximum usage 200 units a day, maximum lead time 8 days. What is the re-order level?
 + 1,600 units
 - 1,000 units
@@ -237,7 +237,7 @@ B: Debit work in progress, credit materials. If it is glue for cleaning machines
 - 900 units
 - 1,450 units
 - 2,500 units
-= 1,600 − 150 × 6 = 700.
+= 1,600 − 150 × 6 = 700. Minimum level = re-order level less average usage in average lead time.
 ? Which is a holding cost?
 + Insurance of inventory
 - Delivery charge per order
@@ -311,19 +311,19 @@ B: Efficiency: how fast. Capacity: how long. Volume: how much in the end. And th
 - 8.3%
 - 30%
 - 88%
-= 30 ÷ 250 = 12%.
+= 30 ÷ 250 = 12%. Labour turnover = leavers who are replaced ÷ average workforce.
 ? Budgeted 1,000 hours, actual 1,100 hours, output worth 1,210 standard hours. What is the efficiency ratio?
 + 110%
 - 121%
 - 91%
 - 100%
-= 1,210 ÷ 1,100 = 110%.
-? In the same case (budget 1,000, actual 1,100, output 1,210 standard hours), what is the production volume ratio?
+= 1,210 ÷ 1,100 = 110%. Efficiency compares standard hours of output with ACTUAL hours worked.
+? Budgeted hours were 1,000, actual hours 1,100 and output was worth 1,210 standard hours. What is the production volume ratio?
 + 121%
 - 110%
 - 100%
 - 91%
-= 1,210 ÷ 1,000 = 121%, which is 110% × 110%.
+= 1,210 ÷ 1,000 = 121%, which is 110% × 110%. Volume compares standard hours of output with BUDGETED hours.
 ? What is charging a whole cost directly to the one cost centre that caused it called?
 + Allocation
 - Apportionment
@@ -387,7 +387,7 @@ B: A manager can boost profit by making goods nobody buys. The costs hide in the
 - $15
 - $20
 = 50 − 20 − 5 = 25. Fixed cost is not deducted.
-? With the same figures (variable production $20, variable selling $5, fixed production $10), what is the inventory value per unit under absorption costing?
+? Costs per unit are: variable production $20, variable selling $5, fixed production $10. What is the inventory value per unit under absorption costing?
 + $30
 - $20
 - $35
@@ -449,7 +449,7 @@ B: Choose a unit with two parts, such as a passenger kilometre. It shows both ho
 - $18
 - $16.20
 - $22
-= 18,000 ÷ 900 expected kg = 20.
+= 18,000 ÷ 900 expected kg = 20. Normal loss is expected, so good output bears its cost.
 ? Input is 500 litres, normal loss 5%, actual output 460 litres. What is the abnormal loss?
 + 15 litres
 - 40 litres
@@ -461,7 +461,7 @@ B: Choose a unit with two parts, such as a passenger kilometre. It shows both ho
 - 200
 - 120
 - 40
-= 200 × 40% = 80.
+= 200 × 40% = 80. Equivalent units turn part-finished units into the same number of whole ones.
 ? Which cost unit suits a bus company?
 + Passenger-kilometre
 - Per bus
@@ -479,7 +479,7 @@ B: Choose a unit with two parts, such as a passenger kilometre. It shows both ho
 - $30,000
 - $20,000
 - $45,000
-= 60,000 × 80 ÷ 120 = 40,000.
+= 60,000 × 80 ÷ 120 = 40,000. Share joint cost in proportion to sales value: A has 80 of the total 120.
 ? How is income from a by-product usually treated?
 + Deducted from the joint process cost
 - Shown as main sales revenue with a share of joint costs
@@ -497,7 +497,7 @@ B: Choose a unit with two parts, such as a passenger kilometre. It shows both ho
 - $21.05
 - $19
 - $22
-= (20,000 − 50 × 20) ÷ 950 = 19,000 ÷ 950 = 20.
+= (20,000 − 50 × 20) ÷ 950 = 19,000 ÷ 950 = 20. Take the scrap value of normal loss off the cost before dividing by expected output.
 
 ## c1 | Budgeting | C
 Preparing functional budgets, flexing them, and the human side.
@@ -531,13 +531,13 @@ B: Too easy, nobody tries. Impossible, nobody tries. Difficult but reachable wor
 - 5,200 units
 - 5,000 units
 - 6,400 units
-= 5,000 + 600 − 800 = 4,800.
+= 5,000 + 600 − 800 = 4,800. Make enough for sales and closing stock, less what is already there.
 ? Production of 2,000 units needs 3 kg each. Opening materials 1,000 kg, closing 1,500 kg. How many kg are purchased?
 + 6,500
 - 5,500
 - 6,000
 - 7,500
-= 6,000 + 1,500 − 1,000 = 6,500.
+= 6,000 + 1,500 − 1,000 = 6,500. Usage of 6,000 kg plus closing stock less opening stock.
 ? Which item does NOT appear in a cash budget?
 + Depreciation
 - Loan repayment
@@ -549,7 +549,7 @@ B: Too easy, nobody tries. Impossible, nobody tries. Difficult but reachable wor
 - $14,400
 - $12,000
 - $15,200
-= Variable $8 × 1,200 = 9,600 + 4,000 = 13,600.
+= Variable $8 × 1,200 = 9,600 + 4,000 = 13,600. Only the variable part changes with output. Fixed cost stays at 4,000.
 ? What is the principal budget factor?
 + The factor that limits the organisation's activities
 - The largest cost
@@ -567,7 +567,7 @@ B: Too easy, nobody tries. Impossible, nobody tries. Difficult but reachable wor
 - $12,000
 - $11,200
 - $4,800
-= 40% × 12,000 + 60% × 10,000 = 4,800 + 6,000 = 10,800.
+= 40% × 12,000 + 60% × 10,000 = 4,800 + 6,000 = 10,800. June receives part of June's sales and part of May's.
 ? Which is an advantage of participative budgeting?
 + Managers feel more committed to the targets
 - It is quicker to prepare
@@ -613,18 +613,18 @@ A: So never judge one on its own.
 - $240 favourable
 - $800 adverse
 = 5,200 × 4 = 20,800 should cost; did cost 19,760: 1,040 F.
-? With the same data (1,000 units, 5 kg at $4 standard, 5,200 kg used), what is the usage variance?
+? 1,000 units were made. The standard is 5 kg a unit at $4 a kg, and 5,200 kg were used. What is the usage variance?
 + $800 adverse
 - $800 favourable
 - $1,040 adverse
 - $760 adverse
-= (5,000 − 5,200) × 4 = 800 adverse.
+= (5,000 − 5,200) × 4 = 800 adverse. More kg were used than the standard for actual output, so it is adverse. Use the STANDARD price.
 ? Standard labour is 2 hours a unit at $10. 500 units took 950 hours costing $9,975. What is the efficiency variance?
 + $500 favourable
 - $500 adverse
 - $475 adverse
 - $25 favourable
-= (1,000 − 950) × 10 = 500 F.
+= (1,000 − 950) × 10 = 500 F. Standard hours for actual output are 500 × 2. Fewer hours were used, so it is favourable.
 ? Which variance does not exist under marginal costing?
 + Fixed overhead volume variance
 - Fixed overhead expenditure variance
@@ -636,7 +636,7 @@ A: So never judge one on its own.
 - $1,050 favourable
 - $1,800 adverse
 - $750 favourable
-= 150 extra units × $12 = 1,800 F.
+= 150 extra units × $12 = 1,800 F. More units than budget were sold. Use contribution, not profit, for this variance.
 ? Cheaper, lower-quality material was bought. Which combination of variances is most likely?
 + Price favourable, usage adverse
 - Price adverse, usage favourable
@@ -660,7 +660,7 @@ A: So never judge one on its own.
 - $21,400
 - $20,400
 - $15,600
-= 20,000 + 1,500 − 900 − 2,000 = 18,600.
+= 20,000 + 1,500 − 900 − 2,000 = 18,600. Add favourable variances to budgeted profit and take off adverse ones.
 ? Who is most likely to be responsible for an adverse material price variance?
 + The purchasing manager
 - The production supervisor
@@ -700,13 +700,13 @@ B: The three Es. Economy, spend less. Efficiency, get more from what you have. E
 - 4,000
 - 2,400
 - 1,500
-= 60,000 ÷ (25 − 15) = 6,000.
+= 60,000 ÷ (25 − 15) = 6,000. Breakeven units = fixed costs ÷ contribution per unit.
 ? Budget sales 8,000 units, breakeven 6,000 units. What is the margin of safety?
 + 25%
 - 33%
 - 75%
 - 20%
-= 2,000 ÷ 8,000 = 25%.
+= 2,000 ÷ 8,000 = 25%. It shows how far sales can fall before a loss. Divide by BUDGETED sales.
 ? $5,000 was spent on market research last month. How is it treated in deciding whether to launch?
 + Ignored as a sunk cost
 - Included as an opportunity cost
@@ -724,13 +724,13 @@ B: The three Es. Economy, spend less. Efficiency, get more from what you have. E
 - $1,100
 - $968
 - $1,464
-= 1,210 ÷ 1.1² = 1,000.
+= 1,210 ÷ 1.1² = 1,000. Discount for two years, not one.
 ? Profit $90,000, capital employed $500,000, cost of capital 12%. What is residual income?
 + $30,000
 - $18,000
 - $60,000
 - $90,000
-= 90,000 − 12% × 500,000 = 30,000.
+= 90,000 − 12% × 500,000 = 30,000. Residual income is profit less a charge for the capital used.
 ? A hospital treats more patients with the same staff and budget. Which E has improved?
 + Efficiency
 - Economy
@@ -748,11 +748,11 @@ B: The three Es. Economy, spend less. Efficiency, get more from what you have. E
 - 12%
 - 13%
 - 16%
-= 10 + 4,000 ÷ 6,000 × 6 = 14%.
+= 10 + 4,000 ÷ 6,000 × 6 = 14%. Start at the lower rate and add a share of the 6% gap. The IRR lies between the two rates.
 ? What is the present value of $5,000 a year for ever at 8%?
 + $62,500
 - $40,000
 - $5,400
 - $400
-= 5,000 ÷ 0.08 = 62,500.
+= 5,000 ÷ 0.08 = 62,500. A perpetuity's present value is the yearly amount ÷ the interest rate.
 `;
