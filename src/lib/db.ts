@@ -645,6 +645,38 @@ CREATE TABLE IF NOT EXISTS acca_listens (
   done_at TEXT NOT NULL DEFAULT (datetime('now')),
   PRIMARY KEY (user_id, episode)
 );
+-- Mauritian School (content in src/content/school): work done while signed in. Visitors keep theirs in the browser.
+CREATE TABLE IF NOT EXISTS school_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  grade INTEGER NOT NULL,
+  subject TEXT NOT NULL,
+  chapter TEXT NOT NULL,
+  title TEXT NOT NULL,
+  right INTEGER NOT NULL,
+  total INTEGER NOT NULL,
+  xp INTEGER NOT NULL,
+  day TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS school_events_user ON school_events (user_id, id);
+-- How the latest answers on each chapter went ("<grade>.<subject>.<chapter>").
+CREATE TABLE IF NOT EXISTS school_topics (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  topic TEXT NOT NULL,
+  title TEXT NOT NULL,
+  right REAL NOT NULL,
+  total REAL NOT NULL,
+  PRIMARY KEY (user_id, topic)
+);
+-- Questions answered wrongly and not yet right since. The seed rebuilds a made question.
+CREATE TABLE IF NOT EXISTS school_wrong (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  qkey TEXT NOT NULL,
+  seed INTEGER,
+  PRIMARY KEY (user_id, qkey)
+);
 `;
 
 let db: DatabaseSync | null = null;

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { currentUser, homeFor, type Role } from "@/lib/auth";
 import { FAQ } from "@/content/brand";
 import { AUDIENCE_PAGES, HOME } from "@/content/audiences";
+import { DOOR } from "@/content/school/text";
 import { TUTOR_PAGES } from "@/content/tutor-pages";
 import { Icon } from "@/components/icons";
 import { ACCENT, AiSafety, Faq, SectionHeading, audienceHref } from "@/components/audience";
@@ -49,6 +50,11 @@ export default async function Home() {
               );
             })}
           </div>
+          <Link href="/school" className="group mt-3 flex items-center gap-4 rounded-xl bg-emerald-300 px-5 py-3.5 text-sm text-ink-950 hover:bg-emerald-200">
+            <span className="flex-1"><strong className="font-bold">{DOOR.title}</strong> {DOOR.text}</span>
+            <span className="hidden font-semibold sm:inline">{DOOR.cta}</span>
+            <Icon name="arrow" className="h-4 w-4 shrink-0 transition group-hover:translate-x-0.5" />
+          </Link>
           <FreeYearBand slim className="mt-3" />
         </div>
       </section>

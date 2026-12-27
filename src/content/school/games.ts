@@ -1,0 +1,60 @@
+// The 13 learning games. Client-safe: names and rules only; the screens are in components/school/games.
+
+export type GameId = "memory" | "truefalse" | "clock" | "lemorne" | "dodo" | "treasure" | "tictactoe" | "penalty" | "balloons" | "builder" | "sandcastle" | "lagoon" | "million";
+export type Game = { id: GameId; name: string; emoji: string; line: string; how: string; needs: "asks" | "words"; gradient: string };
+
+export const GAMES: Game[] = [
+  { id: "memory", name: "Memory pairs", emoji: "🃏", line: "Find the cards that go together", how: "Turn over two cards. Find each word and its partner.", needs: "words", gradient: "from-violet-500 to-purple-700" },
+  { id: "truefalse", name: "Right or wrong", emoji: "⚖️", line: "Is that answer true?", how: "Read the question and the answer on the card. Say if the answer is right or wrong.", needs: "asks", gradient: "from-emerald-500 to-teal-700" },
+  { id: "clock", name: "Beat the clock", emoji: "⏱️", line: "As many as you can in 90 seconds", how: "Answer as many as you can before the time runs out.", needs: "asks", gradient: "from-rose-500 to-red-700" },
+  { id: "lemorne", name: "Climb Le Morne", emoji: "⛰️", line: "Every right answer is a step up", how: "Go up with each right answer. A wrong one slides you back a step.", needs: "asks", gradient: "from-lime-600 to-green-800" },
+  { id: "dodo", name: "Dodo race", emoji: "🦤", line: "Get the dodo home before the tortoise", how: "The dodo runs when you are right. The tortoise never stops walking.", needs: "asks", gradient: "from-amber-500 to-orange-700" },
+  { id: "treasure", name: "Treasure island", emoji: "🏝️", line: "Dig for three chests of gold", how: "Pick a square to dig. A right answer opens it. Find the 3 chests with 10 digs.", needs: "asks", gradient: "from-yellow-500 to-amber-700" },
+  { id: "tictactoe", name: "Tic-tac-toe", emoji: "⭕", line: "Answer to place your mark", how: "Choose a square. A right answer makes it yours. A wrong one gives the turn away.", needs: "asks", gradient: "from-sky-500 to-blue-700" },
+  { id: "penalty", name: "Penalty shoot-out", emoji: "⚽", line: "Five goals to win the match", how: "A right answer scores. A wrong one is saved. You have 8 shots: score 5.", needs: "asks", gradient: "from-green-500 to-emerald-700" },
+  { id: "balloons", name: "Balloon pop", emoji: "🎈", line: "Pop the balloon with the answer", how: "Pop the right balloon. You have 3 lives.", needs: "asks", gradient: "from-pink-500 to-rose-600" },
+  { id: "builder", name: "Word builder", emoji: "🔤", line: "Put the letters in order", how: "Read the clue and tap the letters to build the word.", needs: "words", gradient: "from-indigo-500 to-violet-700" },
+  { id: "sandcastle", name: "Save the sandcastle", emoji: "🏖️", line: "Guess the word before the tide", how: "Guess the letters. Each wrong letter brings the sea closer.", needs: "words", gradient: "from-cyan-500 to-sky-700" },
+  { id: "lagoon", name: "Cross the lagoon", emoji: "🪨", line: "Step on the right stones", how: "Each row has one safe stone: the right answer. Cross 8 rows with 3 lives.", needs: "asks", gradient: "from-teal-500 to-cyan-700" },
+  { id: "million", name: "One million rupees", emoji: "💰", line: "Ten questions to the top", how: "Climb the ladder with pretend rupees. You have two helpers: take away two answers, or change the question.", needs: "asks", gradient: "from-slate-600 to-indigo-900" },
+];
+export const gameOf = (id: string): Game | undefined => GAMES.find((g) => g.id === id);
+
+export const PLAY = {
+  title: "Games",
+  start: "Play",
+  again: "Play again",
+  others: "Other games",
+  won: "You did it!",
+  lost: "So close!",
+  score: (r: number, t: number) => `${r} out of ${t} right`,
+  right: "Right",
+  wrong: "Wrong",
+  shown: "Answer on the card",
+  lives: (n: number) => (n === 1 ? "1 life" : `${n} lives`),
+  time: (s: number) => `${s} s`,
+  moves: (n: number) => (n === 1 ? "1 try" : `${n} tries`),
+  dig: (n: number) => (n === 1 ? "1 dig left" : `${n} digs left`),
+  chests: (n: number) => `${n} of 3 chests`,
+  square: (n: number) => `Square ${n}`,
+  pickSquare: "Pick a square",
+  near: "means a chest is right next to it",
+  practise: "Practise these questions",
+  yourSign: "You are ⭕",
+  draw: "A draw. Well played!",
+  goals: (n: number) => `${n} ${n === 1 ? "goal" : "goals"}`,
+  shots: (n: number) => `Shot ${n} of 8`,
+  step: (n: number, t: number) => `Step ${n} of ${t}`,
+  word: (n: number, t: number) => `Word ${n} of ${t}`,
+  undo: "Undo",
+  skip: "Skip",
+  was: "The word was",
+  half: "Take away two",
+  change: "Change question",
+  rupees: (n: number) => `Rs ${n.toLocaleString("en-GB").replace(/,/g, " ")}`,
+  answerWas: "The answer was",
+  next: "Next",
+  few: "There are not enough questions for this game here. Try another one.",
+  dodo: "Dodo",
+  tortoise: "Tortoise",
+} as const;
