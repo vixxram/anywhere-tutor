@@ -6,6 +6,7 @@ import { criminalInvestigation } from "@/content/criminal-investigation";
 import type { SeedTopic } from "./types";
 import { hashPassword } from "./password";
 import { LEGAL_VERSIONS } from "@/content/legal";
+import { EXTRA_SCHEMA } from "./schema-extra";
 
 // Local SQLite for the prototype. The schema is plain SQL so it can move to
 // Postgres (e.g. Supabase) when the pilot needs hosting and accounts.
@@ -686,6 +687,7 @@ export function getDb(): DatabaseSync {
   db = new DatabaseSync(DB_PATH);
   db.exec("PRAGMA foreign_keys = ON;");
   db.exec(SCHEMA);
+  db.exec(EXTRA_SCHEMA);
   migrate(db);
   const row = db.prepare("SELECT COUNT(*) AS n FROM courses").get() as { n: number };
   if (row.n === 0) seed(db, criminalInvestigation);
@@ -732,6 +734,10 @@ function migrate(d: DatabaseSync) {
   addColumn("imports", "resolved_at", "resolved_at TEXT");
 
   // Reminders: phone number for WhatsApp and the learner's choices.
+  addColumn("assignments", "link", "link TEXT");
+  addColumn("notifications", "push_status", "push_status TEXT");
+  addColumn("ask_log", "via", "via TEXT NOT NULL DEFAULT 'text'");
+  addColumn("classrooms", "league", "league INTEGER NOT NULL DEFAULT 0");
   addColumn("users", "phone", "phone TEXT");
   addColumn("users", "notify_email", "notify_email INTEGER NOT NULL DEFAULT 1");
   addColumn("users", "notify_whatsapp", "notify_whatsapp INTEGER NOT NULL DEFAULT 0");

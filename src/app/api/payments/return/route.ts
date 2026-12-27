@@ -1,14 +1,26 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { confirmCheckout } from "@/lib/payments";
+import { confirmPlanCheckout } from "@/lib/plans";
 
 // Peach sends the learner back here (by POST, sometimes GET) after the payment page.
 // We ask Peach for the real outcome before showing anything.
 
 async function handle(req: NextRequest, checkoutId: string | null) {
-  const back = new URL("/student/fees", process.env.APP_URL || req.nextUrl.origin);
+  let home = "/student/fees", status = "";
   if (checkoutId) {
-    const r = await confirmCheckout(checkoutId.slice(0, 64)).catch((e) => (console.error("Payment check failed", e), { status: "started" }));
-    back.searchParams.set("payment", r.status === "paid" ? "paid" : r.status === "failed" ? "failed" : "pending");
+    const id = checkoutId.slice(0, 64);
+    try {
+      const plan = await confirmPlanCheckout(id);
+      if (plan) ({ home, status } = plan);
+      else ({ status } = await confirmCheckout(id));
+    } catch (e) {
+      console.error("Payment check failed", e);
+      status = "started";
+    }
+  }
+  const back = new URL(home, process.env.APP_URL || req.nextUrl.origin);
+  if (status) {
+    back.searchParams.set("payment", status === "paid" ? "paid" : status === "failed" ? "failed" : "pending");
   }
   return NextResponse.redirect(back, 303);
 }

@@ -3,7 +3,7 @@ import { Card, Markdown, PageTitle } from "@/components/ui";
 import { reviewFlashcard } from "@/app/actions";
 import { studyQueue } from "@/lib/data";
 import { requireUser } from "@/lib/auth";
-import { CARD_GRADES } from "@/content/learning";
+import { CARD_GRADES, cardMarkdown } from "@/content/learning";
 
 export const metadata = { title: "Study flashcards" };
 
@@ -33,13 +33,13 @@ export default async function StudyCards({ searchParams }: PageProps<"/student/c
             <summary className="list-none">
               <Card className="flex min-h-56 cursor-pointer flex-col items-center justify-center gap-4 py-10 text-center hover:border-brand-200">
                 <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">Question</p>
-                <div className="text-lg font-medium"><Markdown>{card.front}</Markdown></div>
+                <div className="text-lg font-medium"><Markdown>{cardMarkdown(card.front)}</Markdown></div>
                 <span className="rounded-lg border border-ink-200 px-4 py-2 text-sm font-semibold text-ink-700 group-open:hidden">Show answer</span>
               </Card>
             </summary>
             <Card className="mt-3 border-brand-200 bg-brand-50/40 py-8 text-center">
               <p className="text-xs font-semibold uppercase tracking-wide text-brand-700">Answer</p>
-              <div className="mt-3"><Markdown>{card.back}</Markdown></div>
+              <div className="mt-3"><Markdown>{cardMarkdown(card.back)}</Markdown></div>
             </Card>
             <form action={reviewFlashcard} className="mt-4 grid grid-cols-3 gap-3">
               <input type="hidden" name="card_id" value={card.id} />

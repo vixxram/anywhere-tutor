@@ -5,6 +5,10 @@ import { JoinCourseForm } from "@/components/join-course";
 import { MasteryBadge, StreakCard } from "@/components/streak";
 import { homeworkHref } from "@/components/homework";
 import { cardsDueCount, conversationsFor, masteryRows, studentHomework, studyStreak, listCourses, listMaterialsForStudent, listMockPapers, listQuizzes, listSubmissions, listTopics, studentClassrooms, studentFees, studentProgress, studentSessions, studyPlanData } from "@/lib/data";
+import { openGamesFor } from "@/lib/games";
+import { bookingsOf, isComing } from "@/lib/bookings";
+import { BOOK_TEXT } from "@/content/booking";
+import { GAME_TEXT } from "@/content/games";
 import { InstallApp } from "@/components/install-app";
 import { BRAND, TIME_ZONE } from "@/content/brand";
 import { daysUntil, formatWhen, localToday, nowMs } from "@/lib/time";
@@ -71,9 +75,14 @@ export default async function StudentHome() {
   // one clear next step beats a page of options). The first item is the Start button.
   const today = localToday();
   const items: TodayItem[] = [];
+  for (const g of await openGamesFor(user)) items.push({ key: `game${g.id}`, icon: "play", title: g.title, detail: `${GAME_TEXT.title} · ${GAME_TEXT.open}`, href: `/student/games/${g.id}`, cta: "Join", tone: "live" });
   for (const r of rooms) {
     const live = liveFor(r.id);
     if (live) items.push({ key: `live${r.id}`, icon: "video", title: TODAY_TEXT.liveNow(r.name), detail: TODAY_TEXT.liveDetail, href: `/student/classes/join/${live}`, cta: "Join", tone: "live", external: true });
+  }
+  for (const b of (await bookingsOf({ studentId: user.id })).filter((x) => x.status === "confirmed" && isComing(x) && Date.parse(x.starts_at) < now + 864e5)) {
+    const open = Date.parse(b.starts_at) - now < 15 * 60_000;
+    items.push({ key: `book${b.id}`, icon: "video", title: BOOK_TEXT.lessonWith(b.tutor), detail: formatWhen(b.starts_at), href: open ? `/live/b${b.id}` : "/student/book", cta: open ? BOOK_TEXT.join : "Details", tone: open ? "live" : undefined });
   }
   if (nextClass && !liveFor(nextClass.classroom_id) && new Date(nextClass.starts_at).toLocaleDateString("en-CA", { timeZone: TIME_ZONE }) === today) {
     items.push({ key: "class", icon: "video", title: TODAY_TEXT.classToday(nextClass.classroom_name), detail: formatWhen(nextClass.starts_at), href: "/student/classes", cta: "Details" });
@@ -146,8 +155,8 @@ export default async function StudentHome() {
                       <p className="font-semibold">Your class: {r.name}</p>
                       {r.schedule && <p className="text-ink-500">{r.schedule}</p>}
                     </div>
-                    {r.meeting_url && (
-                      <a href={liveFor(r.id) ? `/student/classes/join/${liveFor(r.id)}` : r.meeting_url} target="_blank" rel="noreferrer" className="rounded-lg bg-brand-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-800">Join live class</a>
+                    {(liveFor(r.id) || r.meeting_url) && (
+                      <a href={liveFor(r.id) ? `/student/classes/join/${liveFor(r.id)}`   : r.meeting_url!} target="_blank" rel="noreferrer" className="rounded-lg bg-brand-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-800">Join live class</a>
                     )}
                   </div>
                 ))}

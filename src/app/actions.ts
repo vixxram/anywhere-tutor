@@ -9,9 +9,12 @@ import { getDb, insertTopic } from "@/lib/db";
 import { getAttempt, getLibrary, getMockPaper, getQuestion, getSubmission, markConversationRead, studentCanStudyCard, studentHasHomework } from "@/lib/data";
 import { cleanTranscript } from "@/lib/transcript";
 import { generateSchedule } from "@/lib/billing";
-import { askHelper, draftFeedback, draftOutline, importNotes, importPastPaper, importSyllabus, markAnswer, transcribeSection } from "@/lib/ai";
+import { aiConfigured, askHelper, libraryRules, draftFeedback, draftOutline, importNotes, importPastPaper, importSyllabus, markAnswer, transcribeSection } from "@/lib/ai";
 import { formFiles, loadImportFiles, saveImportFiles, saveMaterialFile, viewableInBrowser } from "@/lib/uploads";
 import { checkCitations } from "@/lib/citations";
+import { askAllowed, helpWithPhoto, photoFrom } from "@/lib/ask-photo";
+import { ASK_TOOLS, photoHelpText, type PhotoHelp } from "@/content/ask-tools";
+import { saveCardReview, saveQuizAttempt } from "@/lib/study-work";
 import { requireUser } from "@/lib/auth";
 import { assertAccess, canAccess, canUseConversation, parentsOf, studentCanSeePost } from "@/lib/scope";
 import { deliverPending, learnersOf, normalisePhone, notify, staffOf } from "@/lib/notify";
@@ -23,7 +26,7 @@ import { FEATURES_ON } from "@/content/features";
 import { calendarToken } from "@/lib/calendar";
 import { courseType } from "@/content/course-types";
 import type { Marking, QuestionLevel } from "@/lib/types";
-import { nextReview, recordStudyDay } from "@/lib/learning";
+import { recordStudyDay } from "@/lib/learning";
 import { CARD_GRADES, HOMEWORK_KINDS, LEARNING_MESSAGES, type CardGrade, type HomeworkKind } from "@/content/learning";
 import { FAMILY_MESSAGES } from "@/content/family";
 import { joinHomeSchool, linkParentToCode, removePartner } from "@/lib/family";
@@ -72,6 +75,8 @@ export type HelperState = {
   answer?: string;
   covered?: boolean;
   flags?: { text: string; inLibrary: boolean }[];
+  help?: PhotoHelp;
+  at?: number;
   error?: string;
 };
 
@@ -79,7 +84,8 @@ export async function askHelperAction(_prev: HelperState, fd: FormData): Promise
   const user = await requireUser();
   try {
     const topicId = intField(fd, "topic_id");
-    const question = textField(fd, "question", 2000);
+    const photo = await photoFrom(fd);
+    const question = photo ? String(fd.get("question") ?? "").trim().slice(0, 2000) : textField(fd, "question", 2000);
     assertAccess(user, { topicId });
     const lib = await getLibrary(topicId);
     if (user.role === "student" && lib.topic.status !== "published") throw new Error("Topic not found");
@@ -92,6 +98,16 @@ export async function askHelperAction(_prev: HelperState, fd: FormData): Promise
       ).n;
       if (used >= limit) throw new Error(`You've asked ${limit} study helper questions in the last 24 hours, which is the limit. Try again later, or bring it to the live class.`);
       d.prepare("INSERT INTO helper_questions (user_id) VALUES (?)").run(user.id);
+    }
+    if (photo) {
+      if (user.role === "student" && !askAllowed(user.id).photo) throw new Error(ASK_TOOLS.photoOff);
+      if (!aiConfigured()) return { error: "The study helper is not switched on yet. Please ask your tutor." };
+      const r = await helpWithPhoto("helper", libraryRules(lib), photo, question, "The learner is studying this part of the course.", lib.topic.course_id);
+      if (!r.safe) return { error: "I can only help with questions from this course." };
+      if (!r.readable) return { error: ASK_TOOLS.unreadable };
+      const help: PhotoHelp = { read: r.question_read, idea: r.idea, hints: r.covered ? r.hints.slice(0, 4) : [], example: r.covered && r.example_question ? { question: r.example_question, steps: r.example_steps } : null };
+      const flags = courseType(lib.topic.course_type).citationCheck ? checkCitations(photoHelpText(help), lib.authorities, classTexts(lib)) : [];
+      return { question, help, covered: r.covered, flags, at: Date.now() };
     }
     const r = await askHelper(lib, question);
     return { question, answer: r.answer, covered: r.covered, flags: courseType(lib.topic.course_type).citationCheck ? checkCitations(r.answer, lib.authorities, classTexts(lib)) : [] };
@@ -1142,27 +1158,9 @@ export async function submitQuiz(fd: FormData) {
   const user = await requireUser("student");
   const quizId = intField(fd, "quiz_id");
   assertAccess(user, { quizId });
-  const d = getDb();
-  const quiz = d.prepare("SELECT status FROM quizzes WHERE id = ?").get(quizId) as { status: string } | undefined;
-  if (quiz?.status !== "published") throw new Error("Quiz not found");
-  const questions = d.prepare("SELECT id, options, correct FROM quiz_questions WHERE quiz_id = ?").all(quizId) as { id: number; options: string; correct: number }[];
-  const answers: Record<string, number> = {};
-  let score = 0;
-  for (const q of questions) {
-    const v = fd.get(`q_${q.id}`);
-    if (v === null || v === "") continue;
-    const choice = Number(v);
-    if (!Number.isInteger(choice) || choice < 0 || choice >= (JSON.parse(q.options) as string[]).length) throw new Error("Invalid answer");
-    answers[q.id] = choice;
-    if (choice === q.correct) score++;
-  }
-  const r = d.prepare("INSERT INTO quiz_attempts (quiz_id, user_id, answers, score, total) VALUES (?, ?, ?, ?, ?)").run(
-    quizId, user.id, JSON.stringify(answers), score, questions.length,
-  );
-  recordStudyDay(user.id);
-  const qz = d.prepare("SELECT course_id, topic_id, title FROM quizzes WHERE id = ?").get(quizId) as { course_id: number; topic_id: number | null; title: string };
-  logActivity(user.id, { kind: "quiz", courseId: qz.course_id, topicId: qz.topic_id, detail: qz.title, score, total: questions.length });
-  redirect(`/student/quizzes/${quizId}?attempt=${Number(r.lastInsertRowid)}`);
+  const picks: Record<string, unknown> = {};
+  for (const [k, v] of fd.entries()) if (k.startsWith("q_") && v !== "") picks[k.slice(2)] = Number(v);
+  redirect(`/student/quizzes/${quizId}?attempt=${saveQuizAttempt(user.id, quizId, picks)}`);
 }
 
 // ---------- Class noticeboard ----------
@@ -1376,20 +1374,7 @@ export async function reviewFlashcard(fd: FormData) {
   if (!studentCanStudyCard(user.id, cardId)) throw new Error("Not found");
   const deck = String(fd.get("deck") ?? "all");
   if (!/^(all|[tc]\d+)$/.test(deck)) throw new Error("Invalid deck");
-  const d = getDb();
-  const prev = d.prepare("SELECT box FROM flashcard_reviews WHERE user_id = ? AND card_id = ?").get(user.id, cardId) as { box: number } | undefined;
-  const { box, dueOn } = nextReview(prev?.box ?? 0, grade);
-  d.prepare(
-    `INSERT INTO flashcard_reviews (user_id, card_id, box, due_on, reps, lapses) VALUES (?, ?, ?, ?, 1, ?)
-     ON CONFLICT (user_id, card_id) DO UPDATE SET box = excluded.box, due_on = excluded.due_on, reps = reps + 1,
-       lapses = lapses + excluded.lapses, reviewed_at = datetime('now')`,
-  ).run(user.id, cardId, box, dueOn, grade === "again" ? 1 : 0);
-  recordStudyDay(user.id);
-  // One timeline entry per flashcard session (none in the last 10 minutes), not one per card.
-  if (!d.prepare("SELECT 1 FROM activity_events WHERE user_id = ? AND kind = 'cards' AND created_at >= datetime('now', '-10 minutes')").get(user.id)) {
-    const c = d.prepare("SELECT f.course_id, f.topic_id, t.title FROM flashcards f LEFT JOIN topics t ON t.id = f.topic_id WHERE f.id = ?").get(cardId) as { course_id: number; topic_id: number | null; title: string | null };
-    logActivity(user.id, { kind: "cards", courseId: c.course_id, topicId: c.topic_id, detail: c.title ?? "Flashcards" });
-  }
+  saveCardReview(user.id, cardId, grade);
   redirect(`/student/cards/study?deck=${deck}`);
 }
 

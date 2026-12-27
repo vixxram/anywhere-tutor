@@ -5,9 +5,14 @@ import { Bar, PaperCode, Tile } from "@/components/acca/bits";
 import { PaperFacts } from "@/components/acca/facts";
 import { SubmitButton } from "@/components/submit-button";
 import { Card } from "@/components/ui";
+import { episodesOf } from "@/content/acca";
 import { isPaper, paperInfo } from "@/content/acca/info";
 import { ACCA } from "@/content/acca/text";
+import { WRITTEN_PAPERS } from "@/content/acca/written";
+import { WRITTEN } from "@/content/acca/written-text";
 import { myPapers, paperProgress } from "@/lib/acca";
+import { SaveOffline } from "@/components/offline/save-button";
+import { OFFLINE } from "@/content/offline";
 import { requireUser } from "@/lib/auth";
 import { daysUntil } from "@/lib/time";
 
@@ -24,6 +29,8 @@ export default async function PaperPage({ params }: PageProps<"/student/acca/[pa
   const [progress, mine] = await Promise.all([paperProgress(user.id, paper), myPapers(user.id)]);
   const exam = mine.find((m) => m.paper === paper)?.exam_on ?? null;
   const days = exam ? daysUntil(exam) : -1;
+  // The recordings take about 4 KB a second.
+  const audioMb = String(Math.round((episodesOf(paper).reduce((n, e) => n + e.seconds, 0) * 4100) / 1e6) || "");
   const go = (mode: string) => `/student/acca/practice?paper=${paper}&mode=${mode}`;
   return (
     <div className="space-y-8">
@@ -42,6 +49,7 @@ export default async function PaperPage({ params }: PageProps<"/student/acca/[pa
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Tile href={go(progress.due ? "due" : "mix")} icon="refresh" title={ACCA.due} text={progress.due ? ACCA.dueText(progress.due) : ACCA.dueNone} />
         <Tile href={`/student/acca/mocks?paper=${paper}`} icon="clock" title={ACCA.mocks} text={ACCA.mocksText} />
+        {WRITTEN_PAPERS.includes(paper) && <Tile href={`/student/acca/written?paper=${paper}`} icon="pencil" title={WRITTEN.tile} text={WRITTEN.tileText} />}
         <Tile href="/student/acca/listen" icon="play" title={ACCA.listen} text={ACCA.listenText} />
         <Tile href="/student/acca/past" icon="file" title={ACCA.past} text={ACCA.pastText} />
       </div>
@@ -57,6 +65,7 @@ export default async function PaperPage({ params }: PageProps<"/student/acca/[pa
             </Link>
           ))}
         </Card>
+        <div className="mt-4"><SaveOffline user={user.id} learner={user.name.split(" ")[0]} keys={progress.units.map((u) => `acca.${paper}.${u.id}`)} label={OFFLINE.savePaper} hint={audioMb ? OFFLINE.size(audioMb) : undefined} /></div>
       </section>
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>

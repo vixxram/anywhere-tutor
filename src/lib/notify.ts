@@ -10,6 +10,9 @@ import { addDays, homeworkNotDoneDueOn, mondayOf } from "./learning";
 import { learnerWeek } from "./data";
 import { FAMILY_MESSAGES } from "@/content/family";
 import { localToday } from "./time";
+import { clearOldRecordings } from "./speaking";
+import { planReminders } from "./plans";
+import { bookingReminders } from "./bookings";
 
 // Reminders and alerts. Every one is stored and shown in the app (the bell).
 // When email (SMTP_*) or WhatsApp (WHATSAPP_*) settings exist, they are also sent
@@ -188,6 +191,9 @@ export function createScheduledReminders(now = new Date()) {
     notify([h.user_id], { kind: "homework", ...LEARNING_MESSAGES.homeworkCarried(h.title), url: "/student", key: `homework-carried:${h.id}` });
   }
 
+  bookingReminders(now);
+  planReminders();
+  clearOldRecordings();
   createWeeklyParentSummaries();
 }
 

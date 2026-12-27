@@ -10,3 +10,9 @@ export function SubmitButton({ children, pending, variant, className }: { childr
     </Button>
   );
 }
+
+/** A small red text button for deleting, which asks first. */
+export function DeleteButton({ children, ask }: { children: React.ReactNode; ask: string }) {
+  const { pending } = useFormStatus();
+  return <button type="submit" disabled={pending} onClick={(e) => { if (!window.confirm(ask)) e.preventDefault(); }} className="min-h-9 text-sm font-medium text-red-700 underline disabled:opacity-50">{children}</button>;
+}

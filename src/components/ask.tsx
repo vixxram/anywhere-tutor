@@ -5,17 +5,23 @@ import { askAction, backToParent, type AskState, type HsState } from "@/app/home
 import { Card, Markdown } from "./ui";
 import { Icon } from "./icons";
 import { SubmitButton } from "./submit-button";
+import { ListenButton, MicButton, PhotoButton, PhotoHelpView } from "./ask-tools";
+import { ASK_TOOLS } from "@/content/ask-tools";
 import { ASK_TEXT, HOME_SCHOOL_TEXT, KID_TEXT } from "@/content/homeschool";
 
 /** The child-safe Ask helper. Compact on a lesson page, full on /student/ask. */
-export function AskCard({ compact = false, ideas = [] }: { compact?: boolean; ideas?: string[] }) {
+export function AskCard({ compact = false, ideas = [], photo = false, voice = false }: { compact?: boolean; ideas?: string[]; photo?: boolean; voice?: boolean }) {
   const [state, action] = useActionState<AskState, FormData>(askAction, {});
   const [text, setText] = useState("");
+  const [picture, setPicture] = useState<string | null>(null);
+  const [spoke, setSpoke] = useState(false);
   const [seen, setSeen] = useState(state);
   if (seen !== state) {
     // After an answer the box empties; after an error the question stays to fix.
     setSeen(state);
     setText(state.error ? (state.question ?? "") : "");
+    setSpoke(false);
+    setPicture(null);
   }
   return (
     <Card className="border-violet-200 bg-gradient-to-b from-violet-50 via-pink-50/60 to-white">
@@ -27,15 +33,22 @@ export function AskCard({ compact = false, ideas = [] }: { compact?: boolean; id
       <form action={action} className="mt-3 space-y-2">
         <textarea
           name="question"
-          required
+          required={!picture}
           maxLength={500}
           rows={compact ? 3 : 4}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={ASK_TEXT.placeholder}
+          placeholder={picture ? ASK_TOOLS.photoPlaceholder : ASK_TEXT.placeholder}
           className="w-full rounded-xl border-2 border-violet-200 bg-white p-3 text-base focus:border-violet-400 focus:outline-none"
         />
-        {ideas.length > 0 && (
+        {(photo || voice) && (
+          <div className="flex flex-wrap items-center gap-2">
+            {photo && <PhotoButton value={picture} onChange={setPicture} />}
+            {voice && <MicButton onText={(t) => { setSpoke(true); setText((old) => `${old} ${t}`.trim().slice(0, 500)); }} />}
+            <input type="hidden" name="via" value={spoke ? "voice" : "text"} />
+          </div>
+        )}
+        {ideas.length > 0 && !picture && (
           <div>
             <p className="text-xs font-semibold text-violet-700">{KID_TEXT.ideas}</p>
             <div className="mt-1.5 flex flex-wrap gap-2">
@@ -52,13 +65,14 @@ export function AskCard({ compact = false, ideas = [] }: { compact?: boolean; id
             </div>
           </div>
         )}
-        <SubmitButton pending={ASK_TEXT.pending}>{ASK_TEXT.button}</SubmitButton>
+        <SubmitButton pending={picture ? ASK_TOOLS.photoPending : ASK_TEXT.pending}>{picture ? ASK_TOOLS.photoButton : ASK_TEXT.button}</SubmitButton>
       </form>
       {state.error && <p className="mt-3 text-sm text-red-700" role="alert">{state.error}</p>}
-      {(state.answer || state.notice) && (
+      {state.help && <div className="mt-4 border-t border-ink-100 pt-3"><PhotoHelpView key={state.at} help={state.help} /></div>}
+      {!state.help && (state.answer || state.notice) && (
         <div className="mt-4 space-y-2 border-t border-ink-100 pt-3 text-sm" aria-live="polite">
           <p className="text-xs font-semibold text-ink-400">You asked: <span className="font-normal text-ink-600">{state.question}</span></p>
-          {state.notice ? <p className="rounded-lg bg-sun-50 p-3 text-sun-900">{state.notice}</p> : <Markdown>{state.answer ?? ""}</Markdown>}
+          {state.notice ? <p className="rounded-lg bg-sun-50 p-3 text-sun-900">{state.notice}</p> : <><Markdown>{state.answer ?? ""}</Markdown><ListenButton text={state.answer ?? ""} /></>}
         </div>
       )}
       {compact && (

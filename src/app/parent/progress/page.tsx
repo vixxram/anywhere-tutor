@@ -171,7 +171,7 @@ export default async function ParentProgress({ searchParams }: PageProps<"/paren
             <div className="max-h-[32rem] space-y-3 overflow-y-auto">
               {p.asks.map((a) => (
                 <Card key={a.id} className={a.blocked ? "border-sun-200 bg-sun-50" : ""}>
-                  <p className="text-xs text-ink-400">{when(a.created_at)}{a.blocked ? ` · ${PROGRESS_TEXT.blocked} (${a.reason?.replace("_", " ")})` : ""}</p>
+                  <p className="text-xs text-ink-400">{when(a.created_at)}{a.via === "photo" ? " · 📷 from a photo" : a.via === "voice" ? " · 🎤 by voice" : ""}{a.blocked ? ` · ${PROGRESS_TEXT.blocked} (${a.reason?.replace("_", " ")})` : ""}</p>
                   <p className="mt-1 text-sm font-semibold">{a.question}</p>
                   <details className="mt-1 text-sm">
                     <summary className="cursor-pointer text-xs font-semibold text-brand-700">Answer shown</summary>

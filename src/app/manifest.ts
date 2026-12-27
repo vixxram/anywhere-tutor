@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { OFFLINE } from "@/content/offline";
 import { BRAND } from "@/content/brand";
 
 // Lets learners install NuLekol on their phone's home screen from the browser.
@@ -7,6 +8,9 @@ export default function manifest(): MetadataRoute.Manifest {
     name: BRAND.name,
     short_name: BRAND.name,
     description: BRAND.metaDescription,
+    id: "/",
+    lang: "en",
+    categories: ["education"],
     start_url: "/login",
     scope: "/",
     display: "standalone",
@@ -18,5 +22,12 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/maskable-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
       { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
+    // Held icon on a phone: straight to what people open most.
+    shortcuts: [
+      { name: OFFLINE.title, url: "/saved", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Reminders", url: "/notifications", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "ACCA school", url: "/student/acca", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+    ],
+    screenshots: [1, 2, 3].map((n) => ({ src: `/icons/screen-${n}.png`, sizes: "1080x1920", type: "image/png", form_factor: "narrow" as const })),
   };
 }

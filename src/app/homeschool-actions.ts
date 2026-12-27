@@ -11,10 +11,12 @@ import { ageFrom, createChild, installSubject, logActivity, managesChild, mustLe
 import { assertAccess, parentsOf, parentTeachesSubmission } from "@/lib/scope";
 import { recordStudyDay } from "@/lib/learning";
 import { childLibrary, getLibrary, getQuestion, getSubmission } from "@/lib/data";
-import { aiConfigured, askChild, draftFeedback } from "@/lib/ai";
+import { aiConfigured, askChild, draftFeedback, lessonLibrary } from "@/lib/ai";
 import { safetyStop } from "@/lib/ask-safety";
 import { deliverPending, notify } from "@/lib/notify";
 import { stageForGrade, type SubjectId } from "@/content/homeschool/index";
+import { askAllowed, helpWithPhoto, photoFrom } from "@/lib/ask-photo";
+import { ASK_TOOLS, photoHelpText, type PhotoHelp } from "@/content/ask-tools";
 import { ASK_SYSTEM, ASK_TEXT, HOME_SCHOOL_MESSAGES, HOME_SCHOOL_RULES } from "@/content/homeschool";
 import { isStepsSubject } from "@/content/steps/levels";
 import type { Marking } from "@/lib/types";
@@ -168,7 +170,7 @@ export async function parentRelease(fd: FormData) {
 
 // ---------- The child-safe Ask helper ----------
 
-export type AskState = { question?: string; answer?: string; notice?: string; error?: string };
+export type AskState = { question?: string; answer?: string; notice?: string; error?: string; help?: PhotoHelp; at?: number };
 
 /**
  * A home schooled child asks a question. Checked before and after the model, answered
@@ -176,8 +178,13 @@ export type AskState = { question?: string; answer?: string; notice?: string; er
  */
 export async function askAction(_prev: AskState, fd: FormData): Promise<AskState> {
   const user = await requireUser("student");
-  const question = String(fd.get("question") ?? "").trim();
-  if (!question) return {};
+  const typed = String(fd.get("question") ?? "").trim();
+  const allowed = askAllowed(user.id);
+  const hasPhoto = fd.get("photo") instanceof File && (fd.get("photo") as File).size > 0;
+  if (hasPhoto && !allowed.photo) return { error: ASK_TOOLS.photoOff, question: typed };
+  if (!typed && !hasPhoto) return {};
+  let question = typed || ASK_TOOLS.photo;
+  const via = hasPhoto ? "photo" : fd.get("via") === "voice" ? "voice" : "text";
   if (question.length > 500) return { error: "Please ask a shorter question.", question };
   const d = getDb();
   const lessons = await childLibrary(user.id);
@@ -187,7 +194,7 @@ export async function askAction(_prev: AskState, fd: FormData): Promise<AskState
   if (used >= limit) return { error: ASK_TEXT.limit(limit) };
 
   const log = (answer: string, blocked: boolean, reason: string | null) => {
-    d.prepare("INSERT INTO ask_log (user_id, question, answer, blocked, reason) VALUES (?, ?, ?, ?, ?)").run(user.id, question, answer, blocked ? 1 : 0, reason);
+    d.prepare("INSERT INTO ask_log (user_id, question, answer, blocked, reason, via) VALUES (?, ?, ?, ?, ?, ?)").run(user.id, question, answer, blocked ? 1 : 0, reason, via);
     logActivity(user.id, { kind: "ask", detail: question });
     revalidatePath("/student/ask");
   };
@@ -215,6 +222,27 @@ export async function askAction(_prev: AskState, fd: FormData): Promise<AskState
   }
   const me = d.prepare("SELECT birth_date FROM users WHERE id = ?").get(user.id) as { birth_date: string | null };
   const grade = Math.max(...lessons.map((l) => l.grade ?? 0)) || null;
+  if (hasPhoto) {
+    try {
+      const photo = (await photoFrom(fd))!;
+      const r = await helpWithPhoto("ask", `${ASK_SYSTEM}\n\n${lessonLibrary(lessons)}`, photo, typed, `<child age="${ageFrom(me.birth_date) ?? "unknown"}" grade="${grade ?? "unknown"}" />`, null);
+      if (r.question_read.trim()) question = r.question_read.trim().slice(0, 1500);
+      if (!r.safe || r.category !== "ok") return stopped(r.category === "ok" ? "unsafe" : r.category);
+      if (!r.readable) return { question: typed, error: ASK_TOOLS.unreadable };
+      const inPhoto = safetyStop(r.question_read, { personal: false });
+      if (inPhoto) return stopped(inPhoto);
+      const help: PhotoHelp = {
+        read: r.question_read, idea: r.covered ? r.idea : `${r.idea}\n\n_${ASK_TEXT.notCovered}_`, hints: r.covered ? r.hints.slice(0, 4) : [],
+        example: r.covered && r.example_question ? { question: r.example_question, steps: r.example_steps } : null,
+      };
+      if (safetyStop(photoHelpText(help), { personal: false })) return stopped("unsafe");
+      log(photoHelpText(help), false, null);
+      return { question, help, at: Date.now() };
+    } catch (e) {
+      console.error("Ask with a photo failed", e);
+      return { question: typed, error: e instanceof Error && /photo/i.test(e.message) ? e.message : "Something went wrong. Please try again in a moment." };
+    }
+  }
   try {
     const r = await askChild(ASK_SYSTEM, lessons, { age: ageFrom(me.birth_date), grade }, question);
     if (!r.safe || r.category !== "ok") return stopped(r.category === "ok" ? "unsafe" : r.category);
@@ -255,4 +283,15 @@ export async function saveKidQuiz(quizId: number, answers: Record<string, number
   logActivity(user.id, { kind: "quiz", courseId: quiz.course_id, topicId: quiz.topic_id, detail: quiz.title, score, total: questions.length });
   revalidatePath("/student");
   return { score, total: questions.length };
+}
+
+/** What a child may use in Ask: photos and voice. Set by the parent who runs the account. */
+export async function saveAskSettings(fd: FormData) {
+  const user = await requireUser("parent");
+  const childId = Number(fd.get("child_id"));
+  if (!Number.isInteger(childId) || !managesChild(user.id, childId)) throw new Error("Not found");
+  getDb()
+    .prepare("INSERT INTO child_settings (user_id, voice, photo) VALUES (?, ?, ?) ON CONFLICT (user_id) DO UPDATE SET voice = excluded.voice, photo = excluded.photo")
+    .run(childId, fd.get("voice") ? 1 : 0, fd.get("photo") ? 1 : 0);
+  revalidatePath("/parent/family");
 }

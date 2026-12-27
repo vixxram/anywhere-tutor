@@ -72,6 +72,19 @@ export function calendarFeed(token: string, appUrl: string): string | null {
       "END:VEVENT",
     );
   }
+  const col = user.role === "student" ? "student_id" : "tutor_id";
+  const lessons = getDb().prepare(
+    `SELECT b.id, b.starts_at, b.minutes, b.status, t.name AS tutor, COALESCE(u.name, b.guest_name, '') AS learner FROM bookings b JOIN users t ON t.id = b.tutor_id LEFT JOIN users u ON u.id = b.student_id
+     WHERE b.${col} = ? AND b.status IN ('confirmed','done','missed','cancelled') AND b.starts_at >= ?`,
+  ).all(user.id, new Date(Date.now() - 60 * 864e5).toISOString()) as { id: number; starts_at: string; minutes: number; status: string; tutor: string; learner: string }[];
+  for (const b of lessons) {
+    const off = b.status === "cancelled";
+    lines.push(
+      "BEGIN:VEVENT", `UID:lesson-${b.id}@${BRAND.domain}`, `DTSTAMP:${now}`, `DTSTART:${stamp(b.starts_at)}`, `DTEND:${stamp(new Date(Date.parse(b.starts_at) + b.minutes * 60_000).toISOString())}`,
+      fold(`SUMMARY:${esc(`${off ? "Cancelled: " : ""}Lesson · ${user.role === "student" ? b.tutor : b.learner}`)}`),
+      `URL:${appUrl}/live/b${b.id}`, `STATUS:${off ? "CANCELLED" : "CONFIRMED"}`, "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Lesson soon", "TRIGGER:-PT30M", "END:VALARM", "END:VEVENT",
+    );
+  }
   lines.push("END:VCALENDAR");
   return lines.join("\r\n") + "\r\n";
 }

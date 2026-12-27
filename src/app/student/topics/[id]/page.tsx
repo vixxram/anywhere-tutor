@@ -14,6 +14,12 @@ import { saveTopicNote } from "@/app/actions";
 import { Icon } from "@/components/icons";
 import { formatWhen } from "@/lib/time";
 import { MaterialList } from "@/components/materials";
+import { askAllowed } from "@/lib/ask-photo";
+import { WatchLesson } from "@/components/videos/lesson-player";
+import { VideoCards } from "@/components/videos/list";
+import { lessonKeyOf, lessonVideos } from "@/lib/videos";
+import { VIDEO_TEXT } from "@/content/videos";
+import { SaveOffline } from "@/components/offline/save-button";
 import { requireUser } from "@/lib/auth";
 import { canAccess } from "@/lib/scope";
 import { courseType } from "@/content/course-types";
@@ -33,6 +39,9 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
     studentDecks(user.id),
     lessonExtras(user.id, topic.id),
   ]);
+  const videos = await lessonVideos(user.id, { topicId: topic.id, key: lessonKeyOf(topic.id) });
+  const slides = <WatchLesson title={topic.title} summary={topic.summary} sections={subtopics.map((x) => ({ title: x.title, body: x.body }))} />;
+  const saveOffline = <SaveOffline user={user.id} learner={user.name.split(" ")[0]} keys={[`topic.${topic.id}`]} />;
   const homeSchool = ct.id === "homeschool";
 
   // Children who learn only at home get the lesson one step at a time.
@@ -49,6 +58,8 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
           <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">{topic.title}</h1>
           <p className="mt-1 text-white/90">{topic.summary}</p>
         </section>
+        {slides}
+        {videos.length > 0 && <VideoCards videos={videos} />}
         <KidLesson
           style={st}
           topicId={topic.id}
@@ -58,6 +69,7 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
           questionId={kx.questionId}
           done={extras.done}
         />
+        {saveOffline}
         <Link href="/student/ask" className="flex items-center gap-3 rounded-3xl bg-gradient-to-r from-fuchsia-500 to-violet-600 p-4 text-white shadow-md hover:opacity-95">
           <span className="text-3xl" aria-hidden>💬</span>
           <span><span className="block font-extrabold">{KID_TEXT.askTitle}</span><span className="text-sm text-white/90">{KID_TEXT.askBlurb}</span></span>
@@ -76,10 +88,13 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
       />
       <p className="-mt-4 max-w-3xl text-slate-600">{topic.summary}</p>
       <LessonTimer topicId={topic.id} />
+      {saveOffline}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-3">
-          <h2 className="text-lg font-semibold">Notes</h2>
+          {slides}
+          {videos.length > 0 && <><h2 className="pt-2 text-lg font-semibold">{VIDEO_TEXT.title}</h2><VideoCards videos={videos} /></>}
+          <h2 className="pt-2 text-lg font-semibold">Notes</h2>
           {subtopics.map((s) => (
             <details key={s.id} className="group rounded-xl border border-slate-200 bg-white shadow-sm">
               <summary className="cursor-pointer list-none px-5 py-3 font-medium">
@@ -172,7 +187,7 @@ export default async function TopicPage({ params }: PageProps<"/student/topics/[
               </div>
             </form>
           </Card>
-          {homeSchool ? <AskCard compact ideas={[KID_TEXT.ideaFor(topic.title), ...KID_TEXT.ideaExtra]} /> : <StudyHelper topicId={topic.id} tutorWord={ct.terms.tutor} />}
+          {homeSchool ? <AskCard compact {...askAllowed(user.id)} ideas={[KID_TEXT.ideaFor(topic.title), ...KID_TEXT.ideaExtra]} /> : <StudyHelper topicId={topic.id} tutorWord={ct.terms.tutor} />}
           <Card>
             <h2 className="font-semibold">{ct.sourcesLabel} ({authorities.length})</h2>
             <ul className="mt-3 space-y-2 text-sm">

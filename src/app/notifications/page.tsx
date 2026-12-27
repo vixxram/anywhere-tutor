@@ -5,6 +5,8 @@ import { markNotificationsRead, saveReminderSettings } from "@/app/actions";
 import { listNotifications, userSettings } from "@/lib/data";
 import { requireUser } from "@/lib/auth";
 import { emailConfigured, whatsappConfigured } from "@/lib/notify";
+import { PushToggle } from "@/components/offline/push-toggle";
+import { pushPublicKey } from "@/lib/push";
 import { formatWhen } from "@/lib/time";
 
 export const metadata = { title: "Reminders" };
@@ -20,6 +22,8 @@ export default async function Notifications({ searchParams }: PageProps<"/notifi
   return (
     <div className="space-y-8">
       <PageTitle title="Reminders" />
+
+      <Card><PushToggle publicKey={pushPublicKey()} /></Card>
 
       <section className="space-y-3">
         <div className="flex items-center justify-between">
