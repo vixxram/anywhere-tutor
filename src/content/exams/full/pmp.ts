@@ -77,12 +77,12 @@ B: Ask before you judge. Is it skill, is it tools, is it something at home? You 
 A: And how do I praise?
 B: Quickly, and exactly. "Your test on Monday saved us a week." Not "Good job, everybody", in December.
 @q
-? Two members disagree on a design, and both views have merit. Which approach is best? | Work together on a solution that meets both needs | Ask them to drop the subject | Choose the view of the senior member | Wait for the next project phase | Collaboration gives a lasting result.
-? Who should first deal with a conflict between two team members? | The members themselves | The sponsor | Human resources | The customer | The project manager helps if they cannot solve it.
+? Two members disagree on a design, and both views have merit. Which approach is best? | Work together on a solution that meets both needs | Ask them to drop the subject | Choose the view of the member with more years of service | Wait for the next project phase | Collaboration gives a lasting result.
+? Who should first deal with a conflict between two team members? | The members themselves | The sponsor | The project sponsor | The customer | The project manager helps if they cannot solve it.
 ? A team argues about roles and methods after its first weeks. Which stage is it? | Storming | Forming | Norming | Adjourning | It is a normal step.
-? When is forcing the right answer to a conflict? | In an emergency that needs a quick decision | Whenever the leader is sure | At the start of each project | When people are tired of talking | It has a cost for the relationship.
+? When is forcing the right answer to a conflict? | In an emergency that needs a quick decision | Whenever the leader is sure | At the start of each project | When the team is tired of talking about it | It has a cost for the relationship.
 ? What should come first when a good worker's results fall? | A private talk to find the cause | A formal warning | A public comparison with others | A cut in bonus | The cause decides the remedy.
-? Which feedback is the most useful? | "Your summary on Monday helped the client decide." | "You are a star." | "Your work was not what I hoped for." | "Everybody did well this year." | It is specific and tied to an effect.
+? Which feedback is the most useful? | "Your summary on Monday helped the client decide." | "You are a star." | "Your work was not quite what I had hoped for." | "Everybody did well this year." | It is specific and tied to an effect.
 ? How does coaching differ from training? | It helps people to find their own answer | It teaches a fixed skill in class | It is given only to managers | It happens after the project | Coaches ask questions.
 ? A member of the team breaks a ground rule for the first time. Who reacts first? | The team | The sponsor | The steering committee | The customer | Ground rules belong to the team.
 ? Three new people join a performing team. What may happen? | It may go back to an earlier stage | It stays in the same stage by rule | It moves to adjourning | It has to be split | Relations and rules must be rebuilt.
@@ -129,12 +129,12 @@ B: Pair him with someone now. Heads go on holiday.
 ? A team grows from 6 to 10 people. How many communication channels are added? | 30 | 4 | 45 | 15 | 45 − 15.
 ? A powerful manager resists the project. What should the project manager do first? | Meet and learn the reasons | Go around the manager | Report the manager to the sponsor | Remove the manager from the register | Understanding interests opens the way.
 ? Which method suits a complex and sensitive message? | Interactive conversation | Mass email | A page on the portal | A note on the board | Questions can be answered at once.
-? What does an engagement assessment matrix compare? | Current and desired engagement | Planned and actual cost | Risks and responses | Roles and tasks | The gap shows where to act.
+? What does an engagement assessment matrix compare? | Current and desired engagement | Planned and actual costs | Risks and responses | Roles and tasks | The gap shows where to act.
 ? When should lessons learned be recorded? | Throughout the project | Only at the final meeting | After the warranty ends | When an audit asks for them | Fresh lessons can help the same project.
 ? Which knowledge is tacit? | Experience in an expert's head | A user manual | A test report | A drawing with dimensions | It passes on by working together.
-? A wall board shows progress to anyone who passes. What is it called? | An information radiator | A push message | A risk register | A change log | It makes work visible.
+? A wall board shows progress to anyone who passes. What is it called? | An information radiator | A push message | A resource calendar | A change log | It makes work visible.
 ? A stakeholder has high power and low interest. How should this person be managed? | Keep satisfied | Keep informed only | Monitor with little effort | Ignore until the end | They can stop the project if unhappy.
-? Reports are sent, but stakeholders still say that they know nothing. What is the best step? | Ask what they need and adapt the plan | Send the same reports twice | Make the reports longer | Copy their managers | Communication is judged by the receiver.
+? Reports are sent, but stakeholders still say that they know nothing. What is the best step? | Ask what they need and adapt the plan | Send the same reports twice a week | Make the reports longer | Copy their managers | Communication is judged by the receiver.
 ? Which three factors form the salience model? | Power, urgency, legitimacy | Cost, time, scope | Interest, age, role | People, process, tools | They show who needs attention now.
 ? What is the best way to manage expectations of a customer? | Show working results often | Promise extra features | Hide delays until they are solved | Limit contact to the contract | Real results correct wrong ideas.
 ? What is active listening? | Checking that you understood the speaker | Preparing your answer while they speak | Taking notes and never asking | Agreeing with everything | Repeat in your own words and ask.
@@ -174,14 +174,14 @@ B: The bravest thing you can do is to tell the sponsor. A perfect delivery of so
 ? A building with fixed regulations includes a new experimental app. What suits it best? | A hybrid approach | Only predictive planning | Only adaptive sprints | No formal approach | Each part gets the method that fits it.
 ? What are the three main baselines? | Scope, schedule and cost | Risk, quality and team | Charter, plan and report | Input, output and outcome | They are used to measure performance.
 ? In MoSCoW, what does the "M" stand for? | Must have | May have | Most valuable | Minimum cost | Without it, the release has no use.
-? The business case is no longer valid. What should the project manager do? | Tell the sponsor and recommend a decision | Finish the work quietly | Cut the quality to save cost | Ask the team to vote | Projects exist to give value.
-? What is a minimum viable product? | The smallest version that gives learning or value | The cheapest version with defects | The final product with fewer users | A drawing of the product | It tests ideas with little cost.
+? The business case is no longer valid. What should the project manager do? | Tell the sponsor and recommend a decision | Finish the work quietly | Cut the quality of the work to save cost | Ask the team to vote | Projects exist to give value.
+? What is a minimum viable product? | The smallest version that gives learning or value | The cheapest version with defects | The final product, offered to a smaller group of users | A drawing of the product | It tests ideas with little cost.
 ? Project A has an NPV of $40,000 and B of $55,000. Only one can be done. Which is better on this measure? | B | A | Both are equal | Neither, as NPV must be zero | A higher NPV adds more value.
-? What does a benefits management plan show? | When and how benefits will be measured | The salaries of the team | The order of the backlog only | The names of all suppliers | It names an owner for each benefit.
-? What is rolling wave planning? | Near work in detail, later work in outline | A plan that is never changed | A plan made only by the sponsor | A daily meeting of the team | Detail is added as more is known.
+? What does a benefits management plan show? | When and how benefits will be measured | The salaries of the team | The order of the items in the backlog | The names of all suppliers | It names an owner for each benefit.
+? What is rolling wave planning? | Near work in detail, later work in outline | A plan that is never changed | A plan that is written only by the sponsor | A daily meeting of the team | Detail is added as more is known.
 ? In the Kano model, which feature delights although nobody asked for it? | An exciter | A basic need | A performance need | A must-have | If it is missing, nobody complains.
 ? The staffing plan and test plan conflict. What has been missed? | Integration of the subsidiary plans | A risk premium in the budget | A larger number of plans | The final report | Parts must be checked together.
-? What is tailoring? | Fitting methods to the needs of the project | Copying the last project's plan | Using every tool in the guide | Reducing the scope each month | No single way fits all projects.
+? What is tailoring? | Fitting methods to the needs of the project | Copying the plan of the last project in full | Using every tool in the guide | Reducing the scope each month | No single way fits all projects.
 
 ## b7 | Scope and requirements in depth | B
 From a wish to an accepted deliverable.
@@ -222,7 +222,7 @@ B: First we ask, "Is it right?" Then the client says, "Yes, I'll take it."
 ? A developer adds a feature that nobody requested. What is this? | Gold plating | Progressive elaboration | Refinement | Fast tracking | It brings risk without agreed value.
 ? What belongs to the scope baseline? | Scope statement, WBS and dictionary | Charter, budget and register | Backlog, velocity and burn-down | Contract, invoice and receipt | Changes to it are controlled.
 ? What is the lowest level of a WBS? | Work package | Epic | Milestone | Phase | Cost and time can be estimated for it.
-? Which document links each requirement to its test? | Requirements traceability matrix | Stakeholder register | Resource calendar | Benefits plan | It shows that nothing is lost.
+? Which document links each requirement to its test? | Requirements traceability matrix | Stakeholder engagement plan | Resource calendar | Benefits plan | It shows that nothing is lost.
 ? A team finished 24, 30 and 27 points in three iterations. What velocity should be used for planning? | 27 | 30 | 81 | 24 | The average of the three.
 ? The remaining backlog is 135 points, and velocity is 27. How many iterations are needed? | 5 | 4 | 6 | 27 | 135 ÷ 27.
 ? What applies to every story in the product? | Definition of done | Acceptance criteria of one story | The elevator pitch | The issue log | It is the team's common standard.
@@ -268,15 +268,15 @@ B: Then nobody has levelled your plan. A person isn't elastic. Move the work, or
 ? Scope is very clear and stable. Which contract puts most risk on the seller? | Firm fixed price | Cost plus fixed fee | Time and materials | Cost plus award fee | The seller pays for any overrun.
 ? A target cost is $100,000, target fee $10,000, the split 80/20, and actual cost $90,000. What is the seller's fee? | $12,000 | $10,000 | $18,000 | $8,000 | 10,000 + 20% × 10,000.
 ? Which document asks suppliers to propose a solution? | RFP | RFQ | RFI | SLA | An RFQ asks mainly for a price.
-? A plan needs one person for 60 hours a week. What removes this without changing the resources? | Resource levelling | Crashing | Gold plating | Fast tracking | Work is moved, and the end date may change.
-? How does smoothing differ from levelling? | It uses only the float and keeps the end date | It always adds more people | It changes the contract type | It increases the scope | The critical path does not change.
+? A plan needs one person for 60 hours a week. What removes this without changing the resources? | Resource levelling | Crashing | Gold plating | Schedule crashing | Work is moved, and the end date may change.
+? How does smoothing differ from levelling? | It uses only the float and keeps the end date | It always adds more people | It moves the end date to a later month | It increases the scope | The critical path does not change.
 ? What limits the buyer's risk in a time and materials contract? | A not-to-exceed amount | A longer schedule | A second supplier | An open scope | It caps the total.
-? A supplier misses a milestone. What should be done first? | Check the contract and talk with the supplier | Cancel the contract | Go to court | Hold back all the payments | Facts and terms come before action.
+? A supplier misses a milestone. What should be done first? | Check the contract and talk with the supplier | Cancel the contract | Go to court | Hold back all payments until the work is done | Facts and terms come before action.
 ? What is the purpose of a bidder conference? | Give all bidders the same information | Choose the cheapest bidder in public | Negotiate the fee in private | Train the seller's team | It keeps the process fair.
 ? Which dispute method should normally be tried first? | Negotiation | Litigation | Arbitration | Termination | It is quick and keeps the relationship.
 ? Which is a reason to make rather than buy? | The work involves a trade secret | A supplier is cheaper and better | The skill is needed only once | The team has no capacity | Control of knowledge matters.
 ? In a weak matrix, who has most of the power over staff? | The functional manager | The project manager | The customer | The Scrum master | The project manager must negotiate.
-? When can a procurement be closed? | When the terms are met and work is accepted | When the last invoice arrives | When the seller asks for it | When the project manager leaves | Records are then archived.
+? When can a procurement be closed? | When the terms are met and work is accepted | When the last invoice arrives | When the seller asks for it | When the project manager leaves the company | Records are then archived.
 
 ## b9 | Quality, sustainability and schedule control | B
 Build it right, build it responsibly, and see delays before they bite.
@@ -319,7 +319,7 @@ B: You choose the material, the flights, the waste. If not you, who?
 ? WIP is 20 items, and 5 are finished each day. What is the average lead time? | 4 days | 100 days | 15 days | 25 days | Little's law: 20 ÷ 5.
 ? What does fast tracking add? | Risk of rework | Direct cost of more people | Scope for the customer | Float on each path | Activities overlap.
 ? A basic phone works without a fault. How is it described? | Low grade and high quality | High grade and low quality | Low grade and low quality | High grade and high quality | Few features, but it meets its needs.
-? Work piles up before testing. What should the team do first? | Help testing before starting new items | Start more development items | Remove the testing column | Extend the working week | The bottleneck sets the pace.
+? Work piles up before testing. What should the team do first? | Help testing before starting new items | Start more items so that nobody waits | Remove the testing column | Extend the working week | The bottleneck sets the pace.
 ? What does a cumulative flow diagram help to see? | Growing queues between stages | The cost of each stakeholder | The order of the WBS | The rate of inflation | Wider bands mean more work in progress.
 ? What does manage quality focus on? | Whether processes are followed and work well | Whether each product passes the test | Whether the customer pays in time | Whether the team is happy | Control quality checks the results.
 ? How can a project manager include sustainability? | Compare options over the whole life cycle | Print fewer status reports only | Leave it to the operations team | Choose the cheapest material always | Impact continues after delivery.
@@ -360,16 +360,16 @@ B: Close it all the same. Say why, keep what's useful. Otherwise, in three years
 @q
 ? BAC is $200,000 and CPI is 0.8. What is the EAC if the trend goes on? | $250,000 | $160,000 | $200,000 | $240,000 | 200,000 ÷ 0.8.
 ? AC is $60,000, EV is $50,000 and BAC is $120,000. The overrun was a one-off. What is the EAC? | $130,000 | $144,000 | $120,000 | $110,000 | 60,000 + (120,000 − 50,000).
-? What must be obtained before a project can be closed? | Formal acceptance of the deliverables | A new contract | A promotion for the team | Approval by a competitor | A spoken word is not enough.
-? A project is cancelled halfway. What should happen? | A formal closure with recorded reasons | The files are deleted | The team leaves without notice | It stays open for a year | Lessons and assets must be kept.
+? What must be obtained before a project can be closed? | Formal acceptance of the deliverables | A new contract | A new business case for the next year | Approval by a competitor | A spoken word is not enough.
+? A project is cancelled halfway. What should happen? | A formal closure with recorded reasons | The files are deleted | The team leaves and the files are deleted | It stays open for a year | Lessons and assets must be kept.
 ? Which is a leading indicator? | A rising number of open risks | Total cost last year | Defects found after release | Hours worked in May | It helps to predict trouble.
 ? Where is something recorded that has already happened and needs action? | In the issue log | In the risk register | In the assumption log | In the charter | A risk has not happened yet.
-? A status is reported green while the user is unhappy. What is the best correction? | Report honestly and add user measures | Change the colour scale | Report less often | Leave out user comments | Hidden problems grow.
+? A status is reported green while the user is unhappy. What is the best correction? | Report honestly and add user measures | Change the meaning of the colour scale | Report less often | Leave out user comments | Hidden problems grow.
 ? BAC is $100,000, EV is $40,000 and AC is $50,000. What is the TCPI to stay in budget? | 1.20 | 0.80 | 0.83 | 1.25 | (100 − 40) ÷ (100 − 50).
-? Who measures most benefits after closure? | The benefit owner in the business | The former scheduler | The supplier | The quality inspector | Benefits often appear later.
-? Two teams use different versions of a drawing. What is weak? | Configuration management | Conflict management | Cost control | Resource smoothing | One version must be the valid one.
-? What helps operations to take over a new system? | Training, documents and an agreed support period | A copy of the project budget | A list of rejected ideas | The minutes of the kick-off | Transition must be planned early.
-? A tolerance of 10% on cost is about to be exceeded. What should the project manager do? | Raise an exception with options to the sponsor | Move cost to another project | Wait for the next yearly review | Stop reporting cost | Limits exist to start a decision.
+? Who measures most benefits after closure? | The benefit owner in the business | The former scheduler | The supplier | The project's quality inspector | Benefits often appear later.
+? Two teams use different versions of a drawing. What is weak? | Configuration management | Stakeholder management | Cost control | Resource smoothing | One version must be the valid one.
+? What helps operations to take over a new system? | Training, documents and an agreed support period | A copy of the project's budget and its schedule | A list of rejected ideas | The minutes of the kick-off | Transition must be planned early.
+? A tolerance of 10% on cost is about to be exceeded. What should the project manager do? | Raise an exception with options to the sponsor | Move cost to another project | Wait for the yearly review of the whole portfolio | Stop reporting cost | Limits exist to start a decision.
 
 ## c3 | Compliance, issues and impediments | C
 Rules you must keep, and blocks you must clear.
@@ -405,17 +405,17 @@ B: When it's bigger than your authority. And bring facts and options, not only t
 A: And if a risk really happens?
 B: It becomes an issue. You had a plan for it, I hope. Take it out of the drawer.
 @q
-? A sponsor orders the team to skip a safety check required by law. What should the project manager do? | Refuse, explain the risk and escalate if needed | Skip it and note it in the log | Ask the team to vote on it | Do it secretly | Compliance is not optional.
+? A sponsor orders the team to skip a safety check required by law. What should the project manager do? | Refuse, explain the risk and escalate if needed | Skip it once and make a note in the project log | Ask the team to vote on it | Do it secretly | Compliance is not optional.
 ? What comes right after a change request is received? | Analysis of its impact | Implementation of the change | An update of the baseline | A message to all users | Decision makers need the facts.
 ? Who decides on changes to a baseline in most predictive projects? | The change control board | The person who asked | The team member affected | The supplier | Its authority is set in the plan.
 ? A known risk has occurred. What should be done first? | Carry out the planned response | Add it to the assumption log | Start a new risk workshop | Close the project | It is now an issue.
-? Which four values are in the PMI Code of Ethics? | Responsibility, respect, fairness, honesty | Speed, quality, cost, scope | Loyalty, secrecy, profit, order | Trust, hope, power, care | They apply to every practitioner.
+? Which four values are in the PMI Code of Ethics? | Responsibility, respect, fairness, honesty | Speed, quality, cost, scope | Loyalty, secrecy, profitability, order | Trust, hope, power, care | They apply to every practitioner.
 ? An obstacle is mentioned daily, but nothing happens. What is missing? | An owner who removes it | A longer daily meeting | A bigger board | A new sprint length | Impediments must be tracked and cleared.
 ? What type of PMO manages projects directly? | Directive | Supportive | Controlling | Advisory | A supportive one gives templates and advice.
 ? When should an issue be escalated? | When it is beyond one's authority | Whenever it is unpleasant | Only after the project ends | Before looking at the facts | Thresholds are set in governance.
 ? A change is made to stop a likely future deviation. Which type is it? | Preventive action | Corrective action | Defect repair | Baseline audit | Corrective action deals with a present deviation.
 ? A project manager's brother owns a bidder. What is right? | Disclose it and step out of the choice | Say nothing, as the bid is good | Reject the bid without a reason | Lower the brother's price | Fairness must be seen.
-? What is a programme? | Related projects managed together for common benefits | All projects of a company | One very large project | The calendar of the PMO | A portfolio groups work to reach strategy.
+? What is a programme? | Related projects managed together for common benefits | All of the projects that a company runs in one year | One very large project | The calendar of the PMO | A portfolio groups work to reach strategy.
 ? How should compliance needs be handled at the start? | Identified, ranked and built into the plan | Left to the auditors at the end | Discussed only if a problem appears | Copied from any other project | Late fixes are costly.
 
 ## c4 | Risk responses, organisational change and the outside world | C
@@ -454,7 +454,7 @@ B: It's a good scout. It's not the captain. Check what it says, and keep the cli
 ? A 20% chance of a $30,000 loss and a 10% chance of a $20,000 gain exist. What is the total EMV? | −$4,000 | −$8,000 | $4,000 | −$6,000 | −6,000 + 2,000.
 ? A firm buys insurance against storm damage. Which response is this? | Transfer | Avoid | Accept | Exploit | The financial effect moves to a third party.
 ? A team adds its best people to make sure that an early finish happens. Which response is it? | Exploit | Enhance | Share | Mitigate | Exploit makes the opportunity certain.
-? Which reserve covers risks that were not foreseen? | Management reserve | Contingency reserve | Float | Retention money | It lies outside the cost baseline.
+? A completely unexpected flood hits the site, and extra money is needed. Whose approval is normally required? | Management's, as it controls that reserve | The team's, by a simple majority | The supplier's, under the main contract | Nobody's, as it is in the cost baseline | Management reserve covers unknown risks and lies outside the baseline.
 ? What is the first step in ADKAR? | Awareness of the need to change | Ability to do the new work | Knowledge of the new system | Reinforcement of the change | People must first know why.
 ? Users go back to the old system after a month. What was probably missing? | Reinforcement | Awareness | A larger budget | A second supplier | New habits need support and checks.
 ? A new law changes the needs of the product. What should the project manager do first? | Assess the impact on scope and value | Continue, as the plan was approved | Stop the project | Wait for a customer complaint | Then propose options.

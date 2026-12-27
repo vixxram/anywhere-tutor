@@ -37,13 +37,13 @@ B: Yes, if they know what they're doing, are free to say it, and did it with car
 ? Who decides the scope of an assurance engagement? | The internal audit function | The owner of the activity | The external auditor | The supplier under review | In advisory work, scope is agreed with the client.
 ? What are the three parties in an assurance engagement? | Activity owner, auditor, user | Auditor, lawyer, regulator | Board, bank, customer | Manager, supplier, client | Advisory work normally has two.
 ? Management has no standard for response times. What should the auditor do? | Agree suitable criteria with management | Report that no audit is possible | Use any figure without telling anyone | Compare with last year's budget only | Criteria are needed before testing.
-? Which method best helps to audit culture? | Interviews and surveys read with other data | A count of the fixed assets | A review of the trial balance | A recalculation of depreciation | Behaviour shows in many small signs.
+? Which method best helps to audit culture? | Interviews and surveys read with other data | A count of the fixed assets | A review of the trial balance | A recalculation of the depreciation charge | Behaviour shows in many small signs.
 ? What must be checked before relying on another assurance provider's work? | Its competence, objectivity and care | Its fees and its office address | The number of its clients | Its use of the same software | Internal audit stays responsible for its conclusion.
 ? A contract lets the company inspect a supplier's records. What is this clause called? | Right to audit | Force majeure | Service credit | Limitation of liability | It should be agreed before problems arise.
 ? Which question belongs to a compliance engagement? | Were data deleted as the law requires? | Is the process quicker than last year? | Is the price of paper low enough? | Is the new product attractive? | It compares facts with a rule.
-? Why can no audit give absolute assurance? | Evidence is sampled and people make judgements | The law forbids strong opinions | Auditors never see any documents | Management writes the report | Reasonable assurance is the highest level.
+? Why can no audit give absolute assurance? | Evidence is sampled and people make judgements | The law forbids strong opinions | Auditors are never allowed to see original papers | Management writes the report | Reasonable assurance is the highest level.
 ? What is the purpose of a follow-up engagement? | To see if agreed actions were taken | To find new clients for the function | To repeat all of the tests | To punish the process owner | Risk stays open until action is complete.
-? An indicator rewards the number of calls answered, not problems solved. What is wrong with it? | It is not linked with the real goal | It can never be measured | It is a financial indicator | It is set by the board | People will give short and useless answers.
+? An indicator rewards the number of calls answered, not problems solved. What is wrong with it? | It is not linked with the real goal | It can never be measured | It is measured in numbers and not in words | It is set by the board | People will give short and useless answers.
 
 ## a5 | Types of advisory services | A
 Advice, training, due diligence, system design: help without taking over.
@@ -77,10 +77,10 @@ B: Compare, but with the right partner. A hospital once learned from a racing te
 A: What must I write down?
 B: Scope, roles, and one sentence in bold. Management makes the decisions.
 @q
-? Who sets the nature and scope of an advisory engagement? | The auditor and the client together | The auditor alone | The external auditor | The regulator | Assurance scope is set by internal audit.
+? Who sets the nature and scope of an advisory engagement? | The auditor and the client together | The auditor alone | The external auditor and the bank together | The regulator | Assurance scope is set by internal audit.
 ? Which task would impair objectivity in a new system project? | Writing the operating procedures | Commenting on access controls | Attending meetings of the project team | Pointing out a missing approval step | Management must own design and operation.
 ? During an advisory job, the auditor finds a significant control failure. What is required? | Tell senior management and the board | Keep it confidential for the client | Add it to next year's plan only | Correct it without telling anyone | Significant issues override the client's wish.
-? A bank compares its queue times with those of an airline. Which benchmarking is it? | Functional or generic | Internal | Competitive | Financial | A partner outside the industry is used.
+? A bank compares its queue times with those of an airline. Which benchmarking is it? | Functional or generic | Internal | Internal or historic | Financial | A partner outside the industry is used.
 ? What is control self-assessment? | Staff of a unit evaluate their own controls | Auditors assess their own performance | Customers rate the service of a unit | The regulator tests a sample of controls | Auditors often facilitate the workshop.
 ? What does a process map show best? | Steps, hand-overs and missing controls | The market value of the company | The pay of each employee | Next year's sales forecast | Waste and delays become visible.
 ? What is the aim of due diligence in an acquisition? | Understand the risks before buying | Agree the auditor's fee | Train the target's employees | Publish the target's accounts | It covers more than finance.
@@ -123,11 +123,11 @@ B: No, please drink coffee with them. Independence is about pressure, not about 
 ? What does functional reporting to the board include? | Approval of the plan and removal of the CAE | Approval of travel claims and holidays | The choice of office furniture | Daily supervision of the audit team | Administrative matters go to senior management.
 ? How often should the CAE confirm the function's independence to the board? | At least once a year | Every five years | Only after a complaint | Each week | Any impairment is reported as well.
 ? An auditor moved from purchasing three months ago. What applies? | No assurance work there for at least 12 months | Full freedom, as the skills are useful | A ban for the whole career | Only the finance director can decide | Objectivity is presumed to be impaired.
-? The CAE also runs the compliance team. Who should give assurance on compliance? | A competent party outside internal audit | The CAE's deputy | The compliance team itself | Nobody, as risk is low | The board should approve the safeguards.
-? Management refuses access to records. After talks fail, what should the CAE do? | Tell the board about the limit and its effect | Drop the engagement without comment | Search the offices at night | Issue a clean report | A scope limitation is an impairment.
+? The CAE also runs the compliance team. Who should give assurance on compliance? | A competent party outside internal audit | The CAE's deputy | The compliance team by a self-assessment | Nobody, as risk is low | The board should approve the safeguards.
+? Management refuses access to records. After talks fail, what should the CAE do? | Tell the board about the limit and its effect | Drop the engagement and make no further comment | Search the offices at night | Issue a clean report | A scope limitation is an impairment.
 ? Which is an attribute of the person rather than of the function? | Objectivity | Independence | Mandate | Reporting line | Independence concerns the function's position.
 ? Internal audit is fully outsourced. Who stays responsible for it? | The organisation | The service provider | The external auditor | The regulator | An oversight role must be kept inside.
-? Which event is the clearest threat to independence? | The audit budget is cut after a critical report | The team moves to a new floor | An auditor passes an exam | The board asks for a shorter report | Resources are used as pressure.
+? Which event is the clearest threat to independence? | The audit budget is cut after a critical report | The team moves to a new floor | An auditor passes an exam | The board asks for a shorter and clearer report | Resources are used as pressure.
 ? What do private sessions with the board allow? | Open talk without management in the room | Approval of expenses of the board | Changes to the published accounts | Votes on the pay of directors | The CAE can speak freely.
 ? Which line in the Three Lines Model is internal audit? | Third | First | Second | None of them | Independence from management defines it.
 ? What is meant by essential conditions in the Standards? | What the board and management must provide | The minimum fee of an audit | The entry rules for the exam | The legal duties of the external auditor | Internal audit cannot succeed alone.
@@ -170,10 +170,10 @@ B: Then the head of audit talks to the people who relied on it, and decides if t
 ? An auditor sees only facts that support a first opinion. Which bias is it? | Confirmation bias | Hindsight bias | Halo effect | Status quo bias | Looking for contrary evidence helps.
 ? Whom should an auditor tell about a possible impairment before starting? | The CAE or a supervisor | The unit's staff | The external auditor | The press office | Then the work can be reassigned.
 ? Which policy supports objectivity? | Rotation of auditors between areas | Bonuses for clean audit reports | Audits planned by the audited unit | Reports without review | Familiarity grows with time.
-? An impairment is found after the final report. What comes next? | Discuss it with those who relied on the report | Destroy the working papers | Wait for the next annual plan | Change the date of the report | Rework may be needed.
-? An auditor may give advice on an area managed six months ago if: | the possible impairment is disclosed first | the CAE is not informed | the client pays for it | the report is not written down | The rule is stricter for assurance.
+? An impairment is found after the final report. What comes next? | Discuss it with those who relied on the report | Destroy the working papers | Wait until the next external assessment is due | Change the date of the report | Rework may be needed.
+? An auditor may give advice on an area managed six months ago if: | the possible impairment is disclosed first | the CAE is not informed | the client pays for it | the report is kept from senior management | The rule is stricter for assurance.
 ? A team agrees with its loudest member to keep the peace. What is this? | Groupthink | Anchoring | Self-review | Advocacy | Doubts are not spoken.
-? Why should auditors' pay not depend on audit results? | It creates an economic interest in the outcome | It makes the budget hard to plan | It is too costly for the board | It slows down the reporting | Incentives shape judgement.
+? Why should auditors' pay not depend on audit results? | It creates an economic interest in the outcome | It makes the yearly budget much harder to plan | It is too costly for the board | It slows down the reporting | Incentives shape judgement.
 ? Which statement describes objectivity best? | Judgement is not subordinated to others | The function reports to the board | The auditor knows the subject well | The report is written on time | Reporting to the board is about independence.
 ? What helps the CAE to find conflicts early? | A yearly declaration by each auditor | A longer audit report | Fewer meetings with the board | An audit once every ten years | Staff list interests and relationships.
 
@@ -212,8 +212,8 @@ B: Forty hours every year, my friend. Two of them on ethics.
 ? How many CPD hours does a practising certified internal auditor need each year? | 40 | 10 | 80 | 100 | At least two must be on ethics.
 ? What level of fraud knowledge should every internal auditor have? | Enough to evaluate fraud risk and its management | The same as a professional investigator | None, as others deal with fraud | Enough to question suspects in court | Specialists do the investigation.
 ? What does due professional care not mean? | Freedom from all mistakes | Weighing cost and benefit | Thinking about complexity | Considering the chance of fraud | It is about reasonable, not perfect, work.
-? What is professional scepticism? | A questioning attitude and critical view of evidence | A belief that managers are dishonest | A refusal to accept any document | Trust in long-serving staff | Neither guilt nor honesty is assumed.
-? An auditor tells a friend about an unannounced merger. Which principle is broken? | Confidentiality | Competency | Due care | Courage | Using it for gain would be a further breach.
+? What is professional scepticism? | A questioning attitude and critical view of evidence | A firm belief that managers are dishonest until proven honest | A refusal to accept any document | Trust in long-serving staff | Neither guilt nor honesty is assumed.
+? An auditor tells a friend about an unannounced merger. Which principle is broken? | Confidentiality | Professional care | Due care | Courage | Using it for gain would be a further breach.
 ? A court orders the release of audit files. What should the auditor do first? | Consult legal counsel | Post the files online | Destroy the draft papers | Refuse in all cases | A legal duty may require disclosure.
 ? Which quality is missing in a report that hides good points of the unit? | Objective | Concise | Timely | Clear | Balance is part of objectivity.
 ? Which question is open? | "How do you approve a new supplier?" | "Do you approve new suppliers?" | "Is this your signature?" | "Was the form sent on Monday?" | It invites the person to explain.
@@ -254,11 +254,11 @@ B: Because they've already spent ten million, and don't want to admit it. Or bec
 A: Can we audit that?
 B: We can ask, "Were the options and the risks on the table?" That's the process. The decision itself belongs to them.
 @q
-? Which is a soft control? | Openness to bad news | A dual signature on payments | A password of 12 characters | A locked store room | Soft controls are about behaviour.
-? A hotline received no calls for two years. What should an auditor conclude? | Further enquiry is needed about trust in it | The company has no wrongdoing | The hotline can be closed | Staff do not know any problems | Silence may show fear or lack of awareness.
+? Which evidence best shows that the tone at the top is weak? | Managers often override rules without any consequence | The code of ethics is only two pages long | The board meets in a different city each year | Some staff have worked there for ten years | What leaders do counts more than what they write.
+? A hotline received no calls for two years. What should an auditor conclude? | Further enquiry is needed about trust in it | The company has no wrongdoing | The hotline can be closed | It proves that staff are free of any problem | Silence may show fear or lack of awareness.
 ? Staff report to a project leader and to a department head. Which structure is this? | Matrix | Functional | Divisional | Flat | Two lines of authority exist.
 ? What is internal audit's role in the governance process? | Assess it and recommend improvements | Direct the organisation for the board | Approve the strategy | Set the risk appetite | Governance belongs to the board and management.
-? Which pressure most threatens ethical behaviour? | Bonuses tied to targets that nobody can reach | Regular training on the code | Rotation of managers | Clear job descriptions | People may cheat to reach them.
+? Which pressure most threatens ethical behaviour? | Bonuses tied to targets that nobody can reach | Regular training on the code of conduct | Rotation of managers | Clear job descriptions | People may cheat to reach them.
 ? "We have already spent $5m, so we must go on." Which trap is it? | Sunk cost | Groupthink | Anchoring | Halo effect | Past costs should not drive the decision.
 ? What does "tone at the top" describe? | The example set by leaders | The volume of board meetings | The design of the logo | The level of executive pay | Staff copy what leaders do.
 ? What is the agency problem? | Managers may follow their own interests | Agents charge too high a commission | The board has too many members | Auditors work for two clients | Owners and managers have different goals.
@@ -300,13 +300,13 @@ B: Each department says, "My risk is medium." But if they're all medium for the 
 A: So somebody has to look at the whole.
 B: That's what the E in ERM is for.
 @q
-? What is residual risk? | Risk left after management's actions | Risk before any controls | Risk shared with an insurer | Risk that cannot be named | It is compared with appetite.
+? What is residual risk? | Risk left after management's actions | Risk before any controls | Risk that was passed to an insurer | Risk that cannot be named | It is compared with appetite.
 ? Which response does COSO ERM list that means taking more risk for reward? | Pursue | Avoid | Share | Reduce | It is right if it stays in the appetite.
 ? How many components does COSO ERM 2017 have? | Five | Three | Eight | Twelve | They hold 20 principles.
 ? A firm buys fire insurance. Which response is this? | Share | Accept | Avoid | Pursue | The financial effect is passed on in part.
 ? What does ISO 31000 offer? | Principles, a framework and a process | A certificate for risk managers | A list of legal penalties | A set of accounting rules | It fits any type of organisation.
 ? Two units have moderate risks that depend on the same supplier. What helps to see this? | A portfolio view | A cash budget | An organisation chart | A code of conduct | Correlated risks add up.
-? Which is a quantitative method? | Simulation with probability distributions | A workshop with coloured cards | A list of worries from staff | A ranking as high or low | Numbers describe the outcomes.
+? Which is a quantitative method? | Simulation with probability distributions | A workshop with red, amber and green cards | A list of worries from staff | A ranking as high or low | Numbers describe the outcomes.
 ? What defines risk in the Standards? | Its effect on objectives | Its cost in the budget | Its age in the register | Its number of owners | Without objectives there is no risk to measure.
 ? Which term is the greatest loss that an organisation can bear? | Risk capacity | Risk appetite | Risk tolerance | Risk owner | Appetite should be below it.
 ? Bad press after a data leak is mainly which type of risk? | Reputational | Credit | Market | Liquidity | It may follow from another type of risk.
@@ -352,11 +352,11 @@ B: A child needs help to cross the road. An adult you only watch.
 ? A company has no formal risk process. What should the CAE do? | Raise it with management and the board | Set the process up and run it for ever | Stop all audits until one exists | Ignore it in the audit plan | They must understand their duty.
 ? What does low maturity suggest for internal audit's work? | More advice and own risk assessment | Full reliance on management's register | No contact with managers | Only financial audits | Reliance grows with maturity.
 ? Which question opens a good risk interview? | "What could stop you from reaching your goals?" | "Do you agree that your unit is weak?" | "Have you signed the form?" | "Who made the last mistake?" | It links risk with objectives.
-? How often should the risk-based audit plan be reviewed? | At least yearly and when risks change | Every five years | Only when the CAE changes | After each invoice | It must stay up to date.
-? Which finding shows a weak risk process? | A key risk is known but never reported upwards | Risks are linked with objectives | Owners are named for each risk | Responses fit the appetite | Information must reach those who decide.
+? How often should the risk-based audit plan be reviewed? | At least yearly and when risks change | Every five years | Only when the chief executive changes | After each invoice | It must stay up to date.
+? Which finding shows a weak risk process? | A key risk is known but never reported upwards | Risks are linked with each of the objectives | Owners are named for each risk | Responses fit the appetite | Information must reach those who decide.
 ? What is the audit universe? | All areas that could be audited | All countries where the firm sells | All auditors in the profession | All past audit reports | Risk scores then set the priorities.
 ? In payroll, which risk is matched with the control "HR approves each new employee"? | Payment of ghost employees | Late filing of the tax return | A wrong exchange rate | A fall in sales | The control tests that the person exists.
-? Internal audit wrote the risk responses for a unit. What has happened? | It took on management's responsibility | It performed its core role | It gave limited assurance | It improved its independence | Objectivity for that area is impaired.
+? Internal audit wrote the risk responses for a unit. What has happened? | It took on management's responsibility | It performed its core role | It gave limited assurance | It improved its independence from the unit | Objectivity for that area is impaired.
 ? Who owns the risks of a sales department? | Its management | Internal audit | The external auditor | The risk committee's secretary | The first line owns risk.
 
 ## c7 | Control design and effectiveness | C
@@ -402,7 +402,7 @@ B: Two people who trust each other can beat it in an afternoon. We call it collu
 ? Who performs continuous auditing? | Internal audit | Line management | The external bank | The supplier | Management performs continuous monitoring.
 ? How many principles support the COSO internal control framework? | 17 | 5 | 20 | 31 | They sit under five components.
 ? Two employees agree to approve each other's false claims. Which limit of control is this? | Collusion | Human error | Cost and benefit | Poor design of forms | Segregation fails if people work together.
-? Which is an IT general control? | Approval of program changes | A limit check on an order | A total of hours in a batch | A match of invoice and order | It supports all applications.
+? Which control stops one person from both writing and releasing a program change? | Segregation of duties in change management | A batch total on each invoice run | A range check on input fields | A nightly copy of the database | Developers should not move their own code into live use.
 ? A control costs $50,000 a year and prevents losses of $4,000. What should an auditor suggest? | A simpler control or accepting the risk | A second control of the same type | A daily report to the board | Doubling the staff who run it | Benefit should be above cost.
 ? A policy manual that tells staff what to do is which type of control? | Directive | Detective | Corrective | Compensating | It guides towards the wanted result.
 
@@ -438,17 +438,17 @@ B: No. Nor his excuses. But they can take away the opportunity. That's the side 
 A: And if the thief's the boss?
 B: Then look at the entries made late at night, at the year end, by someone who never makes entries.
 @q
-? What separates fraud from error? | Intent | Size | Place | Frequency | Errors are not deliberate.
+? An accountant enters a wrong figure by accident. Why is it not fraud? | There was no intent to deceive | The amount was below the limit | It was found within the same year | No customer had complained | Intent is what separates the two.
 ? Which category of fraud is the most frequent? | Asset misappropriation | Financial statement fraud | Corruption | Tax evasion | Financial statement fraud is rare but costly.
-? Many invoices are just below the approval limit. What may this show? | Splitting of orders to avoid approval | A generous discount policy | A good control over payments | Seasonal demand | It is a classic red flag.
-? An employee's bank account matches that of a vendor. Which scheme is likely? | A shell company | Kiting | Lapping | Skimming | The employee may be paying himself.
+? Many invoices are just below the approval limit. What may this show? | Splitting of orders to avoid approval | A generous discount policy | An efficient control over small payments | Seasonal demand | It is a classic red flag.
+? An employee's bank account matches that of a vendor. Which scheme is likely? | A shell company | Kiting | Lapping | Cheque tampering | The employee may be paying himself.
 ? What does Benford's law help to test? | The pattern of first digits | The age of invoices | The speed of approvals | The names of vendors | Invented figures often do not follow it.
 ? Which side of the fraud triangle can controls reduce most? | Opportunity | Pressure | Rationalisation | Capability of mind | Controls make fraud harder to do and hide.
 ? What should an auditor do after finding a red flag? | Extend the work and inform the CAE | Accuse the employee in public | Ignore it, as it is not proof | Delete the record to be safe | Indicators need follow-up.
 ? A cashier uses one customer's payment to cover another's that was stolen. What is it? | Lapping | Kiting | Split purchase | Channel stuffing | It needs constant attention from the thief.
-? When should fraud be considered in an engagement? | In every engagement, from the planning on | Only when a hotline call arrives | Only in financial audits | After the final report | The Standards ask for it.
-? Which test addresses override by management? | Review of unusual journal entries | A count of petty cash | A check of office passes | A survey of customers | Managers can bypass normal controls.
-? What does the fraud diamond add to the triangle? | Capability | Culture | Cost | Compliance | The person must be able to commit it.
+? When should fraud be considered in an engagement? | In every engagement, from the planning on | Only when a call reaches the hotline | Only in financial audits | After the final report | The Standards ask for it.
+? Which test addresses override by management? | Review of unusual journal entries | A count of petty cash | A count of the office access passes | A survey of customers | Managers can bypass normal controls.
+? A night guard has a motive and an excuse, but lacks the skill to alter records. Which element of the fraud diamond is missing? | Capability | Pressure | Rationalisation | Opportunity | The person must be able to carry out the act.
 ? Why may an employee who never takes leave be a warning sign? | Someone else would discover the scheme | Leave is always paid double | The person is too well trained | Holidays reduce the audit scope | Mandatory leave is a useful control.
 
 ## d4 | Investigations, interviews and reporting fraud | D
@@ -489,11 +489,11 @@ B: Then comes the useful part. Why was it possible? Close that door, or his succ
 ? How is most occupational fraud found? | Through tips | By the external audit | By accident in the archive | By police patrols | A hotline is therefore valuable.
 ? What should an investigation report avoid? | Declaring that a person is guilty | Describing control weaknesses | Listing the evidence | Stating the scope of the work | Guilt is for a court.
 ? Who has the main responsibility for preventing fraud? | Management | Internal audit | The external auditor | The insurer | Internal audit evaluates the process.
-? Which action is not proper in an interview? | Promising that there will be no consequences | Asking open questions | Having a second interviewer | Taking notes | Promises and threats spoil the evidence.
+? Which action is not proper in an interview? | Promising that there will be no consequences | Asking open questions | Having a second interviewer who takes notes | Taking notes | Promises and threats spoil the evidence.
 ? An auditor finds signs of a large fraud by a director. Whom should the CAE inform? | The board | The suspect | All employees | The newspaper | Significant matters go to the top at once.
 ? Why should an expert copy a computer's disk? | To keep the original data unchanged | To make the machine faster | To save the cost of a new one | To delete private files | Opening files may alter them.
 ? What is the first step after an allegation? | Assess how credible it is | Dismiss the person named | Call a meeting of all staff | Close the case if it is anonymous | A calm first review sets the next steps.
 ? How does an interview differ from an interrogation? | It gathers information | It seeks a confession | It happens in court | It needs a judge's order | Interrogation is for specialists.
-? What is forensic auditing? | Audit skills used for legal proceedings | An audit of medical supplies | A yearly audit of the accounts | An audit without any evidence | Its results may be used in court.
+? What is forensic auditing? | Audit skills used for legal proceedings | An audit of medical supplies | A yearly audit of the accounts of a law firm | An audit without any evidence | Its results may be used in court.
 ? What should follow every proven fraud? | A review of why controls failed | A higher budget for travel | A change of external auditor | Silence about lessons learned | Root causes must be removed.
 `;

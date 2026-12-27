@@ -37,14 +37,14 @@ B: Partly, yes. That's the beauty of it.
 ? Three insurers cover a factory 50%, 30% and 20%. The second one fails. What do the others owe on a loss? | Only their own 70% | The whole loss | Their part plus half of the 30% | Nothing until it recovers | Each co-insurer is liable for its share only.
 ? Which risk can normally be insured? | Fire at a warehouse | Loss from a bad investment | A change in fashion | A fall in the currency | It is pure, financial and fortuitous.
 ? An owner stops locking the doors after buying theft cover. What is this? | Moral hazard | Physical hazard | Fundamental risk | Proximate cause | It concerns the insured's behaviour.
-? How does self-insurance differ from having no insurance? | Money is set aside on purpose for losses | Losses are paid by a reinsurer | It is ordered by the regulator | It covers only third parties | It is a planned decision.
+? How does self-insurance differ from having no insurance? | Money is set aside on purpose for losses | Losses are paid by a reinsurer in full | It is ordered by the regulator | It covers only third parties | It is a planned decision.
 ? A traveller has cover for baggage under a home policy and a travel policy. What is this? | Dual insurance | Co-insurance | Reinsurance | A captive | Two policies cover the same risk.
-? What is a captive? | An insurer owned by the group that it insures | An agent who sells for one insurer | A policy that cannot be ended | A risk that nobody accepts | It is a formal kind of self-insurance.
-? Why do insurers buy reinsurance? | To take larger risks and limit big losses | To avoid paying small claims | To sell policies abroad directly | To escape supervision | It also makes results steadier.
+? What is a captive? | An insurer owned by the group that it insures | An agent who may sell for only one insurer | A policy that cannot be ended | A risk that nobody accepts | It is a formal kind of self-insurance.
+? Why do insurers buy reinsurance? | To take larger risks and limit big losses | To avoid paying small claims | To sell their policies directly in other countries | To escape supervision | It also makes results steadier.
 ? Which risk is fundamental? | A widespread earthquake | A stolen bicycle | A broken shop window | A car accident | It affects a large part of society.
 ? What are homogeneous exposures? | A large number of similar risks | Risks that all belong to one owner | Risks in one street | Risks without any losses | They let insurers predict claims.
 ? Losses at a factory are many but small. How are they usually best handled? | By a deductible or own fund | By reinsurance of each loss | By refusing to trade | By an excess-of-loss layer | They can be predicted, so premium would only add cost.
-? What is meant by the invisible earnings from insurance? | Income from services sold to other countries | Profit hidden from the tax office | Premiums not yet paid | Savings of the insured | It helps the balance of payments.
+? What is meant by the invisible earnings from insurance? | Income from services sold to other countries | Profit that is not shown to the tax office | Premiums not yet paid | Savings of the insured | It helps the balance of payments.
 
 ## a4 | Property and business interruption policies | A
 Homes, offices, stock, money, machines and lost profit.
@@ -84,15 +84,15 @@ B: To a buyer. What would it cost to rebuild? That's your sum insured. The land 
 ? What must exist before a business interruption claim is normally paid? | Insured damage at the premises | A fall in the share price | A new competitor nearby | A strike of suppliers | The material damage proviso requires it.
 ? What does commercial theft cover usually require? | Forcible and violent entry or exit | A witness to the theft | A loss of over a year's profit | An unlocked door | Walking in through an open door is not enough.
 ? Which policy covers money stolen by a dishonest employee? | Fidelity guarantee | Credit insurance | Legal expenses | Glass insurance | It protects against staff dishonesty.
-? What does business interruption insurance replace? | Lost gross profit and extra working costs | The cost of rebuilding the walls | The value of stolen stock | Fines from the tax office | It runs for the indemnity period.
+? What does business interruption insurance replace? | Lost gross profit and extra working costs | The cost of rebuilding the damaged walls | The value of stolen stock | Fines from the tax office | It runs for the indemnity period.
 ? Which sum insured is right for a house? | The cost of rebuilding it | Its market price with the land | The mortgage still owed | Its price when it was built | Land cannot burn down.
-? Which three perils are in the basic fire policy? | Fire, lightning and limited explosion | Fire, theft and flood | Storm, flood and burst pipes | Riot, war and earthquake | Others are added as special perils.
-? What is typical of an all risks policy? | Loss is covered unless it is excluded | Only named perils are covered | It has no exclusions at all | It covers wear and tear | The exclusions define the cover.
+? Which three perils are in the basic fire policy? | Fire, lightning and limited explosion | Fire, theft and flood | Storm, flood and escape of water | Riot, war and earthquake | Others are added as special perils.
+? What is typical of an all risks policy? | Loss is covered unless it is excluded | Only the perils named in it are covered | It has no exclusions at all | It covers wear and tear | The exclusions define the cover.
 ? A buyer becomes bankrupt and does not pay an invoice. Which policy helps the seller? | Credit insurance | Money insurance | Public liability | Goods in transit | It covers debts from trade.
 ? Which service often comes with boiler insurance? | Regular inspection | Free fuel | Staff training in sales | Legal defence | Many countries require inspections by law.
 ? Why is a gradual cause such as rust excluded? | It is certain and not accidental | It is too rare to price | It is covered by the state | It affects only new items | Insurance covers fortuitous events.
 ? What may a buyer of a laptop choose to cover it outside the home? | An all risks extension | A buildings policy | A fidelity guarantee | A credit policy | Contents cover is mainly for the home.
-? The indemnity period was 12 months, but rebuilding takes 18. What is the result? | Losses in the last 6 months are not covered | The insurer pays for all 18 months | The policy becomes void | The sum insured is doubled | The period must be chosen with care.
+? The indemnity period was 12 months, but rebuilding takes 18. What is the result? | Losses in the last 6 months are not covered | The insurer pays for the whole 18 months | The policy becomes void | The sum insured is doubled | The period must be chosen with care.
 
 ## a5 | People, motor, marine and liability policies | A
 Cover for bodies, cars, ships and the claims of others.
@@ -132,10 +132,10 @@ B: It's about two thousand years old. The best ideas often are.
 ? A visitor is hurt by a falling shelf in a shop. Which policy of the shop responds? | Public liability | Employers' liability | Product liability | Professional indemnity | The visitor is a member of the public.
 ? Which motor cover also pays for damage to the insured's own car after a collision? | Comprehensive | Third party only | Third party, fire and theft | Road Traffic Act only | The others protect mainly third parties.
 ? Which cargo clauses give the widest cover? | A | B | C | D | They work like all risks.
-? What is general average in marine insurance? | A loss shared by all who gained from a sacrifice | The mean value of the cargo | The usual cost of a voyage | A discount for good captains | Ship and cargo owners contribute.
+? What is general average in marine insurance? | A loss shared by all who gained from a sacrifice | The mean value of the cargo | The usual cost of a voyage | A discount for captains with a good safety record | Ship and cargo owners contribute.
 ? An architect's error of 2024 leads to a claim in 2026. Which claims-made policy pays? | The policy of 2026 | The policy of 2024 | Both, half each | Neither of them | The date of the claim counts, subject to any retroactive date.
 ? Which cover is a benefit policy and not an indemnity? | Personal accident | Fire | Theft | Public liability | Fixed sums are paid.
-? Who is a third party in insurance? | A person other than the insurer and the insured | The insurer's main shareholder | The broker who sold the policy | The insured's spouse only | Liability policies pay for claims by third parties.
+? Who is a third party in insurance? | A person other than the insurer and the insured | The largest shareholder of the insurance company | The broker who sold the policy | The insured's spouse only | Liability policies pay for claims by third parties.
 ? What does marine freight insurance protect? | Income from carrying goods | The body of the ship | The crew's wages | The goods in a warehouse | It is lost if the goods do not arrive.
 ? Which insurance is compulsory for most UK employers? | Employers' liability | Public liability | Product liability | Business interruption | The legal minimum is £5 million.
 ? Which section of travel insurance matters most on a trip to a country with costly hospitals? | Medical expenses | Baggage delay | Missed departure | Personal money | Such bills can be very large.
@@ -174,18 +174,18 @@ B: That's when the reinsurer is afraid as well, and buys cover for itself.
 A: Quota share?
 B: Simple. "I take thirty percent of everything, good and bad." Excess of loss is, "Call me only when it's above a million."
 @q
-? What is Lloyd's of London? | A market where syndicates accept risks | A single insurance company | A regulator of brokers | A reinsurance pool of the state | Members provide the capital.
-? Who owns a mutual insurer? | Its policyholders | Its shareholders | Its brokers | The government | Profits can lower premiums.
+? Who provides the capital that backs risks written at Lloyd's? | Its members, through syndicates | The brokers in the building | The Bank of England | The policyholders | Lloyd's is a market and not one insurance company.
+? A mutual insurer makes a surplus. Who may benefit? | Its policyholders, for example through lower premiums | Outside shareholders, through a dividend | The regulator, through a levy on profit | The brokers, through a share of the capital | A mutual has no shareholders.
 ? What does the lead underwriter do? | Sets the terms that others may follow | Pays all of the claims alone | Represents the insured in court | Checks the broker's accounts | Followers take their own shares.
-? A slip is signed for 125%, and the order is 100%. What happens to a 25% line? | It is signed down to 20% | It stays at 25% | It is cancelled | It rises to 31% | 25 ÷ 125.
+? A slip is signed for 125%, and the order is 100%. What happens to a 25% line? | It is signed down to 20% | It stays at a full 25% | It is cancelled | It rises to 31% | 25 ÷ 125.
 ? A reinsurer buys reinsurance for itself. What is this called? | Retrocession | Retention | Subrogation | Co-insurance | It spreads the risk again.
 ? Which treaty shares every risk in a fixed percentage? | Quota share | Excess of loss | Stop loss | Facultative | It is proportional reinsurance.
 ? What does a coverholder have? | Authority to accept risks for a syndicate | A share in the Central Fund | A licence to audit syndicates | The right to vote for the Council | It works under a binding authority.
 ? How are syndicates at Lloyd's liable on a shared risk? | Each for its own share only | All for the whole amount | The leader for everything | Only the broker is liable | Liability is several and not joint.
-? What is the feature of Takaful insurance? | Participants share risk in a pool without interest | Only shareholders can take part | It covers ships and no other property | Premiums are paid after a loss | It follows Islamic principles.
+? What is the feature of Takaful insurance? | Participants share risk in a pool without interest | Only shareholders can take part | It covers ships and cargo and no other property | Premiums are paid after a loss | It follows Islamic principles.
 ? Reinsurance is bought for one unusual building. Which type is it? | Facultative | Treaty | Quota share treaty | Stop loss | Each risk is offered and judged alone.
-? What does a composite insurer do? | Writes several classes of business | Insures only its parent | Sells only through agents | Reinsures other insurers only | A specialist writes one or two classes.
-? What is the retention in reinsurance? | The part of the risk that the cedant keeps | The commission paid to the broker | The time limit for claims | The number of clients kept | The rest is ceded.
+? An insurer sells both life and general policies. What is it called? | Composite insurer | Captive insurer | Mutual insurer | Proprietary syndicate | The two funds must be kept apart.
+? What is the retention in reinsurance? | The part of the risk that the cedant keeps | The commission that is paid to the broker | The time limit for claims | The number of clients kept | The rest is ceded.
 
 ## b4 | Distribution: how insurance reaches the customer | B
 Agents, brokers, banks, websites and what each must tell you.
@@ -219,17 +219,17 @@ A: Adjuster, assessor. Who thought of that?
 B: Somebody who writes exams. Remember, the second S in assessor is for "self".
 @q
 ? Whose agent is an independent broker normally? | The insured's | The insurer's | The regulator's | The reinsurer's | The broker looks for the best cover for the client.
-? Who hires a loss assessor? | The policyholder | The insurer | The court | The police | A loss adjuster is appointed by the insurer.
+? Who hires a loss assessor? | The policyholder | The reinsurer | The court | The police | A loss adjuster is appointed by the insurer.
 ? What is bancassurance? | Sale of insurance through a bank | Insurance of a bank's buildings | A loan to an insurer | A policy against bank failure | The bank uses its customer base.
-? What is an aggregator? | A website that compares prices of many insurers | An insurer that joins small claims | A reinsurer of large risks | A group of brokers in one office | It earns a fee from the insurers.
-? Which risk is best placed through a broker? | A chemical plant with sites abroad | A private car | A student's phone | A weekend trip | Complex risks need expert advice.
+? What is an aggregator? | A website that compares prices of many insurers | An insurer that joins several small claims into one | A reinsurer of large risks | A group of brokers in one office | It earns a fee from the insurers.
+? Which risk is best placed through a broker? | A chemical plant with sites abroad | A private car | A student's phone and laptop | A weekend trip | Complex risks need expert advice.
 ? What must an intermediary tell a customer at the start? | Its status and how it is paid | The names of its other clients | The insurer's profit last year | The salary of its director | It avoids hidden conflicts.
 ? What makes a sale "advised"? | A personal recommendation is given | A price is shown on a screen | The policy is sent by email | The customer picks from a list | Suitability must be checked.
-? What does a managing general agent do? | Underwrites for insurers with their authority | Manages the staff of a bank | Reviews agents for the state | Provides capital to Lloyd's | It does not carry the risk itself.
+? What does a managing general agent do? | Underwrites for insurers with their authority | Manages the staff of a bank | Reviews the work of agents for the state | Provides capital to Lloyd's | It does not carry the risk itself.
 ? What is an advantage of direct sales for the insurer? | No commission and own customer data | Independent advice for customers | Access to every rival's price | No need for any marketing | The contact with the customer stays inside.
-? Travel cover is offered while you buy a flight ticket. What is this? | Embedded insurance | Reinsurance | A captive | Dual insurance | It is built into another purchase.
+? Travel cover is offered while you buy a flight ticket. What is this? | Embedded insurance | Reinsurance | A captive | Contingent insurance | It is built into another purchase.
 ? What is the job of an actuary? | Work out probabilities and reserves | Inspect boilers | Settle claims at the site | Sell policies at the counter | Statistics support pricing and solvency.
-? Why must client money be kept apart? | To protect it if the intermediary fails | To earn higher commission | To hide it from the insurer | To pay the broker's rent | It does not belong to the firm.
+? Why must client money be kept apart? | To protect it if the intermediary fails | To earn higher commission | To hide it from the insurer's accounts | To pay the broker's rent | It does not belong to the firm.
 
 ## c6 | Disclosure and what follows a breach | C
 Good faith today: fair presentation, reasonable care, and proportionate remedies.
@@ -266,14 +266,14 @@ A: When does the duty end?
 B: When the contract is made. And it wakes up again at each renewal.
 @q
 ? A consumer paid $400 but should have paid $500. The careless answer comes out at a claim of $10,000. What is paid? | $8,000 | $10,000 | $2,000 | Nothing | 400 ÷ 500 of the claim.
-? What may an insurer do after a deliberate misrepresentation? | Avoid the policy and keep the premium | Pay the claim with interest | Only raise the next premium | Reduce the claim by half | It is the strongest remedy.
-? What is a material fact? | One that would influence a prudent insurer | One that is printed in bold | One known to the public | One that lowers the risk | It affects the premium or the acceptance.
-? Which fact need not be disclosed? | A new sprinkler system | Three thefts last year | A conviction for arson last year | A refusal by another insurer | It makes the risk smaller.
+? What may an insurer do after a deliberate misrepresentation? | Avoid the policy and keep the premium | Pay the claim and add interest to it | Only raise the next premium | Reduce the claim by half | It is the strongest remedy.
+? What is a material fact? | One that would influence a prudent insurer | One that is printed in bold on the form | One known to the public | One that lowers the risk | It affects the premium or the acceptance.
+? A shop owner does not mention that a sprinkler system was fitted last year. Why is this no breach? | It lowers the risk | It was fitted by a contractor | It is worth less than the stock | It was not in the first policy | Facts that reduce the risk need not be disclosed.
 ? What must a UK business give under the Insurance Act 2015? | A fair presentation of the risk | A guarantee against losses | A copy of all its emails | A bank reference | It should be clear and accessible.
 ? What does CIDRA expect of a consumer? | Reasonable care not to misrepresent | Disclosure of every fact without questions | A legal opinion on the form | A survey of the home | The insurer must ask clear questions.
 ? When does the duty of disclosure usually revive in general insurance? | At renewal | Each month | After each claim is paid | Never again | Renewal makes a new contract.
-? A warranty about an alarm is broken for a week and then put right. What is the effect under the 2015 Act? | Cover is suspended during that week | Cover ends for good | Nothing at all | The premium is returned | The old rule ended the cover from the breach.
-? An insurer would have refused the risk if it had known a fact that was carelessly omitted. What can it do? | Avoid the policy and return the premium | Keep the premium and pay half | Sue the broker first | Pay in full | The parties go back to the start.
+? A warranty about an alarm is broken for a week and then put right. What is the effect under the 2015 Act? | Cover is suspended during that week | Cover ends for good | Nothing at all | The policy ends for ever on that day | The old rule ended the cover from the breach.
+? An insurer would have refused the risk if it had known a fact that was carelessly omitted. What can it do? | Avoid the policy and return the premium | Keep the premium and pay half of the claim | Sue the broker first | Pay in full | The parties go back to the start.
 ? What does "ab initio" mean? | From the beginning | In good faith | By its own act | After the event | The contract is treated as if it never existed.
 ? Why does insurance need a stricter duty than most contracts? | Only the proposer knows many facts about the risk | Policies are longer than other contracts | Insurers are owned by the state | Premiums are paid each year | The insurer relies on what it is told.
 ? Which is an example of a moral hazard fact? | A history of false claims | A timber roof | A shop next to a river | An old electric cable | It is about the person.
@@ -313,7 +313,7 @@ A: And when does a policy die?
 B: It gets old, or somebody cancels it, or it pays for a total loss. Then it has done its job.
 @q
 ? Where are the details of the particular insured found? | In the schedule | In the preamble | In the operative clause | In the exceptions | Name, address, sums and period are there.
-? What does the operative clause state? | The cover that the insurer gives | The name of the broker | The rules for complaints | The date of the proposal | It is the core promise.
+? What does the operative clause state? | The cover that the insurer gives | The name of the broker | The rules for making a complaint | The date of the proposal | It is the core promise.
 ? A clause is unclear. How will a court normally read it? | Against the party that drafted it | Against the insured | It will ignore the whole policy | As the broker explains it | This is contra proferentem.
 ? "Losses must be reported within 30 days." Which condition is it? | Precedent to liability | Precedent to the contract | Implied warranty | Subsequent to the claim | It must be met before a claim is paid.
 ? What changes a standard policy for one insured? | An endorsement | A cover note | A quotation | A receipt | It overrides the printed wording.
@@ -322,8 +322,8 @@ B: It gets old, or somebody cancels it, or it pays for a total loss. Then it has
 ? What is consideration in an insurance contract? | The premium and the promise to pay | Respect for the customer | Time to think about the offer | The discount for no claims | Each side gives something of value.
 ? What does a cover note do? | Gives temporary proof of cover | Lists all claims of the past | Cancels the earlier policy | Replaces the need for a premium | It serves until the policy is issued.
 ? A building is destroyed and the full sum is paid. How does the contract end? | By fulfilment | By cancellation | By avoidance | By cooling off | The insurer has done all that it promised.
-? What is a voidable contract? | One that a party may choose to set aside | One that never had any effect | One that has expired | One that was signed abroad | A void contract has no effect at all.
-? A policy is cancelled after 2 months on a short period scale. What does the insured get back? | Less than ten twelfths of the premium | Exactly ten twelfths | The whole premium | Nothing by law | The scale covers the insurer's costs.
+? What is a voidable contract? | One that a party may choose to set aside | One that never had any effect at all | One that has expired | One that was signed abroad | A void contract has no effect at all.
+? A policy is cancelled after 2 months on a short period scale. What does the insured get back? | Less than ten twelfths of the premium | Exactly ten twelfths of the premium | The whole premium | Nothing by law | The scale covers the insurer's costs.
 
 ## c8 | Claims sums: average, contribution and subrogation | C
 The calculations that the exam likes, step by step.
@@ -364,12 +364,12 @@ B: Insurers have agreed not to chase employees, unless they did it on purpose wi
 ? A loss is $5,000 after average, and the excess is $250. What is paid? | $4,750 | $5,250 | $5,000 | $250 | The excess comes off last, before the limit.
 ? In whose name does an insurer sue under subrogation? | The insured's | Its own | The broker's | The regulator's | It takes over the insured's rights.
 ? The insurer paid $10,000 and recovers $13,000 from the person at fault. What happens to the extra $3,000? | It goes to the insured | The insurer keeps it | It goes to the broker | It is returned to the wrongdoer | The insurer may not make a profit.
-? Which policy gives no right of subrogation? | Personal accident | Fire | Motor damage | Marine cargo | It is a benefit policy and not an indemnity.
-? What is needed before contribution applies? | Two indemnity policies on the same interest | Two claims in the same year | Two insureds with one policy | A loss caused by a third party | Peril and subject matter must match as well.
+? Which policy gives no right of subrogation? | Personal accident | Fire | Employers' liability | Marine cargo | It is a benefit policy and not an indemnity.
+? What is needed before contribution applies? | Two indemnity policies on the same interest | Two claims in the same year | Two insureds with one policy | A loss that was caused by a third party | Peril and subject matter must match as well.
 ? An insurer pays a claim that it does not owe, as a gesture. What is it called? | Ex gratia | Pro rata | Ab initio | Bona fide | It gives no right to contribution.
-? What happens if both policies have a non-contribution clause? | The clauses cancel each other, and both share | Neither insurer pays | The older policy pays all | The insured pays half | Courts do not leave the insured without cover.
+? What happens if both policies have a non-contribution clause? | The clauses cancel each other, and both share | Neither insurer pays | The policy that was bought first pays all of it | The insured pays half | Courts do not leave the insured without cover.
 ? A farmer's crop is worth $100,000 and insured for $80,000, with the 75% condition of average. The loss is $10,000. What is paid? | $10,000 | $8,000 | $7,500 | $2,000 | The sum is at least 75% of the value, so average does not apply.
-? Which source gives an insurer the right to the wreck after a total loss? | Salvage as subject matter | Tort | Contract | Statute | Paying in full brings the remains to the insurer.
+? Which source gives an insurer the right to the wreck after a total loss? | Salvage as subject matter | Tort | Contract with the police | Statute | Paying in full brings the remains to the insurer.
 
 ## d2 | Why and how insurers are regulated | D
 Licences, capital, supervision and the international standards.
@@ -402,18 +402,18 @@ B: First, use the firm's own process. Then the ombudsman. It's free for you, and
 A: Why must I buy motor insurance?
 B: Not for you. For the person whom you may hit.
 @q
-? What does prudential regulation look at? | The financial strength of the insurer | The politeness of its staff | The design of its adverts | The speed of its website | Conduct rules deal with customers.
+? What does prudential regulation look at? | The financial strength of the insurer | The way in which its staff treat customers | The design of its adverts | The speed of its website | Conduct rules deal with customers.
 ? What does IBNR stand for? | Incurred but not reported | Insured but not renewed | Invoiced but not received | Issued but not registered | Reserves are kept for such claims.
-? What is the IAIS? | The international body of insurance supervisors | A trade union of insurers | A reinsurer in Switzerland | A rating agency | It issues the Insurance Core Principles.
+? What is the IAIS? | The international body of insurance supervisors | A trade union of insurers | A large reinsurance company in Switzerland | A rating agency | It issues the Insurance Core Principles.
 ? Why is third-party motor insurance compulsory? | To make sure that victims are paid | To protect the car's owner from theft | To raise money for roads | To support car makers | It protects innocent third parties.
 ? What is a solvency margin? | Assets above liabilities | Premiums above claims this month | The broker's commission | The profit paid to shareholders | It is a cushion against bad results.
 ? In the UK, who supervises how insurers treat customers? | The FCA | The PRA | The IAIS | The CII | The PRA looks at safety and soundness.
 ? When is an ombudsman's decision binding on the firm? | When the customer accepts it | Only after a court confirms it | Never | When the firm agrees | The customer may still go to court if it is refused.
-? What does "fit and proper" test? | Honesty, competence and financial soundness | Health, age and height | Sales figures of the past year | Knowledge of foreign languages | It is applied to key persons.
-? What are technical provisions? | Money held for future claims and premiums not yet earned | The budget for computers | Rules for engineers | Deposits at the regulator | They are the main liability of an insurer.
+? What does "fit and proper" test? | Honesty, competence and financial soundness | Health, age and height | Sales figures and growth in the past year | Knowledge of foreign languages | It is applied to key persons.
+? What are technical provisions? | Money held for future claims and premiums not yet earned | The budget for computers | Rules for engineers | Deposits that each insurer pays to the regulator | They are the main liability of an insurer.
 ? What happens if a firm loses its authorisation? | It cannot write new business | It must double its premiums | It becomes a mutual | It is taken over by the ombudsman | Existing policies are run off.
 ? What should an insurer do first with a complaint? | Acknowledge it and investigate fairly | Ask the customer to withdraw it | Send it to the reinsurer | Wait for eight weeks | The customer must know who handles it.
-? What is the status of the Insurance Core Principles? | Global standards that countries put into their own law | Criminal law in all countries | Advice for policyholders | A contract between insurers | They are used to assess supervisors.
+? What is the status of the Insurance Core Principles? | Global standards that countries put into their own law | Rules that are enforced as criminal law in all countries | Advice for policyholders | A contract between insurers | They are used to assess supervisors.
 
 ## d3 | Fair treatment, fraud and customer data | D
 Doing the right thing, with people, money and information.
@@ -450,11 +450,11 @@ A: Can I look up a famous footballer's file?
 B: Only if you want a new job.
 @q
 ? A claimant adds items that were never owned to a real theft claim. What can the insurer do under the 2015 Act? | Refuse the whole claim | Pay the true part only | Pay in full and warn him | Cancel only the false items | A fraudulent claim loses all rights to payment.
-? What is ghost broking? | Selling fake insurance policies | Broking without an office | Selling cover to the dead | Using a second broker | The victims are often drivers.
+? A driver buys cheap cover on social media, and the insurer has no record of it. What probably happened? | Ghost broking | Crash for cash | Fronting | Churning | A false broker sold a fake or invalid policy.
 ? A parent insures a car as main driver, though a teenager drives it daily. What is this? | Fronting | Subrogation | Lapping | Staging | It hides the real risk to get a lower premium.
 ? A customer overpays and asks for a refund to a third party. What should staff do? | Report it to the nominated officer | Refund it at once | Ask him whether he launders money | Ignore it, as the amount came from a bank | It is a laundering red flag.
 ? Which is a principle of the CII Code of Ethics? | Act in the best interests of each client | Always offer the lowest price | Avoid all large risks | Sell as many products as possible | Fairness and integrity are others.
-? What should a firm do for a vulnerable customer? | Adapt its communication and give more time | Refuse the business to be safe | Charge a higher fee | Send the longest form | Needs differ, and fairness takes account of it.
+? What should a firm do for a vulnerable customer? | Adapt its communication and give more time | Refuse the business in order to be safe | Charge a higher fee | Send the longest form | Needs differ, and fairness takes account of it.
 ? A clerk looks at a celebrity's file out of curiosity. What has the clerk broken? | Data protection rules | The rule of average | Contribution | Utmost good faith | Access must have a business reason.
 ? Which sign may point to claims fraud? | A large claim days after the start of cover | A claim with one missing receipt | A customer who asks how long it takes | A claim after ten years without any | It needs further checks and not an accusation.
 ? What is soft fraud? | Exaggerating a genuine claim | Planning a staged crash with a gang | Hacking an insurer's server | Selling false policies | Hard fraud is planned from the start.

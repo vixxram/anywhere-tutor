@@ -51,10 +51,12 @@ export function unitsOf(paper: PaperId): Unit[] {
 export const unitOf = (paper: PaperId, id: string): Unit | undefined => unitsOf(paper).find((u) => u.id === id);
 
 /** Every key a learner can meet in a paper. A "~" marks a calculation question, whose numbers change each time. */
-export function keysOf(paper: PaperId, unit?: string): string[] {
+/** `within` is a lesson ("a1") or a whole part of the syllabus ("a", see ../exams/areas.ts). */
+export function keysOf(paper: PaperId, within?: string): string[] {
+  const part = within?.length === 1;
   return [
-    ...unitsOf(paper).filter((u) => !unit || u.id === unit).flatMap((u) => u.questions.map((q) => q.key)),
-    ...Object.keys(CALCS).filter((k) => k.startsWith(unit ? `${paper}.${unit}~` : `${paper}.`)),
+    ...unitsOf(paper).filter((u) => !within || (part ? u.id[0] === within : u.id === within)).flatMap((u) => u.questions.map((q) => q.key)),
+    ...Object.keys(CALCS).filter((k) => k.startsWith(`${paper}.${within ?? ""}${within && !part ? "~" : ""}`)),
   ];
 }
 

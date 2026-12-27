@@ -37,6 +37,11 @@ export const ACCA = {
   examHint: "Set your exam date to see the days left.",
   practise: "Practise",
   practiseUnit: "Practise this lesson",
+  topics: "The syllabus, topic by topic",
+  share: (s: string) => `${s} of the exam`,
+  lessonCount: (n: number) => (n === 1 ? "1 lesson" : `${n} lessons`),
+  practiseTopic: "Practise this topic",
+  quickFor: (name: string) => `Ten questions on ${name}`,
   notes: "Notes",
   transcript: "Read along with the episode",
   play: "Play",
@@ -77,6 +82,7 @@ export const MOCK = {
   title: "Mock exams",
   text: "Questions from the whole syllabus, with a full review of every answer.",
   ten: (n: number, size: number, calcs: boolean) => `${n} mocks of ${size} questions each. ${calcs ? "No written question is in two mocks. A calculation may come back with new numbers." : "No question is in two mocks."}`,
+  fullText: (weights: boolean) => `Or sit a full-length mock, always in exam mode, with a fresh mix of questions each time${weights ? " and the official share of each topic" : ""}.`,
   how: "How do you want to take them?",
   instant: "Instant feedback",
   instantText: "See the answer and the reason after each question. No clock.",
@@ -173,6 +179,7 @@ export const ACCA_SIGNUP = {
 } as const;
 
 export const ACCA_PUBLIC = {
+  contents: (lessons: number, questions: number, mocks: number) => `${lessons} lessons and ${questions.toLocaleString("en-GB")} practice questions${mocks ? `, with ${mocks} mocks` : ""}.`,
   metaTitle: "ACCA practice questions, lessons and podcasts",
   meta: "Study for all 15 ACCA papers on your phone: lessons for the whole syllabus, multiple-choice questions with instant feedback, timed mocks and a podcast for every lesson.",
   tag: "For ACCA students",

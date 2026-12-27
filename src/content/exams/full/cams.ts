@@ -33,7 +33,7 @@ B: Often without knowing. That's why it lasts.
 A: And the predicate crime?
 B: The source. No dirty money without a dirty act. Fraud, bribes, drugs, stolen timber.
 @q
-? What is a predicate offence? | The crime that produces the proceeds | The first transfer through a bank | A failure to file a report on time | The final purchase of a luxury asset | Laundering needs an earlier crime.
+? A launderer hides money from drug sales in a shop's takings. Which is the predicate offence? | The drug sales | The false till records | The bank deposit | The purchase of the shop | It is the crime that produced the money.
 ? A criminal wants to send value abroad through imports. How are the goods invoiced? | Above their real value | Below their real value | At the exact market price | Without any currency | Extra money leaves with the payment.
 ? Documents show a shipment, but nothing was sent. What is this called? | Phantom shipping | Short shipping | Transfer pricing | Layered shipping | Payment is made for goods that do not exist.
 ? Which transaction is the strongest TBML red flag? | A bakery imports excavator parts | A car dealer imports tyres | A pharmacy buys vitamins | A hotel orders bed linen | The goods do not match the business.
@@ -43,7 +43,7 @@ B: The source. No dirty money without a dirty act. Fraud, bribes, drugs, stolen 
 ? Since 2012, the FATF standards have named which offence as a predicate crime? | Serious tax crimes | Late payment of rent | Breach of contract | Parking offences | Tax crimes joined the list then.
 ? Why is illegal logging attractive to criminals? | High profit with a small risk of penalty | It needs no transport of goods | Timber has no market price | Banks do not accept timber traders | Environmental crime is often weakly policed.
 ? Payment for goods comes from an unrelated company in a third country. What should the bank do? | Ask for the reason and evidence | Accept it, as the money arrived | Return the goods to the seller | Close all trade accounts | Third-party payments are a red flag.
-? Why are free trade zones a risk? | Light controls and little transparency | High taxes on every product | A ban on the re-export of goods | Too many customs officers | Goods can be relabelled and moved on.
+? A shipment is relabelled in a free trade zone and leaves as "spare parts". What is the main concern? | The origin and true nature of the goods are hidden | The goods will arrive a few days late | The zone will lose some of its rent | The labels may be printed in the wrong size | Light supervision and easy re-export invite abuse.
 ? What helps most to test a price on an invoice? | Comparison with market data | The colour of the company stamp | The signature of the driver | The age of the buyer's account | A large gap needs an explanation.
 
 ## a5 | Human trafficking, proliferation and terrorist funds | A
@@ -77,17 +77,17 @@ B: Somebody buys a special pump. It works in a dairy, or in a weapons plant. So 
 A: And if a name's on the UN list?
 B: Freeze. Not tomorrow. Now.
 @q
-? What makes trafficking different from migrant smuggling? | Exploitation of the victim | Crossing of a border | Payment of a fee | Use of false papers | Trafficking may occur within one country.
-? Which pattern points to possible trafficking? | Many workers share one address and one phone | A family pays its rent each month | A student receives a scholarship | A pensioner withdraws cash weekly | One person may control the accounts.
-? What is the main question in terrorist financing? | What the funds will be used for | How large the profit is | Which tax was paid on it | Where the bank is based | The source may be legal.
+? What makes trafficking different from migrant smuggling? | Exploitation of the victim | Payment of a fee for travel | Payment of a fee | Use of false papers | Trafficking may occur within one country.
+? Which pattern points to possible trafficking? | Many workers share one address and one phone | A family pays its rent on the first of each month | A student receives a scholarship | A pensioner withdraws cash weekly | One person may control the accounts.
+? What is the main question in terrorist financing? | What the funds will be used for | How large the profit is | Which taxes were paid on them | Where the bank is based | The source may be legal.
 ? What does FATF Recommendation 8 ask about non-profit organisations? | Focused measures for those at risk | Closure of all charity accounts | A ban on foreign donations | The same rules as for banks | Legitimate work should not be disrupted.
-? What are dual-use goods? | Items with civilian and military uses | Items sold in two currencies | Items insured by two firms | Items shared by two owners | They matter for proliferation.
+? What are dual-use goods? | Items with civilian and military uses | Items that are sold in two different currencies | Items insured by two firms | Items shared by two owners | They matter for proliferation.
 ? A ship switches off its tracking signal near a sanctioned port. What does it suggest? | An attempt to hide its route | A routine fuel stop | A cheap insurance policy | A change of its captain | It is a sign of sanctions evasion.
 ? Which UN resolution set of measures concerns Al-Qaida and ISIL lists? | 1267 | 1718 | 1540 | 2231 | 1718 deals with North Korea.
-? What does "without delay" mean when freezing terrorist assets? | Ideally within hours of the listing | Within the next quarter | After a court hearing | After the customer replies | Funds must not escape.
-? A customer lets a companion answer every question and looks afraid. What should staff do? | Follow the internal procedure to report it | Question the companion in anger | Ignore it, as it is private | Tell both that a report is made | Staff must protect the person and avoid tipping off.
+? What does "without delay" mean when freezing terrorist assets? | Ideally within hours of the listing | Within the next quarter | After a court hearing | After the customer has been able to reply | Funds must not escape.
+? A customer lets a companion answer every question and looks afraid. What should staff do? | Follow the internal procedure to report it | Tell the companion that you will call the police | Ignore it, as it is private | Tell both that a report is made | Staff must protect the person and avoid tipping off.
 ? Which source of terrorist funds is legal at the start? | A person's own salary | Ransom from a kidnapping | Sale of stolen oil | Extortion of shopkeepers | Clean money can serve a criminal aim.
-? What is proliferation financing? | Funding of weapons of mass destruction | Rapid growth of bank branches | Lending to many small firms | Sale of counterfeit medicine | It includes services and goods.
+? A trading firm with no history in the trade orders special steel for a country under UN sanctions. Which risk is most direct? | Proliferation financing | Insider dealing | Tax evasion by the buyer | Credit card fraud | Sensitive goods, a new trader and the destination all point there.
 ? Regular small transfers from one man to several people in a region known for abuse are: | a red flag for online exploitation | a normal travel expense pattern | a sign of tax evasion only | proof of terrorist activity | Amounts are small, so the pattern matters.
 
 ## a6 | New payments, fintech and designated businesses | A
@@ -122,14 +122,14 @@ A: And lawyers?
 B: They open doors: companies, trusts, client accounts. We call them gatekeepers. Most are honest. One who doesn't ask is enough.
 @q
 ? Which prepaid card carries the higher risk? | One reloaded with cash and used abroad | One that works in a single shop | One with a small limit and no reload | One sold with checked identity | Open-loop and anonymous features add risk.
-? What does the Travel Rule require of virtual asset providers? | Sender and receiver data go with the transfer | Customers must travel to a branch | Coins must stay in one country | Each transfer must wait for a day | It mirrors the rule for wire transfers.
+? What does the Travel Rule require of virtual asset providers? | Sender and receiver data go with the transfer | The customer must visit a branch to confirm it | Coins must stay in one country | Each transfer must wait for a day | It mirrors the rule for wire transfers.
 ? A guest buys chips with cash, hardly plays, and asks for a cheque. What is the concern? | Placement and layering through a casino | A dispute about the rules of the game | Tax on the winnings only | An addiction to gambling | The cheque looks like winnings.
 ? What is a synthetic identity? | A mix of real and invented data | A stolen passport with no changes | A nickname used online | A company with one owner | It is hard to detect at onboarding.
-? What is chain hopping? | Moving value between different blockchains | Passing goods through three ports | Opening a chain of shops | Changing banks every year | It makes tracing harder.
-? Which is a DNFBP under the FATF standards? | A dealer in precious stones | A commercial bank | A life insurer | A stockbroker | The others are financial institutions.
+? Funds move from Bitcoin to a privacy coin and then to a stablecoin within minutes. What is the likely aim? | To break the trail for investigators | To lower the energy used by the network | To earn interest on each coin | To correct a mistake in the address | Each jump between chains makes tracing harder.
+? When do casinos have to carry out customer due diligence under the FATF standards? | For transactions at or above USD/EUR 3,000 | Only for customers who win a jackpot | For each visitor who enters the building | Never, as they are not financial institutions | Casinos are designated non-financial businesses.
 ? A ready-made company with a clean history is sold to a new owner. What is it called? | A shelf company | A front company | A holding company | A charity | It gives the look of a long life.
-? What is a front company? | A real business that mixes in illegal cash | A company without any activity | A company listed on an exchange | A branch of a foreign bank | It gives an explanation for the money.
-? What is hawala? | A transfer system based on trust between brokers | A loan secured on gold | A type of mobile phone bank | A tax on foreign transfers | Value moves without a wire.
+? What is a front company? | A real business that mixes in illegal cash | A company without any activity | A company whose shares are listed on two exchanges | A branch of a foreign bank | It gives an explanation for the money.
+? What is hawala? | A transfer system based on trust between brokers | A loan secured on gold | A type of bank account that is opened by mobile phone | A tax on foreign transfers | Value moves without a wire.
 ? Why are pooled client accounts of lawyers a risk? | The bank does not see whose money it is | Interest is too high | They can hold only cash | They are not allowed to pay taxes | Ownership is hidden behind the law firm.
 ? Which tool helps to trace a payment in bitcoin? | Blockchain analytics | A credit bureau score | A vessel tracker | A price index of goods | All transfers are visible on the ledger.
 ? Who normally sets up a trust and gives the assets? | The settlor | The beneficiary | The protector | The nominee | The trustee then manages them.
@@ -170,11 +170,11 @@ B: Grey: the country has promised to fix things and is being watched. Black: tak
 ? From when does the EU's single AML Regulation apply? | July 2027 | January 2020 | July 2030 | It applied from 1991 | Firms use the time to adapt.
 ? What limit does the EU package set for cash payments in business? | €10,000 | €1,000 | €50,000 | No limit at all | Member states may set a lower one.
 ? Which authority receives AML reports in Canada? | FINTRAC | AUSTRAC | FinCEN | MAS | AUSTRAC is Australian.
-? What is a deferred prosecution agreement? | Charges are suspended if conditions are met | A prison term served later | A court order that ends a bank | A discount on taxes owed | A monitor may be appointed.
+? What is a deferred prosecution agreement? | Charges are suspended if conditions are met | A prison term served later | A court order that closes a bank for a fixed time | A discount on taxes owed | A monitor may be appointed.
 ? What should guide a firm's own risk assessment besides its data? | The national risk assessment | Its competitors' marketing plans | The FATF's staff handbook | A customer survey | It shows threats in the country.
 ? What does it mean when a country is under increased monitoring by the FATF? | It is working on agreed improvements | It is expelled from the United Nations | All payments to it are illegal | Its banks have no licence | It is often called the grey list.
-? A respondent bank gets a very large AML fine. What often follows? | Correspondent banks end the relationship | Its customers pay no fees | Its supervisor is replaced | Its licence is extended | This is called de-risking.
-? Which UK rule makes senior people personally accountable? | Senior Managers Regime | Bank Secrecy Act | Travel Rule | Basel III | Duties are assigned by name.
+? A respondent bank gets a very large AML fine. What often follows? | Correspondent banks end the relationship | Its customers pay no fees | Its supervisor is replaced by a private firm | Its licence is extended | This is called de-risking.
+? Which UK rule makes senior people personally accountable? | Senior Managers Regime | Sarbanes-Oxley Act | Travel Rule | Basel III | Duties are assigned by name.
 ? What does the US AML Act of 2020 offer to people who report violations? | Financial rewards | A bank licence | Free legal training | A seat on the board | It strengthened the whistleblower programme.
 
 ## b5 | Industry standards and sharing information | B
@@ -206,18 +206,18 @@ B: In some countries, yes, under rules. In the States there's a safe harbour. In
 A: And how is a country marked?
 B: Two marks. Are the laws on paper? And do they work? Many get an A for paper, and a D for work.
 @q
-? What does the Egmont Group connect? | Financial intelligence units | Global private banks | National police forces | Tax advisers | They exchange intelligence securely.
-? What is the CBDDQ used for? | Due diligence on correspondent banks | Screening of new employees | Valuation of real estate | Reporting cash at the border | The Wolfsberg Group created it.
+? How do FIUs in the Egmont Group exchange information? | Through a secure network, under agreed principles | By open email between bank branches | Only through a court order in each case | By publishing it on a common website | It is called the Egmont Secure Web.
+? What is the CBDDQ used for? | Due diligence on correspondent banks | Screening of new employees | Valuation of real estate | Reporting cash that is carried over a border | The Wolfsberg Group created it.
 ? A prosecutor needs foreign bank records as court evidence. Which route is right? | Mutual legal assistance | The Egmont network | A call to the branch | A Wolfsberg paper | FIU information is intelligence.
-? What two things does a mutual evaluation measure? | Technical compliance and effectiveness | Growth and employment | Tax rates and customs duties | Bank profits and capital | Laws must exist and must work.
+? What two things does a mutual evaluation measure? | Technical compliance and effectiveness | Growth and employment | Tax income and customs revenue of a country | Bank profits and capital | Laws must exist and must work.
 ? Which convention of 2003 deals with corruption? | Merida | Vienna | Palermo | Basel | Vienna is on drugs, Palermo on organised crime.
 ? Which regional body covers Mauritius? | ESAAMLG | MONEYVAL | APG | GAFILAT | It covers eastern and southern Africa.
 ? What does section 314(b) of the USA PATRIOT Act allow? | Sharing between financial institutions | Freezing of any foreign account | Searches without a warrant | Payment of rewards | A safe harbour protects the participants.
 ? What is an example of a public-private partnership? | UK JMLIT | The Merida Convention | A shell bank | The Bank Secrecy Act | Banks and police share information.
 ? What is the status of the Wolfsberg principles? | Voluntary industry standards | Binding EU law | United Nations sanctions | A court precedent | Banks adopt them by choice.
-? Which principle does the Basel Committee paper stress for banks? | Consistent group-wide risk management | A ban on private banking | One global currency | A fixed number of branches | Risks must be seen across the group.
+? Which principle does the Basel Committee paper stress for banks? | Consistent group-wide risk management | A ban on private banking | One global currency | A fixed number of staff in each branch | Risks must be seen across the group.
 ? What limits information sharing within a private group? | Data protection and secrecy laws | The number of its computers | The language of the staff | The age of the accounts | Legal advice is needed for each country.
-? What is an effectiveness rating based on? | How well the system reaches real results | How many pages the law has | How many banks a country has | How often ministers meet | The FATF uses 11 immediate outcomes.
+? What is an effectiveness rating based on? | How well the system reaches real results | How many pages the law has | How many new laws were passed that year | How often ministers meet | The FATF uses 11 immediate outcomes.
 
 ## c4 | Enhanced due diligence, PEPs and beneficial owners | C
 When the standard check is not enough.
@@ -251,16 +251,16 @@ A: Shall we just refuse all risky customers?
 B: The regulators don't like that. It pushes them into the dark. Manage the risk, one by one.
 @q
 ? Ms Lee owns 80% of X Ltd, which owns 40% of Z Ltd. What is her indirect share of Z Ltd? | 32% | 40% | 80% | 120% | 80% × 40%.
-? What does "source of wealth" ask? | How the customer built up the total fortune | Where one deposit came from | Which bank holds the savings | How the wealth will be spent | Source of funds is about one transaction.
+? What does "source of wealth" ask? | How the customer built up the total fortune | Where one deposit came from | Which bank holds the savings account at present | How the wealth will be spent | Source of funds is about one transaction.
 ? Which PEP always needs enhanced due diligence under the FATF standards? | A foreign PEP | A domestic PEP of low risk | A clerk at a ministry | A former school principal | Domestic PEPs are judged by risk.
 ? Who can be a beneficial owner? | Only a natural person | Any registered company | A trust itself | A nominee firm | The chain ends with a human being.
-? No person owns 25% or more or has control. Who is recorded? | A senior managing official | The company's bank | The oldest employee | Nobody | It is the last step of the test.
-? What must be done if due diligence cannot be completed? | Refuse or end the relationship and consider a report | Open the account with a small limit | Rely on the customer's promise | Ask a colleague to sign | Unknown customers are not accepted.
+? No person owns 25% or more or has control. Who is recorded? | A senior managing official | The company's bank | The company's oldest employee | Nobody | It is the last step of the test.
+? What must be done if due diligence cannot be completed? | Refuse or end the relationship and consider a report | Open the account with a small limit until they arrive | Rely on the customer's promise | Ask a colleague to sign | Unknown customers are not accepted.
 ? Whose approval is needed to take on a foreign PEP? | Senior management | The front desk | The customer's lawyer | The external auditor | It is part of the enhanced measures.
 ? When is simplified due diligence allowed? | When a low risk has been shown | When the customer is in a hurry | When a money laundering suspicion exists | When the customer is a PEP | It is never allowed if there is suspicion.
-? What is event-driven review? | A review started by a change in the customer | A review done each leap year | A review of the bank's parties | A review made by the customer | New owners or bad news are examples.
+? What is event-driven review? | A review started by a change in the customer | A review done each leap year | A review that is held on the same date each year | A review made by the customer | New owners or bad news are examples.
 ? Which feature of a structure is a warning sign? | Owners in a circle with no business reason | One owner with one company | A parent listed on a large exchange | A state-owned water utility | It hides who controls it.
-? What is wholesale de-risking? | Ending whole classes of customers without a case review | Selling risky loans to investors | Buying insurance for all customers | Lowering the interest rates | FATF asks for a case-by-case view.
+? What is wholesale de-risking? | Ending whole classes of customers without a case review | Selling risky loans to investors | Moving all customers from branches to a mobile application | Lowering the interest rates | FATF asks for a case-by-case view.
 ? Who counts as a close associate of a PEP? | A joint owner of a company with the PEP | Any person of the same nationality | Every voter for the PEP's party | The PEP's dentist | Business links can hide assets.
 
 ## c5 | Correspondent banking, records, training and testing | C
@@ -296,15 +296,15 @@ A: And our own people?
 B: The most dangerous launderer may have a staff card. If he refuses promotion and never takes holidays, ask yourself why.
 @q
 ? Who should carry out independent testing? | Someone not involved in running the programme | The compliance officer who designed it | The head of sales | The largest customer | Internal audit or an outside expert can do it.
-? What is a shell bank? | A bank with no physical presence or supervision | A bank that lends only to oil firms | A bank with one branch | A bank owned by the state | Correspondent accounts for it are banned.
+? What is a shell bank? | A bank with no physical presence or supervision | A bank that lends money only to oil and gas companies | A bank with one branch | A bank owned by the state | Correspondent accounts for it are banned.
 ? A respondent lets another bank use its account without saying so. What is this? | Nesting | Layering | Smurfing | Hedging | The correspondent cannot see the real user.
-? How long are records normally kept under the FATF standards? | At least 5 years | 6 months | 1 year | 25 years | It runs from the end of the relationship or transaction.
+? How long are records normally kept under the FATF standards? | At least 5 years | At least 6 months | 1 year | 25 years | It runs from the end of the relationship or transaction.
 ? What makes training effective? | It fits the risks of each role | It is the same for everyone | It is given once in a career | It has no test at the end | A trade finance team needs its own topics.
-? What must travel with a cross-border wire transfer? | Information on sender and receiver | A copy of both passports | The sender's tax return | A letter from the embassy | FATF Recommendation 16 sets it.
-? To whom should independent test results go? | The board or its audit committee | The front-line staff only | The customers | The press | Serious findings need attention at the top.
-? What should happen before a new product is launched? | An assessment of its money laundering risk | A year of free use by all | A reduction of controls | A public vote | Risks must be known in advance.
-? Which behaviour by an employee is a warning sign? | Refuses holidays and a change of post | Asks for extra training | Reports a colleague's mistake | Works in a team | It may hide collusion with a customer.
-? What is a payable-through account? | Customers of the respondent use the account directly | Salaries are paid through it | It has a limit of one payment | It can only receive money | The correspondent's risk is high.
+? What must travel with a cross-border wire transfer? | Information on sender and receiver | A copy of both passports | The sender's tax return | A letter from the sender's embassy | FATF Recommendation 16 sets it.
+? To whom should independent test results go? | The board or its audit committee | Only the front-line staff concerned | The customers | The press | Serious findings need attention at the top.
+? What should happen before a new product is launched? | An assessment of its money laundering risk | A year of free use by all of the customers | A reduction of controls | A public vote | Risks must be known in advance.
+? Which behaviour by an employee is a warning sign? | Refuses holidays and a change of post | Asks for extra training | Reports the mistake of a colleague | Works in a team | It may hide collusion with a customer.
+? What is a payable-through account? | Customers of the respondent use the account directly | Salaries are paid through it | The account allows no more than one payment a month | It can only receive money | The correspondent's risk is high.
 ? What does the compliance officer most need to be effective? | Authority, independence and resources | A personal share in the profits | A role in sales | A law degree from abroad | A direct line to the board is part of this.
 ? What does an enterprise-wide risk assessment produce? | Residual risk after controls | A list of staff salaries | The bank's credit rating | A forecast of interest rates | It guides the programme.
 
@@ -343,17 +343,17 @@ A: And the new assistants that write reports?
 B: Let them draft. Then read each word. They're polite, quick, and sometimes they make things up.
 @q
 ? What is a false negative in screening? | A true match that the system missed | An alert on the wrong person | A list with old names | A payment that was sent late | It is the more dangerous error.
-? What does fuzzy matching do? | Finds names that are similar, not only equal | Hides names from the analyst | Removes all false alerts | Works only with numbers | It handles spelling and order.
+? A screening tool needs a 100% match. Which customer will it miss? | "Mohamad Alli", when the list shows "Mohammed Ali" | "John Smith", when the list shows "John Smith" | A customer whose full name is on the list | A listed firm with the same spelling | Fuzzy matching would find such variants.
 ? The matching threshold is lowered. What happens? | More alerts and fewer missed matches | Fewer alerts and fewer misses | No change in alerts | Only exact matches remain | The work of analysts grows.
-? What does below-the-line testing check? | Whether risk sits just under the alert limit | Whether staff sit in one line | Whether profit is below budget | Whether the font size is right | It shows if thresholds are too high.
+? What does below-the-line testing check? | Whether risk sits just under the alert limit | Whether staff sit in one line | Whether the bank's profit is below the budget | Whether the font size is right | It shows if thresholds are too high.
 ? Which learning method finds unusual patterns without known cases? | Unsupervised learning | Supervised learning | Rule-based logic | Manual sampling | It groups and compares behaviour.
-? Why must an AI decision be explainable? | Regulators and customers may ask for the reason | Machines work faster with reasons | It makes the model cheaper | It removes the need for data | Accountability stays with the firm.
+? Why must an AI decision be explainable? | Regulators and customers may ask for the reason | Machines work much faster if they give reasons | It makes the model cheaper | It removes the need for data | Accountability stays with the firm.
 ? What is the most common hidden cause of monitoring failures? | Missing or wrong data feeds | Too many languages on screen | Too much training of staff | Low interest rates | A system cannot watch what it does not receive.
-? Who should validate a model? | People independent of its developers | The vendor's sales team | The developer alone | The customers | Fresh eyes find weaknesses.
-? What is SupTech? | Technology used by supervisors | Technical support for customers | Software for supply chains | A list of technical terms | RegTech is used by firms.
-? What does a liveness test check? | That a real person is present, not a picture | That the account is active | That the server is running | That the document is new | It fights deepfakes and masks.
+? Who should validate a model? | People independent of its developers | The sales team of the software vendor | The developer alone | The customers | Fresh eyes find weaknesses.
+? A supervisor collects data directly from banks and uses software to spot unusual patterns. What is this an example of? | SupTech | RegTech | InsurTech | PropTech | It is technology used by the supervisor and not by the firms.
+? What does a liveness test check? | That a real person is present, not a picture | That the account has been used this month | That the server is running | That the document is new | It fights deepfakes and masks.
 ? A vendor's system misses sanctioned names. Who answers to the regulator? | The regulated firm | Only the vendor | The list provider | The customer | Outsourcing does not move responsibility.
-? Who should approve and document a change of thresholds? | The firm's governance process with evidence | Any analyst who is too busy | The customer concerned | The vendor without notice | Changes need reasons and records.
+? Who should approve and document a change of thresholds? | The firm's governance process with evidence | Any analyst who has too many alerts to read | The customer concerned | The vendor without notice | Changes need reasons and records.
 
 ## d3 | Investigations, law enforcement and regulators | D
 From alert to case to report, and what comes after.
@@ -387,16 +387,16 @@ B: Be polite, take a copy, call legal. Check what the paper says, and give what 
 A: And when the regulator finds a gap in our system?
 B: Say it before she finds it, if you can. Fix it, and show the plan. People forgive mistakes. They don't forgive a cover-up.
 @q
-? What level of certainty is needed to file a suspicious report? | Suspicion or reasonable grounds | Proof beyond doubt | A confession by the customer | A court's permission | Investigators look for the proof.
+? An analyst suspects laundering, but cannot name the crime behind it. What should happen? | A report is filed, as suspicion is enough | The case is closed until proof is found | The customer is asked to name the crime | The police must first open a case | The investigator's task is to report, not to prove.
 ? Which questions should a good narrative answer? | Who, what, when, where, why and how | Only how much and when | Only who the analyst is | Which law gives the highest fine | The reader must understand the suspicion.
 ? A customer asks if a report was filed about her. What should staff do? | Reveal nothing about any report | Confirm it, as honesty comes first | Give her a copy | Deny that such reports exist by law | Telling her would be tipping off.
 ? An investigator decides not to file. What is required? | A record of the reasons | Nothing further | A letter to the customer | A call to the press | Examiners will ask for it.
 ? Police ask to keep a suspicious account open. What should the bank obtain? | A written request | A share of the seized funds | The customer's consent | A new passport copy | It documents why the account stays.
-? What should be done first when a search warrant is served? | Contact legal counsel and check its scope | Refuse entry to the officers | Delete private messages | Call the customer | Cooperate within the terms of the warrant.
+? What should be done first when a search warrant is served? | Contact legal counsel and check its scope | Refuse entry until the board has met | Delete private messages | Call the customer | Cooperate within the terms of the warrant.
 ? Which protection do staff have when they report in good faith? | Safe harbour from liability | Immunity for all crimes | A share in the fine | A change of name | The law protects honest reports.
 ? Why might outside counsel lead an internal investigation? | To protect legal privilege | To avoid any written record | To reduce the number of facts | To replace the board | Advice and work product may stay confidential.
-? What should a firm do when it finds its own serious breach? | Consider early disclosure and a repair plan | Wait until the regulator asks | Change the date on the documents | Dismiss the person who found it | Cooperation often lowers the penalty.
-? What is non-conviction based forfeiture? | Assets are taken without a criminal conviction | Assets are returned to the suspect | Assets are taxed at a higher rate | Assets are sold to the bank | The case is against the property.
+? What should a firm do when it finds its own serious breach? | Consider early disclosure and a repair plan | Wait until the regulator asks | Change the dates on the documents concerned | Dismiss the person who found it | Cooperation often lowers the penalty.
+? What is non-conviction based forfeiture? | Assets are taken without a criminal conviction | Assets are returned to the suspect after a year | Assets are taxed at a higher rate | Assets are sold to the bank | The case is against the property.
 ? After a first report, the suspicious activity goes on. What should the bank do? | Keep monitoring and file again as needed | Nothing, as one report is enough | Tell the customer to stop | Remove the alert rule | Continuing activity needs further reports.
 ? Who should see an investigation file? | Those with a need to know | All branch staff | Any manager who is curious | The customer's accountant | Access limits protect the case and people.
 `;

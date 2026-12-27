@@ -570,7 +570,7 @@ export const HOME = {
     exams: {
       tag: "New",
       title: "Ten professional exams",
-      text: "Lessons, 250 questions, ten mocks and podcasts for each one.",
+      text: "The whole syllabus in lessons, practice questions, mocks and podcasts.",
       cta: "See all ten exams",
     },
     hour: {

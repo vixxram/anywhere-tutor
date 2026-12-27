@@ -34,16 +34,16 @@ B: If it's significant, it stays. That's what the ethics code is for.
 @q
 ? Which report shows that a provider's security controls worked over six months? | SOC 2 Type 2 | SOC 2 Type 1 | SOC 1 Type 1 | SOC 3 only | Type 2 tests operation over a period.
 ? Which part of ITAF is mandatory? | Standards | Guidelines | Tools and techniques | White papers | Guidelines help to apply them.
-? An auditor helped to build the system under review. What should happen first? | Disclose it to audit management | Start with extra care | Ask the users to approve | Leave it out of the file | Objectivity may be impaired.
+? An auditor helped to build the system under review. What should happen first? | Disclose it to audit management | Start with extra care | Ask the users to approve the plan | Leave it out of the file | Objectivity may be impaired.
 ? What is the auditor's role in control self-assessment? | Facilitator | Owner of the controls | Approver of the risks | Member of line management | The business assesses its own controls.
 ? Which SOC report matters most to a client's financial auditor? | SOC 1 | SOC 2 | SOC 3 | A penetration test | It covers controls relevant to financial reporting.
 ? A manager asks the auditor to remove a significant finding. What is right? | Keep it and report it truthfully | Remove it to keep good relations | Move it to a private email | Wait for the next audit | The code asks for disclosure of significant facts.
-? What is an integrated audit? | It joins IT and business process controls | It covers two companies at once | It is done by software alone | It replaces the financial audit | It looks at the whole risk.
+? What is an integrated audit? | It joins IT and business process controls | It covers two companies at the same time | It is done by software alone | It replaces the financial audit | It looks at the whole risk.
 ? Which control type discourages an attacker by a warning? | Deterrent | Corrective | Detective | Compensating | A warning banner is an example.
-? What must a client check in a SOC report besides the opinion? | Controls that the client itself must operate | The salary of the auditor | The number of pages | The design of the logo | They are complementary user entity controls.
-? A clean Type 1 report was issued. What does it not prove? | That controls worked during the year | That controls were described | That the design was suitable | That an auditor was involved | Operation is tested only in Type 2.
+? What must a client check in a SOC report besides the opinion? | Controls that the client itself must operate | The professional exams passed by the auditor | The number of pages | The design of the logo | They are complementary user entity controls.
+? A clean Type 1 report was issued. What does it not prove? | That controls worked during the year | That controls were designed properly | That the design was suitable | That an auditor was involved | Operation is tested only in Type 2.
 ? Which audit gathers evidence that can be used in court? | Forensic | Operational | Administrative | Readiness | Chain of custody is essential.
-? What does the code ask about information from an audit? | Keep it private unless the law requires disclosure | Share it with all professionals | Sell it after one year | Publish the results online | It may never be used for personal gain.
+? What does the code ask about information from an audit? | Keep it private unless the law requires disclosure | Share it with other professionals who may need it | Sell it after one year | Publish the results online | It may never be used for personal gain.
 
 ## a4 | Analytics, sampling choices and audit projects | A
 Test everything when you can, sample well when you cannot, and run the audit like a project.
@@ -79,17 +79,17 @@ A: The report's ready. I'll send it straight to the board.
 B: Show the draft to the people first. Not to change your mind. To make sure that the facts are right.
 @q
 ? Which risk can the auditor directly influence? | Detection risk | Inherent risk | Control risk | Business risk | More and better testing reduces it.
-? What should be done first with data received for analysis? | Check that they are complete and accurate | Draw a chart for the report | Remove unusual records | Send the results to management | Conclusions depend on the data.
+? What should be done first with data received for analysis? | Check that they are complete and accurate | Draw a chart for the report | Remove unusual records | Send the first results to senior management | Conclusions depend on the data.
 ? Which sampling estimates the rate of missing approvals? | Attribute sampling | Variable sampling | Stratified mean per unit | Dollar-value sampling | It answers yes or no for each item.
 ? A fictitious entity is placed in the live system to process test items. What is this? | An integrated test facility | Parallel simulation | A snapshot | A test deck in a separate copy | Test data must be kept out of real totals.
 ? The auditor writes a program that repeats the system's logic and compares results. What is it? | Parallel simulation | Embedded audit module | Discovery sampling | Control self-assessment | Real data are processed twice.
 ? The required confidence level rises. What happens to the sample size? | It increases | It decreases | It stays the same | It falls to zero | More certainty needs more evidence.
 ? Which evidence is the most reliable? | The auditor's own re-performance | A manager's oral statement | A copy sent by the audited unit | An unsigned note | Direct evidence is the strongest.
 ? Who carries out continuous monitoring? | Management | The external regulator | Internal audit | The software vendor | Continuous auditing is done by auditors.
-? Why is a draft report discussed with the audited unit? | To confirm the facts and agree actions | To let it delete the findings | To delay the final report | To set the audit fee | Findings stay with the auditor.
+? Why is a draft report discussed with the audited unit? | To confirm the facts and agree actions | To let it remove findings that it dislikes | To delay the final report | To set the audit fee | Findings stay with the auditor.
 ? When should discovery sampling be used? | When even one case of fraud matters | When amounts must be estimated | When few items exist | When no error is acceptable in design | It is made to find rare events.
 ? Management says that a finding is fixed. What should the auditor do? | Verify it with evidence | Close it on their word | Delete it from the report | Open a new audit of all systems | Follow-up needs proof.
-? What does an embedded audit module do? | Collects chosen transactions while the system runs | Tests a copy of the system once a year | Trains users in the system | Encrypts the audit files | It supports continuous auditing.
+? What does an embedded audit module do? | Collects chosen transactions while the system runs | Tests a copy of the whole system once every year | Trains users in the system | Encrypts the audit files | It supports continuous auditing.
 
 ## b3 | Laws, enterprise architecture and risk | B
 What the business must obey, how IT is mapped, and which risks it accepts.
@@ -124,17 +124,17 @@ A: Policy, standard, procedure, guideline.
 B: Why, what, how, and "it would be nice". The first comes from the top, and it should fit on a page or two.
 @q
 ? An asset is worth $200,000, the exposure factor is 25%, and the event occurs once in 5 years. What is the ALE? | $10,000 | $50,000 | $40,000 | $250,000 | 200,000 × 0.25 × 0.2.
-? Who must accept a risk that affects a business process? | The business owner of the process | The IS auditor | The help desk | The software vendor | The auditor never accepts risk.
+? Who must accept a risk that affects a business process? | The business owner of the process | The IS auditor | The help desk | The vendor of the software used | The auditor never accepts risk.
 ? Which document gives mandatory detail, such as password length? | Standard | Guideline | Policy | Vision statement | A policy is general, and a guideline is optional.
-? What is the main benefit of an enterprise architecture? | IT investments fit the business and each other | Computers run faster | Fewer laws apply | Users need no training | It guides change over years.
+? What is the main benefit of an enterprise architecture? | IT investments fit the business and each other | Computers run faster | Fewer laws apply | Users no longer need any training on new systems | It guides change over years.
 ? What should an auditor do first about legal requirements? | Identify which ones apply | Test each control in detail | Report a breach to the police | Rewrite the policy | Then see how management deals with them.
 ? Which rules apply to a shop that stores card data? | PCI DSS | HIPAA | ISO 38500 | TOGAF | It is the card industry's standard.
-? What does an IT steering committee mainly do? | Sets priorities and follows major projects | Writes program code | Approves the external audit | Replaces the board | It links IT with business units.
+? What does an IT steering committee mainly do? | Sets priorities and follows major projects | Writes program code | Approves the opinion of the external auditor | Replaces the board | It links IT with business units.
 ? In COBIT, which activities belong to governance? | Evaluate, direct and monitor | Plan, build and run | Detect, respond and recover | Design, test and deploy | Management plans, builds, runs and monitors.
 ? A control costs $8,000 a year and lowers the ALE from $20,000 to $5,000. What is its yearly benefit after cost? | $7,000 | $15,000 | $12,000 | $3,000 | 15,000 − 8,000.
-? A department cannot meet a security policy for six months. What is needed? | An approved exception with an end date | A secret agreement with IT | A new job for the manager | Nothing, as it is temporary | Exceptions must be recorded and reviewed.
+? A department cannot meet a security policy for six months. What is needed? | An approved exception with an end date | A secret agreement with IT | A new job for the manager | No action, because the gap is temporary | Exceptions must be recorded and reviewed.
 ? Which maturity level means that processes are documented and used across the organisation? | Defined | Initial | Managed | Optimising | It is the third CMMI level.
-? Who should approve the information security policy? | Senior management or the board | The network team | The newest auditor | The internet provider | Support from the top gives it force.
+? Who should approve the information security policy? | Senior management or the board | The network team | The newest auditor | The network administrator | Support from the top gives it force.
 
 ## b4 | Privacy, data governance and IT people | B
 Who owns the data, how private it is, and who can be trusted with the keys.
@@ -172,15 +172,15 @@ B: Then someone else must read the logs. If you can't separate, compensate.
 ? Who decides who may access customer data? | The data owner in the business | The database administrator | The data custodian | The internal auditor | The custodian carries out the decision.
 ? What must happen when an administrator is dismissed? | Access is removed at once | Access ends at the end of the month | A new password is sent to him | His account is renamed | The risk is greatest just after dismissal.
 ? What is anonymised data? | Data that can no longer be linked to a person | Data with a secret key to restore names | Data that is encrypted for transport | Data without a label | It falls outside most privacy rules.
-? When should a privacy impact assessment be done? | Before new processing of personal data starts | After a breach | At the end of the contract | When a customer complains | It is part of privacy by design.
-? One person both develops and moves programs into production. What is the best compensating control? | Independent review of change logs | A longer password | A second monitor | More training in coding | Another person checks what was done.
+? When should a privacy impact assessment be done? | Before new processing of personal data starts | After a breach | At the end of the contract with the supplier | When a customer complains | It is part of privacy by design.
+? One person both develops and moves programs into production. What is the best compensating control? | Independent review of change logs | A longer password | A second monitor | More training in secure coding | Another person checks what was done.
 ? What is the reason for mandatory leave? | A hidden fraud may come to light | Staff need fewer computers | It lowers the pay bill | It is required by ISO 9001 | Someone else does the job for a time.
-? Who is the data controller under privacy law? | The body that decides why and how data are used | The company that hosts the server | The person whom the data describe | The system administrator | A processor acts on its instructions.
+? Who is the data controller under privacy law? | The body that decides why and how data are used | The company that owns the server where data are kept | The person whom the data describe | The system administrator | A processor acts on its instructions.
 ? What should drive the level of protection for data? | Its classification | Its age | Its file size | The language it is in | More sensitive data get stronger controls.
 ? Real data are needed for a test. What should be done first? | Mask the personal details | Ask testers to be careful | Copy the full database | Delete the production copy | Testers do not need real identities.
 ? Which data quality problem is it if two systems hold different addresses for one client? | Inconsistency | Lateness | Redundancy of backup | Invalid format | One source of truth is missing.
-? What does a data steward look after? | Meaning and quality of data | Physical server rooms | The network cables | Payment of licences | The steward supports the owner.
-? A supplier passes your data to its own supplier. What is the concern? | Fourth-party risk | Zero-day risk | Sampling risk | Currency risk | The contract should control subcontracting.
+? What does a data steward look after? | Meaning and quality of data | Locks of the server rooms | The network cables | Payment of licences | The steward supports the owner.
+? A supplier passes your data to its own supplier. What is the concern? | Fourth-party risk | Residual risk | Sampling risk | Currency risk | The contract should control subcontracting.
 
 ## c2 | Business case, methods and control design | C
 Before the first line of code: why, how, and with which controls.
@@ -217,15 +217,15 @@ B: Escrow. The source code sleeps with a neutral party, and wakes up if they die
 ? When is it cheapest to add security to a system? | In the requirements phase | In the testing phase | After the go-live | At the yearly audit | Late changes cost far more.
 ? What is the auditor's proper role in a development project? | Advise on controls without making decisions | Approve the design on behalf of users | Write the security code | Manage the project budget | Independence must be protected.
 ? Which control finds a typing error in an account number? | Check digit | Batch header | Run-to-run total | Output log | The last digit is calculated from the others.
-? What does software escrow protect against? | The vendor going out of business | A slow network | Wrong user input | High licence fees | The buyer can then get the source code.
+? What does software escrow protect against? | The vendor going out of business | A slow network | Wrong user input | High fees for extra licences | The buyer can then get the source code.
 ? What is a typical risk of prototyping? | Controls and documents may be left out | Users see nothing until the end | It takes longer than waterfall | It cannot be tested | Speed can hide missing basics.
-? How often should the business case be reviewed? | At each key stage of the project | Only before approval | Once, after five years | Only if the auditor asks | Benefits and costs change.
+? How often should the business case be reviewed? | At each key stage of the project | Only before approval | Once, after five years | Only when an auditor asks for it | Benefits and costs change.
 ? Which technique measures software size by what the user gets? | Function point analysis | Lines of code | Critical path method | Earned value | It counts inputs, outputs, files and queries.
 ? What does a run-to-run total check? | That no records are lost between steps | That the user is authorised | That reports are printed on time | That the price is right | It is a processing control.
-? Who must approve the requirements? | The users who own the process | The programmers | The IS auditor | The hardware supplier | They know what the business needs.
-? What does DevSecOps add to DevOps? | Security built into each step | A separate team at the end | Longer release cycles | Less automation | Tests for security run in the pipeline.
+? Who must approve the requirements? | The users who own the process | The programmers | The IS auditor | The supplier of the hardware | They know what the business needs.
+? At which point does DevSecOps test for security? | In every step of the pipeline, by automated checks | Once a year, by an external tester | After the release, when users report a fault | Only when the budget allows an extra project | Weaknesses are found while they are cheap to repair.
 ? Heavy changes are made to a bought package. What is the main problem? | Upgrades become hard and costly | The licence becomes free | Users need no training | The vendor gives more support | Standard packages should stay close to standard.
-? What is an SBOM? | A list of the components inside software | A plan for the size of a server | A contract for backup sites | A form for user access | It helps to find weak open-source parts.
+? What is an SBOM? | A list of the components inside software | A plan for the size and place of a new server | A contract for backup sites | A form for user access | It helps to find weak open-source parts.
 
 ## c3 | Testing, migration, go-live and review | C
 Prove it, move it, switch it on, and look back honestly.
@@ -263,15 +263,15 @@ B: We go back and ask, did we get what we paid for?
 ? Which test checks that a change did not break existing functions? | Regression | Unit | Volume | Alpha | Old tests are run again.
 ? Which changeover method has the lowest risk? | Parallel running | Big bang | Direct cut-over at night | Immediate replacement | Both systems run and are compared.
 ? What proves best that all records were converted? | Control totals before and after | A statement by the vendor | A fast conversion | A new user manual | Counts and amounts must agree.
-? Who should perform user acceptance testing? | The business users | The programmers | The database vendor | The IS auditor | They confirm that needs are met.
+? User acceptance tests were signed by the developers. What is the main concern? | Nobody has confirmed that the system meets business needs | The programs may run more slowly than before | The developers have worked more hours than planned | The test paper cannot be stored | The users themselves must accept the system.
 ? An emergency change was made without approval at night. What is needed next? | Documentation and approval after the event | Dismissal of the programmer | Removal of the change in each case | Nothing, if it works | Emergency procedures allow later approval.
-? What is accreditation of a system? | Management formally accepts its risk | A technical test of the code | A licence from the vendor | A training certificate | Certification comes before it.
-? When is a post-implementation review best held? | After the system has been in use for a time | On the day of the go-live | Before the user test | After ten years | Benefits need time to show.
+? What is accreditation of a system? | Management formally accepts its risk | A technical test of its code passes | A licence from the vendor | A training certificate | Certification comes before it.
+? When is a post-implementation review best held? | After the system has been in use for a time | On the evening of the day of the go-live | Before the user test | After ten years | Benefits need time to show.
 ? Which test knows and checks the internal logic of the code? | White box | Black box | Beta | Sociability | Black box looks only at inputs and outputs.
 ? A new system fails after the switch. What should have been prepared? | A rollback plan | A second steering committee | A larger budget for adverts | A new data owner | It allows a return to the old state.
 ? Why should test and production environments be separate? | To protect live data and programs | To save licence costs | To let testers work at home | To speed up the network | Untested changes must not reach users.
 ? Which finding worries an auditor most before the go-live? | UAT was not signed by the users | The screens use two colours | The project had three managers | The manual has 200 pages | The business has not accepted the system.
-? What should happen to an old system's storage after retirement? | Data archived as required, then media destroyed | Media sold with the data on it | Left in the cellar with no list | Given to the staff | Retention rules and secrecy both apply.
+? What should happen to an old system's storage after retirement? | Data archived as required, then media destroyed | Media sold with the data on it | All of it kept in the cellar for possible later use | Given to the staff | Retention rules and secrecy both apply.
 
 ## d3 | IT components, jobs, interfaces and user computing | D
 Hardware, networks, scheduled work, and the spreadsheet that runs the bank.
@@ -305,18 +305,18 @@ B: Count what leaves, count what arrives. The same rule as at the airport with y
 A: We're buying more disk space again.
 B: Since you noticed, or since it was full? Capacity planning means that you buy the umbrella before the rain.
 @q
-? What is the main risk of important spreadsheets made by users? | They lack normal change and access controls | They need too much electricity | They cannot be printed | They are always too slow | Errors stay unseen.
+? What is the main risk of important spreadsheets made by users? | They lack normal change and access controls | They need more storage than a normal database | They cannot be printed | They are always too slow | Errors stay unseen.
 ? What is shadow IT? | Tools used without the approval of IT | Backup systems in a dark room | Old servers kept as spares | Night shifts of the operations team | Data may leave without control.
-? What best assures that all transactions passed from one system to another? | Reconciliation of counts and amounts | A faster network | A new password policy | Colour screens | Interface controls look at completeness and accuracy.
+? What best assures that all transactions passed from one system to another? | Reconciliation of counts and amounts | A faster network | A stricter password policy | Colour screens | Interface controls look at completeness and accuracy.
 ? Which property makes a database transaction happen fully or not at all? | Atomicity | Isolation | Durability | Consistency | It is the A in ACID.
-? What does normalisation do? | Reduces duplicate data in tables | Speeds up the processor | Encrypts all fields | Creates daily backups | Data are then easier to keep correct.
-? What should an auditor look at first in job scheduling? | How failed jobs are noticed and followed up | The names of the operators | The brand of the scheduler | The colour of the reports | Unnoticed failures give incomplete data.
-? What is the aim of capacity management? | Enough resources now and in the future at fair cost | The largest possible servers | No use of the cloud | One supplier for everything | It watches use and forecasts needs.
+? What does normalisation do? | Reduces duplicate data in tables | Speeds up the main processor | Encrypts all fields | Creates daily backups | Data are then easier to keep correct.
+? What should an auditor look at first in job scheduling? | How failed jobs are noticed and followed up | The names of the operators on each night shift | The brand of the scheduler | The colour of the reports | Unnoticed failures give incomplete data.
+? What is the aim of capacity management? | Enough resources now and in the future at fair cost | The largest possible servers from the first day on | No use of the cloud | One supplier for everything | It watches use and forecasts needs.
 ? Which device sends packets between different networks? | Router | Switch | Hub | Keyboard | It works at the network layer.
-? Staff use an unapproved file-sharing site as the official tool is too hard. What is the best long-term answer? | Offer an approved tool that meets the need | Dismiss everyone involved | Close the internet | Ignore it | The cause must be solved.
+? Staff use an unapproved file-sharing site as the official tool is too hard. What is the best long-term answer? | Offer an approved tool that meets the need | Dismiss everyone who has used the site | Close the internet | Ignore it | The cause must be solved.
 ? What is the best way to protect data on disks that will be thrown away? | Destroy or securely wipe them | Delete the files | Format them quickly | Put them in a locked bin | Deleted files can be recovered.
 ? What isolates several virtual servers on one machine? | The hypervisor | The router | The scheduler | The database lock | If it is attacked, all guests are at risk.
-? Referential integrity in a database means that: | links between tables always point to real records | each user has one password | data are copied each night | all fields hold text | An order cannot exist for an unknown client.
+? Referential integrity in a database means that: | links between tables always point to real records | each user has a single password for all of the tables | data are copied each night | all fields hold text | An order cannot exist for an unknown client.
 
 ## d4 | Problems, changes, patches, logs and service levels | D
 Keep it stable while it keeps changing.
@@ -353,18 +353,18 @@ B: The lamp goes out, you change the bulb. Incident closed. It goes out each wee
 A: Our supplier promises ninety-nine percent.
 B: That's more than three days a year in the dark. Ask when those three days are.
 @q
-? How can an auditor best find unauthorised program changes? | Trace changes in production back to approvals | Trace approved forms to production | Ask the programmers | Read the change policy | Forms show only the changes that were reported.
+? How can an auditor best find unauthorised program changes? | Trace changes in production back to approvals | Trace approved forms forward to production | Ask the programmers | Read the change policy | Forms show only the changes that were reported.
 ? Agreed time is 720 hours, and the system was down for 3.6 hours. What was the availability? | 99.5% | 99.9% | 95.0% | 96.4% | 716.4 ÷ 720.
-? What should be done before a patch is put on production servers? | Test it in a separate environment | Delete the older logs | Ask all users to agree | Turn off the firewall | It could harm other functions.
-? What is the goal of problem management? | Remove the root cause of incidents | Restore service in minutes | Answer calls politely | Approve new purchases | Incident management restores the service.
-? Administrators can edit the logs of their own actions. What is the best fix? | Send logs to a server they cannot change | Keep fewer logs | Ask them not to do so | Print the logs once a year | Logs must be independent to be useful.
+? What should be done before a patch is put on production servers? | Test it in a separate environment | Delete the older logs | Ask all of the users to agree | Turn off the firewall | It could harm other functions.
+? What is the goal of problem management? | Remove the root cause of incidents | Restore the service in minutes | Answer calls politely | Approve new purchases | Incident management restores the service.
+? Administrators can edit the logs of their own actions. What is the best fix? | Send logs to a server they cannot change | Keep fewer logs | Ask them not to do so | Print the logs on paper once a year | Logs must be independent to be useful.
 ? Which agreement is made between internal teams to support an SLA? | OLA | NDA | RFP | BIA | An underpinning contract is with a supplier.
 ? What must every change plan include? | A way to go back | A new logo | A second supplier | A yearly budget | Back-out limits the damage.
-? Why must clocks of all systems be synchronised? | To rebuild events in the right order | To save energy | To speed up backups | To meet licence terms | Logs from many systems are compared.
+? Why must clocks of all systems be synchronised? | To rebuild events in the right order | To save energy | To speed up backups | To meet the terms of the licences | Logs from many systems are compared.
 ? What does MTTR measure? | Average time to repair | Average time between failures | Number of tickets a day | Total cost of a repair | A short MTTR raises availability.
-? A system is no longer supported by its vendor. What is the main risk? | New weaknesses will not be patched | It becomes too fast | Its data are deleted | Users forget passwords | Replace it or isolate it.
+? A system is no longer supported by its vendor. What is the main risk? | New weaknesses will not be patched | It becomes too fast | Its data are deleted | Users will forget their passwords | Replace it or isolate it.
 ? Who should review an operator's log? | Someone other than the operator | The operator | The vendor's sales team | Nobody, if there are no errors | It keeps duties separate.
-? Which trend shows weak change management? | Many incidents just after changes | Fewer emergency changes | A stable CMDB | Short approval times | Testing or impact analysis is poor.
+? Which trend shows weak change management? | Many incidents just after changes | Fewer emergency changes each month | A stable CMDB | Short approval times | Testing or impact analysis is poor.
 
 ## d5 | Business impact analysis, continuity and recovery | D
 Which process first, how fast, and how do you know that the plan works?
@@ -403,13 +403,13 @@ B: People. Not servers. That answer is always right.
 ? Which site can take over within hours? | Hot site | Cold site | Warm site with no equipment | Reciprocal agreement | It is ready with equipment and data.
 ? Which backup is the slowest to restore? | Incremental | Full | Differential | Mirror | The full and every later copy are needed.
 ? What must come first in any disaster? | Safety of people | Saving the servers | Calling the insurer | Informing the press | Life is more important than assets.
-? What protects backups best against ransomware? | A copy that is offline or cannot be changed | A copy on the same network drive | A faster tape | A daily email report | Attackers also try to encrypt backups.
-? Which test is the most complete and the most dangerous? | Full interruption | Desk check | Walk-through | Simulation | Real operations are stopped.
-? Who should decide the recovery priority of processes? | Business owners with senior management | The network technician | The backup vendor | The external auditor | IT then designs the solution.
+? What protects backups best against ransomware? | A copy that is offline or cannot be changed | A second copy on the same network drive | A faster tape | A daily email report | Attackers also try to encrypt backups.
+? Which test is the most complete and the most dangerous? | Full interruption | Desk check | Structured walk-through | Simulation | Real operations are stopped.
+? Who should decide the recovery priority of processes? | Business owners with senior management | The most senior network technician | The backup vendor | The external auditor | IT then designs the solution.
 ? How can an auditor know that backups are usable? | Look at the results of restore tests | Count the tapes | Read the vendor's brochure | See that the job says "completed" | Only a restore proves it.
-? What is the weakness of a reciprocal agreement? | The partner may lack capacity when needed | It is the most expensive option | It needs a new building | It works only for banks | Both may be hit by the same event.
+? What is the weakness of a reciprocal agreement? | The partner may lack capacity when needed | It is the most expensive of all the options | It needs a new building | It works only for banks | Both may be hit by the same event.
 ? Two data lines enter by different routes and from different providers. What does it give? | Resilience of the network | Higher secrecy | Cheaper calls | A shorter RPO of tapes | One cut does not stop the service.
-? A critical process costs $20,000 for each hour of downtime. What does the figure help to decide? | How much to spend on a faster recovery | Which auditor to hire | The price of the product | The number of users | Costs of downtime and recovery are balanced.
+? A critical process costs $20,000 for each hour of downtime. What does the figure help to decide? | How much to spend on a faster recovery | Which auditor to hire | Whether the product's price is right | The number of users | Costs of downtime and recovery are balanced.
 
 ## e4 | Frameworks, physical controls and identity | E
 The rules, the doors, and proving who you are.
@@ -446,15 +446,15 @@ B: I've read the exam. Dry location, gas for fire, a door that lets one person i
 ? Which pair is true multi-factor authentication? | Password and fingerprint | Password and PIN | Smart card and key | Iris and fingerprint | Two different kinds of factor are used.
 ? Which biometric error is the more serious for security? | False acceptance | False rejection | Failure to enrol | Slow response | A stranger is let in.
 ? What stops a second person from following through a secure door? | A mantrap | A visitor log | A camera without a guard | A warning sign | It lets one person in at a time.
-? An employee changes department. What is the main access risk? | Old rights are kept together with new ones | The badge photo is old | The email address changes | The desk is not ready | Rights must be reviewed for movers.
-? What does zero trust assume? | No user or device is trusted by default | All insiders can be trusted | Passwords are never needed | Networks have no borders at all | Each request is verified.
+? An employee changes department. What is the main access risk? | Old rights are kept together with new ones | The badge photo is old | The email address will need to be changed | The desk is not ready | Rights must be reviewed for movers.
+? What does zero trust assume? | No user or device is trusted by default | All insiders can be trusted | Passwords are never needed | Users inside the network are safe | Each request is verified.
 ? Which access model gives rights by job? | RBAC | MAC | DAC | ACL by owner | Roles make reviews easier.
 ? Which standard can an organisation be certified against? | ISO/IEC 27001 | NIST CSF | CIS Controls | ISO/IEC 27002 | It sets requirements for a management system.
 ? What is the main weakness of single sign-on? | One stolen login opens many systems | Users must learn many passwords | It cannot be logged | It works only offline | So it should be used with MFA.
-? Who should review whether users still need their access? | The owners of the data or process | The users themselves | The help desk | The vendor | They know the business need.
+? Who should review whether users still need their access? | The owners of the data or process | The users themselves, once a year | The help desk | The vendor | They know the business need.
 ? Which fire control suits a data centre best? | Gas system safe for electronics | Water sprinkler always filled | Sand buckets | Foam hoses | Water would damage the equipment.
-? What does a UPS provide? | Power for a short time and clean supply | Protection from viruses | A second internet line | Cooling during summer | It bridges the time until the generator starts.
-? What is privileged access management? | Control of powerful accounts with a vault and logs | Free access for directors | A list of guests | Parking for staff | Such accounts can do the greatest harm.
+? What does a UPS provide? | Power for a short time and clean supply | Protection from viruses and worms | A second internet line | Cooling during summer | It bridges the time until the generator starts.
+? What is privileged access management? | Control of powerful accounts with a vault and logs | Free access to all systems for directors and owners | A list of guests | Parking for staff | Such accounts can do the greatest harm.
 
 ## e5 | Networks, endpoints and data leakage | E
 Segments, filters, tunnels, and files that walk out of the door.
@@ -491,7 +491,7 @@ B: Then the shortest way to your payroll is through the cappuccino. Give such th
 A: My own phone at work?
 B: Fine, with rules. Encrypted, a screen lock, and we can wipe the company's part if you lose it in a taxi.
 @q
-? Where should a public web server be placed? | In a DMZ | On the internal payroll network | On the administrator's PC | Behind no firewall at all | A breach there does not open the inner network.
+? An attacker takes over a web server in the DMZ. What does the DMZ still do? | Keeps a second barrier before the internal network | Repairs the web server without help | Encrypts the files of the attacker | Turns the attack into a normal login | The internal firewall still separates the two zones.
 ? What is the best basic rule for a firewall? | Deny all traffic that is not allowed | Allow all traffic that is not forbidden | Allow all traffic at night | Block only known attackers | It limits unknown risks.
 ? How does an IPS differ from an IDS? | It can block traffic | It is always slower | It works only on paper logs | It needs no updates | An IDS only alerts.
 ? Which detection finds unknown attacks but gives more false alarms? | Anomaly-based | Signature-based | Rule-free logging | Manual review | It compares with normal behaviour.
@@ -499,10 +499,10 @@ B: Fine, with rules. Encrypted, a screen lock, and we can wipe the company's par
 ? Which wireless protection should be used today? | WPA3 | WEP | Hidden network name only | MAC filter only | WEP can be broken in minutes.
 ? How should smart devices such as cameras be connected? | On a separate network segment | On the server network | With default passwords | Directly to the database | Their weaknesses are then contained.
 ? What does MDM allow when a phone is lost? | Remote wipe of company data | Tracing the thief's identity | A free new phone | A faster battery | It also enforces locks and encryption.
-? What does a honeypot do? | Lures attackers to study them | Stores passwords | Filters spam | Speeds up backups | It holds no real data.
+? What does a honeypot do? | Lures attackers to study them | Stores passwords | Filters spam | Speeds up nightly backups | It holds no real data.
 ? A fake access point has the same name as the office Wi-Fi. What is it called? | Evil twin | Honeypot | Proxy | Bastion host | Users may give their passwords to it.
 ? What protects data on a stolen laptop best? | Full disk encryption | A screen saver | A long cable | An asset sticker | The disk cannot be read without the key.
-? Which layer of defence inspects web requests for attacks such as SQL injection? | Web application firewall | Packet filter | UPS | Switch | It understands application traffic.
+? Which layer of defence inspects web requests for attacks such as SQL injection? | Web application firewall | Stateful packet firewall | UPS | Switch | It understands application traffic.
 
 ## e6 | Encryption, PKI and cloud | E
 Keys, certificates, and who is responsible for what in the cloud.
@@ -536,11 +536,11 @@ A: So who's responsible?
 B: He for the cloud, you for what you put in it. With software as a service, you've got the least to do. But data and users are always yours.
 @q
 ? Which key encrypts a message so that only Ann can read it? | Ann's public key | Ann's private key | The sender's private key | The sender's public key | Ann opens it with her private key.
-? What does a digital signature not provide? | Confidentiality | Integrity | Authentication | Non-repudiation | The text itself stays readable.
+? Which key does the receiver use to check a digital signature? | The sender's public key | The receiver's private key | The sender's private key | A shared secret key | Only the sender's private key could have made it.
 ? What is the main advantage of symmetric encryption? | Speed | Easy key exchange | Non-repudiation | No need for any key | It suits large amounts of data.
 ? How many symmetric keys do 10 users need for private pairs? | 45 | 10 | 20 | 100 | 10 × 9 ÷ 2.
 ? Who issues and signs digital certificates? | The certificate authority | The registration desk of the hotel | The hash function | The firewall | The registration authority checks identity.
-? What is the most common cause of cloud data leaks? | Wrong configuration by the client | Broken AES | A fire at the provider | Slow networks | Storage is often left open.
+? What is the most common cause of cloud data leaks? | Wrong configuration by the client | Broken AES | A fire at the provider's data centre | Slow networks | Storage is often left open.
 ? In SaaS, what does the client always remain responsible for? | Its data and user access | The operating system | The physical servers | The hypervisor | The provider runs the rest.
 ? A certificate's key was stolen. What must be done? | Revoke the certificate | Print it again | Shorten the password | Change the logo | It appears on the revocation list.
 ? What does a hash prove? | That data have not changed | Who wrote the data | That data are secret | Where data are stored | Alone, it shows integrity.
@@ -581,16 +581,16 @@ B: First contain, so that it doesn't spread. Then remove. Then bring back from c
 A: Which is?
 B: Asking what we learned, and changing something.
 @q
-? What must exist before a penetration test begins? | Written permission and an agreed scope | A list of all passwords | A public announcement | A new firewall | Without it, the test may be illegal.
-? Which malware spreads by itself through a network? | Worm | Trojan | Logic bomb | Spyware | A virus needs a host file and a user.
+? What must exist before a penetration test begins? | Written permission and an agreed scope | A list of all passwords in the company | A public announcement | A new firewall | Without it, the test may be illegal.
+? Malware enters one computer and reaches 300 others in an hour, although nobody opened a file. What was it? | A worm | A Trojan horse | A logic bomb | Adware | It needs no action by a user.
 ? What should responders do before removing malware? | Contain the incident | Write the final report | Restore all servers | Tell the press | It stops further damage.
 ? Which evidence should be collected first? | Contents of memory | Printed reports | Backup tapes | Hard disk archives | The most volatile data vanish first.
 ? A caller pretends to be from IT to get a password. What is this? | Vishing with a pretext | A replay attack | Cross-site scripting | A brute force attack | It is social engineering by voice.
 ? How does a penetration test differ from a vulnerability scan? | It tries to exploit the weaknesses | It is fully automatic | It needs no plan | It looks only at paper policies | It shows what an attacker could reach.
-? Stolen passwords from one site are tried on another. What is this called? | Credential stuffing | Smishing | Tailgating | Buffer overflow | Different passwords and MFA help.
+? Stolen passwords from one site are tried on another. What is this called? | Credential stuffing | Smishing | Tailgating | Denial of service | Different passwords and MFA help.
 ? What proves that a copy of a disk equals the original? | Matching hash values | The same file names | A signed letter | The same size on the label | It is part of forensic work.
-? What does SQL injection attack? | A database through input fields | A wireless password | A power supply | A camera system | Input validation prevents it.
-? What is the best measure of an awareness programme? | More staff report suspicious messages | All staff received the poster | The slides are longer | The budget was spent | Behaviour has changed.
+? What does SQL injection attack? | A database through input fields | The password of a wireless router | A power supply | A camera system | Input validation prevents it.
+? What is the best measure of an awareness programme? | More staff report suspicious messages | All of the staff received the poster | The slides are longer | The budget was spent | Behaviour has changed.
 ? An attack uses a weakness that the vendor does not yet know. What is it? | A zero-day | A logic bomb | A DDoS | A replay | No patch exists.
-? What should follow every serious incident? | A review of lessons and actions | Deletion of the logs | A change of company name | A ban on email | The plan improves with each case.
+? What should follow every serious incident? | A review of lessons and actions | Deletion of the logs | A change of the company's name | A ban on email | The plan improves with each case.
 `;

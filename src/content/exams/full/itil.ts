@@ -34,17 +34,17 @@ A: So value today, and still value tomorrow.
 B: That's a fine definition.
 @q
 ? An SLA is met each month, but users are unhappy. What should the provider add? | Measures of user experience | A longer SLA document | A second data centre | Stricter penalties for users | Targets must reflect what people feel and achieve.
-? What does customer experience include? | Functional and emotional interactions | Only the speed of the system | Only the price of the service | The provider's internal costs | It is the sum of all contacts.
-? What is a touchpoint? | Any contact between consumer and provider | A test before a release | A line in the budget | A button for emergencies | An invoice is one as well.
-? Which is an example of better environmental sustainability in IT? | Using laptops for five years, not three | Keeping all data for ever | Buying a new phone each year | Running idle servers at night | Most of a device's footprint comes from making it.
-? When should sustainability be considered? | From design onwards, in all activities | Only in the yearly report | After the product is retired | Only if a law demands it | Early choices have the largest effect.
-? Why does employee experience matter to customers? | Staff who are well supported serve better | Staff are the only customers | It lowers the number of releases | It replaces the SLA | EX and CX are linked.
+? What does customer experience include? | Functional and emotional interactions | Only the speed of the system | Only the price and speed of the service | The provider's internal costs | It is the sum of all contacts.
+? What is a touchpoint? | Any contact between consumer and provider | A test before a release | A line in the budget | A formal test that is run before each release | An invoice is one as well.
+? Which is an example of better environmental sustainability in IT? | Using laptops for five years, not three | Keeping all data for ever | Buying a new phone each year | Leaving idle servers on during the night | Most of a device's footprint comes from making it.
+? When should sustainability be considered? | From design onwards, in all activities | Only in the yearly report | After the product has been retired | Only if a law demands it | Early choices have the largest effect.
+? Why does employee experience matter to customers? | Staff who are well supported serve better | Staff are the only customers | It lowers the number of releases needed | It replaces the SLA | EX and CX are linked.
 ? What does a service journey describe? | The full experience seen by the consumer | The route of data between servers | The career of a service manager | The delivery of hardware by lorry | It crosses the provider's departments.
-? A company buys cloud services and sells an app built on them. Which roles does it have? | Both consumer and provider | Only consumer | Only provider | Neither of them | This forms a chain of relationships.
-? What is a moment of truth? | A contact that strongly shapes opinion | A meeting on the audit result | A measure of uptime | The signing of the budget | The first major failure is an example.
-? Which three sides does sustainability have? | Environmental, social and economic | Fast, cheap and good | People, process and tools | Design, build and run | They should be balanced.
+? A company buys cloud services and sells an app built on them. Which roles does it have? | Both consumer and provider | Only consumer | Only provider | Neither of these two roles | This forms a chain of relationships.
+? What is a moment of truth? | A contact that strongly shapes opinion | A meeting to discuss the audit result | A measure of uptime | The signing of the budget | The first major failure is an example.
+? Which three sides does sustainability have? | Environmental, social and economic | Fast, cheap and good | People, processes and technology | Design, build and run | They should be balanced.
 ? What does an XLA focus on? | Outcomes and feelings of users | Extra licences for users | Exact times of backups | External legal advice | It completes the service level agreement.
-? Which question measures user effort? | "How easy was it to solve your problem?" | "How many servers do you have?" | "Who is your manager?" | "Which browser is the newest?" | Low effort leads to a good experience.
+? Which question measures user effort? | "How easy was it to solve your problem?" | "How many times did you call us last year?" | "Who is your manager?" | "Which browser is the newest?" | Low effort leads to a good experience.
 
 ## b2 | The four dimensions in practice | B
 Four lenses on one real change, and the storms outside.
@@ -85,14 +85,14 @@ B: It depends. Are you good at it yourself? Is it your core? Can you find the sk
 ? A new tool fails as staff lack skills and do not see the reason for it. Which dimension was neglected? | Organizations and people | Partners and suppliers | Information and technology | Value streams and processes | Culture and skills belong there.
 ? Which factor belongs to the "L" in PESTLE? | A new data protection act | A rise in interest rates | An ageing population | A new type of battery | L stands for legal.
 ? What is the role of a service integrator? | Coordinates several suppliers | Writes all of the software | Replaces the service desk | Approves the yearly budget | It is used in SIAM.
-? To what do the four dimensions apply? | The whole value system and each product | Only new products | Only large providers | Only outsourced services | They are always all relevant.
+? To what do the four dimensions apply? | The whole value system and each product | Only new products | Only large providers | Only services that are outsourced | They are always all relevant.
 ? "Who acts, in which order, to answer a request?" Which dimension is this? | Value streams and processes | Organizations and people | Partners and suppliers | Information and technology | It is about the flow of work.
 ? What may shape the decision to use suppliers? | Scarcity of skills inside the firm | The size of the company logo | The number of guiding principles | The name of the tool | Cost, culture and expertise count as well.
-? Which question belongs to information and technology? | Does this platform fit our security rules? | Who will lead the team? | Which contract should we sign? | Which step comes first? | Compliance of data and tools is part of it.
+? Which question belongs to information and technology? | Does this platform fit our security rules? | Who will lead the team? | Which contract should we sign with them? | Which step comes first? | Compliance of data and tools is part of it.
 ? How do PESTLE factors relate to the four dimensions? | They influence all of them from outside | They replace them in small firms | They are parts of the value chain | They are controlled by the service desk | The provider cannot fully control them.
 ? What should each person in the organisation understand? | How they contribute to creating value | How to write program code | The salary of colleagues | Each line of the supplier contract | It is part of a healthy culture.
 ? A provider has one key supplier and no exit plan. Which dimension is weak? | Partners and suppliers | Organizations and people | Value streams and processes | Information and technology | Dependence must be managed.
-? What happens if one dimension is ignored? | The service may be late, poor or impossible to deliver | The other three grow stronger | Only the cost is affected | Governance takes over its work | Balance is needed.
+? What happens if one dimension is ignored? | The service may be late, poor or impossible to deliver | The other three grow stronger | Only the cost is affected | Governance takes over the work of the service desk | Balance is needed.
 ? Work has many unknown links, and results cannot be predicted. What is the best way to act? | Try small steps and learn from feedback | Write a full plan for three years | Copy a competitor's process | Wait until all is known | This suits complex situations.
 
 ## c5 | Discover, design, acquire and build | C
@@ -130,13 +130,13 @@ B: That's demand. You're an input to the value system.
 ? A provider signs a contract for cloud hosting. Which activity is it? | Acquire | Operate | Discover | Deliver | Resources are obtained from outside.
 ? Developers configure a product and test it. Which activity is it? | Build | Design | Transition | Acquire | Testing is part of building.
 ? Which activity decides how secure and how easy to use a service should be? | Design | Discover | Support | Operate | Warranty and experience are shaped there.
-? How are the lifecycle activities best described? | Flexible steps that repeat and combine | A fixed order without return | Eight separate departments | A list of job titles | Work may loop back at any time.
+? How are the lifecycle activities best described? | Flexible steps that repeat and combine | A fixed order in which no step returns | Eight separate departments | A list of job titles | Work may loop back at any time.
 ? What is the aim of a minimum viable product? | Learn from users with little effort | Offer the lowest price on the market | Replace all testing | Close the project early | Feedback guides the next step.
 ? Which practice supports Discover most directly? | Business analysis | Deployment management | Incident management | Service desk | It finds needs and recommends solutions.
 ? What is a typical output of Design? | A prototype and specifications | A signed licence | A restored service | A list of closed incidents | Build then uses them.
-? Which question belongs to Acquire? | Should we make, buy or reuse this part? | Why did the service stop? | Who are our users? | Did the user get the password? | It is about sources of resources.
+? Which question belongs to Acquire? | Should we make, buy or reuse this part? | Why did the service stop? | Who are our users? | Did the user get the new password? | It is about sources of resources.
 ? During Build, a test shows that a need was misunderstood. What may happen? | Work returns to Discover or Design | The product must be released anyway | The supplier is changed by rule | The lifecycle starts again next year | Feedback between activities is normal.
-? What is the first step of design thinking? | Understand people and their needs | Write the final code | Sign the contract | Release the product | Empathy comes before ideas.
+? What is the first step of design thinking? | Understand people and their needs | Write the first program code | Sign the contract | Release the product | Empathy comes before ideas.
 ? A small, low-risk change is made to a screen. What is true of the activities? | Some may be very short or skipped | All eight must take equal time | Discover must last a month | Only Support is used | Effort should fit the need.
 
 ## c6 | Transition, operate, deliver and support | C
@@ -219,15 +219,15 @@ B: Since the pile just moved to the next desk. Always look at the whole river.
 @q
 ? Work time is 3 hours and total time is 60 hours. What is the flow efficiency? | 5% | 20% | 57% | 3% | 3 ÷ 60.
 ? Which value stream is enabling? | Recruiting new engineers | Restoring a customer's service | Selling a new subscription | Setting up a customer's account | It supports the others.
-? What usually offers the largest saving of time? | Cutting waiting between steps | Typing faster | Working at weekends | Longer reports | Most of the lead time is waiting.
+? What usually offers the largest saving of time? | Cutting waiting between steps | Typing faster | Working longer at weekends | Longer reports | Most of the lead time is waiting.
 ? Who should take part in mapping a value stream? | The people who do the work | Only the top managers | Only external consultants | The finance team alone | They know how it really happens.
 ? What should come before automation? | Removing waste and simplifying | Buying the largest tool | Hiring more testers | A new organisation chart | Otherwise waste is automated.
 ? One team is improved, but the customer sees no change. What is this called? | Local optimisation | Flow efficiency | Value co-creation | Continuous delivery | The whole stream must be looked at.
 ? Which is one of the wastes in Lean? | Waiting | Feedback | Testing | Teamwork | Defects and extra processing are others.
 ? What does the bottleneck decide? | The pace of the whole stream | The price of the service | The number of suppliers | The type of contract | Improve it first.
-? What does "percent complete and accurate" show at a step? | How much work arrives without need for correction | How many steps exist | How much money was spent | How many users are happy | Poor input leads to rework.
+? What does "percent complete and accurate" show at a step? | How much work arrives without need for correction | How many steps exist | How much money was spent on each of the items | How many users are happy | Poor input leads to rework.
 ? What is the first map that should be drawn? | The current state | The ideal state in ten years | The competitor's process | The network plan | You must know where you are.
-? How does a process differ from a value stream? | It is a set of activities that a stream may use | It always starts with a customer | It has no inputs | It is another word for a project | A stream goes from demand to value.
+? How does a process differ from a value stream? | It is a set of activities that a stream may use | It always starts and ends with an external customer | It has no inputs | It is another word for a project | A stream goes from demand to value.
 ? Which situation is "complicated" and not "complex"? | An engine fault that an expert can analyse | A new market with unknown reactions | A sudden total failure of all systems | A simple password reset | Cause and effect can be found by analysis.
 
 ## d3 | DevOps, delivery pipelines and reliability | D
@@ -265,12 +265,12 @@ B: Monitoring tells you that the patient has a fever. Observability lets you loo
 ? What does continuous integration mean? | Code is merged and tested often | Suppliers are merged yearly | Teams meet all day | Servers are always joined | Errors are found early.
 ? A new version is shown to 5% of users first. Which method is this? | Canary release | Blue-green switch | Big bang | Cold start | Problems then affect few people.
 ? What does the "C" in CALMS stand for? | Culture | Control | Cost | Compliance | It is the base of DevOps.
-? The error budget for the month is used up. What should an SRE team do? | Put reliability work before new features | Release more features quickly | Lower the number of tests | Hide the outages | The budget balances speed and stability.
-? What is toil in SRE? | Manual, repeated work that could be automated | Hard thinking about design | Training of new staff | Talking with customers | Less toil leaves time for engineering.
+? The error budget for the month is used up. What should an SRE team do? | Put reliability work before new features | Release more features before the month ends | Lower the number of tests | Hide the outages | The budget balances speed and stability.
+? What is toil in SRE? | Manual, repeated work that could be automated | Hard thinking about the design of a new system | Training of new staff | Talking with customers | Less toil leaves time for engineering.
 ? What does "shift left" mean? | Test and secure earlier in the work | Move the servers to the west | Give work to another team | Delay testing to the end | Early faults are cheaper to fix.
 ? How do small frequent changes affect risk? | Each failure is easier to find and undo | Failures become impossible | More approval meetings are needed | Users notice every change | A large release hides the cause.
-? What is availability? | The ability to perform when required | The time without any change | The number of users online | The cost of each hour | Reliability is about time without failure.
-? What is the aim of a blameless post-mortem? | Learn from a failure and prevent it | Find the guilty person | Reduce the team's bonus | Close the case in silence | People speak openly without fear.
+? What is availability? | The ability to perform when required | The time that passes without any change | The number of users online | The cost of each hour | Reliability is about time without failure.
+? What is the aim of a blameless post-mortem? | Learn from a failure and prevent it | Find the guilty person | Reduce the team's bonus | Close the case without any discussion | People speak openly without fear.
 
 ## d4 | General management practices and people | D
 Knowledge, risk, portfolio, suppliers, change of habits: the practices around the technology.
@@ -310,17 +310,17 @@ B: No, it's bigger. A process is a recipe. A practice is the whole kitchen: the 
 A: People, streams, technology, partners.
 B: The four dimensions again. You see, it all hangs together.
 @q
-? Which practice handles the human side of change? | Organizational change management | Change enablement | Release management | Deployment management | It prepares and supports people.
-? What is the purpose of relationship management? | Build and keep links with stakeholders | Record all configuration items | Restore services quickly | Move software to live | It works at strategic and tactical levels.
-? Which practice gives a single source of information on services and offerings? | Service catalogue management | Incident management | Portfolio management | Knowledge management | It has views for different readers.
-? What does portfolio management aim at? | The right mix of programmes, products and services | The fastest repair of faults | The lowest number of suppliers | A full list of passwords | It works within limits of funds and resources.
+? Which practice handles the human side of change? | Organizational change management | Change enablement | Release management | Service configuration management | It prepares and supports people.
+? What is the purpose of relationship management? | Build and keep links with stakeholders | Record all of the configuration items | Restore services quickly | Move software to live | It works at strategic and tactical levels.
+? Which practice gives a single source of information on services and offerings? | Service catalogue management | Incident management | Service configuration management | Knowledge management | It has views for different readers.
+? What does portfolio management aim at? | The right mix of programmes, products and services | The fastest repair of faults | The lowest possible number of suppliers and tools | A full list of passwords | It works within limits of funds and resources.
 ? What does the "I" in the CIA of information security stand for? | Integrity | Identity | Information | Incident | Data must be correct and complete.
-? How does a practice differ from a process? | It includes people, tools and partners as well | It is always shorter | It is used only by IT staff | It cannot be measured | Practices are sets of resources.
+? How does a practice differ from a process? | It includes people, tools and partners as well | It is always shorter | It is used only by the staff of the IT department | It cannot be measured | Practices are sets of resources.
 ? A provider wants to use what its experts know across the company. Which practice helps? | Knowledge management | Supplier management | Event management | Financial management | Knowledge should be useful and shared.
 ? Which practice checks that suppliers perform as agreed? | Supplier management | Service desk | Business analysis | Architecture management | It supports smooth quality services.
-? What does business analysis do? | Defines needs and recommends solutions | Approves emergency changes | Counts software licences | Answers user calls | It helps to create value for stakeholders.
+? What does business analysis do? | Defines needs and recommends solutions | Approves changes in an emergency | Counts software licences | Answers user calls | It helps to create value for stakeholders.
 ? Which question does IT asset management answer? | What does this device cost over its life? | How is it linked with other items? | Why did it fail last night? | Who approved the change? | Configuration management shows the links.
-? How should security controls be balanced? | Prevention, detection and correction | Cost, speed and design | Only prevention at any price | People first, tools never | No single type is enough.
+? How should security controls be balanced? | Prevention, detection and correction | Cost, speed and design | Only prevention, whatever the price | People first, tools never | No single type is enough.
 ? Which group does project management belong to? | General management practices | Product and service management practices | The four dimensions | The guiding principles | It is adopted from general business.
 
 ## e2 | AI capability and governance in depth | E
@@ -363,14 +363,14 @@ B: Not with the tool. With one dull, frequent job that annoys people. Try it sma
 @q
 ? An AI tool turns a long incident history into five lines. Which capability is this? | Clarification | Creation | Coordination | Communication | It explains and summarises.
 ? An AI system predicts which disk will fail. Which capability is it? | Cognition | Curation | Creation | Communication | It analyses and predicts.
-? What makes agentic AI different? | It plans and carries out steps towards a goal | It only answers with text | It needs no data | It never makes mistakes | It can use tools and act.
-? A chatbot gives a customer a false promise. Who is accountable? | The organisation that uses it | The chatbot | The customer | The internet provider | Accountability cannot be passed to a machine.
+? What makes agentic AI different? | It plans and carries out steps towards a goal | It answers only with text and never uses tools | It needs no data | It never makes mistakes | It can use tools and act.
+? A chatbot gives a customer a false promise. Who is accountable? | The organisation that uses it | The chatbot | The customer | The provider of the internet line | Accountability cannot be passed to a machine.
 ? A person must approve each action of an AI tool. What is this called? | Human in the loop | Human out of the loop | Full autonomy | Machine governance | It suits decisions with high impact.
 ? What is a hallucination in AI? | A false answer that sounds right | A slow answer | A picture with bright colours | A refused request | Outputs must be checked.
 ? What should come first when a team wants to use AI? | A clear need and value | The purchase of the newest tool | A press release | Dismissal of the service desk | Focus on value applies here too.
-? Which is a task of AI governance? | Set who owns the system and how it is stopped | Write each prompt for users | Repair the servers | Design the company logo | It evaluates, directs and monitors.
+? Which is a task of AI governance? | Set who owns the system and how it is stopped | Write each of the prompts that users need | Repair the servers | Design the company logo | It evaluates, directs and monitors.
 ? An AI tool sorts and labels thousands of knowledge articles. Which capability is this? | Curation | Cognition | Coordination | Creation | Content is selected and organised.
 ? Poor data are used to train a model. What is likely? | Biased or wrong results | Lower need for checks | Faster hardware | Automatic compliance | Data quality comes first.
-? Where should an AI system be allowed to act fully alone? | In low-risk tasks with limits and logs | In medical decisions | In dismissals of staff | In approval of large payments | Oversight must fit the risk.
+? Where should an AI system be allowed to act fully alone? | In low-risk tasks with limits and logs | In medical decisions | In dismissals of staff | In the approval of very large payments | Oversight must fit the risk.
 ? Which guiding principle warns against using AI on a broken process? | Optimize and automate | Collaborate and promote visibility | Start where you are | Think and work holistically | Improve first, then automate.
 `;

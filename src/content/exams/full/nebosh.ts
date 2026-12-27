@@ -35,15 +35,15 @@ B: Don't run. Slips and trips.
 ? Which ILO convention sets general duties on safety and health at work? | C155 | C87 | C138 | C29 | It is supported by Recommendation R164.
 ? What should a client check first about a contractor? | Competence and safety record | The colour of its vans | The number of its offices | Its advertising budget | Selection comes before the work.
 ? A worker leaves a machine that is about to explode. What do ILO rules say? | He must not be punished for it | He loses a day's pay | He needs written permission first | He must finish the task | The danger was serious and imminent.
-? Which is an indirect cost of an accident? | Lost production and low morale | Medical treatment | A court fine | Repair of the machine | Indirect costs are often much larger.
-? What must a client give to a contractor before work starts? | Information on hazards of the site | A list of rival bids | The company's bank details | A key to all offices | The contractor cannot know local risks.
+? After an accident, staff leave and a customer goes to a competitor. Which kind of cost is this? | Indirect and usually uninsured | Direct and insured | Direct and paid by the state | A fine under criminal law | Such hidden costs are often larger than the visible ones.
+? What must a client give to a contractor before work starts? | Information on hazards of the site | A list of rival bids | The company's bank details and logo | A key to all offices | The contractor cannot know local risks.
 ? Who has safety duties when a contractor works on a client's site? | Both of them | Only the contractor | Only the client | Only the insurer | They must cooperate.
-? What does "reasonably practicable" involve? | Weighing risk against cost, time and trouble | Doing the cheapest thing | Removing all risk at any cost | Copying what others do | If risk is high, more must be done.
-? What is the aim of a civil claim after an accident? | Compensation for the injured person | Punishment by the state | Closure of the firm | A new safety law | Criminal action punishes.
+? What does "reasonably practicable" involve? | Weighing risk against cost, time and trouble | Doing the cheapest thing | Removing every risk, whatever it may cost | Copying what others do | If risk is high, more must be done.
+? What is the aim of a civil claim after an accident? | Compensation for the injured person | Punishment of the firm by the state | Closure of the firm | A new safety law | Criminal action punishes.
 ? A contractor works without guard rails. What should the client's supervisor do? | Stop the unsafe work | Note it for the yearly review | Wait for the contractor's manager | Take a photo and leave | Monitoring needs action.
 ? Which duty do workers have? | To take reasonable care and cooperate | To pay for their protective clothing | To write the safety policy | To train the managers | Employers provide PPE free of charge.
 ? When do ILO conventions bind a country? | After it ratifies them | As soon as they are published | When an employer signs them | Never | They become part of its own law.
-? What power do most inspectors have? | To enter and examine workplaces | To set the wages | To appoint directors | To sell unsafe machines | They may issue notices as well.
+? What power do most inspectors have? | To enter and examine workplaces | To set the wages | To appoint directors | To fix the wages of the workers | They may issue notices as well.
 
 ## b4 | Change, emergencies and first aid | B
 New machines, new people, bad days: think before, not after.
@@ -77,17 +77,17 @@ B: When did you last practise it?
 A: We talked about it.
 B: Talking doesn't open doors in the dark. Practise.
 @q
-? Which job normally needs a permit to work? | Welding inside a fuel tank | Painting an office wall | Changing a printer cartridge | Sweeping a corridor | Several serious risks come together.
-? What does the clearance part of a permit confirm? | The work is finished and the area is safe | The contractor was paid | The risk assessment was printed | The next shift has begun | Then the plant can return to service.
-? What are the aims of first aid? | Preserve life, prevent worsening, promote recovery | Diagnose, prescribe, operate | Report, record, review | Rescue, transport, insure | They guide the first-aider.
+? Why should a permit to work not be used for every small job? | People stop taking it seriously | It would be against the law | The forms are too long to store | It would replace the risk assessment | It is kept for high-risk work.
+? What does the clearance part of a permit confirm? | The work is finished and the area is safe | The contractor was paid | The risk assessment was printed and filed | The next shift has begun | Then the plant can return to service.
+? What are the aims of first aid? | Preserve life, prevent worsening, promote recovery | Diagnose the illness, prescribe drugs, operate | Report, record, review | Rescue, transport, insure | They guide the first-aider.
 ? Which factor increases the need for first-aid cover? | A remote site far from a hospital | A low number of workers in an office | Good public transport | A quiet workplace | Help takes longer to arrive.
 ? What should be done during a temporary change such as building works? | Review the risks as the work goes on | Remove all signs to save space | Leave everything to the builders | Stop fire drills for a year | Conditions change from day to day.
-? Which four areas should a safe system of work consider? | People, equipment, materials, environment | Cost, time, quality, profit | Sun, wind, rain, dust | Noise, light, colour, smell | All parts of the task are covered.
-? What is the main weakness if a permit is signed in the office? | The real conditions were not checked | The paper may get lost | The pen may be wrong | The office is too warm | The issuer must see the workplace.
+? Which four areas should a safe system of work consider? | People, equipment, materials, environment | Cost, time, quality and customer demand | Sun, wind, rain, dust | Noise, light, colour, smell | All parts of the task are covered.
+? What is the main weakness if a permit is signed in the office? | The real conditions were not checked | The paper may get lost on the way | The pen may be wrong | The office is too warm | The issuer must see the workplace.
 ? What makes an emergency plan reliable? | Regular practice | Its thick cover | A long list of laws | A secret location | Drills show the gaps.
 ? Work blocks a fire exit. What must be done before it starts? | Provide and explain another route | Ask people to be careful | Switch off the alarm | Put up a sign that says "sorry" | People must be able to escape at any time.
-? How should shift hand-over be done in high-risk work? | In person, with written notes of the state of work | By a short text message | Only if something went wrong | By the next supervisor's guess | Lost information causes accidents.
-? Who should be involved in writing a safe system of work? | The workers who do the job | Only the legal team | The customers | The insurer alone | They know the real task.
+? How should shift hand-over be done in high-risk work? | In person, with written notes of the state of work | By a short text message | Only if something went wrong | By a note on the door that says "all as usual" | Lost information causes accidents.
+? Who should be involved in writing a safe system of work? | The workers who do the job | Only the legal department | The customers | The insurer alone | They know the real task.
 ? Why should first-aiders be more than one? | To cover shifts and absences | To allow competition between them | To reduce training costs | To share one box | Cover is needed at all times.
 
 ## b5 | Monitoring, investigation and audit in depth | B
@@ -131,11 +131,11 @@ B: No. An inspection asks, "Is this ladder safe?" An audit asks, "How do you mak
 ? "The guard was removed because targets reward speed." Which kind of cause is this? | Root cause | Immediate cause | Direct injury | Unsafe condition | It lies in the management system.
 ? Why should near misses be investigated? | They show causes before anybody is hurt | They are required for tax reasons | They cost more than accidents | They prove who is guilty | The causes are often the same.
 ? How should witnesses be interviewed? | Soon, separately and without blame | In a group after a month | In front of the manager at fault | Only in writing | Memory fades, and people influence each other.
-? How does an audit differ from an inspection? | It examines the whole management system | It takes less time | It looks only at one machine | It is done after an accident | An inspection looks at conditions in a place.
+? How does an audit differ from an inspection? | It examines the whole management system | It takes less time | It looks at one machine in detail | It is done after an accident | An inspection looks at conditions in a place.
 ? What is an advantage of an external auditor? | Independence and fresh eyes | Deep knowledge of each worker | No cost | Freedom to change the policy | Internal auditors know the site better.
-? Why are accident rates alone a poor measure? | Many injuries are not reported, and luck plays a part | They are too positive for the board | They cannot be calculated | They are secret by law | They look back.
+? Why are accident rates alone a poor measure? | Many injuries are not reported, and luck plays a part | They are usually too positive for the board to accept | They cannot be calculated | They are secret by law | They look back.
 ? What should an action plan after an investigation contain? | Measures, responsible persons and dates | Names of those to be punished | The value of the insurance claim | Photos of the injured person | Otherwise nothing changes.
-? A full breakdown of a required part of the system is found in an audit. What is it called? | Major non-conformity | Observation | Near miss | Minor remark | It needs quick correction.
+? A full breakdown of a required part of the system is found in an audit. What is it called? | Major non-conformity | Observation | Near miss | Minor observation | It needs quick correction.
 ? What often keeps workers from reporting? | Fear of blame | Good supervision | Short forms | Thanks from the boss | A fair culture raises reporting.
 
 ## c3 | Noise, vibration and radiation | C
@@ -173,15 +173,15 @@ B: The sun.
 ? Exposure rises from 85 to 88 dB(A). How long can a person stay for the same dose as 8 hours at 85? | 4 hours | 7 hours | 6 hours | 2 hours | +3 dB doubles the energy.
 ? What is the best control for a noisy compressor? | Buy a quieter model | Give out ear plugs | Put up a warning sign | Rotate the staff | Control at the source comes first.
 ? What is the ringing in the ears after noise called? | Tinnitus | Vertigo | Cataract | Neuritis | It may become permanent.
-? White, numb fingers after work with a grinder point to what? | Hand-arm vibration syndrome | Dermatitis | Tetanus | Heat stroke | Cold makes the attacks worse.
+? White, numb fingers after work with a grinder point to what? | Hand-arm vibration syndrome | Dermatitis | Tetanus | Carpal tunnel syndrome | Cold makes the attacks worse.
 ? Which radiation is stopped by skin but dangerous when inhaled? | Alpha | Gamma | X-ray | Microwave | Inside the body it harms cells at close range.
-? What are the three basic protections against external ionising radiation? | Time, distance and shielding | Soap, gloves and boots | Heat, light and air | Rest, food and water | Exposure falls quickly with distance.
+? What are the three basic protections against external ionising radiation? | Time, distance and shielding | Gloves, soap and hot water | Heat, light and air | Rest, food and water | Exposure falls quickly with distance.
 ? Which illness threatens a welder without eye protection? | Arc eye | Tinnitus | Asthma from flour | White finger | It is caused by ultraviolet light.
 ? What does audiometry do? | Tests a person's hearing | Measures the noise of a machine | Reduces vibration | Records conversations | It finds early loss.
 ? What does an enclosure around a machine do? | Interrupts the path of the sound | Lowers the noise at the source | Protects only the visitor | Raises the speed of work | It must be well sealed and lined.
 ? Who is most exposed to whole-body vibration? | A driver of an earth mover | A typist | A user of a drill press | A cook | It passes through the seat.
 ? What device records a worker's dose of ionising radiation? | Dosimeter | Anemometer | Sound level meter | Lux meter | It is worn on the body.
-? Which measure helps outdoor workers against UV? | Shade and clothing that covers the skin | Ear muffs | A thicker belt | Working only at noon | Midday sun is the strongest.
+? Which measure helps outdoor workers against UV? | Shade and clothing that covers the skin | Ear muffs | A thicker belt | Working outside only around noon | Midday sun is the strongest.
 
 ## c4 | Mental ill-health, violence and substance misuse | C
 What hurts without a bruise.
@@ -214,17 +214,17 @@ B: It isn't. Shouting and threats are violence. Give her a way out behind the de
 A: I think that one of our drivers drinks.
 B: Then he doesn't drive today. That's safety. And tomorrow, you talk about help. If people know that they'll be fired at once, they'll hide it, and drive.
 @q
-? Which is one of the six main causes of work stress? | Lack of control over the work | A cold drink machine | Short emails | Too many holidays | The others include demands, support and role.
+? Which is one of the six main causes of work stress? | Lack of control over the work | Too many days of annual leave | Short emails | Too many holidays | The others include demands, support and role.
 ? How is violence at work defined? | Abuse, threats or assault linked with work | Only physical attacks by colleagues | Any loud noise at work | Damage to property only | Words count as well.
 ? What is the best first control against robbery at a kiosk? | Keep little cash on the premises | Give the staff a stick | Put up a sign "be careful" | Work alone at night | It removes the reason for the attack.
 ? A driver smells of alcohol at the start of the shift. What must be done first? | Stop the person from driving | Write a warning and let the shift begin | Wait for a second time | Inform the customers | Immediate danger must be avoided.
-? What should a substance misuse policy offer? | Help and treatment as well as rules | Dismissal at the first word | Secret testing of all staff | Free medicine | People then come forward earlier.
-? Which sign may show that a worker is under too much stress? | A sudden change in behaviour | A new haircut | A request for training | A tidy desk | Mood, errors and absence may change.
-? What does "role" mean as a cause of stress? | People do not know what is expected of them | People act in a theatre group | People have too few breaks | People dislike the canteen | Conflicting tasks add to it.
+? What should a substance misuse policy offer? | Help and treatment as well as rules | Dismissal after the first conversation | Secret testing of all staff | Free medicine | People then come forward earlier.
+? Which sign may show that a worker is under too much stress? | A sudden change in behaviour | A new haircut | A request for more training | A tidy desk | Mood, errors and absence may change.
+? What does "role" mean as a cause of stress? | People do not know what is expected of them | People have to act a part in front of customers | People have too few breaks | People dislike the canteen | Conflicting tasks add to it.
 ? Which layout reduces the risk for staff at a counter? | A wide desk and an exit behind it | A dark corner without a camera | A door that locks from outside | Sharp objects within reach | Staff can keep a distance and leave.
-? Who can have mental ill-health at work? | Anyone, and many can keep working with support | Only managers | Only people with family problems | Only new workers | Support and adjustment help.
-? What should be done after a violent incident? | Support the victim and review the controls | Ask the victim to forget it | Move the victim to nights | Delete the camera record | Reports help to prevent the next one.
-? Why are lone workers at higher risk of violence? | Nobody is near to help or to witness | They earn more money | They work faster | They need no training | Check-in calls and alarms help.
+? Who can have mental ill-health at work? | Anyone, and many can keep working with support | Only managers | Only people who also have problems in the family | Only new workers | Support and adjustment help.
+? What should be done after a violent incident? | Support the victim and review the controls | Ask the victim to forget it and go on | Move the victim to nights | Delete the camera record | Reports help to prevent the next one.
+? Why are lone workers at higher risk of violence? | Nobody is near to help or to witness | They earn more money | They work faster | They need no training for their work | Check-in calls and alarms help.
 ? Which control works at the source of stress? | A realistic workload | A yoga class once a year | A poster about sleep | A fruit basket | Work itself must be well designed.
 
 ## c5 | Backs, wrists and lifting machines | C
@@ -261,15 +261,15 @@ B: Nobody walks under a load. Never. Not even you, not even quickly.
 @q
 ? What do the letters TILE stand for in manual handling? | Task, individual, load, environment | Time, injury, lift, effort | Training, inspection, law, evidence | Tools, idea, limit, exit | They are the four parts of the assessment.
 ? What should be considered first for a heavy lifting task? | Whether it can be avoided | A back belt for each worker | A poster on good posture | A stronger worker | The hierarchy begins with elimination.
-? How should a forklift travel with a load? | With the forks low and tilted back | With the load raised to see below it | With a passenger as a guide | As fast as the engine allows | A low load keeps it stable.
-? Which factor belongs to the individual? | Pregnancy | A slippery floor | A sharp edge of the box | A long carrying distance | People differ in what they can do safely.
-? Which disorder is linked with repeated wrist movement? | Carpal tunnel syndrome | Silicosis | Tinnitus | Arc eye | A nerve in the wrist is pressed.
+? A forklift must carry a load up a ramp. How should it drive? | Forwards, with the load on the uphill side | Backwards up, with the load on the downhill side | Sideways across the ramp | Fast, with the load lifted high | The load must stay on the uphill side, so that it cannot slide off.
+? A small worker must lift boxes from a shelf above shoulder height. Which two parts of TILE meet here? | Individual and task | Load and environment | Task and load only | Environment and individual | The person's height and the reach of the task.
+? Which disorder is linked with repeated wrist movement? | Carpal tunnel syndrome | Decompression sickness | Tinnitus | Arc eye | A nerve in the wrist is pressed.
 ? What is ergonomics? | Fitting the work to the person | Training people to be stronger | Measuring the cost of work | Designing company uniforms | It looks at tools, tasks and places.
-? What does SWL on a crane mean? | The greatest load that can be lifted safely | The speed of the winch line | The standard weight of a lorry | The start of the work log | It must never be exceeded.
-? Why must outriggers stand on firm ground? | The crane could tip over | They look better | They reduce noise | They save fuel | Pads spread the load.
+? What does SWL on a crane mean? | The greatest load that can be lifted safely | The speed of the winch line | The standard weight of a lorry with its load | The start of the work log | It must never be exceeded.
+? Why must outriggers stand on firm ground? | The crane could tip over | They look better | They make less noise there | They save fuel | Pads spread the load.
 ? What should you do when you lift a box? | Keep it close to the body | Twist to save time | Keep your legs straight | Hold it at arm's length | It lowers the strain on the back.
 ? How often is lifting equipment for people commonly examined thoroughly? | Every 6 months | Every 5 years | Every week by law | Only after an accident | Other machines are often examined yearly.
-? A battery forklift is being charged. What is the main hazard? | Explosive hydrogen gas | Loud noise | Strong light | Low humidity | The area needs ventilation and no flames.
+? A battery forklift is being charged. What is the main hazard? | Explosive hydrogen gas | Loud noise | Strong ultraviolet light | Low humidity | The area needs ventilation and no flames.
 ? What helps to prevent upper limb disorders on an assembly line? | Job rotation and short breaks | A bonus for speed | Colder air | Longer shifts with fewer days | Muscles need changes and rest.
 
 ## c6 | Hazardous substances: assess and control | C
@@ -311,13 +311,13 @@ B: Exactly.
 ? A worker is exposed to 40 mg/m³ for 4 hours and 20 for 4 hours. What is the 8-hour TWA? | 30 mg/m³ | 60 mg/m³ | 20 mg/m³ | 40 mg/m³ | (160 + 80) ÷ 8.
 ? Which control should be tried first? | Use a harmless substance | Provide respirators | Improve the general ventilation | Rotate the workers | Elimination and substitution lead the hierarchy.
 ? What does LEV do? | Captures the contaminant near its source | Brings fresh air into the whole room | Cools the machine | Filters the drinking water | It stops it from reaching the breathing zone.
-? Which effect is chronic? | Cancer after years of exposure | A burn after a splash | Dizziness after a leak | Coughing in smoke | It comes late and is often permanent.
-? What does a sensitiser cause? | An allergic reaction after repeated contact | Deafness after a loud blast | Immediate freezing | Better resistance | Later, tiny amounts are enough.
-? What is a limit of a stain tube? | It gives only a rough value at one moment | It needs a laboratory for days | It measures only noise | It cannot be carried | Error may be about 25%.
+? Which effect is chronic? | Cancer after years of exposure | A burn after a splash | Dizziness on the day of a leak | Coughing in smoke | It comes late and is often permanent.
+? What does a sensitiser cause? | An allergic reaction after repeated contact | Deafness on the day after a loud blast | Immediate freezing | Better resistance | Later, tiny amounts are enough.
+? What is a limit of a stain tube? | It gives only a rough value at one moment | It needs a laboratory for several days | It measures only noise | It cannot be carried | Error may be about 25%.
 ? For what is dilution ventilation unsuitable? | Large amounts of toxic dust | Weak and harmless smells | Small amounts of vapour of low toxicity | Warm rooms | Dust would only be spread.
 ? What must be checked before a tight-fitting respirator is used? | The fit on the wearer's face | The colour of the filter only | The wearer's height | The day of the week | Beards break the seal.
 ? What does a safety data sheet not do? | Replace the risk assessment | List first-aid measures | Describe the hazards | Give storage advice | It knows the product and not your workplace.
-? What clears dust from the upper airways? | Mucus and tiny hairs | The kidneys | White fingers | The stomach | Fine dust can still reach the lungs.
+? What clears dust from the upper airways? | Mucus and tiny hairs | The kidneys | The liver and kidneys | The stomach | Fine dust can still reach the lungs.
 ? Which process change lowers dust? | Wet cutting of stone | Dry sweeping | Blowing with compressed air | Working faster | Water binds the particles.
 
 ## c7 | Specific agents: asbestos to wood dust | C
@@ -357,16 +357,16 @@ B: Then he's breathing in sand that will never come out. Add water, add suction,
 @q
 ? Which cancer is almost always linked with asbestos? | Mesothelioma | Skin melanoma | Leukaemia | Nasal cancer | It affects the lining of the lungs or belly.
 ? Suspected asbestos is found during work. What should be done first? | Stop work and keep people out | Sweep up the dust | Take the boards home to test | Paint over it and carry on | Fibres must not be spread.
-? Why is carbon monoxide so dangerous? | It cannot be seen or smelt | It burns the skin at once | It has a strong colour | It is heavier than water | It stops blood from carrying oxygen.
+? Which appliance is a typical source of carbon monoxide? | A gas heater with a blocked flue | An electric oven with a broken lamp | A freezer with a worn seal | A fan with a loose blade | Fuel that burns with too little air makes it.
 ? At which water temperature does Legionella grow best? | 20 to 45 °C | Below 10 °C | Above 70 °C | At freezing point | Hot water should be stored at 60 °C or more.
-? How does Leptospira usually reach people? | Water with rat urine enters through a cut | Fumes from welding | A loud blast | Sun on the skin | Farmers and sewer workers are at risk.
+? How does Leptospira usually reach people? | Water with rat urine enters through a cut | Fumes from welding reach the lungs | A loud blast | Sun on the skin | Farmers and sewer workers are at risk.
 ? What does fine silica dust cause? | Silicosis | Hepatitis | Cataract | Tetanus | The scars in the lungs do not heal.
 ? For which blood-borne virus is there a vaccine? | Hepatitis B | Hepatitis C | HIV | None of them | It protects first-aiders and nurses.
-? What does wet cement do to the skin? | Burns and dermatitis | Frostbite | White finger | Sunburn | It is strongly alkaline.
+? What does wet cement do to the skin? | Burns and dermatitis | Frostbite | White finger and numbness | Sunburn | It is strongly alkaline.
 ? Which cancer is linked with hardwood dust? | Cancer of the nose | Cancer of the skin | Cancer of the blood | Cancer of the liver | Wood dust also causes asthma.
-? What is a dead leg in a water system? | A pipe where water stands still | A broken pump handle | An empty tank | A worker's injury | Bacteria can grow there.
+? What is a dead leg in a water system? | A pipe where water stands still | A broken handle on a water pump | An empty tank | A worker's injury | Bacteria can grow there.
 ? What is the best treatment of asbestos in good condition? | Record it, label it and check it regularly | Remove it at once with hammers | Cover it with water each day | Say nothing to the maintenance team | Undisturbed material releases few fibres.
-? A stone mason cuts dry slabs. Which control comes first? | Wet cutting or suction at the tool | A paper mask | A fan behind the worker | Cutting outdoors at noon | Dust is stopped at the source.
+? A stone mason cuts dry slabs. Which control comes first? | Wet cutting or suction at the tool | A paper mask | A fan behind the worker | Cutting outdoors in the hot sun | Dust is stopped at the source.
 
 ## d4 | Height, confined spaces, vehicles and welfare in depth | D
 The daily killers, with the numbers and checks that examiners like.
@@ -396,24 +396,24 @@ B: In twenty minutes, you may be dead from hanging. Plan your own rescue.
 A: A worker fainted in the pit. His friend climbed down to help.
 B: And now there are two.
 A: How did you know?
-B: It's the oldest story in confined spaces. More than half of the dead are rescuers. Nobody goes in without a gas test, a rope and somebody outside.
+B: It's the oldest story in confined spaces. Many of the dead are people who came to help. Nobody goes in without a gas test, a rope and somebody outside.
 A: Our yard's quiet. Two lorries a day.
 B: They still reverse. If you can, make the way round, so that nobody ever needs to go backwards.
 A: And the floor by the door is always wet.
 B: Slips don't look like a drama. But they break more bones than all of the others. A mat, a mop, good shoes. The cheapest safety that there is.
 @q
 ? What should be considered first for work at height? | Can it be done from the ground? | Which harness is the lightest? | Who is the best climber? | Is the ladder long enough? | Avoiding the work at height is best.
-? Why is a guard rail better than a harness? | It protects everyone without any action by them | It is always cheaper | It needs no inspection | It allows faster work | Collective protection comes before personal.
+? Why is a guard rail better than a harness? | It protects everyone without any action by them | It is always cheaper | It never needs to be inspected or maintained | It allows faster work | Collective protection comes before personal.
 ? In which order should air in a confined space be tested? | Oxygen, flammable gas, toxic gas | Toxic gas, dust, noise | Flammable gas, noise, oxygen | Any order is right | Lack of oxygen kills first and affects other readings.
-? Who are often among the dead in confined space accidents? | Untrained rescuers | Office staff | Drivers | Inspectors | They go in without protection.
+? Who are often among the dead in confined space accidents? | Untrained rescuers | Safety inspectors | Drivers | Inspectors | They go in without protection.
 ? What must never happen when a mobile tower is moved? | People or materials stay on it | The wheels are unlocked | It is pushed from the base | The ground is checked | It can tip over.
 ? A worker in the heat is confused, with hot and dry skin. What is it? | Heat stroke, a medical emergency | Heat cramps, so rest is enough | A normal reaction | Frostbite | Cool the person and call for help.
 ? How far should a ladder reach above the landing place? | About 1 metre | 10 centimetres | 3 metres | It should end below it | It gives a handhold.
 ? Which part ties the scaffold to the building? | Tie | Transom | Ledger | Standard | Without ties it may fall outwards.
-? What best prevents reversing accidents in a yard? | A one-way system without reversing | A louder horn | Yellow paint on walls | Faster loading | The hazard is removed.
-? What does ROPS protect? | The driver if the vehicle rolls over | The load from rain | The engine from dust | The road from oil | It works together with a seat belt.
+? What best prevents reversing accidents in a yard? | A one-way system without reversing | A louder horn | Yellow and black paint on walls | Faster loading | The hazard is removed.
+? What does ROPS protect? | The driver if the vehicle rolls over | The load from rain | The engine from dust and small stones | The road from oil | It works together with a seat belt.
 ? What is a hazard specific to electric vehicles in a yard? | People may not hear them | They cannot reverse | They have no brakes | They are always slow | High voltage and battery fires are others.
-? Which measure helps most against slips at an entrance? | Mats and quick cleaning of water | A notice at the reception | Darker lights | Polished tiles | The floor stays dry.
+? Which measure helps most against slips at an entrance? | Mats and quick cleaning of water | A notice at the reception desk | Darker lights | Polished tiles | The floor stays dry.
 
 ## d5 | Hand tools, machinery and guards in depth | D
 From the chisel to the robot.
@@ -448,17 +448,17 @@ A: And what about the drone that our roofer flies?
 B: It's a machine with four knives and a battery. Trained pilot, nobody below, mind the wind. The new toys have old hazards.
 @q
 ? A guard must be opened many times a day for cleaning. Which type fits best? | Interlocked guard | Fixed guard with bolts | No guard, with a sign | A painted line on the floor | The machine stops when it is opened.
-? What is the main advantage of a fixed guard? | It has no moving parts and is always in place | It can be opened quickly | It adjusts to each workpiece | It switches the machine off | It suits places that need no access.
+? What is the main advantage of a fixed guard? | It has no moving parts and is always in place | It can be opened quickly | It adjusts itself to the size of each workpiece | It switches the machine off | It suits places that need no access.
 ? Long hair is caught by a rotating drill. Which hazard is this? | Entanglement | Shearing | Stabbing | Impact | Loose clothes and gloves are also at risk.
 ? Two rollers turn towards each other. Which hazard is typical? | Drawing-in | Friction burn only | Ejection | Puncture | Fingers are pulled into the nip.
-? What is the function of an emergency stop? | Stop the machine quickly when danger appears | Replace a missing guard | Clean the machine | Switch on the light | It is an extra measure.
-? What does a two-hand control do? | Keeps both hands away from the danger | Lets two people work faster | Doubles the force | Replaces training | It protects only the operator.
-? A chisel has a mushroom head. What is the hazard? | Splinters of metal may fly off | It becomes too heavy | It gives off gas | It makes no noise | It should be ground or replaced.
+? What is the function of an emergency stop? | Stop the machine quickly when danger appears | Replace a guard that has been taken away | Clean the machine | Switch on the light | It is an extra measure.
+? What does a two-hand control do? | Keeps both hands away from the danger | Lets two people work at the same time | Doubles the force | Replaces training | It protects only the operator.
+? A chisel has a mushroom head. What is the hazard? | Splinters of metal may fly off | It becomes too heavy to hold | It gives off gas | It makes no noise | It should be ground or replaced.
 ? Which tool helps to feed wood into a circular saw safely? | Push stick | Bare fingers | Screwdriver | Wet cloth | Hands stay clear of the blade.
 ? What must be done before maintenance inside a machine? | Isolate, lock off and test | Tell a colleague and begin | Run it at slow speed | Remove the warning signs | Stored energy must be released as well.
 ? Which hazard is specific to a nail gun? | Ejection of a fast nail | Drawing-in | Crushing by rollers | Infrared radiation | Eye protection and a safety trigger are needed.
 ? How should a machine's start button be made? | Protected against accidental use | Larger than the stop button | Placed behind the machine | Red and round | Stop controls must be easy to reach.
-? What is a sound rule for drones at work? | Trained pilot and nobody under the flight path | Any worker may try them | Fly only in strong wind | No checks before the flight | Blades, falls and batteries are hazards.
+? What is a sound rule for drones at work? | Trained pilot and nobody under the flight path | Any worker may try them | Fly only in strong wind | Fly only when workers are present below it | Blades, falls and batteries are hazards.
 
 ## d6 | Fire in depth: assessment, spread, alarms and escape | D
 From the first spark to the assembly point.
@@ -497,12 +497,12 @@ B: Count. Visitors too. And nobody goes back. Not for the phone, not for the cat
 ? Which extinguisher suits a deep fat fryer? | Wet chemical | Water | CO2 as a first choice | Sand and sawdust | Class F fires need it.
 ? Which detector is best in a kitchen? | Heat detector | Ionisation smoke detector | Optical smoke detector | Motion detector | Smoke and steam would cause false alarms.
 ? At about which temperature does steel lose much of its strength? | 550 °C | 100 °C | 1,800 °C | 60 °C | It must be protected.
-? When should a person try to fight a small fire? | When trained, with a clear way out behind them | Whenever an extinguisher is near | Only when alone | After going back for their bag | Life comes before property.
+? When should a person try to fight a small fire? | When trained, with a clear way out behind them | Whenever an extinguisher is within easy reach | Only when alone | After going back for their bag | Life comes before property.
 ? How should a door on an escape route be? | Easy to open without a key | Locked to stop thieves | Held open by a wedge | Opening inwards against the crowd | It must open in the direction of travel where many people pass.
-? What does a PEEP describe? | How a person who needs help will be evacuated | How often extinguishers are checked | Who pays for the damage | Where flammable goods are stored | It is a personal emergency evacuation plan.
+? What does a PEEP describe? | How a person who needs help will be evacuated | How often the fire extinguishers must be checked | Who pays for the damage | Where flammable goods are stored | It is a personal emergency evacuation plan.
 ? Which source of ignition is linked with pouring solvents? | Static electricity | Ultraviolet light | Vibration | Cold air | Containers should be earthed.
-? What does a fire damper do? | Closes a duct to stop fire and smoke | Wets the floor | Opens the roof | Sounds the alarm | It keeps compartments closed.
-? Why must fire-fighting water be kept from drains? | It may carry pollution | It is too cold | It is expensive | It could freeze | Chemicals can reach rivers.
+? What does a fire damper do? | Closes a duct to stop fire and smoke | Wets the floor | Opens the roof | Sounds the alarm in every room | It keeps compartments closed.
+? Why must fire-fighting water be kept from drains? | It may carry pollution | It is too cold | It is expensive to replace | It could freeze | Chemicals can reach rivers.
 ? How often is a fire alarm normally tested? | Weekly | Yearly | Every five years | Only after a fire | A different call point is used each time.
 ? Which colours do escape signs have? | White on green | Black on yellow | White on red | Black on white | Red is for fire-fighting equipment.
 
@@ -543,14 +543,14 @@ B: Don't touch him! Off at the switch. If you can't reach it, use a dry broom. T
 @q
 ? The voltage is 230 V and the resistance is 2,300 Ω. What is the current? | 100 mA | 10 mA | 529 mA | 1 A | I = V ÷ R.
 ? Which device protects people best from electric shock? | RCD | Fuse | Extension lead | Transformer without earth | It trips in a few milliseconds at a small leak.
-? What does a fuse mainly protect? | Equipment and wiring from overload | The user's heart | The electricity supplier | The lamp from dust | It melts when the current is too high.
-? A tool shows a sign of one square inside another. What does it mean? | It is double insulated and needs no earth | It must be earthed twice | It works only in dry rooms | It has two fuses | The user cannot touch a live metal part.
+? A person touches a live wire. Why may the fuse not save them? | A deadly current is far too small to melt it | The fuse works only at night | The fuse is always on the neutral wire | A fuse needs water to work | About 50 mA can kill, while a fuse carries several amps.
+? A tool shows a sign of one square inside another. What does it mean? | It is double insulated and needs no earth | It must be earthed twice | It must be used only in dry rooms | It has two fuses | The user cannot touch a live metal part.
 ? What is the first thing to do for a person in contact with a live cable? | Switch off the supply | Pull them away by the hand | Pour water over them | Start CPR at once | You could get a shock yourself.
 ? A heater of 2,000 W runs on 230 V. Which fuse is the nearest suitable one? | 13 A | 3 A | 5 A | 30 A | 2,000 ÷ 230 = 8.7 A.
 ? What must be done after a circuit is isolated and locked? | Prove that it is dead | Remove the tag | Switch on the light to check | Start work without delay | Only a test shows that it is safe.
 ? Which current through the body can cause ventricular fibrillation? | About 50 mA | About 0.5 mA | About 1 mA | Only above 10 A | The heart loses its rhythm.
-? Why is shock more severe with wet hands? | Skin resistance is much lower | Water adds voltage | The fuse is slower | The cable is colder | More current flows.
-? What should be done before digging near a road? | Study cable plans and use a detector | Dig quickly with a machine | Ask a passer-by | Wait for dry weather only | Then dig by hand near the cables.
-? What is the advantage of 110 V tools on building sites? | A shock is much less likely to be fatal | They are always lighter | They need no inspection | They are louder | Voltage to earth is only 55 V.
-? Which check should the user do before each use? | Look for damage to plug, cable and casing | A full test with instruments | A test of the power station | A change of the fuse | Many faults can be seen.
+? Why is shock more severe with wet hands? | Skin resistance is much lower | Water adds voltage | The fuse is slower | The cable becomes much colder | More current flows.
+? What should be done before digging near a road? | Study cable plans and use a detector | Dig quickly with a small machine | Ask a passer-by | Wait for dry weather only | Then dig by hand near the cables.
+? What is the advantage of 110 V tools on building sites? | A shock is much less likely to be fatal | They are always lighter and cheaper | They need no inspection | They are louder | Voltage to earth is only 55 V.
+? Which check should the user do before each use? | Look for damage to plug, cable and casing | A full test with special instruments | A test of the power station | A change of the fuse | Many faults can be seen.
 `;

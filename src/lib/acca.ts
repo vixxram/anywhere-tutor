@@ -6,6 +6,7 @@ import { localToday, nowMs } from "./time";
 import { askFor, isCalc, keysOf, mocksOf, paperOfKey, questionFor, shuffled, unitOf, unitOfKey, unitsOf } from "@/content/acca";
 import { isPaper, paperInfo, PAPERS, type PaperId } from "@/content/acca/info";
 import { MOCK_SIZE } from "@/content/acca/mocks";
+import { areasOf } from "@/content/exams/areas";
 import type { Answer, Ask, MockAsk, PracticeMode } from "@/content/acca/types";
 
 // The ACCA school: practice with spaced review, timed mocks, podcast progress. No AI: every
@@ -208,7 +209,7 @@ const itemFor = (key: string, seed?: number | null): MockItem[] => {
   return a ? [{ key: a.key, seed: a.seed, options: a.options }] : [];
 };
 
-/** Start one of the ten numbered mocks, or carry on with it. Null if the paper has no such mock. */
+/** Start one of the numbered mocks, or carry on with it. Null if the paper has no such mock. */
 export function startNumberedMock(userId: number, paper: PaperId, number: number, instant: boolean): number | null {
   const set = mocksOf(paper)[number - 1];
   if (!set) return null;
@@ -216,17 +217,32 @@ export function startNumberedMock(userId: number, paper: PaperId, number: number
   return open?.id ?? openMock(userId, paper, set.flatMap((q) => itemFor(q.key, q.seed)), number, instant);
 }
 
-/** Start a random mock: questions spread evenly over the lessons of the paper. */
+/** Start a random mock: questions spread evenly over the lessons of the paper, or of each part of its syllabus. */
 export function startMock(userId: number, paper: PaperId, short: boolean): number {
   const open = getDb().prepare("SELECT id FROM acca_mocks WHERE user_id = ? AND paper = ? AND number IS NULL AND finished_at IS NULL ORDER BY id DESC").get(userId, paper) as { id: number } | undefined;
   if (open) return open.id;
   const size = paperInfo(paper).mock;
   const count = short ? Math.round(size.questions / 3) : size.questions;
-  const pools = shuffled(unitsOf(paper)).map((u) => shuffled(keysOf(paper, u.id)));
-  const keys: string[] = [];
-  for (let round = 0; keys.length < count && pools.some((p) => p.length > round); round++) {
-    for (const p of pools) if (p[round] && keys.length < count) keys.push(p[round]);
-  }
+  // With official weights, each part of the syllabus gets its share of the questions.
+  const areas = areasOf(paper).filter((a) => a.share);
+  const whole = areas.reduce((n, a) => n + (a.share ?? 0), 0);
+  let sum = 0, given = 0;
+  const parts = areas.length
+    ? areas.map((a) => {
+        sum += a.share ?? 0;
+        const n = Math.round((count * sum) / whole) - given;
+        given += n;
+        return { area: a.id, n };
+      })
+    : [{ area: "", n: count }];
+  const keys = parts.flatMap(({ area, n }) => {
+    const pools = shuffled(unitsOf(paper).filter((u) => u.id.startsWith(area))).map((u) => shuffled(keysOf(paper, u.id)));
+    const own: string[] = [];
+    for (let round = 0; own.length < n && pools.some((p) => p.length > round); round++) {
+      for (const p of pools) if (p[round] && own.length < n) own.push(p[round]);
+    }
+    return own;
+  });
   return openMock(userId, paper, shuffled(keys).flatMap((k) => itemFor(k)), null, false);
 }
 

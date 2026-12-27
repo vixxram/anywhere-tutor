@@ -43,15 +43,6 @@ export default async function AccaHome() {
         </div>
       </section>
 
-      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <Tile href={due ? "/student/exams/practice?mode=due" : "/student/exams/practice?mode=mix"} icon="refresh" title={ACCA.due} text={due ? ACCA.dueText(due) : ACCA.dueNone} />
-        {papers.some((p) => hasCalcs(p.paper)) && <Tile href="/student/exams/practice?mode=calc" icon="chart" title={ACCA.calc} text={ACCA.calcText} />}
-        <Tile href="/student/exams/listen" icon="play" title={ACCA.listen} text={ACCA.listenText} />
-        <Tile href="/student/exams/mocks" icon="clock" title={ACCA.mocks} text={ACCA.mocksText} />
-        <Tile href="/student/exams/past" icon="file" title={ACCA.past} text={ACCA.pastText} />
-        <Tile href="/student/exams/practice?mode=weak" icon="target" title={ACCA.weak} text={ACCA.weakText} />
-      </section>
-
       <section>
         <SectionTitle title={ACCA.yourPapers} href="/student/exams/papers" linkLabel={ACCA.change} />
         <div className="grid gap-3 lg:grid-cols-2">
@@ -60,19 +51,29 @@ export default async function AccaHome() {
             const exam = papers[i].exam_on;
             const days = exam ? daysUntil(exam) : -1;
             return (
-              <Link key={p.paper} href={`/student/exams/${p.paper}`}>
-                <Card className="flex h-full items-center gap-4 hover:border-blue-300">
+              <Card key={p.paper} className="flex items-center gap-2 p-0">
+                <Link href={`/student/exams/${p.paper}`} className="flex min-w-0 flex-1 items-center gap-4 rounded-l-xl py-5 pl-4 pr-2 hover:bg-ink-50">
                   <PaperCode code={info.code} level={info.level} />
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">{info.name}</p>
                     <p className="mb-2 text-sm text-ink-500">{ACCA.known(p.right, p.total)}{days >= 0 ? ` · ${ACCA.examIn(days)}` : ""}</p>
                     <Bar value={p.right} total={p.total} level={info.level} />
                   </div>
-                </Card>
-              </Link>
+                </Link>
+                <Link href={`/student/exams/practice?paper=${p.paper}&mode=mix`} aria-label={ACCA.quickFor(info.name)} className="mr-3 flex h-16 w-16 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl bg-blue-700 text-xs font-bold text-white hover:bg-blue-800"><Icon name="bolt" className="h-5 w-5" />{ACCA.mix}</Link>
+              </Card>
             );
           })}
         </div>
+      </section>
+
+      <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <Tile href={due ? "/student/exams/practice?mode=due" : "/student/exams/practice?mode=mix"} icon="refresh" title={ACCA.due} text={due ? ACCA.dueText(due) : ACCA.dueNone} />
+        {papers.some((p) => hasCalcs(p.paper)) && <Tile href="/student/exams/practice?mode=calc" icon="chart" title={ACCA.calc} text={ACCA.calcText} />}
+        <Tile href="/student/exams/listen" icon="play" title={ACCA.listen} text={ACCA.listenText} />
+        <Tile href="/student/exams/mocks" icon="clock" title={ACCA.mocks} text={ACCA.mocksText} />
+        <Tile href="/student/exams/past" icon="file" title={ACCA.past} text={ACCA.pastText} />
+        <Tile href="/student/exams/practice?mode=weak" icon="target" title={ACCA.weak} text={ACCA.weakText} />
       </section>
     </div>
   );

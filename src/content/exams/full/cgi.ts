@@ -74,16 +74,16 @@ A: Will it all become one system?
 B: The language gets closer. The houses stay different. An owner with sixty percent needs other rules than ten thousand small ones.
 @q
 ? In Germany, who appoints the members of the management board? | The supervisory board | The works council | The annual general meeting | The federal regulator | The two boards have separate members.
-? What does section 302 of Sarbanes-Oxley require? | Personal certification of reports by CEO and CFO | A yearly vote of shareholders on pay | Half of the board to be employees | Rotation of the chair every five years | False certification can bring criminal penalties.
+? What does section 302 of Sarbanes-Oxley require? | Personal certification of reports by CEO and CFO | A yearly vote of shareholders on pay | Half of the board to be employees | A vote by employees on the annual accounts | False certification can bring criminal penalties.
 ? Which approach is linked with the King Code? | Apply and explain | Comply or be fined | Adopt or leave | Disclose or delist | Application is assumed, and companies explain how.
 ? A German company has 5,000 employees. What share of the supervisory board represents them? | Half | None | A quarter | Two thirds | It is a third between 500 and 2,000 staff.
 ? What are kansayaku in Japan? | Statutory auditors who monitor directors | Banks that own a group of companies | Representatives of the trade unions | Outside lawyers who draft the code | It is one of the board structures allowed.
-? Who mainly sits on the nomination committee of a Swedish listed company? | Shareholders' representatives | Executive directors | Government officials | The external auditors | Owners take an active role.
+? Who mainly sits on the nomination committee of a Swedish listed company? | Shareholders' representatives | Executive directors | Government officials | Managers chosen by the chief executive | Owners take an active role.
 ? Which feature is typical of the Anglo-American model? | Dispersed shareholders and one board | Banks with large cross-holdings | Employees on the supervisory board | State ownership of key companies | Market discipline plays a large role.
 ? What did the Dodd-Frank Act give shareholders of US companies? | An advisory vote on pay | A veto over every dividend | A seat on the audit committee | The right to appoint the CEO | It is known as say on pay.
 ? What does section 404 of Sarbanes-Oxley deal with? | Internal control over financial reporting | Fees of the remuneration committee | Payments to foreign officials | Maximum terms of directors | Management must assess it.
-? Why do governance systems around the world become more alike? | International investors ask for similar standards | All companies are listed in New York | The UN sets one law for all companies | Ownership is now the same everywhere | Differences in law and culture remain.
-? What was a keiretsu? | A group of firms linked by shareholdings and a bank | A committee that sets directors' pay | A Japanese audit standard | A law against insider dealing | Ties were long-term and stable.
+? Why do governance systems around the world become more alike? | International investors ask for similar standards | All companies are listed in New York | The United Nations sets one binding law for all companies | Ownership is now the same everywhere | Differences in law and culture remain.
+? What was a keiretsu? | A group of firms linked by shareholdings and a bank | A government agency that approved the pay of directors | A Japanese audit standard | A law against insider dealing | Ties were long-term and stable.
 ? Which outcome is one of the four named in King IV? | Ethical culture | Maximum dividend | Zero risk | Low staff turnover | The others are good performance, effective control and legitimacy.
 
 ## a6 | Global principles, and governance beyond listed companies | A
@@ -119,7 +119,7 @@ B: The Basel Committee. When a bank falls, everybody pays. So its board must set
 ? What is the legal force of the OECD Principles? | They are a non-binding benchmark | They bind all members of the G20 | They replace national company law | They apply only to banks | Lawmakers use them as a guide.
 ? Who holds the governing duties in a charity? | Its trustees | Its largest donors | Its paid chief executive alone | The people whom it helps | Trustees are usually unpaid.
 ? Which is one of the Nolan principles? | Openness | Profitability | Efficiency | Loyalty to the party | There are seven principles of public life.
-? What is the purpose of a family council? | To discuss family matters apart from the board | To replace the board of directors | To audit the accounts of the firm | To set wages for all employees | It separates family issues from business issues.
+? What is the purpose of a family council? | To discuss family matters apart from the board | To take over the duties of the board of directors | To audit the accounts of the firm | To set wages for all employees | It separates family issues from business issues.
 ? What does the three-circle model of family firms show? | Family, ownership and business overlap | Three generations share the profits | Every firm needs three boards | Debt, equity and cash must balance | People in different circles have different interests.
 ? A director sits on a subsidiary's board at the parent's request. To whom is the duty owed? | The subsidiary itself | The parent's chief executive | The largest lender | The parent's shareholders only | Each company is a separate legal person.
 ? What do the Basel principles want a bank's chief risk officer to have? | Independence from business lines | Sales targets like other managers | A seat on the regulator's board | Power to approve dividends alone | Risk control must not be judged by sales.
@@ -159,7 +159,7 @@ B: For large organisations, yes. Prevention isn't a nice extra. It's your defenc
 A: Is low tax bad governance?
 B: It can be legal, and still end up on the front page. The board should ask both questions.
 @q
-? Which UK law protects workers who report wrongdoing? | Public Interest Disclosure Act 1998 | Bribery Act 2010 | Companies Act 2006 | Data Protection Act 2018 | It covers qualifying disclosures.
+? Which UK law protects workers who report wrongdoing? | Public Interest Disclosure Act 1998 | Bribery Act 2010 | Companies Act 2006 | Health and Safety at Work Act 1974 | It covers qualifying disclosures.
 ? What is a company's defence to failing to prevent bribery? | It had adequate procedures | It did not know of the bribe | The agent was not an employee | The payment was small | The offence is one of strict liability.
 ? An employee says her holiday request was refused unfairly. What is this? | A grievance | A public interest disclosure | A regulatory breach | A conflict of interest | It concerns her personal position.
 ? Who should review whistleblowing arrangements under the UK Code? | The board | The sales director | The external lawyers | The trade union | The board should see the reports that arise.
@@ -169,8 +169,8 @@ B: It can be legal, and still end up on the front page. The board should ask bot
 ? Which measure can help a board to judge culture? | Staff survey and turnover data | The nominal value of shares | The number of board papers | The colour of the brand | Several signs should be read together.
 ? A scheme of low tax is legal. What else should the board consider? | The effect on reputation | Nothing, as the law is met | The wishes of the tax adviser | Whether rivals pay by cheque | Stakeholders judge fairness as well.
 ? How does a code of ethics differ from a code of conduct? | It states values rather than detailed rules | It is always required by criminal law | It applies only to suppliers | It is written by the auditor | Many firms combine the two.
-? What does a modern slavery statement describe? | Steps to keep forced labour out of supply chains | The pay gap between men and women | The number of directors from abroad | Working hours of the board | It applies above a turnover of £36 million.
-? Why should reports of wrongdoing be confidential? | To protect people and encourage others to speak | To hide the problem from the board | To avoid any investigation | To delay the report to the regulator | Fear is the main reason for silence.
+? What does a modern slavery statement describe? | Steps to keep forced labour out of supply chains | The pay gap between men and women | The number of directors who were born in other countries | Working hours of the board | It applies above a turnover of £36 million.
+? Why should reports of wrongdoing be confidential? | To protect people and encourage others to speak | To hide the problem from the board | To avoid any investigation | To delay the report until the regulator has asked for it | Fear is the main reason for silence.
 
 ## b4 | Directors' liability, insolvency and protection | B
 What can go wrong for a director in person, and what can protect them.
@@ -206,9 +206,9 @@ B: Then the law has a name for him. A shadow director. With real duties.
 ? A board trades on when it should know that insolvent liquidation cannot be avoided. What is this? | Wrongful trading | Insider trading | A derivative claim | A preference payment | Intent to defraud is not needed.
 ? How long can a disqualification last? | From 2 to 15 years | From 6 to 12 months | Always 5 years | For life only | It is set by the seriousness.
 ? Which protection is not allowed? | A clause freeing directors from all liability | Directors' and officers' insurance | An indemnity against claims by third parties | Paying for independent legal advice | Section 232 makes it void.
-? Who is a shadow director? | A person whose instructions the board usually follows | A director who never attends meetings | An alternate for an absent director | A former director who still owns shares | Professional advisers are normally excluded.
+? Who is a shadow director? | A person whose instructions the board usually follows | A director who never attends meetings | An alternate for an absent director | A former director who still owns a few shares in the company | Professional advisers are normally excluded.
 ? What does fraudulent trading need that wrongful trading does not? | Intent to defraud creditors | A loss of more than £1 million | A vote of the shareholders | A foreign parent company | It is also a crime.
-? What is a derivative claim? | A shareholder sues for the company's loss | A creditor claims a share of profits | A director claims unpaid fees | A company sues its option dealer | The court must give permission.
+? In whose name is a derivative claim brought by a shareholder? | The company's, for a wrong done to it | The shareholder's own, for a personal loss | The regulator's, for a breach of listing rules | The creditors', for an unpaid debt | Any damages therefore go to the company.
 ? When do creditors' interests start to weigh on directors' decisions? | When insolvency is probable | From the first day of trading | Only after a winding-up order | When a dividend is declared | The Supreme Court dealt with this in Sequana.
 ? A director made an honest and reasonable mistake. What can the court do? | Grant relief from liability | Increase the disqualification | Remove the whole board | Order a new audit | Section 1157 allows it.
 ? A director disagrees with a risky decision. What should they do first? | Speak up and have it minuted | Stay silent and vote in favour | Tell the press about it | Sell their shares the same day | A record shows independent judgement.
@@ -244,13 +244,13 @@ A: And after nine years?
 B: You know everybody too well. Independence fades, like a tan.
 @q
 ? What should be prepared first when a board seat is vacant? | An analysis of skills and gaps | A contract for the best-known name | A press release about the appointment | A list of the chair's friends | The role profile follows from it.
-? Who usually leads the evaluation of the chair? | The senior independent director | The chief executive | The external auditor | The company's lawyer | Views of the other directors are collected.
-? How often should a FTSE 350 board have an externally supported evaluation? | At least every three years | Every month | Only after a crisis | Every ten years | An internal one takes place each year.
+? Who usually leads the evaluation of the chair? | The senior independent director | The chief executive | The external audit partner | The company's lawyer | Views of the other directors are collected.
+? How often should a FTSE 350 board have an externally supported evaluation? | At least every three years | Every month | Only after a crisis or takeover | Every ten years | An internal one takes place each year.
 ? After how many years is a non-executive's independence usually in doubt? | Nine | Three | Fifteen | Twenty | The Code lists it among the circumstances to consider.
 ? What remains with the board after it delegates to a committee? | Responsibility for the decision area | Nothing, as the committee decides alone | Only the duty to pay fees | Only the choice of the meeting room | Committees advise and report back.
 ? Which matter is normally reserved for the full board? | Approval of strategy | Purchase of office paper | The rota of the reception | The choice of a training video | Reserved matters are written down.
 ? What is the main purpose of induction? | Help a new director to contribute early | Test whether the director can be dismissed | Replace the need for board papers | Introduce the director to the press | It should fit the person and the role.
-? What does the Code expect of the audit committee's members? | One has recent and relevant financial experience | All are qualified accountants | One is the chief financial officer | All are former auditors of the company | The committee as a whole should know the sector.
+? What does the Code expect of the audit committee's members? | One has recent and relevant financial experience | All are qualified accountants | One is the chief financial officer | All of them are former auditors of the same company | The committee as a whole should know the sector.
 ? Which is a sign of poor board information? | A 600-page pack sent the night before | A summary with a clear question | Data on trends and risks | Papers sent a week in advance | Directors need time and focus.
 ? What does succession planning cover besides board seats? | Key senior management roles | The choice of future shareholders | The next external audit firm only | The company's bank accounts | The pipeline below the board matters.
 ? Which target do UK listing rules ask companies to report against? | At least 40% women on the board | At least 40% employees on the board | At least 40% directors under 40 | At least 40% foreign directors | They comply or explain.
@@ -293,7 +293,7 @@ B: Read the reason. Twice.
 ? What is the cap on permitted non-audit fees for a public interest entity? | 70% of the average audit fee | 10% of the company's revenue | 100% of the last tax bill | There is no cap in the UK | The average of three years is used.
 ? The auditor prepares the accounts that it later audits. Which threat is the clearest? | Self-review | Intimidation | Advocacy | Underlying | Such a service is banned for listed clients.
 ? A company has no internal audit function. What should the audit committee do? | Consider each year whether one is needed | Ask the external auditor to manage controls | Leave the matter to the finance team | Ignore it, as the law forbids the function | The reasons should be explained.
-? What period does a going concern assessment cover at least? | 12 months from approval of the accounts | 5 years from the year end | One month after the meeting | The life of the longest loan | The viability statement looks further.
+? What period does a going concern assessment cover at least? | 12 months from approval of the accounts | 5 years from the year end | One month after the meeting | The remaining life of the company's longest loan | The viability statement looks further.
 ? What is the expectation gap? | Users expect more from an audit than it gives | Auditors ask for higher fees than expected | Profit is lower than forecast | Directors expect a longer term of office | Many think that an audit finds all fraud.
 ? Which matter should the committee discuss privately with the auditor? | Whether management put pressure on them | The menu of the annual meeting | The price of the company's products | The holiday plans of the team | Meetings without management help openness.
 ? How often must the lead audit partner of a listed company rotate? | Every 5 years | Every year | Every 10 years | Every 20 years | A cooling-off period follows.
@@ -335,15 +335,15 @@ A: Who's responsible?
 B: The board. If the target isn't in the strategy and the pay plan, it's only a poster.
 @q
 ? Which emissions come from electricity that a company buys? | Scope 2 | Scope 1 | Scope 3 | Scope 4 | Scope 1 is from its own sources.
-? What does double materiality mean? | Effects on the company and by the company both count | Each figure is checked by two auditors | Both cash and profit are reported | Two years of figures are shown | It is the base of the European standards.
+? What does double materiality mean? | Effects on the company and by the company both count | Each figure in the report is checked by two audit firms | Both cash and profit are reported | Two years of figures are shown | It is the base of the European standards.
 ? Which standards were written mainly for investors? | IFRS S1 and S2 | GRI Standards | UN Global Compact | ISO 9001 | They are issued by the ISSB.
-? What were the four pillars of the TCFD? | Governance, strategy, risk management, metrics | People, planet, profit, purpose | Scope 1, 2, 3 and 4 | Audit, tax, pay, nomination | IFRS S2 uses the same structure.
+? What were the four pillars of the TCFD? | Governance, strategy, risk management, metrics | People, planet, profit and long-term purpose | Scope 1, 2, 3 and 4 | Audit, tax, pay, nomination | IFRS S2 uses the same structure.
 ? Which is one of the six capitals of integrated reporting? | Human capital | Working capital | Loan capital | Venture capital | It covers people's skills and motivation.
 ? A firm calls its product "eco-friendly" without evidence. What is this? | Greenwashing | Impact investing | Integrated thinking | Stewardship | Claims need proof.
 ? Which level of Carroll's pyramid is the base? | Economic | Philanthropic | Ethical | Legal | A firm must first be profitable to survive.
 ? Which is a way under the UK Code to hear employees? | A designated non-executive director | A vote of staff on every dividend | A yearly change of all managers | A ban on private meetings | A worker director or a panel are the other options.
 ? What does "fair, balanced and understandable" refer to? | The annual report as a whole | The pay of the chief executive | The fee of the auditor | The conduct of the AGM | The board makes this statement.
-? How does limited assurance compare with reasonable assurance? | It involves less work and gives less comfort | It is given only for tax returns | It is the same as an audit | It covers a longer period | Many sustainability reports start with it.
+? How does limited assurance compare with reasonable assurance? | It involves less work and gives less comfort | It involves more tests and gives more comfort | It is the same as an audit | It covers a longer period | Many sustainability reports start with it.
 ? What does a stakeholder with high power and low interest need, in Mendelow's matrix? | To be kept satisfied | To be ignored | To be a partner in each decision | To be informed each day | A regulator is a typical example.
 ? How can a board show that climate targets are serious? | Link part of executive pay to them | Print the report on green paper | Move them to an appendix | Announce them without a date | Pay and strategy should match the words.
 
@@ -378,7 +378,7 @@ B: And must be able to walk straight to the board. In some famous failures, the 
 A: Emerging risks?
 B: The ones without data yet. Nobody had "pandemic" at the top of the list. Ask, "What if?", and not only "What was?"
 @q
-? What is risk appetite? | The risk an organisation is willing to seek or keep | The largest loss that it can survive | The risk that is left after controls | The chance that a control fails | Capacity is what it can survive.
+? Who should set and approve the risk appetite of a company? | The board of directors | The external auditors | The risk owners in each team | The largest customer | Managers then work inside the limits that it sets.
 ? Which line of the Three Lines Model owns the risks? | Management in operations | Internal audit | The compliance function | The external auditor | It is the first line.
 ? Which component of COSO covers integrity and tone at the top? | Control environment | Monitoring | Control activities | Risk assessment | It is the base for the others.
 ? What is the correct order in a risk assessment under ISO 31000? | Identify, analyse, evaluate | Treat, identify, record | Evaluate, analyse, identify | Monitor, treat, analyse | Treatment follows the evaluation.
@@ -387,7 +387,7 @@ B: The ones without data yet. Nobody had "pandemic" at the top of the list. Ask,
 ? What gives an early warning that a risk is growing? | A key risk indicator | A signed charter | A share certificate | A list of past losses only | It should have a trigger level.
 ? Why should a chief risk officer have access to the board? | To raise concerns without a filter | To replace the finance director | To set the pay of executives | To sign the audit report | Independence is needed for a true picture.
 ? What does the UK Code ask about emerging risks? | The board has procedures to identify them | They must be insured in full | They can be left out until they occur | Only banks must consider them | Principal and emerging risks are both assessed.
-? Which is a weakness of a very long risk register? | Key risks are hidden among small ones | It is not allowed by COSO | It cannot name risk owners | It replaces the audit report | The board needs focus.
+? Which is a weakness of a very long risk register? | Key risks are hidden among small ones | It is not allowed by COSO | It cannot name risk owners | The external auditor must rewrite it | The board needs focus.
 ? What does a heat map plot? | Likelihood against impact | Cost against revenue | Time against quality | Age against tenure | It helps to rank risks.
 ? How often should the board review the effectiveness of its systems at least? | Every year | Every five years | Only after a loss | When the auditor changes | Monitoring should go on all year.
 
@@ -423,13 +423,13 @@ B: There, the neutral person decides, and it's binding. In private. Court is the
 ? Within how long must a risky personal data breach be reported to the ICO? | 72 hours | 24 days | 7 days | One year | The clock starts when the company becomes aware.
 ? What does the recovery point objective describe? | How much data the firm can afford to lose | How long a system may be down | How many staff are needed in a crisis | How much insurance is required | The recovery time objective is about downtime.
 ? Which method ends with a binding decision in private? | Arbitration | Mediation | Negotiation | Conciliation | Litigation is binding too, but public.
-? What does a mediator do? | Helps the parties to reach their own agreement | Imposes a solution on both parties | Represents the weaker party in court | Reports the parties to the regulator | The parties stay in control.
-? Personal data are kept for ten years "just in case". Which principle is broken? | Storage limitation | Accuracy | Portability | Integrity | Keep data only as long as needed.
+? What does a mediator do? | Helps the parties to reach their own agreement | Imposes a solution on both parties | Decides the case and orders one side to pay | Reports the parties to the regulator | The parties stay in control.
+? Personal data are kept for ten years "just in case". Which principle is broken? | Storage limitation | Accuracy | Data portability | Integrity | Keep data only as long as needed.
 ? How does a disaster recovery plan differ from a business continuity plan? | It focuses on restoring IT systems | It covers only natural disasters | It is written by the insurer | It has no need of testing | Continuity covers the whole business.
 ? Who carries final responsibility for cyber risk? | The board | The network engineer | The software supplier | The police | It can delegate the work but not the responsibility.
 ? What should be done first when two directors are in open conflict? | The chair speaks to them early | The matter goes to court | Both are removed by shareholders | The dispute is published | Early talks are cheap and private.
 ? Which is the best evidence that a continuity plan works? | The results of a recent test | Its number of pages | The signature of its author | The price of the software | Tests show gaps that paper hides.
-? When must the people concerned be told about a data breach? | When there is a high risk to them | Whenever an email bounces | Only if they ask | Never, as it causes alarm | They can then protect themselves.
+? When must the people concerned be told about a data breach? | When there is a high risk to them | Whenever a single email bounces | Only if they ask | Never, as it causes alarm | They can then protect themselves.
 ? Which is good practice in crisis communication? | One informed spokesperson | Silence until the facts are perfect | A different message for each reporter | Blaming a junior employee | Clear, honest and early messages keep trust.
 ? What do the articles or a shareholders' agreement often provide for a board that is split equally? | A deadlock procedure | A higher dividend | An automatic winding up | A new external auditor | It may include a casting vote or a buy-out.
 
@@ -475,7 +475,7 @@ B: Eat, and don't trade.
 ? Which remedy lets a member petition against conduct that harms some members? | Unfair prejudice | Wrongful trading | Sequestration | Pre-emption | The court often orders a purchase of the shares.
 ? A manager may not trade shares in the 30 days before results. What is this? | A closed period | A cooling-off period | A notice period | A lock-up fee | It reduces the danger of insider dealing.
 ? What is the usual argument against dual-class shares? | They entrench founders who hold few shares | They raise the number of votes of all holders | They make dividends illegal | They stop a company from listing | Economic risk and votes are no longer equal.
-? A resolution gets 24% of votes against. What does the UK Code expect? | A public response and later an update | Nothing, as it was passed | The resignation of the chair | A new vote within a week | The level that counts is 20%.
+? A resolution gets 24% of votes against. What does the UK Code expect? | A public response and later an update | Nothing, as it was passed | The immediate resignation of the chair | A new vote within a week | The level that counts is 20%.
 
 ## e3 | Stewardship, activism and executive pay | E
 Owners who act like owners, and pay that follows performance.
@@ -511,14 +511,14 @@ B: No. Whoever watches the race shouldn't bet on it.
 @q
 ? How often must shareholders of a UK listed company vote on the pay policy? | At least every three years | Every month | Every ten years | Only when a new CEO arrives | The vote is binding.
 ? What is clawback? | Recovery of pay already received | A cut of a bonus not yet paid | A fee for leaving early | A dividend paid twice | Malus applies before payment.
-? What is stewardship? | Responsible care of capital for long-term value | Day-to-day management of a company | Safe storage of share certificates | Selling shares at the first bad news | It includes engagement and voting.
+? What is stewardship? | Responsible care of capital for long-term value | Day-to-day management of a company | Safe storage of share certificates | Selling the shares at the first sign of bad news | It includes engagement and voting.
 ? What does a proxy adviser do? | Recommends how investors should vote | Runs the meeting for the chair | Audits the votes of the board | Sells shares on behalf of directors | ISS and Glass Lewis are examples.
 ? Who should decide the pay of the chief executive under the Code? | A committee of independent directors | The chief executive and HR manager | The external auditor | The largest supplier | Nobody should decide on their own pay.
 ? Why should non-executive directors not receive share options? | Their independence could be harmed | Options are banned by company law | They would pay too much tax | Options last for only a year | Fees should reflect time and responsibility.
-? What is the ratchet effect in executive pay? | Each firm pays above the median, so the median rises | Pay falls each year by a fixed share | Bonuses are paid in monthly parts | Shares are held for five years | Peer comparison can push pay up.
+? What is the ratchet effect in executive pay? | Each firm pays above the median, so the median rises | Pay falls by a fixed share each year until it is fair | Bonuses are paid in monthly parts | Shares are held for five years | Peer comparison can push pay up.
 ? What is the status of the yearly vote on the remuneration report? | Advisory | Binding | Optional for the board | Limited to directors | It shows approval or concern.
 ? What is usually the last step for an unhappy long-term investor? | Selling the shares | Meeting the chair | Writing a private letter | Voting against a resolution | Engagement should be tried first.
 ? How should a company prepare for activist investors? | Know its weaknesses and talk with its owners | Refuse all meetings with shareholders | Delay the annual report | Remove voting rights from funds | A clear strategy is the best defence.
-? What does the CEO pay ratio compare? | The CEO's total pay with that of employees | The CEO's pay with company profit | Salary with bonus | This year's pay with last year's | It uses three points of the pay range.
+? What does the CEO pay ratio compare? | The CEO's total pay with that of employees | The CEO's total pay with the profit of the company | Salary with bonus | This year's pay with last year's | It uses three points of the pay range.
 ? What is the purpose of holding share awards for five years in total? | Link reward with long-term results | Reduce the number of shareholders | Avoid the need for performance targets | Give directors a loan | It discourages short-term action.
 `;

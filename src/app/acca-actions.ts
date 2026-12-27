@@ -58,7 +58,7 @@ export async function beginMock(fd: FormData) {
 
 export async function handInMock(id: unknown, picked: unknown): Promise<{ ok: boolean }> {
   const user = await requireUser("student");
-  const ok = finishMock(user.id, z.number().int().positive().parse(id), z.array(z.string().max(400).nullable()).max(100).parse(picked));
+  const ok = finishMock(user.id, z.number().int().positive().parse(id), z.array(z.string().max(400).nullable()).max(200).parse(picked));
   revalidatePath("/student/exams/mocks");
   return { ok };
 }

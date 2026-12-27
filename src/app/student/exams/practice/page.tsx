@@ -5,6 +5,7 @@ import { unitOf } from "@/content/acca";
 import { isPaper, paperInfo } from "@/content/acca/info";
 import { ACCA } from "@/content/acca/text";
 import { PRACTICE_MODES, type PracticeMode } from "@/content/acca/types";
+import { areasOf } from "@/content/exams/areas";
 import { myPapers, practiceSet } from "@/lib/acca";
 import { requireUser } from "@/lib/auth";
 
@@ -18,16 +19,18 @@ export default async function PracticePage({ searchParams }: PageProps<"/student
   const paper = isPaper(s.paper) ? s.paper : null;
   const mode = PRACTICE_MODES.find((m) => m === s.mode) ?? "mix";
   const unit = paper && typeof s.unit === "string" ? unitOf(paper, s.unit) : undefined;
+  const topic = paper ? areasOf(paper).find((a) => a.id === s.unit) : undefined;
+  const within = unit?.id ?? topic?.id;
   const papers = paper ? [paper] : (await myPapers(user.id)).map((p) => p.paper);
   if (papers.length === 0) redirect("/student/exams");
-  const first = await practiceSet(user.id, papers, mode, unit?.id);
+  const first = await practiceSet(user.id, papers, mode, within);
   const back = paper ? `/student/exams/${paper}` : "/student/exams";
   return (
     <div>
-      <PageTitle title={unit?.title ?? TITLE[mode]} back={{ href: back, label: paper ? paperInfo(paper).name : ACCA.homeTitle }} />
+      <PageTitle title={unit?.title ?? topic?.name ?? TITLE[mode]} back={{ href: back, label: paper ? paperInfo(paper).name : ACCA.homeTitle }} />
       {first.length ? (
         // A new visit starts a new set; without the key React would keep the old one.
-        <Practice key={first.map((q) => q.key).join()} userId={user.id} first={first} paper={paper} mode={mode} unit={unit?.id} back={back} />
+        <Practice key={first.map((q) => q.key).join()} userId={user.id} first={first} paper={paper} mode={mode} unit={within} back={back} />
       ) : (
         <Card><p>{mode === "due" || mode === "weak" ? ACCA.dueNone : ACCA.notFound}</p></Card>
       )}
