@@ -18,7 +18,7 @@ export async function choosePapers(fd: FormData) {
   const picked = fd.getAll("paper").filter(isPaper);
   setPapers(user.id, PAPERS.map((p) => p.id).filter((p) => picked.includes(p)));
   revalidatePath("/student", "layout");
-  redirect("/student/acca");
+  redirect("/student/exams");
 }
 
 export async function saveExamDate(fd: FormData) {
@@ -27,7 +27,7 @@ export async function saveExamDate(fd: FormData) {
   const raw = String(fd.get("exam_on") ?? "");
   const ok = z.iso.date().safeParse(raw).success;
   setExamDate(user.id, paper, ok ? raw : null);
-  revalidatePath(`/student/acca/${paper}`);
+  revalidatePath(`/student/exams/${paper}`);
 }
 
 const AnswersSchema = z.array(z.object({ key: z.string().max(60), seed: z.number().int().positive().max(2 ** 31).nullable(), picked: z.string().max(400) })).min(1).max(200);
@@ -52,14 +52,14 @@ export async function beginMock(fd: FormData) {
   const paper = PaperSchema.parse(fd.get("paper"));
   const number = z.coerce.number().int().min(1).max(MOCKS).nullable().parse(fd.get("number"));
   const id = number === null ? startMock(user.id, paper, fd.get("size") === "short") : startNumberedMock(user.id, paper, number, fd.get("how") !== "timed");
-  if (id === null) redirect("/student/acca/mocks");
-  redirect(`/student/acca/mocks/${id}`);
+  if (id === null) redirect("/student/exams/mocks");
+  redirect(`/student/exams/mocks/${id}`);
 }
 
 export async function handInMock(id: unknown, picked: unknown): Promise<{ ok: boolean }> {
   const user = await requireUser("student");
   const ok = finishMock(user.id, z.number().int().positive().parse(id), z.array(z.string().max(400).nullable()).max(100).parse(picked));
-  revalidatePath("/student/acca/mocks");
+  revalidatePath("/student/exams/mocks");
   return { ok };
 }
 

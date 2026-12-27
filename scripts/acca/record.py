@@ -1,4 +1,4 @@
-"""Records the ACCA podcast episodes from the scripts in src/content/acca/papers.
+"""Records the podcast episodes from the scripts in src/content/acca/papers and src/content/exams/papers.
 
 Uses Kokoro, an open (Apache 2.0) text-to-speech model that runs on this computer; no text
 is sent anywhere. Setup, once, in a virtual environment:
@@ -29,6 +29,8 @@ SAY = [
     (r"%", " percent"), (r"\s−\s", " minus "), (r"−(\d)", r"minus \1"), (r"\s×\s", " times "), (r"\s÷\s", " divided by "),
     (r"\s=\s", " equals "), (r"\s\+\s", " plus "), (r"(\d) : 1", r"\1 to 1"), (r"(\d+)/(\d+)", r"\1 over \2"),
     (r"\bACCA\b", "A C C A"), (r"\bIFRS\b", "I F R S"), (r"\bIAS\b", "I A S"), (r"\bISAs?\b", "I S A"), (r"\bWACC\b", "wack"),
+    (r"\bITIL\b", "eye till"), (r"\bCISA\b", "seesa"), (r"\bFATF\b", "fat F"), (r"\bRACI\b", "racy"), (r"\bSaaS\b", "sass"), (r"\bESAAMLG\b", "E S A A M L G"),
+    (r"\bFIAMLA\b", "fee amla"), (r"\bSIAM\b", "sigh am"), (r"\bAMLA\b", "amla"), (r"\bGIC(\d)\b", r"G I C \1"),
     (r"\bvs\b", "versus"), (r"\be\.g\.", "for example"), (r"\bi\.e\.", "that is"), (r"[*_]", ""), (r"\bDr\b", "debit"), (r"\bCr\b", "credit"),
 ]
 

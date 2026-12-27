@@ -179,5 +179,5 @@ export function waitingToMark(user: Pick<User, "id" | "role">): number {
 
 export function releaseWritten(markerId: number, a: MarkingRow, marks: Record<string, TaskMark>, feedback: string) {
   getDb().prepare("UPDATE acca_written SET marking_status = 'released', marks = ?, feedback = ?, marker_id = ?, released_at = ? WHERE id = ?").run(JSON.stringify(marks), feedback, markerId, new Date(nowMs()).toISOString(), a.id);
-  if (a.marking_status === "sent") notify([a.user_id], { kind: "feedback", ...FEATURE_MESSAGES.writtenReleased(mockName(a)), url: `/student/acca/written/${a.id}`, key: `writtendone:${a.id}` });
+  if (a.marking_status === "sent") notify([a.user_id], { kind: "feedback", ...FEATURE_MESSAGES.writtenReleased(mockName(a)), url: `/student/exams/written/${a.id}`, key: `writtendone:${a.id}` });
 }

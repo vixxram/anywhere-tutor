@@ -19,14 +19,14 @@ export async function beginWritten(fd: FormData) {
   const user = await requireUser("student");
   const paper = fd.get("paper");
   const id = isPaper(paper) ? startWritten(user.id, paper, textField(fd, "mock", 10), choice(fd, "how", ["timed", "free"]) === "timed") : null;
-  redirect(id ? `/student/acca/written/${id}` : "/student/acca/written");
+  redirect(id ? `/student/exams/written/${id}` : "/student/exams/written");
 }
 
 export async function keepWritten(id: unknown, answers: unknown, handIn: unknown): Promise<{ ok: boolean }> {
   const user = await requireUser("student");
   const n = Id.parse(id), done = z.boolean().parse(handIn);
   const ok = saveWritten(user.id, n, Answers.parse(answers), done);
-  if (ok && done) revalidatePath("/student/acca/written", "layout");
+  if (ok && done) revalidatePath("/student/exams/written", "layout");
   return { ok };
 }
 
@@ -38,8 +38,8 @@ export async function markMyself(id: unknown, marks: unknown): Promise<void> {
 export async function removeWritten(fd: FormData) {
   const user = await requireUser("student");
   deleteWritten(user.id, intField(fd, "id"));
-  revalidatePath("/student/acca/written");
-  redirect("/student/acca/written");
+  revalidatePath("/student/exams/written");
+  redirect("/student/exams/written");
 }
 
 export async function sendWritten(_: ActionState, fd: FormData): Promise<ActionState> {
@@ -50,7 +50,7 @@ export async function sendWritten(_: ActionState, fd: FormData): Promise<ActionS
     if (block) return { error: WRITTEN[block] };
     if (!sendToMarker(user, id)) throw new Error("This mock was already sent.");
     after(() => reviewWritten(id));
-    revalidatePath(`/student/acca/written/${id}`);
+    revalidatePath(`/student/exams/written/${id}`);
     return { ok: WRITTEN.sent };
   } catch (e) {
     return { error: errorText(e) };

@@ -25,7 +25,9 @@ import { PM_MORE } from "./more/pm";
 import { TX_MORE } from "./more/tx";
 import { parseMore, parsePaper, type Unit } from "./parse";
 import { CALCS } from "./calc";
-import { PAPERS, paperInfo, type PaperId } from "./info";
+import { ACCA_PAPERS, PAPERS, paperInfo, type PaperId, type PaperInfo } from "./info";
+import { EXAMS } from "../exams/info";
+import { EXAM_MORE, EXAM_TEXT } from "../exams/papers";
 import { hasNumberedMocks, numberedMocks, type MockKey } from "./mocks";
 import { ruleFor } from "./rule";
 import recorded from "../../../public/acca/audio/index.json";
@@ -33,8 +35,8 @@ import type { Ask, Episode } from "./types";
 
 // All the lessons, questions and podcast episodes. Server only: it is large, and it holds the answers.
 
-const TEXT: Record<PaperId, string> = { bt: BT, ma: MA, fa: FA, lw: LW, pm: PM, tx: TX, fr: FR, aa: AA, fm: FM, sbl: SBL, sbr: SBR, afm: AFM, apm: APM, atx: ATX, aaa: AAA };
-const MORE: Partial<Record<PaperId, string>> = { bt: BT_MORE, ma: MA_MORE, fa: FA_MORE, lw: LW_MORE, pm: PM_MORE, tx: TX_MORE, fr: FR_MORE, aa: AA_MORE, fm: FM_MORE };
+const TEXT: Record<PaperId, string> = { bt: BT, ma: MA, fa: FA, lw: LW, pm: PM, tx: TX, fr: FR, aa: AA, fm: FM, sbl: SBL, sbr: SBR, afm: AFM, apm: APM, atx: ATX, aaa: AAA, ...EXAM_TEXT };
+const MORE: Partial<Record<PaperId, string>> = { bt: BT_MORE, ma: MA_MORE, fa: FA_MORE, lw: LW_MORE, pm: PM_MORE, tx: TX_MORE, fr: FR_MORE, aa: AA_MORE, fm: FM_MORE, ...EXAM_MORE };
 const parsed = new Map<PaperId, Unit[]>();
 
 export function unitsOf(paper: PaperId): Unit[] {
@@ -57,7 +59,7 @@ export function keysOf(paper: PaperId, unit?: string): string[] {
 }
 
 const mockSets = new Map<PaperId, MockKey[][]>();
-/** The ten numbered mocks of a paper, or none if it has too few questions for them. */
+/** The numbered mocks of a paper, or none if it has too few questions for them. */
 export function mocksOf(paper: PaperId): MockKey[][] {
   if (!hasNumberedMocks(paper)) return [];
   let sets = mockSets.get(paper);
@@ -66,6 +68,7 @@ export function mocksOf(paper: PaperId): MockKey[][] {
 }
 
 export const isCalc = (key: string) => key.includes("~");
+export const hasCalcs = (paper: PaperId) => Object.keys(CALCS).some((k) => k.startsWith(`${paper}.`));
 export const paperOfKey = (key: string) => key.split(".")[0];
 export const unitOfKey = (key: string) => key.split(/[.~]/)[1];
 
@@ -106,15 +109,17 @@ export function episodesOf(paper: PaperId, heard: Set<string> = new Set()): Epis
 }
 
 /** Totals for the public pages, counted from the content so they stay true. */
-export function accaTotals() {
-  const units = PAPERS.flatMap((p) => unitsOf(p.id));
-  const episodes = PAPERS.flatMap((p) => episodesOf(p.id));
+const totals = (papers: PaperInfo[]) => {
+  const units = papers.flatMap((p) => unitsOf(p.id));
+  const episodes = papers.flatMap((p) => episodesOf(p.id));
   return {
-    papers: PAPERS.length,
+    papers: papers.length,
     lessons: units.length,
     questions: units.reduce((n, u) => n + u.questions.length, 0),
-    calcs: Object.keys(CALCS).length,
+    calcs: papers.flatMap((p) => keysOf(p.id)).filter(isCalc).length,
     episodes: episodes.length,
     hours: Math.round((episodes.reduce((n, e) => n + e.seconds, 0) / 3600) * 10) / 10,
   };
-}
+};
+export const accaTotals = () => totals(ACCA_PAPERS);
+export const examTotals = () => totals(EXAMS);

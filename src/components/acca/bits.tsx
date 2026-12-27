@@ -2,7 +2,7 @@ import Link from "next/link";
 import { choosePapers } from "@/app/acca-actions";
 import { Icon } from "@/components/icons";
 import { SubmitButton } from "@/components/submit-button";
-import { LEVELS, PAPERS, type AccaLevel, type PaperId } from "@/content/acca/info";
+import { GROUPS, PAPERS, type AccaLevel, type PaperId } from "@/content/acca/info";
 import { ACCA } from "@/content/acca/text";
 
 /** One colour per level of the qualification. */
@@ -10,17 +10,18 @@ export const LEVEL_LOOK: Record<AccaLevel, { chip: string; bar: string }> = {
   knowledge: { chip: "bg-sky-100 text-sky-900", bar: "bg-sky-600" },
   skills: { chip: "bg-blue-700 text-white", bar: "bg-blue-700" },
   professional: { chip: "bg-ink-900 text-white", bar: "bg-ink-900" },
+  exam: { chip: "bg-sun-200 text-ink-950", bar: "bg-sun-500" },
 };
 
 export function PaperCode({ code, level, className = "h-12 w-14" }: { code: string; level: AccaLevel; className?: string }) {
-  return <span className={`flex shrink-0 items-center justify-center rounded-xl font-bold tracking-tight ${LEVEL_LOOK[level].chip} ${className}`}>{code}</span>;
+  return <span className={`flex shrink-0 items-center justify-center rounded-xl font-bold tracking-tight ${LEVEL_LOOK[level].chip} ${className}`} style={code.length > 3 ? { fontSize: code.length > 4 ? "0.7rem" : "0.95rem" } : undefined}>{code}</span>;
 }
 
 /** Tick the papers being studied. */
 export function PaperPicker({ chosen }: { chosen: PaperId[] }) {
   return (
     <form action={choosePapers} className="space-y-8">
-      {LEVELS.map((l) => (
+      {GROUPS.map((l) => (
         <fieldset key={l.id}>
           <legend className="font-semibold">{l.name}</legend>
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

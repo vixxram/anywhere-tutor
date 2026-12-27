@@ -17,7 +17,7 @@ export default async function StudentVideo({ params }: PageProps<"/student/video
   if (!v || !canWatch(user, v)) notFound();
   const seen = viewOf(user.id, id);
   const quiz = v.quiz_id && getDb().prepare("SELECT 1 FROM quizzes WHERE id = ? AND status = 'published'").get(v.quiz_id) ? v.quiz_id : null;
-  const back = v.topic_id ? { href: `/student/topics/${v.topic_id}`, label: "Lesson" } : v.lesson_key?.startsWith("acca:") ? { href: `/student/acca/${v.lesson_key.split(":").slice(1).join("/")}`, label: "Lesson" } : { href: "/student/videos", label: T.title };
+  const back = v.topic_id ? { href: `/student/topics/${v.topic_id}`, label: "Lesson" } : v.lesson_key?.startsWith("acca:") ? { href: `/student/exams/${v.lesson_key.split(":").slice(1).join("/")}`, label: "Lesson" } : { href: "/student/videos", label: T.title };
   return (
     <div className="mx-auto max-w-4xl">
       <PageTitle back={back} title={v.title} />

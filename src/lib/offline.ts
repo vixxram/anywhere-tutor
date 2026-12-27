@@ -36,7 +36,7 @@ function accaBundle(key: string, paper: Parameters<typeof unitOf>[0], unitId: st
   // Three rounds of each calculation, with different numbers.
   const asks = keysOf(paper, u.id).flatMap((k) => (k.includes("~") ? [0, 1, 2] : [0]).flatMap(() => askFor(k) ?? []));
   return {
-    key, group: OFFLINE.where.acca, place: `${info.code} ${info.name}`, title: u.title, url: `/student/acca/${paper}/${u.id}`,
+    key, group: OFFLINE.where.acca, place: `${info.code} ${info.name}`, title: u.title, url: `/student/exams/${paper}/${u.id}`,
     notes: [{ title: "", md: u.notes }],
     asks: asks.map((q) => ({ ref: q.key, seed: q.seed, q: q.q, options: q.options, right: q.right, why: q.why })),
     quiz: null, cards: [], audio: episode ? { src: episode.src, seconds: episode.seconds } : null, lang: "en",

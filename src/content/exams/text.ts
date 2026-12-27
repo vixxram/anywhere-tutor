@@ -1,0 +1,38 @@
+// Words of the public pages for the ten professional exams, in one place so French can follow.
+
+export const EXAMS_PUBLIC = {
+  metaTitle: "Professional exam practice: CFA, CIMA, CIA, PMP, CISA and more",
+  meta: "Study on your phone for CFA Level I, CIMA, CGI, CIA, CAMS, CII, PMP, CISA, ITIL and NEBOSH: lessons, practice questions with instant feedback, mock exams and podcasts.",
+  tag: "For professional exam candidates",
+  title: "Ten professional exams, ten questions at a time",
+  lead: "Lessons, practice questions with instant feedback, ten mocks and a podcast for every lesson. Made for people who study around a job.",
+  cta: "Start practising",
+  open: "Open my exam school",
+  see: "See the exams",
+  facts: { papers: "exams", lessons: "lessons", questions: "practice questions", episodes: "podcast episodes" },
+  waysTitle: "How it works",
+  ways: [
+    { icon: "bolt", t: "Know at once", d: "Every question tells you if you are right, why, and which line of the lesson to remember." },
+    { icon: "refresh", t: "Mistakes come back", d: "What you miss returns after a few days, until you know it." },
+    { icon: "clock", t: "Ten mocks for each exam", d: "25 questions each, against the clock at the real pace, or with instant feedback." },
+    { icon: "play", t: "A podcast for every lesson", d: "Two voices talk each topic through in a few minutes. Listen in the car or on the bus." },
+  ],
+  examsTitle: "Choose your exam",
+  examsText: "Open one to see its lessons and try its questions.",
+  accaTitle: "Studying for ACCA?",
+  accaText: "All 15 papers have their own school, with ten mocks for each of the first nine.",
+  accaLink: "See the ACCA school",
+  samples: "Sample questions",
+  syllabus: "Lessons in this exam",
+  podcast: "Hear an episode",
+  faqTitle: "Common questions",
+  faq: [
+    { q: "Do I need a tutor or a code?", a: "No. Create a student account, choose your exams and start. If your tutor also teaches on NuLekol, you can join their course with a code later." },
+    { q: "Is this enough to pass?", a: "It is for revision and practice. The lessons cover the main topics of each syllabus, but they do not replace the official textbook, above all for written exams such as CGI and NEBOSH." },
+    { q: "Are these real exam questions?", a: "No. Exam bodies do not allow their questions to be copied. All ours are written for NuLekol, and each exam page links to the official samples or syllabus." },
+    { q: "Do you register me for the exam?", a: "No. NuLekol is independent. You register, pay fees and book your exam with the exam body itself." },
+    { q: "Where are the higher levels?", a: "We start with the first exam most people sit in each qualification. CFA Level II, CIA Parts 2 and 3 and CIMA's higher levels are not here yet." },
+  ],
+  independent: (body: string) => `NuLekol is independent: it is not affiliated with, approved by or endorsed by ${body}. All lessons and questions here are written by NuLekol.`,
+  showcase: { text: "More professional exams", more: "See all ten exams" },
+} as const;

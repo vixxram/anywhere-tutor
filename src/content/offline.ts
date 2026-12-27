@@ -23,7 +23,7 @@ export const OFFLINE = {
   send: "Send now",
   note: "Saved lessons stay on this device only. Signing out removes them.",
   has: { read: "Notes", ask: "Questions", cards: "Flashcards", audio: "Audio" },
-  where: { acca: "ACCA lessons", school: "School lessons", course: "Your courses" },
+  where: { acca: "Exam school lessons", school: "School lessons", course: "Your courses" },
 } as const;
 
 export const PUSH = {

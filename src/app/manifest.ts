@@ -26,7 +26,7 @@ export default function manifest(): MetadataRoute.Manifest {
     shortcuts: [
       { name: OFFLINE.title, url: "/saved", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: "Reminders", url: "/notifications", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
-      { name: "ACCA school", url: "/student/acca", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
+      { name: "Exam school", url: "/student/exams", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
     ],
     screenshots: [1, 2, 3].map((n) => ({ src: `/icons/screen-${n}.png`, sizes: "1080x1920", type: "image/png", form_factor: "narrow" as const })),
   };

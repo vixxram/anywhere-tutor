@@ -86,7 +86,7 @@ export async function signup(_prev: FormState, fd: FormData): Promise<FormState>
     const paper = fd.get("paper");
     if (isPaper(paper)) setPapers(userId, [paper]);
     else openAcca(userId);
-    redirect("/student/acca");
+    redirect("/student/exams");
   }
   redirect(homeFor(role as Role));
 }

@@ -6,6 +6,8 @@
 //   @talk                              the podcast script: "A: ..." and "B: ..." lines
 //   @q                                 questions: ? stem, + right option, - wrong options, = why
 //
+// A question may also sit on one line: ? stem | right | wrong | wrong | wrong | why
+//
 // A question's key is "<paper>.<unit>.<number>" and is stored with learners' results, so add
 // new questions at the END of a unit and never reorder or delete one: fix its text instead.
 
@@ -29,6 +31,8 @@ export function parsePaper(paper: string, text: string): Unit[] {
     const part = (name: string) => (new RegExp(`^@${name}\\n([\\s\\S]*?)(?=^@(?:notes|talk|q)$|$(?![\\s\\S]))`, "m").exec(body)?.[1] ?? "").trim();
     const questions = part("q").split(/^\? /m).slice(1).map((q, i) => {
       const lines = q.trim().split("\n");
+      const inline = lines[0].split(" | ").map((s) => s.trim());
+      if (inline.length > 3) return { key: `${paper}.${id}.${i + 1}`, q: inline[0], options: inline.slice(1, -1), why: inline[inline.length - 1] };
       const pick = (mark: string) => lines.filter((l) => l.startsWith(`${mark} `)).map((l) => l.slice(2).trim());
       return { key: `${paper}.${id}.${i + 1}`, q: lines[0].trim(), options: [...pick("+"), ...pick("-")], why: pick("=")[0] ?? "" };
     });

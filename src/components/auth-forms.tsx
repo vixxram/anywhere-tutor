@@ -60,7 +60,7 @@ export function SignupForm({ homeSchool = false, acca = false, paper, submit = "
       {!noCode && (FAMILY_SIGNUP.open || ACCA_SIGNUP.open) && (
         <p className="text-center text-sm text-ink-500">
           {FAMILY_SIGNUP.open && <span className="block">Teaching your children at home? <Link href="/signup?as=home" className="font-semibold text-brand-700 hover:underline">Start a home school</Link></span>}
-          {ACCA_SIGNUP.open && <span className="block">Studying for ACCA? <Link href="/signup?as=acca" className="font-semibold text-brand-700 hover:underline">Start practising</Link></span>}
+          {ACCA_SIGNUP.open && <span className="block">Studying for ACCA, CFA, PMP or another professional exam? <Link href="/signup?as=exams" className="font-semibold text-brand-700 hover:underline">Start practising</Link></span>}
         </p>
       )}
     </form>

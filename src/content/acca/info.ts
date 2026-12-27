@@ -1,29 +1,42 @@
 // The 15 exam papers of the ACCA Qualification, as sat until the June 2027 session, and where each
 // one goes in the redesigned qualification. Safe to import anywhere: the lessons are in ./index.ts.
 // Exam facts and links were checked on ACCA's own site in December 2026.
+// PAPERS also holds the ten other professional exams (../exams/info.ts), which run on the same engine.
 
-export type AccaLevel = "knowledge" | "skills" | "professional";
-export type PaperId = "bt" | "ma" | "fa" | "lw" | "pm" | "tx" | "fr" | "aa" | "fm" | "sbl" | "sbr" | "afm" | "apm" | "atx" | "aaa";
+import { EXAMS, type ExamId } from "../exams/info";
+
+export type AccaLevel = "knowledge" | "skills" | "professional" | "exam";
+export type AccaId = "bt" | "ma" | "fa" | "lw" | "pm" | "tx" | "fr" | "aa" | "fm" | "sbl" | "sbr" | "afm" | "apm" | "atx" | "aaa";
+export type PaperId = AccaId | ExamId;
 
 export type PaperInfo = {
   id: PaperId;
   /** The code learners know, e.g. "PM". */
   code: string;
   /** The older code, still used in ACCA's own web addresses. */
-  old: string;
+  old?: string;
   name: string;
   level: AccaLevel;
   line: string;
-  /** How ACCA examines it. */
+  /** How it is examined. */
   exam: string;
   /** Our timed mock: questions and minutes, at the real pace where the exam has short questions. */
   mock: { questions: number; minutes: number };
   /** The exam that replaces it from September 2027. */
-  next: string;
+  next?: string;
   /** Which version of the paper the lessons follow. */
   variant?: string;
-  /** ACCA's own page of past or specimen exams. */
+  /** The body's own page of past exams, samples or the syllabus. */
   past: { href: string; label: string };
+  /** The score that counts as a pass here, in percent. Default 50, as in ACCA's exams. */
+  pass?: number;
+  /** Where that score comes from. */
+  passNote?: string;
+  /** The real exam is written, so our questions only check the knowledge behind it. */
+  written?: boolean;
+  /** Not ACCA: the exam body, and its trademark line. */
+  body?: string;
+  notice?: string;
 };
 
 const STUDY = "exam-support-resources";
@@ -32,7 +45,7 @@ const KNOWLEDGE = { questions: 50, minutes: 120 };
 const SKILLS = { questions: 30, minutes: 108 };
 const PROFESSIONAL = { questions: 30, minutes: 60 };
 
-export const PAPERS: PaperInfo[] = [
+export const ACCA_PAPERS: PaperInfo[] = [
   { id: "bt", code: "BT", old: "F1", name: "Business and Technology", level: "knowledge", line: "How organisations work, and the accountant's place in them.", exam: "2 hours on a computer: 46 short questions and 6 longer tasks", mock: KNOWLEDGE, next: "Responsible Business Management (a learning module, no exam)", past: { href: `https://www.accaglobal.com/gb/en/student/${STUDY}/fundamentals-exams-study-resources/f1/pilot-papers.html`, label: "Specimen exams on ACCA's site" } },
   { id: "ma", code: "MA", old: "F2", name: "Management Accounting", level: "knowledge", line: "Costs, budgets, variances and measuring performance.", exam: "2 hours on a computer: 35 short questions and 3 longer tasks", mock: KNOWLEDGE, next: "Management Accounting (K2)", past: { href: `https://www.accaglobal.com/gb/en/student/${STUDY}/practice-tests.html`, label: "Practice tests on ACCA's site" } },
   { id: "fa", code: "FA", old: "F3", name: "Financial Accounting", level: "knowledge", line: "Double entry through to a set of financial statements.", exam: "2 hours on a computer: 35 short questions and 2 longer tasks", mock: KNOWLEDGE, next: "Financial Accounting (K1)", past: { href: `https://www.accaglobal.com/gb/en/student/${STUDY}/practice-tests.html`, label: "Practice tests on ACCA's site" } },
@@ -50,11 +63,22 @@ export const PAPERS: PaperInfo[] = [
   { id: "aaa", code: "AAA", old: "P7", name: "Advanced Audit and Assurance", level: "professional", line: "Difficult audits, ethics, quality and reporting.", exam: "3 hours 15 minutes: one 50-mark case and two 25-mark questions", mock: PROFESSIONAL, next: "Advanced audit and assurance (option)", variant: "International variant (AAA-INT).", past: { href: `https://www.accaglobal.com/us/en/student/${STUDY}/professional-exams-study-resources/p7/cbe-question-practice.html`, label: PAST } },
 ];
 
+/** Everything the engine runs. */
+export const PAPERS: PaperInfo[] = [...ACCA_PAPERS, ...EXAMS];
+
+/** The levels of the ACCA qualification. */
 export const LEVELS: { id: AccaLevel; name: string; note: string }[] = [
   { id: "knowledge", name: "Applied Knowledge", note: "Three computer exams you can sit at any time of the year." },
   { id: "skills", name: "Applied Skills", note: "Six exams that build the core of the job." },
   { id: "professional", name: "Strategic Professional", note: "Two compulsory papers and two of the four options, in the current rules." },
 ];
+
+/** How the learner's list of papers is grouped. */
+export const GROUPS: typeof LEVELS = [{ id: "exam", name: "Professional exams", note: "" }, ...LEVELS.map((l) => ({ ...l, name: `ACCA ${l.name}` }))];
+export const PASS = 50;
+export const passMark = (id: PaperId) => paperInfo(id).pass ?? PASS;
+export const isAccaPaper = (v: unknown): v is AccaId => ACCA_PAPERS.some((p) => p.id === v);
+/** The public page of a paper. */
 
 export const isPaper = (v: unknown): v is PaperId => PAPERS.some((p) => p.id === v);
 export const paperInfo = (id: PaperId): PaperInfo => PAPERS.find((p) => p.id === id)!;
