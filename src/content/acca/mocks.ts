@@ -1,4 +1,4 @@
-// The ten numbered mock exams of a paper. Each one is always the same set of questions, and no
+// The numbered mock exams of a paper: ten for ACCA, up to twenty for the other professional exams. Each one is always the same set of questions, and no
 // written question is in two of them. Calculation questions may come back, with other numbers.
 // Adding questions to a paper changes which mock they fall in; mocks already started keep theirs.
 
@@ -6,7 +6,9 @@ import { CALCS } from "./calc";
 import { isExam } from "../exams/info";
 import type { PaperId } from "./info";
 
-export const MOCKS = 10;
+/** An ACCA paper has this many. */
+const MOCKS = 10;
+export const MOST_MOCKS = 20;
 export const MOCK_SIZE = 25;
 /** The ACCA papers with enough questions for ten mocks. */
 const NUMBERED: readonly PaperId[] = ["bt", "ma", "fa", "lw", "pm", "tx", "fr", "aa", "fm"];
@@ -23,8 +25,10 @@ const mixed = (keys: string[], salt: string) => keys.map((k) => ({ k, h: hash(`$
 /** All the numbered mocks. `units` holds the keys of the written questions of each lesson. */
 export function numberedMocks(paper: PaperId, units: string[][], calcs: string[]): MockKey[][] {
   const written = units.flatMap((u) => mixed(u, paper));
-  const count = MOCKS;
-  const each = Math.min(MOCK_SIZE, Math.floor(written.length / count));
+  // The other exams have their whole syllabus: as many mocks as the questions allow, with room for some calculations.
+  const room = MOCK_SIZE - Math.min(MOST_CALCS, calcs.length);
+  const count = isExam(paper) ? Math.min(MOST_MOCKS, Math.floor(written.length / room)) : MOCKS;
+  const each = isExam(paper) ? room : Math.min(MOCK_SIZE, Math.floor(written.length / count));
   const sums = Math.min(MOCK_SIZE - each, MOST_CALCS, calcs.length);
   const asked = new Set<string>();
   return Array.from({ length: count }, (_, m) => {

@@ -10,6 +10,8 @@ import { PMP } from "./pmp";
 import { CISA } from "./cisa";
 import { ITIL } from "./itil";
 import { NEBOSH } from "./nebosh";
+import { CFA_FULL } from "../full/cfa";
+import { CIMA_FULL } from "../full/cima";
 import { CFA_MORE } from "../more/cfa";
 import { CIMA_MORE } from "../more/cima";
 import { CGI_MORE } from "../more/cgi";
@@ -21,5 +23,5 @@ import { CISA_MORE } from "../more/cisa";
 import { ITIL_MORE } from "../more/itil";
 import { NEBOSH_MORE } from "../more/nebosh";
 
-export const EXAM_TEXT: Record<ExamId, string> = { cfa: CFA, cima: CIMA, cgi: CGI, cia: CIA, cams: CAMS, cii: CII, pmp: PMP, cisa: CISA, itil: ITIL, nebosh: NEBOSH };
+export const EXAM_TEXT: Record<ExamId, string> = { cfa: `${CFA}\n${CFA_FULL}`, cima: `${CIMA}\n${CIMA_FULL}`, cgi: CGI, cia: CIA, cams: CAMS, cii: CII, pmp: PMP, cisa: CISA, itil: ITIL, nebosh: NEBOSH };
 export const EXAM_MORE: Record<ExamId, string> = { cfa: CFA_MORE, cima: CIMA_MORE, cgi: CGI_MORE, cia: CIA_MORE, cams: CAMS_MORE, cii: CII_MORE, pmp: PMP_MORE, cisa: CISA_MORE, itil: ITIL_MORE, nebosh: NEBOSH_MORE };
