@@ -109,6 +109,7 @@ export const OWNER_NAV: NavGroup[] = [
       { href: "/owner", label: "Overview", icon: "chart" },
       { href: "/owner/people", label: "People", icon: "users" },
       { href: "/owner/pay", label: "Tutor pay", icon: "wallet" },
+      { href: "/tutor/acca", label: "ACCA marking", icon: "clipboard" },
       { href: "/owner/courses/new", label: "New course", icon: "plus" },
     ],
   },
@@ -128,6 +129,8 @@ const ASK_ITEM: NavItem = { href: "/student/ask", label: "Ask", icon: "sparkle" 
 /** Children with a Prof Lakaz plan get it as their second choice. */
 const STEPS_ITEM: NavItem = { href: "/student/prof-lakaz", label: "Prof Lakaz", icon: "target" };
 
+const MARKING_ITEM: NavItem = { href: "/tutor/acca", label: "ACCA marking", icon: "pencil" };
+
 /** Learners who opened the ACCA school. */
 const ACCA_ITEM: NavItem = { href: "/student/acca", label: "ACCA", icon: "briefcase" };
 
@@ -137,7 +140,7 @@ export const ACCA_NAV: NavGroup[] = [
     items: [
       { href: "/student/acca", label: "ACCA", icon: "home" },
       { href: "/student/acca/listen", label: "Listen", icon: "play" },
-      { href: "/student/acca/mocks", label: "Mock exams", icon: "clock" },
+      { href: "/student/acca/mocks", label: "Mock exams", icon: "clock", match: ["/student/acca/written"] },
       { href: "/student/acca/past", label: "Past papers", icon: "file" },
       { href: "/student/more", label: "More", icon: "menu", match: ["/student/family"] },
     ],
@@ -156,7 +159,7 @@ export const KID_NAV: NavGroup[] = [
   },
 ];
 
-export function navFor(role: string, { homeSchool = false, kid = false, steps = false, acca = false, accaOnly = false } = {}): NavGroup[] {
+export function navFor(role: string, { homeSchool = false, kid = false, steps = false, acca = false, marker = false, accaOnly = false } = {}): NavGroup[] {
   if (role === "student") {
     // Without home school lessons there is nothing behind My subjects or Ask.
     if (kid) {
@@ -174,6 +177,8 @@ export function navFor(role: string, { homeSchool = false, kid = false, steps = 
   }
   if (role === "owner") return OWNER_NAV;
   if (role === "parent") return PARENT_NAV;
+  // Tutors on the list of ACCA markers get their queue under Teach.
+  if (marker) return TUTOR_NAV.map((g) => (g.title === "Teach" ? { ...g, items: [...g.items, MARKING_ITEM] } : g));
   return TUTOR_NAV;
 }
 

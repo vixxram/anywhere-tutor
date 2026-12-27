@@ -7,6 +7,8 @@ import { SubmitButton } from "@/components/submit-button";
 import { Card } from "@/components/ui";
 import { isPaper, paperInfo } from "@/content/acca/info";
 import { ACCA } from "@/content/acca/text";
+import { WRITTEN_PAPERS } from "@/content/acca/written";
+import { WRITTEN } from "@/content/acca/written-text";
 import { myPapers, paperProgress } from "@/lib/acca";
 import { requireUser } from "@/lib/auth";
 import { daysUntil } from "@/lib/time";
@@ -42,6 +44,7 @@ export default async function PaperPage({ params }: PageProps<"/student/acca/[pa
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Tile href={go(progress.due ? "due" : "mix")} icon="refresh" title={ACCA.due} text={progress.due ? ACCA.dueText(progress.due) : ACCA.dueNone} />
         <Tile href={`/student/acca/mocks?paper=${paper}`} icon="clock" title={ACCA.mocks} text={ACCA.mocksText} />
+        {WRITTEN_PAPERS.includes(paper) && <Tile href={`/student/acca/written?paper=${paper}`} icon="pencil" title={WRITTEN.tile} text={WRITTEN.tileText} />}
         <Tile href="/student/acca/listen" icon="play" title={ACCA.listen} text={ACCA.listenText} />
         <Tile href="/student/acca/past" icon="file" title={ACCA.past} text={ACCA.pastText} />
       </div>

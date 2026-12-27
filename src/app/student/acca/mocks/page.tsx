@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { beginMock } from "@/app/acca-actions";
-import { PaperCode } from "@/components/acca/bits";
+import { PaperCode, Tile } from "@/components/acca/bits";
 import { MockStart } from "@/components/acca/mock-start";
 import { SubmitButton } from "@/components/submit-button";
 import { Card, PageTitle, SectionTitle } from "@/components/ui";
 import { isPaper, PAPERS, paperInfo } from "@/content/acca/info";
 import { hasNumberedMocks, MOCK_SIZE, MOCKS } from "@/content/acca/mocks";
 import { ACCA, MOCK } from "@/content/acca/text";
+import { WRITTEN } from "@/content/acca/written-text";
 import { mockMinutes, myMocks, myPapers } from "@/lib/acca";
 import { requireUser } from "@/lib/auth";
 import { formatWhen } from "@/lib/time";
@@ -27,6 +28,7 @@ export default async function MocksPage({ searchParams }: PageProps<"/student/ac
       <div>
         <PageTitle title={MOCK.title} back={{ href: "/student/acca", label: ACCA.homeTitle }} />
         <p className="-mt-4 mb-6 max-w-2xl text-ink-600">{MOCK.text}</p>
+        <div className="mb-8 max-w-2xl"><Tile href={`/student/acca/written${isPaper(s.paper) ? `?paper=${s.paper}` : ""}`} icon="pencil" title={WRITTEN.tile} text={WRITTEN.tileText} /></div>
         {numbered.length > 0 && (
           <>
             <p className="mb-2 font-semibold">{MOCK.how}</p>
