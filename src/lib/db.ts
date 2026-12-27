@@ -585,6 +585,61 @@ CREATE TABLE IF NOT EXISTS steps_sheets (
   finished_at TEXT
 );
 CREATE INDEX IF NOT EXISTS steps_sheets_child ON steps_sheets (child_id, subject, finished_at);
+-- ACCA school (content in src/content/acca). A learner opens it at sign-up or from Learn.
+CREATE TABLE IF NOT EXISTS acca_learners (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS acca_papers (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  paper TEXT NOT NULL,
+  exam_on TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, paper)
+);
+-- Every practice answer. qkey is "<paper>.<unit>.<n>", or "<paper>.<unit>~<name>" for a calculation.
+CREATE TABLE IF NOT EXISTS acca_answers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  paper TEXT NOT NULL,
+  unit TEXT NOT NULL,
+  qkey TEXT NOT NULL,
+  correct INTEGER NOT NULL,
+  day TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS acca_answers_user ON acca_answers (user_id, day);
+-- Where each question stands for a learner, and when to show it again.
+CREATE TABLE IF NOT EXISTS acca_items (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  qkey TEXT NOT NULL,
+  paper TEXT NOT NULL,
+  unit TEXT NOT NULL,
+  streak INTEGER NOT NULL,
+  last_correct INTEGER NOT NULL,
+  due_on TEXT NOT NULL,
+  PRIMARY KEY (user_id, qkey)
+);
+CREATE TABLE IF NOT EXISTS acca_mocks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  paper TEXT NOT NULL,
+  minutes INTEGER NOT NULL,
+  -- JSON: [{key, seed, options}] in the order shown; the answers are never sent before the end.
+  questions TEXT NOT NULL,
+  -- JSON: the option picked for each question, or null.
+  picked TEXT,
+  score INTEGER,
+  total INTEGER NOT NULL,
+  started_at TEXT NOT NULL,
+  finished_at TEXT
+);
+CREATE TABLE IF NOT EXISTS acca_listens (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  episode TEXT NOT NULL,
+  done_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, episode)
+);
 `;
 
 let db: DatabaseSync | null = null;

@@ -12,6 +12,7 @@ import { ServiceWorker } from "@/components/install-app";
 import { TUTOR_PAGES } from "@/content/tutor-pages";
 import { AUDIENCE_PAGES } from "@/content/audiences";
 import { hasSteps, isHomeSchooled, isKidMode, unreadCount } from "@/lib/data";
+import { hasAcca, isAccaOnly } from "@/lib/acca";
 import { publicSiteUrl } from "@/lib/url";
 import "./globals.css";
 
@@ -60,7 +61,9 @@ async function AppShell({ user, children }: { user: ShellUser; children: React.R
   const together = user.role === "student" ? await supervisingParent() : null;
   const steps = user.role === "student" && hasSteps(user.id);
   const kid = (homeSchool || steps) && (await isKidMode(user.id));
-  const groups = navFor(user.role, { homeSchool, kid, steps });
+  const acca = user.role === "student" && hasAcca(user.id);
+  const accaOnly = acca && !kid && (await isAccaOnly(user.id));
+  const groups = navFor(user.role, { homeSchool, kid, steps, acca, accaOnly });
   const initial = user.name.slice(0, 1).toUpperCase();
   return (
     <div className="min-h-screen bg-ink-50">
@@ -86,7 +89,7 @@ async function AppShell({ user, children }: { user: ShellUser; children: React.R
         </div>
       </aside>
 
-      <div className={kid ? "xl:pl-64" : "lg:pl-64"}>
+      <div className={kid ? "xl:pl-64" : "lg:pl-64 lg:[--player-left:16rem]"}>
         <header className="sticky top-0 z-20 border-b border-ink-100 bg-white/90 backdrop-blur print:hidden">
           <div className="relative mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-8">
             {!kid && <MobileNav groups={groups} />}
@@ -176,6 +179,7 @@ function PublicShell({ children }: { children: React.ReactNode }) {
             <ul className="mt-4 space-y-2.5">
               <li><Link href="/signup" className="hover:text-white">Join a course</Link></li>
               <li><Link href="/prof-lakaz" className="hover:text-white">Prof Lakaz for children</Link></li>
+              <li><Link href="/acca" className="hover:text-white">ACCA school</Link></li>
               <li><Link href="/signup?as=home" className="hover:text-white">Start a home school</Link></li>
               <li><Link href="/login" className="hover:text-white">Sign in</Link></li>
               <li><Link href="/forgot-password" className="hover:text-white">Forgot password</Link></li>

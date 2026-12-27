@@ -28,13 +28,13 @@ export function FreeYearBand({ className = "", slim = false }: { className?: str
   );
 }
 
-/** Shown in place of the family sign-up form while new family accounts are paused. */
-export function FamilySignupPaused() {
+/** Shown in place of a sign-up form while new accounts of that kind are paused. */
+export function SignupPaused({ title, text, cta, href }: { title: string; text: string; cta: string; href: string }) {
   return (
     <div className="mx-auto max-w-xl py-20 text-center">
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{FAMILY_SIGNUP.title}</h1>
-      <p className="mt-4 text-lg text-ink-500">{FAMILY_SIGNUP.text}</p>
-      <Link href={FAMILY_SIGNUP.href} className="mt-8 inline-flex items-center gap-2 rounded-lg bg-brand-700 px-6 py-3.5 font-semibold text-white hover:bg-brand-800">{FAMILY_SIGNUP.cta} <Icon name="arrow" className="h-4 w-4" /></Link>
+      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
+      <p className="mt-4 text-lg text-ink-500">{text}</p>
+      <Link href={href} className="mt-8 inline-flex items-center gap-2 rounded-lg bg-brand-700 px-6 py-3.5 font-semibold text-white hover:bg-brand-800">{cta} <Icon name="arrow" className="h-4 w-4" /></Link>
     </div>
   );
 }

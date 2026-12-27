@@ -15,6 +15,9 @@ import { emailConfigured, notify, sendEmail } from "@/lib/notify";
 import { FAMILY_SIGNUP } from "@/content/offer";
 import { MESSAGES } from "@/content/messages";
 import { hashPassword, verifyPassword } from "@/lib/password";
+import { openAcca, setPapers } from "@/lib/acca";
+import { isPaper } from "@/content/acca/info";
+import { ACCA_SIGNUP } from "@/content/acca/text";
 import { createSession, currentUser, destroySession, homeFor, missingConsents, recordConsents, requireUser, type Role } from "@/lib/auth";
 
 export type FormState = { error?: string; values?: Record<string, string> };
@@ -41,6 +44,7 @@ export async function signup(_prev: FormState, fd: FormData): Promise<FormState>
   if (codeKey && recentFailures(codeKey) >= MAX_CODE_FAILURES) return { error: "Too many wrong codes. Wait 15 minutes and try again.", values };
   let role: Role = "student";
   let join: CourseJoin | null = null;
+  let acca = false;
   if (process.env.OWNER_INVITE_CODE && code === process.env.OWNER_INVITE_CODE) role = "owner";
   else if (process.env.TUTOR_INVITE_CODE && code === process.env.TUTOR_INVITE_CODE) role = "tutor";
   else if (code && studentForFamilyCode(code)) role = "parent"; // a learner's family code: a parent account
@@ -48,6 +52,9 @@ export async function signup(_prev: FormState, fd: FormData): Promise<FormState>
   else if (!code && fd.get("account") === "home") {
     if (!FAMILY_SIGNUP.open) return { error: FAMILY_SIGNUP.text, values };
     role = "parent"; // a parent who home schools their children
+  } else if (!code && fd.get("account") === "acca") {
+    if (!ACCA_SIGNUP.open) return { error: ACCA_SIGNUP.paused.text, values };
+    acca = true; // a student for the ACCA school: no course needed
   } else {
     join = courseForCode(code ?? "");
     if (!join && codeKey) d.prepare("INSERT INTO login_failures (email) VALUES (?)").run(codeKey);
@@ -75,6 +82,12 @@ export async function signup(_prev: FormState, fd: FormData): Promise<FormState>
   // A partner code: join that home school (its own transaction, so after the account exists).
   if (role === "parent" && code && ownerForPartnerCode(code)) joinHomeSchool(userId, name, code);
   await createSession(userId);
+  if (acca) {
+    const paper = fd.get("paper");
+    if (isPaper(paper)) setPapers(userId, [paper]);
+    else openAcca(userId);
+    redirect("/student/acca");
+  }
   redirect(homeFor(role as Role));
 }
 

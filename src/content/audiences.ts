@@ -303,7 +303,7 @@ export const AUDIENCE_PAGES: AudiencePage[] = [
       title: "Know what to study today, and walk into the exam ready",
       text: "Your tutor's notes, homework, practice and mocks, in one place on your phone. Open it, see today's work, and get feedback from the person who teaches you.",
       primary: { label: "Join your course", href: "/signup" },
-      secondary: { label: "See how it works", href: "#what" },
+      secondary: { label: "Studying for ACCA?", href: "/acca" },
       points: ["Today's work on one screen", "A study plan that counts down to exam day", "Works on any phone, nothing to download"],
     },
     blocks: {
@@ -506,6 +506,7 @@ export const HOME = {
   text: "Tutors run their courses, students learn and practise, and parents follow every step or teach at home.",
   primary: { label: "Get started", href: "/signup" },
   secondary: { label: "Try Prof Lakaz", href: "#prof-lakaz" },
+  third: { label: "Practise for ACCA", href: "#acca" },
   chooseTitle: "Who are you?",
   /** The owner asked (2026-12-19) for the top features to be highlighted on the home page. */
   top: {
