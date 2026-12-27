@@ -34,5 +34,4 @@ export const EXAMS_PUBLIC = {
     { q: "Where are the higher levels?", a: "We start with the first exam most people sit in each qualification. CFA Level II, CIA Parts 2 and 3 and CIMA's higher levels are not here yet." },
   ],
   independent: (body: string) => `NuLekol is independent: it is not affiliated with, approved by or endorsed by ${body}. All lessons and questions here are written by NuLekol.`,
-  showcase: { text: "More professional exams", more: "See all ten exams" },
 } as const;

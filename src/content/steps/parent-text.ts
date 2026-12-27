@@ -196,6 +196,16 @@ export const STEPS_PUBLIC = {
     { icon: "play", t: "Listen, answer, fix", d: "Questions are read aloud in English and French. Mistakes come back until they are right." },
     { icon: "chart", t: "See every step", d: "You see each sheet, each mistake and the time spent. You decide the pace." },
   ],
+  hour: {
+    tag: "New in Prof Lakaz", title: "Activity Hour: one hour on paper, every school day",
+    lead: "Each day has a warm up, maths, English or French, something to discover or make, and a look back. It uses the same skills as the daily sheets.",
+    points: ["120 days for each grade, Pre-primary to Grade 8", "Masks, models, maps and games to cut out", "About four A4 pages a day, with the answers", "A black and white printer is fine"],
+    pictures: [
+      { src: "/home/activity-hour-day.webp", alt: "The first page of a Grade 3 day, with the plan of the hour and warm up sums" },
+      { src: "/home/activity-hour-dodo.webp", alt: "A dodo to decorate" },
+      { src: "/home/activity-hour-volcano.webp", alt: "A volcano to label" },
+    ],
+  },
   abacus: {
     tag: "New in Prof Lakaz", title: "Abacus mental maths",
     lead: "Children learn to add, take away, multiply and divide on an abacus, then do it in their head by picturing the beads. Ten minutes a day, from age 5, on a tablet, a phone or paper.",

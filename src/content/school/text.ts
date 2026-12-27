@@ -200,9 +200,6 @@ export const NAV = { home: "School", progress: "My progress", past: "Past papers
 
 /** The way in from the home page and from a child's own home screen. */
 export const DOOR = {
-  title: "Free for every pupil in Mauritius, Grade 1 to Grade 13.",
-  text: "Chalkboard lessons, practice, exam papers and games for PSAC, NCE, SC and HSC.",
-  cta: "Open the school",
   kidTitle: "School exam practice",
   kidText: "Lessons on the chalkboard, papers and 13 games",
 } as const;

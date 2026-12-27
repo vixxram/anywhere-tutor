@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { StepsDemo } from "@/components/steps/demo";
+import { HourPages } from "@/components/steps/hour-pages";
 import { HoursTable, SyllabusView } from "@/components/steps/parent";
 import { CHECKS, DEMOS } from "@/components/steps/samples";
 import { isLevel, isStepsSubject } from "@/content/steps/levels";
@@ -78,6 +79,19 @@ export default async function StepsLanding({ searchParams }: PageProps<"/prof-la
             </li>
           ))}
         </ol>
+      </section>
+
+      <section id="activity-hour" className="scroll-mt-20 border-t border-ink-100 py-14">
+        <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
+          <div>
+            <p className="inline-block rounded-full bg-sun-300 px-3 py-1 text-sm font-bold text-ink-950">{T.hour.tag}</p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight">{T.hour.title}</h2>
+            <p className="mt-3 text-lg text-ink-700">{T.hour.lead}</p>
+            <ul className="mt-6 space-y-3">{T.hour.points.map((x) => <li key={x} className="flex items-start gap-3"><Icon name="check" className="mt-1 h-4 w-4 shrink-0 text-brand-700" />{x}</li>)}</ul>
+            <div className="mt-6">{cta}</div>
+          </div>
+          <HourPages className="gap-3" />
+        </div>
       </section>
 
       <section id="abacus" className="bleed scroll-mt-20 bg-gradient-to-br from-emerald-50 to-teal-50">

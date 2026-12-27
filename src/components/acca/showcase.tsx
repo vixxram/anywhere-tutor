@@ -1,10 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { askFor } from "@/content/acca";
-import { ACCA_PAPERS } from "@/content/acca/info";
 import { ACCA_PUBLIC as T } from "@/content/acca/text";
-import { EXAMS } from "@/content/exams/info";
-import { EXAMS_PUBLIC as E } from "@/content/exams/text";
 import type { Ask } from "@/content/acca/types";
 import { SampleQuiz } from "./quiz";
 
@@ -30,15 +27,7 @@ export function AccaShowcase() {
           <h2 className="mt-2 text-4xl font-bold tracking-tight sm:text-5xl">{s.title}</h2>
           <p className="mt-4 text-lg leading-relaxed text-blue-100">{s.text}</p>
           <ul className="mt-6 space-y-3">{s.points.map((p) => <li key={p} className="flex items-center gap-3"><Icon name="check" className="h-5 w-5 shrink-0 text-sun-300" />{p}</li>)}</ul>
-          <ul className="mt-7 flex flex-wrap gap-2" aria-label={T.papersTitle}>
-            {ACCA_PAPERS.map((p) => <li key={p.id}><Link href={`/acca/${p.id}`} title={p.name} className="flex h-11 min-w-13 items-center justify-center rounded-lg bg-white/10 px-3 text-sm font-bold hover:bg-white/20">{p.code}</Link></li>)}
-          </ul>
-          <p className="mt-6 text-sm font-semibold text-blue-100">{E.showcase.text}</p>
-          <ul className="mt-2 flex flex-wrap gap-2" aria-label={E.showcase.text}>
-            {EXAMS.map((e) => <li key={e.id}><Link href={`/exams/${e.id}`} title={e.name} className="flex h-11 min-w-13 items-center justify-center rounded-lg bg-sun-200 px-3 text-sm font-bold text-ink-950 hover:bg-sun-300">{e.code}</Link></li>)}
-          </ul>
           <Link href="/acca" className="mt-8 inline-flex items-center gap-2 rounded-lg bg-sun-400 px-6 py-3.5 font-semibold text-ink-950 hover:bg-sun-300">{s.more} <Icon name="arrow" className="h-4 w-4" /></Link>
-          <Link href="/exams" className="ml-5 inline-block py-3 font-semibold underline underline-offset-4">{E.showcase.more}</Link>
         </div>
         <div>
           <p className="mb-3 text-center font-semibold">{T.tryTitle} <span className="font-normal text-blue-100">{T.tryText}</span></p>
