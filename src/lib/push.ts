@@ -75,6 +75,8 @@ export async function deliverPush(now = new Date()) {
   try {
     const d = getDb();
     const set = d.prepare("UPDATE notifications SET push_status = ? WHERE id = ?");
+    // The host can run two copies of the app for a while: only the one that takes a reminder sends it.
+    const take = d.prepare("UPDATE notifications SET push_status = 'sending' WHERE id = ? AND push_status IS NULL");
     d.prepare(
       `UPDATE notifications SET push_status = 'off' WHERE push_status IS NULL
          AND (read_at IS NOT NULL OR created_at < datetime('now', '-1 day') OR user_id NOT IN (SELECT user_id FROM push_subscriptions))`,
@@ -82,7 +84,8 @@ export async function deliverPush(now = new Date()) {
     if (quiet(now)) return;
     const rows = d.prepare("SELECT id, user_id, title, body, url FROM notifications WHERE push_status IS NULL ORDER BY id LIMIT 100").all() as { id: number; user_id: number; title: string; body: string; url: string | null }[];
     for (let i = 0; i < rows.length; i += 10) {
-      await Promise.all(rows.slice(i, i + 10).map(async (n) => set.run((await sendPush(n.user_id, { title: n.title, body: n.body, url: n.url, tag: `n${n.id}` })) ? "sent" : "failed", n.id)));
+      const mine = rows.slice(i, i + 10).filter((n) => take.run(n.id).changes);
+      await Promise.all(mine.map(async (n) => set.run((await sendPush(n.user_id, { title: n.title, body: n.body, url: n.url, tag: `n${n.id}` })) ? "sent" : "failed", n.id)));
     }
   } finally {
     busy = false;
