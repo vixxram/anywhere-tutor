@@ -4,8 +4,8 @@ import { Feedback } from "@/components/acca/feedback";
 import { InstantMock, MockExam } from "@/components/acca/mock";
 import { MockStart } from "@/components/acca/mock-start";
 import { Card, PageTitle, ProgressBar } from "@/components/ui";
+import { mocksOf } from "@/content/acca";
 import { paperInfo, passMark } from "@/content/acca/info";
-import { MOCKS } from "@/content/acca/mocks";
 import { MOCK, QUIZ } from "@/content/acca/text";
 import { mockView } from "@/lib/acca";
 import { requireUser } from "@/lib/auth";
@@ -51,7 +51,7 @@ export default async function MockPage({ params }: PageProps<"/student/exams/moc
         {info.passNote && <p className="mt-1 text-sm text-ink-500">{info.passNote}</p>}
         {m.number && (
           <div className="mt-5 flex flex-wrap gap-3">
-            {m.number < MOCKS && <MockStart paper={m.paper} number={m.number + 1} instant={m.instant} primary className="flex-1 basis-48">{MOCK.nextMock(m.number + 1)}</MockStart>}
+            {m.number < mocksOf(m.paper).length && <MockStart paper={m.paper} number={m.number + 1} instant={m.instant} primary className="flex-1 basis-48">{MOCK.nextMock(m.number + 1)}</MockStart>}
             <MockStart paper={m.paper} number={m.number} instant={m.instant} className="flex-1 basis-40">{MOCK.again}</MockStart>
           </div>
         )}

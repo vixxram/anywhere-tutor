@@ -4,10 +4,11 @@ import { PaperCode, Tile } from "@/components/acca/bits";
 import { MockStart } from "@/components/acca/mock-start";
 import { SubmitButton } from "@/components/submit-button";
 import { Card, PageTitle, SectionTitle } from "@/components/ui";
-import { hasCalcs } from "@/content/acca";
-import { isPaper, PAPERS, paperInfo, passMark } from "@/content/acca/info";
-import { hasNumberedMocks, MOCK_SIZE, MOCKS } from "@/content/acca/mocks";
+import { hasCalcs, mocksOf } from "@/content/acca";
+import { isPaper, PAPERS, paperInfo, passMark, type PaperInfo } from "@/content/acca/info";
+import { hasNumberedMocks, MOCK_SIZE } from "@/content/acca/mocks";
 import { ACCA, MOCK } from "@/content/acca/text";
+import { areasOf } from "@/content/exams/areas";
 import { isExam } from "@/content/exams/info";
 import { WRITTEN_PAPERS } from "@/content/acca/written";
 import { WRITTEN } from "@/content/acca/written-text";
@@ -16,6 +17,24 @@ import { requireUser } from "@/lib/auth";
 import { formatWhen } from "@/lib/time";
 
 export const metadata = { title: MOCK.title };
+
+/** A mock picked at random: a third of the real exam, or its full length and time. */
+function RandomMock({ info, open }: { info: PaperInfo; open?: number }) {
+  if (open) return <Link href={`/student/exams/mocks/${open}`} className="flex min-h-12 items-center justify-center rounded-xl bg-blue-700 font-semibold text-white hover:bg-blue-800">{MOCK.resume}</Link>;
+  const { questions, minutes } = info.mock;
+  const short = Math.round(questions / 3);
+  return (
+    <div className="grid gap-2 sm:grid-cols-2">
+      {([["short", MOCK.half, short, Math.round((minutes * short) / questions)], ["full", MOCK.full, questions, minutes]] as const).map(([size, label, q, m]) => (
+        <form key={size} action={beginMock}>
+          <input type="hidden" name="paper" value={info.id} /><input type="hidden" name="size" value={size} />
+          <SubmitButton pending="Starting..." className="min-h-12 w-full">{label}</SubmitButton>
+          <p className="mt-1 text-center text-sm text-ink-500">{MOCK.size(q, m)}</p>
+        </form>
+      ))}
+    </div>
+  );
+}
 
 export default async function MocksPage({ searchParams }: PageProps<"/student/exams/mocks">) {
   const user = await requireUser("student");
@@ -49,9 +68,9 @@ export default async function MocksPage({ searchParams }: PageProps<"/student/ex
           {numbered.map((p) => (
             <Card key={p.id}>
               <div className="flex items-center gap-3"><PaperCode code={p.code} level={p.level} /><p className="font-semibold">{p.name}</p></div>
-              <p className="mt-3 text-sm text-ink-600">{MOCK.ten(MOCKS, MOCK_SIZE, hasCalcs(p.id) && !isExam(p.id))}</p>
+              <p className="mt-3 text-sm text-ink-600">{MOCK.ten(mocksOf(p.id).length, MOCK_SIZE, hasCalcs(p.id))}</p>
               <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
-                {Array.from({ length: MOCKS }, (_, i) => i + 1).map((n) => {
+                {Array.from({ length: mocksOf(p.id).length }, (_, i) => i + 1).map((n) => {
                   const own = mocks.filter((m) => m.paper === p.id && m.number === n);
                   const open = own.some((m) => !m.finished_at && Boolean(m.instant) === instant);
                   const scores = own.filter((m) => m.finished_at).map((m) => Math.round(((m.score ?? 0) / m.total) * 100));
@@ -62,31 +81,23 @@ export default async function MocksPage({ searchParams }: PageProps<"/student/ex
                   );
                 })}
               </div>
+              {isExam(p.id) && (
+                <div className="mt-5 border-t border-ink-100 pt-4">
+                  <p className="mb-3 text-sm text-ink-600">{MOCK.fullText(areasOf(p.id).some((a) => a.share))}</p>
+                  <RandomMock info={p} open={mocks.find((m) => m.paper === p.id && m.number === null && !m.finished_at)?.id} />
+                </div>
+              )}
               <p className="mt-3 text-sm text-ink-500">{p.passNote ? `${MOCK.passNote} ${p.passNote}${p.written ? ` ${MOCK.writtenExam}` : ""}` : MOCK.mixed}</p>
             </Card>
           ))}
         </div>
         <div className={`grid gap-4 lg:grid-cols-2 ${numbered.length ? "mt-4" : ""}`}>
           {others.map((p) => {
-            const open = mocks.find((m) => m.paper === p.id && !m.finished_at);
-            const short = Math.round(p.mock.questions / 3);
             return (
               <Card key={p.id}>
                 <div className="flex items-center gap-3"><PaperCode code={p.code} level={p.level} /><p className="font-semibold">{p.name}</p></div>
                 <p className="mt-3 text-sm text-ink-600">{p.level === "professional" ? MOCK.written : MOCK.mixed}</p>
-                {open ? (
-                  <Link href={`/student/exams/mocks/${open.id}`} className="mt-4 flex min-h-12 items-center justify-center rounded-xl bg-blue-700 font-semibold text-white hover:bg-blue-800">{MOCK.resume}</Link>
-                ) : (
-                  <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                    {([["short", MOCK.half, short, Math.round((p.mock.minutes * short) / p.mock.questions)], ["full", MOCK.full, p.mock.questions, p.mock.minutes]] as const).map(([size, label, q, m]) => (
-                      <form key={size} action={beginMock}>
-                        <input type="hidden" name="paper" value={p.id} /><input type="hidden" name="size" value={size} />
-                        <SubmitButton pending="Starting..." className="min-h-12 w-full">{label}</SubmitButton>
-                        <p className="mt-1 text-center text-sm text-ink-500">{MOCK.size(q, m)}</p>
-                      </form>
-                    ))}
-                  </div>
-                )}
+                <div className="mt-4"><RandomMock info={p} open={mocks.find((m) => m.paper === p.id && !m.finished_at)?.id} /></div>
               </Card>
             );
           })}

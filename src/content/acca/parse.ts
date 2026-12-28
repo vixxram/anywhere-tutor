@@ -23,6 +23,9 @@ export type Line = { who: "A" | "B"; text: string };
 export type Mcq = { key: string; q: string; /** options[0] is always the right one; shuffle before showing. */ options: string[]; why: string };
 export type Unit = { id: string; title: string; area: string; summary: string; notes: string; talk: Line[]; questions: Mcq[] };
 
+/** Lessons in syllabus order: a1, a2 ... a10, b1. Lessons written later may sit at the end of the text. */
+const byId = (a: Unit, b: Unit) => a.id[0].localeCompare(b.id[0]) || Number(a.id.slice(1)) - Number(b.id.slice(1));
+
 export function parsePaper(paper: string, text: string): Unit[] {
   return text.split(/^## /m).slice(1).map((block) => {
     const [head, ...rest] = block.split("\n");
@@ -38,7 +41,7 @@ export function parsePaper(paper: string, text: string): Unit[] {
     });
     const talk = part("talk").split("\n").filter(Boolean).map((l) => ({ who: l.startsWith("B:") ? ("B" as const) : ("A" as const), text: l.replace(/^[AB]:\s*/, "") }));
     return { id, title, area, summary: body.trim().split("\n")[0], notes: part("notes"), talk, questions };
-  });
+  }).sort(byId);
 }
 
 /** The questions in a more/ file, by unit id. */

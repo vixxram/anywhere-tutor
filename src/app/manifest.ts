@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { ACCA } from "@/content/acca/text";
 import { OFFLINE } from "@/content/offline";
 import { BRAND } from "@/content/brand";
 
@@ -24,6 +25,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     // Held icon on a phone: straight to what people open most.
     shortcuts: [
+      { name: ACCA.mix, url: "/student/exams/practice?mode=mix", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: OFFLINE.title, url: "/saved", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: "Reminders", url: "/notifications", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },
       { name: "Exam school", url: "/student/exams", icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }] },

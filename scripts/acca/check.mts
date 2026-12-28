@@ -17,7 +17,9 @@ const fail = (m: string) => { bad++; console.error(m); };
 for (const { dir, f } of files) {
   const id = f.replace(".ts", "");
   const n = optionsIn(id);
-  const text = Object.values(await import(path.join(dir, f)))[0] as string;
+  // The professional exams have a second file, full/, with the lessons that complete the syllabus.
+  const texts = [path.join(dir, f), path.join(dir, "../full", f)].filter((p) => fs.existsSync(p));
+  const text = (await Promise.all(texts.map(async (p) => Object.values(await import(p))[0] as string))).join("\n");
   const units = parsePaper(id, text);
   const seen = new Set<string>();
   for (const u of units) {
