@@ -153,7 +153,7 @@ What the MRA expects from a small business. Figures are those in force in Januar
 - **Zero-rated and exempt:** some supplies are taxed at 0% (exports, some basic foods) and some are exempt (for example certain medical and educational services). The rules differ, so check your products.
 - **Employer duties:** deduct **PAYE** income tax from salaries and pay it to the MRA with the monthly return, by the end of the following month.
 - **CSG (Contribution Sociale Généralisée):** employee 1.5% and employer 3% of basic wage up to Rs 50,000 a month; 3% and 6% above. The self-employed pay too (Rs 150 a month on net income up to Rs 10,000, then a percentage). The CSG is due to be replaced by contributions to a new National Pensions Fund from 1 July 2027.
-- **NSF and training levy:** employee 1% and employer 2.5% to the National Savings Fund, plus an employer training levy of 1.5%, on basic wage up to a ceiling.
+- **NSF and training levy:** employee 1% and employer 2.5% to the National Savings Fund, on basic wage up to a ceiling, plus an employer training levy of 1.5% of basic wage.
 - **PRGF:** the employer contributes to the Portable Retirement Gratuity Fund for employees (4.5% of monthly remuneration), unless a private pension scheme covers them.
 - **Deadlines matter.** Late returns and payments bring penalties and interest. Put every due date in your calendar.
 - **Get advice** from an accountant when you start, and use the MRA's e-services.
