@@ -21,7 +21,7 @@ for (const { id } of SKILLS) {
     const at = `${id}.${u.id}`;
     if (u.id !== `a${i + 1}`) fail(`${at}: lesson ids must run a1, a2, ...`);
     if (!u.title || !u.summary || u.notes.length < 1200) fail(`${at}: title, summary or notes are missing or short (${u.notes.length} letters)`);
-    if (!/\*\*Try it:?\*\*/.test(u.notes)) fail(`${at}: no "Try it" task`);
+    if (!/\*\*(Try it|À vous) ?:?\*\*/.test(u.notes)) fail(`${at}: no "Try it" task`);
     if (u.questions.length < QUESTIONS) fail(`${at}: ${u.questions.length} questions, fewer than ${QUESTIONS}`);
     for (const q of u.questions) {
       count++;

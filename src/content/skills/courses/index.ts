@@ -19,6 +19,7 @@ import { AML } from "./aml";
 import { PRIVACY } from "./privacy";
 import { ESG } from "./esg";
 import { ENGLISH } from "./english";
+import { FRENCH } from "./french";
 
 /** Each course's lessons and questions. Format: ../../acca/parse.ts. */
 export const SKILL_TEXT: Record<SkillId, string> = {
@@ -41,5 +42,5 @@ export const SKILL_TEXT: Record<SkillId, string> = {
   privacy: PRIVACY,
   esg: ESG,
   english: ENGLISH,
-  french: "",
+  french: FRENCH,
 };
