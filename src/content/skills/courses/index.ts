@@ -9,6 +9,10 @@ import { CYBER } from "./cyber";
 import { PYTHON } from "./python";
 import { SERVICE } from "./service";
 import { PROJECT } from "./project";
+import { LEAD } from "./lead";
+import { SALES } from "./sales";
+import { TIME } from "./time";
+import { STARTUP } from "./startup";
 
 /** Each course's lessons and questions. Format: ../../acca/parse.ts. */
 export const SKILL_TEXT: Record<SkillId, string> = {
@@ -21,10 +25,10 @@ export const SKILL_TEXT: Record<SkillId, string> = {
   python: PYTHON,
   service: SERVICE,
   project: PROJECT,
-  lead: "",
-  sales: "",
-  time: "",
-  startup: "",
+  lead: LEAD,
+  sales: SALES,
+  time: TIME,
+  startup: STARTUP,
   hr: "",
   books: "",
   aml: "",
