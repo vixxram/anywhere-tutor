@@ -17,6 +17,8 @@ import { MESSAGES } from "@/content/messages";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { openAcca, setPapers } from "@/lib/acca";
 import { isPaper } from "@/content/acca/info";
+import { isSkill } from "@/content/skills/info";
+import { startCourse } from "@/lib/skills";
 import { ACCA_SIGNUP } from "@/content/acca/text";
 import { createSession, currentUser, destroySession, homeFor, missingConsents, recordConsents, requireUser, type Role } from "@/lib/auth";
 
@@ -84,6 +86,14 @@ export async function signup(_prev: FormState, fd: FormData): Promise<FormState>
   await createSession(userId);
   if (acca) {
     const paper = fd.get("paper");
+    if (isSkill(paper)) {
+      startCourse(userId, paper);
+      redirect(`/student/skills/${paper}`);
+    }
+    if (paper === "skills") {
+      openAcca(userId);
+      redirect("/student/skills");
+    }
     if (isPaper(paper)) setPapers(userId, [paper]);
     else openAcca(userId);
     redirect("/student/exams");

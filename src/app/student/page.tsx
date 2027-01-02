@@ -19,6 +19,7 @@ import { requireUser } from "@/lib/auth";
 import { isKidMode } from "@/lib/data";
 import { redirect } from "next/navigation";
 import { isAccaOnly } from "@/lib/acca";
+import { onlySkills } from "@/lib/skills";
 import { KidHome } from "./kid-home";
 import { courseIdsFor } from "@/lib/scope";
 import { courseType } from "@/content/course-types";
@@ -27,7 +28,7 @@ import { formatMoney } from "@/lib/billing";
 export default async function StudentHome() {
   const user = await requireUser("student");
   if (await isKidMode(user.id)) return <KidHome userId={user.id} name={user.name} />;
-  if (await isAccaOnly(user.id)) redirect("/student/exams");
+  if (await isAccaOnly(user.id)) redirect((await onlySkills(user.id)) ? "/student/skills" : "/student/exams");
   const courseIds = courseIdsFor(user);
   const [courses, topics, subs, mocks, progress, fees, rooms, materials, sessions, quizzes, plan] = await Promise.all([
     listCourses(courseIds),

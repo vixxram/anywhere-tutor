@@ -306,6 +306,22 @@ CREATE TABLE IF NOT EXISTS acca_markers (
   user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE
 );
 
+-- ---------- Skills courses ----------
+-- A certificate given for a Skills course (content/skills). The name is kept as printed.
+CREATE TABLE IF NOT EXISTS skill_certificates (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  course TEXT NOT NULL,
+  name TEXT NOT NULL,
+  score INTEGER NOT NULL,
+  total INTEGER NOT NULL,
+  code TEXT NOT NULL UNIQUE,
+  mock_id INTEGER,
+  issued_on TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (user_id, course)
+);
+
 -- ---------- Plans ----------
 -- Paid until this local date. No row: never paid (a free year is worked out from offer.ts).
 CREATE TABLE IF NOT EXISTS subscriptions (

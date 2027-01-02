@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { isSkill } from "@/content/skills/info";
 import { PlayButton } from "@/components/acca/player";
 import { UnitNotes } from "@/components/acca/notes";
 import { Card, PageTitle } from "@/components/ui";
 import { episodesOf, unitOf, unitsOf } from "@/content/acca";
-import { isPaper, paperInfo } from "@/content/acca/info";
+import { isPaper, paperInfo, studyPath } from "@/content/acca/info";
 import { ACCA, LISTEN } from "@/content/acca/text";
 import { WatchLesson } from "@/components/videos/lesson-player";
 import { VideoCards } from "@/components/videos/list";
@@ -23,6 +24,7 @@ export default async function UnitPage({ params }: PageProps<"/student/exams/[pa
   const { paper, unit } = await params;
   const u = isPaper(paper) ? unitOf(paper, unit) : undefined;
   if (!isPaper(paper) || !u) notFound();
+  if (isSkill(paper)) redirect(studyPath(paper, unit));
   const info = paperInfo(paper);
   const units = unitsOf(paper);
   const next = units[units.indexOf(u) + 1];

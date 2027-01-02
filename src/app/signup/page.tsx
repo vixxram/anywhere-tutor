@@ -1,3 +1,5 @@
+import { isSkill } from "@/content/skills/info";
+import { SKILLS_TEXT } from "@/content/skills/text";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { SignupForm } from "@/components/auth-forms";
@@ -21,6 +23,14 @@ export default async function SignupPage({ searchParams }: PageProps<"/signup">)
     return (
       <AuthShell title={ACCA_SIGNUP.title} subtitle={ACCA_SIGNUP.subtitle}>
         <SignupForm acca paper={isPaper(s.paper) ? s.paper : undefined} />
+      </AuthShell>
+    );
+  }
+  if (s.as === "skills") {
+    if (!ACCA_SIGNUP.open) return <SignupPaused {...ACCA_SIGNUP.paused} />;
+    return (
+      <AuthShell title={SKILLS_TEXT.signupTitle} subtitle={SKILLS_TEXT.signupText}>
+        <SignupForm acca paper={isSkill(s.paper) ? s.paper : "skills"} />
       </AuthShell>
     );
   }

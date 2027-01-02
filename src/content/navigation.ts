@@ -43,6 +43,7 @@ export const STUDENT_LEARN: { href: string; label: string; icon: string; blurb: 
   { href: "/student/notes", label: "My notes", icon: "pencil", blurb: "Your own private notes" },
   { href: "/school", label: "School exam practice", icon: "school", blurb: "PSAC, NCE, SC and HSC: lessons, papers and games" },
   { href: "/student/exams", label: "Exam school", icon: "briefcase", blurb: "Practice, mocks and podcasts for ACCA, CFA, PMP and more" },
+  { href: "/student/skills", label: "Skills courses", icon: "star", blurb: "Twenty short courses for work, each with a final test" },
   { href: "/saved", label: "Saved lessons", icon: "download", blurb: "Open lessons without internet" },
   { href: "/student/search", label: "Search", icon: "search", blurb: "Find anything in your courses" },
 ];
@@ -116,6 +117,7 @@ export const OWNER_NAV: NavGroup[] = [
       { href: "/owner/pay", label: "Tutor pay", icon: "briefcase" },
       { href: "/tutor/acca", label: "ACCA marking", icon: "clipboard" },
       { href: "/owner/app", label: "Phone app", icon: "download" },
+      { href: "/owner/skills", label: "Skills certificates", icon: "star" },
       { href: "/owner/courses/new", label: "New course", icon: "plus" },
     ],
   },
@@ -145,6 +147,7 @@ export const ACCA_NAV: NavGroup[] = [
   {
     items: [
       { href: "/student/exams", label: "Exams", icon: "home" },
+      { href: "/student/skills", label: "Skills", icon: "star" },
       { href: "/student/exams/listen", label: "Listen", icon: "play" },
       { href: "/student/exams/mocks", label: "Mock exams", icon: "clock", match: ["/student/exams/written"] },
       { href: "/student/exams/past", label: "Official papers", icon: "file" },
@@ -197,6 +200,7 @@ export const PUBLIC_NAV: NavItem[] = [
   { href: "/prof-lakaz", label: "Prof Lakaz", icon: "target" },
   { href: "/acca", label: "ACCA", icon: "briefcase" },
   { href: "/exams", label: "Exams", icon: "target" },
+  { href: "/skills", label: "Skills", icon: "star" },
   { href: "/parents", label: "Parents", icon: "home" },
   { href: "/tutors", label: "Tutors", icon: "briefcase" },
   { href: "/students", label: "Students", icon: "pencil" },

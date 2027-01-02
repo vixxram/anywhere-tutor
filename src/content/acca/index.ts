@@ -25,7 +25,8 @@ import { PM_MORE } from "./more/pm";
 import { TX_MORE } from "./more/tx";
 import { parseMore, parsePaper, type Unit } from "./parse";
 import { CALCS } from "./calc";
-import { ACCA_PAPERS, PAPERS, paperInfo, type PaperId, type PaperInfo } from "./info";
+import { ACCA_PAPERS, isPaper, paperInfo, type PaperId, type PaperInfo } from "./info";
+import { SKILL_TEXT } from "../skills/courses";
 import { EXAMS } from "../exams/info";
 import { EXAM_MORE, EXAM_TEXT } from "../exams/papers";
 import { hasNumberedMocks, numberedMocks, type MockKey } from "./mocks";
@@ -35,7 +36,7 @@ import type { Ask, Episode } from "./types";
 
 // All the lessons, questions and podcast episodes. Server only: it is large, and it holds the answers.
 
-const TEXT: Record<PaperId, string> = { bt: BT, ma: MA, fa: FA, lw: LW, pm: PM, tx: TX, fr: FR, aa: AA, fm: FM, sbl: SBL, sbr: SBR, afm: AFM, apm: APM, atx: ATX, aaa: AAA, ...EXAM_TEXT };
+const TEXT: Record<PaperId, string> = { bt: BT, ma: MA, fa: FA, lw: LW, pm: PM, tx: TX, fr: FR, aa: AA, fm: FM, sbl: SBL, sbr: SBR, afm: AFM, apm: APM, atx: ATX, aaa: AAA, ...EXAM_TEXT, ...SKILL_TEXT };
 const MORE: Partial<Record<PaperId, string>> = { bt: BT_MORE, ma: MA_MORE, fa: FA_MORE, lw: LW_MORE, pm: PM_MORE, tx: TX_MORE, fr: FR_MORE, aa: AA_MORE, fm: FM_MORE, ...EXAM_MORE };
 const parsed = new Map<PaperId, Unit[]>();
 
@@ -77,8 +78,8 @@ export const unitOfKey = (key: string) => key.split(/[.~]/)[1];
 /** The question behind a key, with options[0] the right one, or null if the key is unknown. */
 export function questionFor(key: string, seed: number | null): { q: string; options: string[]; why: string } | null {
   if (isCalc(key)) return Object.hasOwn(CALCS, key) && seed !== null ? CALCS[key](seed) : null;
-  const paper = PAPERS.find((p) => p.id === paperOfKey(key));
-  return paper ? unitOf(paper.id, unitOfKey(key))?.questions.find((q) => q.key === key) ?? null : null;
+  const paper = paperOfKey(key);
+  return isPaper(paper) ? unitOf(paper, unitOfKey(key))?.questions.find((q) => q.key === key) ?? null : null;
 }
 
 export function shuffled<T>(items: readonly T[], random: () => number = Math.random): T[] {
