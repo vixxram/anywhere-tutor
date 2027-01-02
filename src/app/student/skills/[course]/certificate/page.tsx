@@ -35,7 +35,7 @@ export default async function CertificatePage({ params }: PageProps<"/student/sk
         <div>
           <p className="text-[clamp(0.75rem,1.6vw,1.1rem)] text-ink-600 print:text-lg">{T.cert.to}</p>
           <p className="mt-[1%] border-b border-ink-300 px-8 pb-2 font-serif text-[clamp(1.3rem,3.8vw,2.6rem)] font-bold print:text-4xl">{c.name}</p>
-          <p className="mx-auto mt-[3%] max-w-[46rem] text-[clamp(0.75rem,1.7vw,1.15rem)] leading-relaxed print:text-lg">{T.cert.body(info.name, info.hours, Math.floor((c.score / c.total) * 100))}</p>
+          <p className="mx-auto mt-[3%] max-w-[46rem] text-[clamp(0.75rem,1.7vw,1.15rem)] leading-relaxed print:text-lg">{T.cert.body(info.name, info.hours, Math.round((c.score / c.total) * 100))}</p>
         </div>
         <footer className="w-full">
           <div className="flex items-end justify-between gap-6 text-left text-[clamp(0.6rem,1.3vw,0.95rem)] print:text-sm">
