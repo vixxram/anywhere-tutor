@@ -14,6 +14,8 @@ import { SALES } from "./sales";
 import { TIME } from "./time";
 import { STARTUP } from "./startup";
 import { HR } from "./hr";
+import { BOOKS } from "./books";
+import { AML } from "./aml";
 
 /** Each course's lessons and questions. Format: ../../acca/parse.ts. */
 export const SKILL_TEXT: Record<SkillId, string> = {
@@ -31,8 +33,8 @@ export const SKILL_TEXT: Record<SkillId, string> = {
   time: TIME,
   startup: STARTUP,
   hr: HR,
-  books: "",
-  aml: "",
+  books: BOOKS,
+  aml: AML,
   privacy: "",
   esg: "",
   english: "",
