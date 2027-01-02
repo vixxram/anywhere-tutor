@@ -16,6 +16,8 @@ import { STARTUP } from "./startup";
 import { HR } from "./hr";
 import { BOOKS } from "./books";
 import { AML } from "./aml";
+import { PRIVACY } from "./privacy";
+import { ESG } from "./esg";
 
 /** Each course's lessons and questions. Format: ../../acca/parse.ts. */
 export const SKILL_TEXT: Record<SkillId, string> = {
@@ -35,8 +37,8 @@ export const SKILL_TEXT: Record<SkillId, string> = {
   hr: HR,
   books: BOOKS,
   aml: AML,
-  privacy: "",
-  esg: "",
+  privacy: PRIVACY,
+  esg: ESG,
   english: "",
   french: "",
 };
