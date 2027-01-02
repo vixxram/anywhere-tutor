@@ -11,6 +11,7 @@ export const LEVEL_LOOK: Record<AccaLevel, { chip: string; bar: string }> = {
   skills: { chip: "bg-blue-700 text-white", bar: "bg-blue-700" },
   professional: { chip: "bg-ink-900 text-white", bar: "bg-ink-900" },
   exam: { chip: "bg-sun-200 text-ink-950", bar: "bg-sun-500" },
+  course: { chip: "bg-emerald-100 text-emerald-900", bar: "bg-emerald-600" },
 };
 
 export function PaperCode({ code, level, className = "h-12 w-14" }: { code: string; level: AccaLevel; className?: string }) {

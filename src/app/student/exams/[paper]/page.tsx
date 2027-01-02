@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { isSkill } from "@/content/skills/info";
 import { saveExamDate } from "@/app/acca-actions";
 import { Bar, PaperCode, Tile } from "@/components/acca/bits";
 import { PaperFacts } from "@/components/acca/facts";
@@ -7,7 +8,7 @@ import { Icon } from "@/components/icons";
 import { SubmitButton } from "@/components/submit-button";
 import { Card } from "@/components/ui";
 import { episodesOf } from "@/content/acca";
-import { isPaper, paperInfo } from "@/content/acca/info";
+import { isPaper, paperInfo, studyPath } from "@/content/acca/info";
 import { areasOf } from "@/content/exams/areas";
 import { ACCA } from "@/content/acca/text";
 import { WRITTEN_PAPERS } from "@/content/acca/written";
@@ -27,6 +28,7 @@ export default async function PaperPage({ params }: PageProps<"/student/exams/[p
   const user = await requireUser("student");
   const { paper } = await params;
   if (!isPaper(paper)) notFound();
+  if (isSkill(paper)) redirect(studyPath(paper));
   const info = paperInfo(paper);
   const [progress, mine] = await Promise.all([paperProgress(user.id, paper), myPapers(user.id)]);
   const exam = mine.find((m) => m.paper === paper)?.exam_on ?? null;

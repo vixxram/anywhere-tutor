@@ -110,10 +110,10 @@ function useAnswerQueue(userId: number) {
   return { add, flush };
 }
 
-type Props = { userId: number; first: Ask[]; paper: string | null; mode: PracticeMode; unit?: string; back: string };
+type Props = { userId: number; first: Ask[]; paper: string | null; mode: PracticeMode; unit?: string; back: string; /** The words on the way back, when it is not an exam. */ backLabel?: string };
 
 /** Endless practice in sets of ten, with instant feedback. */
-export function Practice({ userId, first, paper, mode, unit, back }: Props) {
+export function Practice({ userId, first, paper, mode, unit, back, backLabel = QUIZ.back }: Props) {
   const [set, setSet] = useState(first);
   const [at, setAt] = useState(0);
   const [picks, setPicks] = useState<string[]>([]);
@@ -178,7 +178,7 @@ export function Practice({ userId, first, paper, mode, unit, back }: Props) {
           <p className="mt-2 text-lg text-ink-600">{share >= 0.8 ? QUIZ.great : share >= 0.5 ? QUIZ.good : QUIZ.low}</p>
           <div className="mt-6 flex flex-wrap gap-3">
             {!empty && <button type="button" onClick={more} disabled={loading} className="min-h-12 flex-1 basis-48 rounded-xl bg-blue-700 px-6 py-3 font-bold text-white hover:bg-blue-800 disabled:opacity-60">{QUIZ.more}</button>}
-            <Link href={back} className="flex min-h-12 flex-1 basis-40 items-center justify-center rounded-xl px-6 py-3 font-semibold ring-1 ring-ink-200 hover:bg-ink-50">{QUIZ.back}</Link>
+            <Link href={back} className="flex min-h-12 flex-1 basis-40 items-center justify-center rounded-xl px-6 py-3 font-semibold ring-1 ring-ink-200 hover:bg-ink-50">{backLabel}</Link>
           </div>
           {failed && <p className="mt-4 text-sm text-red-700" role="alert">{QUIZ.stopped}</p>}
         </div>

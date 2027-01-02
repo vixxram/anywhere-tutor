@@ -1,0 +1,152 @@
+// Words of NuLekol Skills, in one place so French can follow. Safe to import anywhere.
+//
+// Certificates are OFF until the owner turns them on at /owner/skills. In Mauritius a training provider must
+// be registered with the Mauritius Qualifications Authority, and a certificate of attendance may only be given
+// for a course the MQA has approved (Training Institutions Regulations 2009, regulation 13). So while they are
+// off, no page may promise a certificate: use the `plain` wording, which speaks of a record of the result.
+
+import { FINAL_TEST } from "./info";
+
+export const SKILLS_TEXT = {
+  name: "NuLekol Skills",
+  nav: "Skills",
+  homeTitle: "Skills courses",
+  homeLead: "Short courses for work. Read a lesson, practise it, and sit the final test when you are ready.",
+  signupTitle: "Start a Skills course",
+  signupText: "Create your student account. No code needed.",
+  mine: "My courses",
+  all: "All courses",
+  more: "Add a course",
+  start: "Start this course",
+  starting: "Starting...",
+  open: "Open",
+  go: "Carry on",
+  lessons: "Lessons",
+  lessonCount: (n: number) => `${n} lessons`,
+  hours: (n: number) => `About ${n} hours`,
+  questions: (n: number) => `${n} practice questions`,
+  known: (n: number, of: number) => `${n} of ${of} questions right`,
+  practise: "Practise this lesson",
+  quick: "Quick 10",
+  due: "Review what is due",
+  mistakes: "My mistakes",
+  next: "Next lesson",
+  read: "Read aloud",
+  back: "Back to the course",
+  forWho: "Who it is for",
+  outcomes: "What you will be able to do",
+  law: "Which rules it follows",
+  lawWarn: "This course explains the rules in plain words to help you do your job. It is not legal or tax advice. Check the current text, or ask a professional, before you act on a real case.",
+  done: "Passed",
+  notYet: "Not yet passed",
+  test: {
+    title: "Final test",
+    facts: `${FINAL_TEST.questions} questions, ${FINAL_TEST.minutes} minutes, pass mark ${FINAL_TEST.pass}%. Answers are shown after you hand in.`,
+    locked: (need: number) => (need === 1 ? "Answer 1 more practice question to open the final test." : `Answer ${need} more practice questions to open the final test.`),
+    lockedWhy: "The test opens once you have worked through most of the course.",
+    start: "Start the final test",
+    again: "Sit the test again",
+    resume: "Carry on with my test",
+    best: (pc: number) => `Your best result: ${pc}%`,
+    pass: "You passed the course.",
+    fail: `Below the pass mark of ${FINAL_TEST.pass}%. Look at the lessons below, practise, then sit it again. Each test has a fresh mix of questions.`,
+    rules: ["Work alone, without notes.", "You can go back to any question before you hand in.", "When the clock reaches zero the test is handed in as it stands."],
+    byLesson: "By lesson",
+    review: "Review",
+    blank: "No answer",
+    result: "Test result",
+  },
+  cert: {
+    title: "Certificate",
+    heading: "Certificate of completion",
+    claim: "Get my certificate",
+    claiming: "Preparing...",
+    view: "Open my certificate",
+    print: "Print or save as PDF",
+    nameHint: "Your name is printed as it is on your account. Check it first: it cannot be changed on a certificate that has been issued.",
+    ready: "You passed. Your certificate is ready.",
+    needPass: "Pass the final test to earn it.",
+    /** Shown to a learner who passed while certificates are off. */
+    soon: "Your result is saved on your account. NuLekol does not issue certificates for this course yet. If that changes, yours will appear here.",
+    body: (course: string, hours: number, pc: number) => `has completed the NuLekol Skills course “${course}” (about ${hours} hours of study) and passed its final test with ${pc}%.`,
+    to: "This certifies that",
+    date: "Date",
+    number: "Certificate number",
+    note: "A NuLekol course certificate. It is not a qualification on the National Qualifications Framework.",
+    reg: (n: string) => `Training institution registered with the Mauritius Qualifications Authority: ${n}`,
+    badName: "Your account needs your full name before a certificate can be made.",
+    notPassed: "You have not passed the final test of this course yet.",
+    off: "Certificates are not being issued at the moment.",
+  },
+} as const;
+
+/** The public pages. `withCert` is true only while the owner has certificates switched on. */
+export const SKILLS_PUBLIC = {
+  metaTitle: "NuLekol Skills: short online courses for work",
+  meta: "Twenty short courses for work: AI, Excel, Power BI, customer service, leadership, HR, payroll, data protection and more. Lessons, practice with instant feedback and a final test.",
+  tag: "For working people and job seekers",
+  title: "Twenty skills for work, learned in short lessons",
+  lead: (withCert: boolean) => `Each course is eight clear lessons with a task to try, practice questions with instant feedback, and a timed final test${withCert ? " that earns your certificate" : ""}. Study on your phone, a little each day.`,
+  cta: "Start a course",
+  openMine: "Open my courses",
+  see: "See the courses",
+  facts: { courses: "courses", lessons: "lessons", questions: "practice questions" },
+  waysTitle: "How a course works",
+  ways: (withCert: boolean) => [
+    { icon: "book", t: "Eight short lessons", d: "Plain words, real examples from offices and shops in Mauritius, and a task to try at the end of each one." },
+    { icon: "bolt", t: "Practise until you know it", d: "Every question tells you if you are right and why. What you miss comes back a few days later." },
+    { icon: "clock", t: "A timed final test", d: `${FINAL_TEST.questions} questions in ${FINAL_TEST.minutes} minutes, with a fresh mix each time. The pass mark is ${FINAL_TEST.pass}%.` },
+    withCert
+      ? { icon: "star", t: "Your certificate", d: "Pass the test and your NuLekol certificate is ready to print, with its own number." }
+      : { icon: "star", t: "Your result, saved", d: "Your result stays on your account, with the date you passed." },
+  ],
+  coursesTitle: "Choose your course",
+  coursesText: "Open one to see its lessons and try its questions.",
+  samples: "Try five questions",
+  syllabus: "Lessons in this course",
+  contents: (lessons: number, questions: number) => `${lessons} lessons and ${questions} practice questions.`,
+  faqTitle: "Common questions",
+  faq: (withCert: boolean) => [
+    { q: "Do I need a tutor or a code?", a: "No. Create a student account, choose a course and start." },
+    { q: "How long does a course take?", a: "Between six and ten hours, at your own pace. Most people do a lesson a day and finish in two weeks." },
+    withCert
+      ? { q: "What certificate do I get?", a: "A NuLekol certificate of completion with your name, the course, the date and a number. It shows that you studied the course and passed its test. It is not a diploma or a qualification on the National Qualifications Framework." }
+      : { q: "Do I get a certificate?", a: "Not yet. Your result is saved on your account with the date you passed. We will say so here when certificates are offered." },
+    { q: "Are the law and tax courses up to date?", a: "Each one names the texts it follows and the date we read them. Laws and rates change, so check the current rule before you act on a real case." },
+    { q: "Can my employer enrol a team?", a: "Yes. Each person creates an account and starts the course. Write to us if you would like a summary of your team's results." },
+    { q: "Is there an outside exam?", a: "No. These courses are NuLekol's own. For exams set by outside bodies, such as ACCA, PMP or CISA, see the exam school." },
+  ],
+  examsLink: "See the exam school",
+  showTitle: "Learn a skill for work",
+} as const;
+
+/** The owner's page. */
+export const SKILLS_OWNER = {
+  title: "Skills certificates",
+  intro: "Certificates for the twenty Skills courses. They stay off until you switch them on here.",
+  warnTitle: "Before you switch certificates on",
+  warn: [
+    "In Mauritius a training institution must be registered with the Mauritius Qualifications Authority (MQA Act 2001, section 15).",
+    "A certificate of attendance may only be given for a course the MQA has approved (Training Institutions Regulations 2009, regulation 13). The fine is up to Rs 25,000, with up to 12 months in prison.",
+    "Switch certificates on only when NuLekol is registered and the courses are approved, or when a lawyer or the MQA has confirmed in writing that this is not needed.",
+  ],
+  on: "Issue certificates to learners who pass",
+  reg: "MQA registration number (printed on each certificate)",
+  signer: "Name of the person who signs",
+  role: "Their title",
+  confirm: "I confirm that NuLekol is allowed to issue these certificates",
+  needConfirm: "Tick the box to confirm before switching certificates on.",
+  save: "Save",
+  saved: "Saved.",
+  stateOn: "Certificates are ON. Learners who pass can print one.",
+  stateOff: "Certificates are OFF. Learners who pass see their result only.",
+  issued: "Certificates issued",
+  passed: "Passed",
+  learners: "Started",
+  numbers: "Learners by course",
+  none: "None yet.",
+  find: "Check a certificate number",
+  search: "Check",
+  notFound: "No certificate has this number.",
+  cols: { number: "Number", name: "Name", course: "Course", score: "Score", date: "Date" },
+} as const;

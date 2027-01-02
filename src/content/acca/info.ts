@@ -4,10 +4,11 @@
 // PAPERS also holds the ten other professional exams (../exams/info.ts), which run on the same engine.
 
 import { EXAMS, type ExamId } from "../exams/info";
+import { SKILLS as COURSES, type SkillId } from "../skills/info";
 
-export type AccaLevel = "knowledge" | "skills" | "professional" | "exam";
+export type AccaLevel = "knowledge" | "skills" | "professional" | "exam" | "course";
 export type AccaId = "bt" | "ma" | "fa" | "lw" | "pm" | "tx" | "fr" | "aa" | "fm" | "sbl" | "sbr" | "afm" | "apm" | "atx" | "aaa";
-export type PaperId = AccaId | ExamId;
+export type PaperId = AccaId | ExamId | SkillId;
 
 export type PaperInfo = {
   id: PaperId;
@@ -63,8 +64,10 @@ export const ACCA_PAPERS: PaperInfo[] = [
   { id: "aaa", code: "AAA", old: "P7", name: "Advanced Audit and Assurance", level: "professional", line: "Difficult audits, ethics, quality and reporting.", exam: "3 hours 15 minutes: one 50-mark case and two 25-mark questions", mock: PROFESSIONAL, next: "Advanced audit and assurance (option)", variant: "International variant (AAA-INT).", past: { href: `https://www.accaglobal.com/us/en/student/${STUDY}/professional-exams-study-resources/p7/cbe-question-practice.html`, label: PAST } },
 ];
 
-/** Everything the engine runs. */
+/** The exam school: ACCA and the other professional exams. */
 export const PAPERS: PaperInfo[] = [...ACCA_PAPERS, ...EXAMS];
+/** Everything the engine runs: the exam school and the Skills courses (../skills), which have their own pages. */
+const ALL: PaperInfo[] = [...PAPERS, ...COURSES];
 
 /** The levels of the ACCA qualification. */
 export const LEVELS: { id: AccaLevel; name: string; note: string }[] = [
@@ -80,8 +83,10 @@ export const passMark = (id: PaperId) => paperInfo(id).pass ?? PASS;
 export const isAccaPaper = (v: unknown): v is AccaId => ACCA_PAPERS.some((p) => p.id === v);
 /** The public page of a paper. */
 
-export const isPaper = (v: unknown): v is PaperId => PAPERS.some((p) => p.id === v);
-export const paperInfo = (id: PaperId): PaperInfo => PAPERS.find((p) => p.id === id)!;
+export const isPaper = (v: unknown): v is PaperId => ALL.some((p) => p.id === v);
+export const paperInfo = (id: PaperId): PaperInfo => ALL.find((p) => p.id === id)!;
+/** A learner's page of a paper or course, or of one of its lessons. */
+export const studyPath = (id: PaperId, unit?: string) => `/student/${COURSES.some((s) => s.id === id) ? "skills" : "exams"}/${id}${unit ? `/${unit}` : ""}`;
 
 /** ACCA pages used on the past papers and 2027 pages. */
 export const ACCA_LINKS = {
